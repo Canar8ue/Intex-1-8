@@ -1,0 +1,69 @@
+flowchart LR
+    %% Level-1 Data Flow Diagram — SRCA Platform
+
+    subgraph P1["Pipeline 1: Supporter Inquiry -> Zero-PII AI Triage -> Human Gate -> Amazon SES"]
+        direction LR
+        E1["[Supporter / Donor]\n14-field Public Inquiry Form"]
+        P11(["1.1 Validate & Rate Limit\nZod Schema · Honeypot · IP Limit"])
+        D1[("D1: contacts & inquiries\n+ inquiry_pillars / support_types")]
+        P12(["1.2 Zero-PII AI Triage\nStrip PII -> DeepSeek Flash\nTag Pillar + Draft Reply"])
+        G1{"1.3 Human\nApproval Gate?"}
+        E2["[Admin Reviewer]\nEdit / Approve / Reject"]
+        D2[("D2: ai_triage_logs\n& crm_notes")]
+        P14(["1.4 Amazon SES Dispatch\nSend Approved Email Only"])
+
+        E1 -->|"14-field JSON"| P11
+        P11 -->|"Validated 3NF"| D1
+        D1 -->|"No-PII payload"| P12
+        P12 -->|"Pillar + Draft"| G1
+        E2 -->|"Decision"| G1
+        G1 -->|"Log & Audit"| D2
+        D2 -->|"Approved = true"| P14
+    end
+
+    subgraph P2["Pipeline 2: Offline Field PWA -> Sync & Conflict Resolver -> Minor Consent Gate -> Live Impact"]
+        direction LR
+        E3["[Field Staff PWA]\nOffline Entry + Audio"]
+        P21(["2.1 Local Queue & Media\nIndexedDB · WebP <= 150KB\nPresigned S3 Upload"])
+        P22(["2.2 Z.ai glm-asr\nEnglish / Pijin Audio\n-> Field JSON Draft"])
+        P23(["2.3 Sync & Version Merge\nDedup client_uuid\nCheck version Lock"])
+        D3[("D3: field_entry_conflicts\n+ S3 Staging")]
+        G2{"2.4 Consent\n& Minor Gate?"}
+        D4[("D4: consent_records\n& media_assets")]
+        D5[("D5: field_entries\nprojects & businesses")]
+        P25(["2.5 Live Metrics & AI Summary\nKPI Rollup + Cited DeepSeek Draft"])
+        D6[("D6: ai_donor_updates\n& cited_sources")]
+        E4["[Public Site & Impact Map]\nDynamic KPIs & Charts"]
+        E5["[Donor SES Digest]\nSent After Admin OK"]
+
+        E3 -->|"Entry + WebP"| P21
+        E3 -->|"Audio Clip"| P22
+        P22 -->|"Draft JSON"| P21
+        P21 -->|"Batch Sync"| P23
+        P23 -.->|"Version Mismatch"| D3
+        P23 -->|"Clean Entry"| G2
+        D4 -->|"Adult / Guardian Signed"| G2
+        G2 -->|"Publish Cleared"| D5
+        D5 -->|"Approved Metrics"| P25
+        P25 -->|"Live KPIs"| E4
+        P25 -->|"Cited Markdown"| D6
+        D6 -->|"Approved Update"| E5
+    end
+
+    subgraph P3["Pipeline 3: Versioned CMS Publishing, University Rubric & Immutable Audit Log"]
+        direction LR
+        E6["[Editorial Admin]\nCMS Pages & Blocks"]
+        P31(["3.1 CMS Versioning\nSave Draft version_no\nPublish / Rollback"])
+        D7[("D7: cms_pages &\ncms_page_versions")]
+        E7["[University Teams]\nScope Apps & Milestones"]
+        P32(["3.2 Capstone Rubric\nReview Apps & Score\nWeighted Milestones"])
+        D8[("D8: university_problems\napps & milestones")]
+        D9[("D9: audit_logs\nActor + Entity + Diff JSON")]
+
+        E6 -->|"Blocks JSON"| P31
+        P31 -->|"Versioned Snapshot"| D7
+        D7 -->|"Publish / Rollback Audit"| D9
+        E7 -->|"Proposal + Tasks"| P32
+        P32 -->|"Persist & Score"| D8
+        D8 -->|"Action Audit"| D9
+    end

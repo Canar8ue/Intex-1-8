@@ -1,0 +1,51 @@
+flowchart LR
+    subgraph Clients["Clients & Edge Users"]
+        Visitors["Public Visitors & Donors\n(Website · 6 Pillars · Inquiry Form)"]
+        FieldPWA["Field Staff Offline PWA\n(IndexedDB Queue · WebP <= 150KB)"]
+        AdminUI["Admin & Editorial Staff\n(CRM · AI Gate · CMS Versioning · Uni Rubric)"]
+    end
+
+    CF["Cloudflare Edge & Strict TLS\nsolomonriseandcare.com + www\nAlways HTTPS · Full (Strict) SSL · WAF/Rate Limit"]
+    ACM["AWS ACM Certificate (us-east-2)\n2c62c59e-751a-4f77-bab1-d5d818a30464\nISSUED · Bound to ALB :443"]
+
+    subgraph AWS["AWS Project 106537046056 · Region: us-east-2"]
+        subgraph VPC["Custom VPC vpc-0d1ae6de2ce35cfa0 (10.42.0.0/16)"]
+            IGW["Internet Gateway\nsrca-vpc-igw"]
+
+            subgraph PublicSubnets["Public Subnets (us-east-2a: 10.42.1.0/24 · us-east-2b: 10.42.2.0/24)"]
+                ALB["Application Load Balancer\nSG: sg-0955e5a7f91077e2d\nHTTPS :443 + HTTP :80 -> 443 Redirect"]
+                EB["Elastic Beanstalk: srca-prod\nsrca-web (AL2023 · Node.js 24 · t3.micro)\nSG: sg-09d0bb3b19b70d1eb\nExpress API + React Vite SPA"]
+                IAM["IAM Profiles & Roles\nsrca-eb-ec2-profile / srca-eb-ec2-role\nsrca-eb-service-role"]
+            end
+
+            subgraph PrivateSubnets["Private DB Subnets (us-east-2a: 10.42.11.0/24 · us-east-2b: 10.42.12.0/24)"]
+                RDS[("Amazon RDS PostgreSQL 16.11\nsrca-prod-pg (db.t4g.micro · srca_db)\n20GB Encrypted gp3 · 7d Backups\nSG: sg-0916334366e748cec\nsrca-vpc-dbsubnetgroup")]
+                Secrets["AWS Secrets Manager\nsrca/prod/db-uh0fJO\nRotated DB Creds + SSL Config"]
+            end
+        end
+
+        S3["Amazon S3 (us-east-2)\nsrca-eb-artifacts-106537046056-us-east-2\nArtifacts + Field WebP Media (Presigned)"]
+        SES["Amazon SES (us-east-2)\nInquiry Replies & Approved Donor Digests\nDKIM/SPF Domain Verified"]
+    end
+
+    subgraph ExternalAI["External AI Services (Strict Zero-PII & Human-Gated)"]
+        DeepSeek["DeepSeek Chat (Flash)\nInquiry Triage & Cited Donor Summaries\nStrict Zero-PII Payload Only"]
+        Zai["Z.ai Speech API (glm-asr)\nField Voice Notes (English / Pijin)\nStructured Field JSON Draft"]
+    end
+
+    Visitors -->|"HTTPS"| CF
+    FieldPWA -->|"Sync / Presigned WebP"| CF
+    AdminUI -->|"HTTPS Auth"| CF
+
+    CF -->|"Strict TLS :443"| IGW
+    IGW --> ALB
+    ACM -.->|"TLS Cert :443"| ALB
+    ALB -->|"HTTP :8080\n(SG-restricted)"| EB
+    IAM -.->|"Instance Profile"| EB
+
+    EB -->|"PostgreSQL :5432 SSL\n(SG-restricted)"| RDS
+    EB -.->|"GetSecretValue"| Secrets
+    EB -->|"Put/Get Presigned URLs"| S3
+    EB -->|"Human-Approved Emails"| SES
+    EB -->|"Zero-PII Triage & Summary"| DeepSeek
+    EB -->|"Voice Audio -> Draft JSON"| Zai

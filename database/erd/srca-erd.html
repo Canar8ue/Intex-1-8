@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SRCA — 3NF PostgreSQL Entity Relationship Diagram (22 Tables)</title>
+    <style>
+      :root {
+        --bg: #f7f7f5;
+        --surface: #ffffff;
+        --ink: #141615;
+        --muted: #4b5552;
+        --border: #dcdfd9;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 1440px;
+        height: 860px;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+      .canvas {
+        position: relative;
+        width: 1440px;
+        height: 860px;
+        background: var(--bg);
+      }
+      header {
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 60px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand-title h1 {
+        margin: 0;
+        font-family: "Georgia", "Cambria", serif;
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: var(--ink);
+      }
+      .brand-title .sub {
+        margin: 1px 0 0;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .pills {
+        display: flex;
+        gap: 8px;
+      }
+      .pill {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: #f7f7f5;
+        color: var(--ink);
+      }
+      .pill.accent {
+        background: #e8f2f1;
+        border-color: #9ac6c4;
+        color: #0e5a58;
+      }
+      svg.wires {
+        position: absolute;
+        inset: 0;
+        width: 1440px;
+        height: 860px;
+        pointer-events: none;
+        z-index: 1;
+      }
+      .cards-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+      }
+      .card {
+        position: absolute;
+        width: 200px;
+        height: 152px;
+        background: var(--surface);
+        border: 1.5px solid var(--domain-border, #dcdfd9);
+        border-radius: 8px;
+        box-shadow: 0 1px 2px rgba(20, 22, 21, 0.05);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .card.dashed {
+        border-style: dashed;
+        background: #fcfcfb;
+      }
+      .card-head {
+        height: 25px;
+        padding: 0 9px;
+        background: var(--domain-tint, #f1f2f0);
+        border-bottom: 1px solid var(--domain-border, #dcdfd9);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--domain-ink, #141615);
+        letter-spacing: -0.01em;
+      }
+      .domain-tag {
+        font-size: 9px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        opacity: 0.78;
+      }
+      .card-body {
+        padding: 5px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 2.5px;
+        font-size: 9.8px;
+        line-height: 1.32;
+      }
+      .col-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        white-space: nowrap;
+      }
+      .col-left {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .k {
+        display: inline-block;
+        width: 20px;
+        text-align: center;
+        font-size: 8px;
+        font-weight: 700;
+        border-radius: 3px;
+        padding: 0.5px 0;
+        flex-shrink: 0;
+      }
+      .k-pk {
+        background: #0e5a58;
+        color: #ffffff;
+      }
+      .k-fk {
+        background: #edf4fa;
+        color: #1e4e79;
+        border: 1px solid #b9d4ec;
+      }
+      .k-uk {
+        background: #fbf3e8;
+        color: #9e5e16;
+        border: 1px solid #ecd0ad;
+      }
+      .k-none {
+        visibility: hidden;
+      }
+      .col-name {
+        color: #141615;
+        font-weight: 500;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .col-type {
+        font-family: "Cascadia Code", "Consolas", monospace;
+        font-size: 8.7px;
+        color: #4b5552;
+        flex-shrink: 0;
+      }
+      .rule-line {
+        font-size: 9.7px;
+        line-height: 1.38;
+        color: #2c3532;
+      }
+      .rule-line code {
+        font-family: "Cascadia Code", "Consolas", monospace;
+        font-size: 8.8px;
+        background: #f1f2f0;
+        padding: 0 3px;
+        border-radius: 3px;
+      }
+      footer {
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 44px;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 10.5px;
+        color: var(--muted);
+      }
+      .legend-items {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .swatch {
+        width: 11px;
+        height: 11px;
+        border-radius: 3px;
+        border: 1.5px solid transparent;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="canvas">
+      <header>
+        <div class="brand-title">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="7" fill="#E8F2F1" stroke="#0E5A58" stroke-width="1.4" />
+            <path d="M9 19a7 7 0 0 1 14 0" fill="#9E5E16" />
+            <path d="M5.5 21.5c3.5-1.5 7-1.5 10.5 0s7 1.5 10.5 0" stroke="#0E5A58" stroke-width="2" stroke-linecap="round" />
+            <path d="M7.5 25c2.8-1.2 5.7-1.2 8.5 0s5.7 1.2 8.5 0" stroke="#0E5A58" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <div>
+            <h1>Solomon Rise &amp; Care Association — 3NF PostgreSQL Entity Relationship Diagram</h1>
+            <p class="sub">Normalized 22-table relational schema · Surrogate UUID PKs · Separate projects &amp; businesses · Minor consent &amp; Zero-PII AI auditability</p>
+          </div>
+        </div>
+        <div class="pills">
+          <span class="pill accent">22 Entities · 3NF Verified</span>
+          <span class="pill">PostgreSQL 16.11</span>
+          <span class="pill">Surrogate UUID PKs</span>
+          <span class="pill">22 Relationships</span>
+        </div>
+      </header>
+
+      <svg id="wires" class="wires" viewBox="0 0 1440 860"></svg>
+      <div id="cards" class="cards-layer"></div>
+
+      <footer>
+        <div class="legend-items">
+          <div class="legend-item"><span class="swatch" style="background:#f4effa;border-color:#7d5ca0"></span>Versioned CMS</div>
+          <div class="legend-item"><span class="swatch" style="background:#f1f2f0;border-color:#737d79"></span>Staff Auth &amp; Audit</div>
+          <div class="legend-item"><span class="swatch" style="background:#e8f2f1;border-color:#0e5a58"></span>Pillars, Projects, Businesses &amp; Uni</div>
+          <div class="legend-item"><span class="swatch" style="background:#ebf5ee;border-color:#1b5e3a"></span>Offline Sync &amp; Consent</div>
+          <div class="legend-item"><span class="swatch" style="background:#edf4fa;border-color:#1e4e79"></span>CRM &amp; 3NF Inquiries</div>
+          <div class="legend-item"><span class="swatch" style="background:#fbf3e8;border-color:#9e5e16"></span>Zero-PII AI &amp; Impact</div>
+        </div>
+        <div>Crow's Foot Key: <strong>1</strong> Mandatory One · <strong>0..1</strong> Optional · <strong>1..N</strong> One or Many · <strong>0..N</strong> Zero or Many · <strong>Dashed Line</strong> = Optional XOR Foreign Key</div>
+      </footer>
+    </div>
+
+    <script>
+      const domains = {
+        cms:     { ink: "#5B3A7A", tint: "#F4EFFA", border: "#B69FD0", tag: "CMS" },
+        auth:    { ink: "#36403D", tint: "#F1F2F0", border: "#9FA8A4", tag: "AUTH" },
+        program: { ink: "#0E5A58", tint: "#E8F2F1", border: "#6DA7A4", tag: "CORE" },
+        field:   { ink: "#1B5E3A", tint: "#EBF5EE", border: "#76B58F", tag: "SYNC" },
+        crm:     { ink: "#1E4E79", tint: "#EDF4FA", border: "#7AA6CD", tag: "CRM" },
+        ai:      { ink: "#9E5E16", tint: "#FBF3E8", border: "#D7A66B", tag: "AI" },
+        rule:    { ink: "#36403D", tint: "#F4F4F1", border: "#9FA8A4", tag: "SPEC" },
+      };
+
+      const cards = [
+        { id: "cms_page_versions", c: 0, r: 0, d: "cms", cols: [
+          ["PK", "id", "uuid"], ["FK", "page_id", "uuid"], ["UK", "version_no", "int"],
+          ["", "blocks_json", "jsonb"], ["", "change_note", "text"], ["FK", "created_by", "uuid"], ["", "created_at", "timestamptz"]
+        ]},
+        { id: "cms_pages", c: 1, r: 0, d: "cms", cols: [
+          ["PK", "id", "uuid"], ["UK", "slug", "text"], ["", "title", "text"],
+          ["", "status", "draft|live"], ["FK", "published_ver_id", "uuid"], ["FK", "updated_by", "uuid"], ["", "updated_at", "timestamptz"]
+        ]},
+        { id: "staff_users", c: 2, r: 0, d: "auth", cols: [
+          ["PK", "id", "uuid"], ["UK", "email", "citext"], ["", "full_name", "text"],
+          ["", "role", "admin|field|uni"], ["", "password_hash", "text"], ["", "is_active", "bool"], ["", "created_at", "timestamptz"]
+        ]},
+        { id: "projects", c: 3, r: 0, d: "program", cols: [
+          ["PK", "id", "uuid"], ["FK", "pillar_id", "uuid"], ["UK", "slug", "text"],
+          ["", "title", "text"], ["", "island_province", "text"], ["", "beneficiary_count", "int"], ["", "status", "text"]
+        ]},
+        { id: "pillars", c: 4, r: 0, d: "program", cols: [
+          ["PK", "id", "uuid"], ["UK", "slug", "text"], ["", "name", "text"],
+          ["", "summary", "text"], ["", "display_order", "int"], ["", "is_active", "bool"], ["", "updated_at", "timestamptz"]
+        ]},
+        { id: "university_problems", c: 5, r: 0, d: "program", cols: [
+          ["PK", "id", "uuid"], ["FK", "pillar_id", "uuid"], ["", "title", "text"],
+          ["", "scope_summary", "text"], ["", "semester_term", "text"], ["", "rubric_weight_json", "jsonb"], ["", "status", "text"]
+        ]},
+
+        { id: "audit_logs", c: 0, r: 1, d: "auth", cols: [
+          ["PK", "id", "uuid"], ["FK", "actor_id", "uuid"], ["", "action", "text"],
+          ["", "entity_table", "text"], ["", "entity_id", "uuid"], ["", "diff_json", "jsonb"], ["", "created_at", "timestamptz"]
+        ]},
+        { id: "ai_donor_updates", c: 1, r: 1, d: "ai", cols: [
+          ["PK", "id", "uuid"], ["", "period_label", "text"], ["", "draft_markdown", "text"],
+          ["", "status", "draft|sent"], ["", "model_used", "text"], ["FK", "approved_by", "uuid?"], ["", "approved_at", "timestamptz?"]
+        ]},
+        { id: "ai_donor_update_sources", c: 2, r: 1, d: "ai", cols: [
+          ["PK", "id", "uuid"], ["FK", "update_id", "uuid"], ["FK", "entry_id", "uuid"],
+          ["UK", "update_id+entry_id", "idx"], ["", "citation_excerpt", "text"], ["", "created_at", "timestamptz"]
+        ]},
+        { id: "field_entries", c: 3, r: 1, d: "field", cols: [
+          ["PK", "id", "uuid"], ["UK", "client_uuid", "uuid"], ["FK", "project_id", "uuid?"],
+          ["FK", "business_id", "uuid?"], ["FK", "author_id", "uuid"], ["", "metrics_json", "jsonb"], ["", "publish_status / ver", "text/int"]
+        ]},
+        { id: "businesses", c: 4, r: 1, d: "program", cols: [
+          ["PK", "id", "uuid"], ["FK", "pillar_id", "uuid"], ["UK", "slug", "text"],
+          ["", "name", "text"], ["", "sector / rev_model", "text"], ["", "jobs_created", "int"], ["", "is_published", "bool"]
+        ]},
+        { id: "university_milestones", c: 5, r: 1, d: "program", cols: [
+          ["PK", "id", "uuid"], ["FK", "problem_id", "uuid"], ["", "milestone_title", "text"],
+          ["", "due_date", "date"], ["", "rubric_score", "numeric?"], ["", "status", "text"]
+        ]},
+
+        { id: "consent_records", c: 0, r: 2, d: "field", cols: [
+          ["PK", "id", "uuid"], ["FK", "media_id", "uuid"], ["", "subject_type", "adult|minor"],
+          ["", "consent_signed", "bool"], ["", "guardian_name", "text?"], ["FK", "verified_by", "uuid?"], ["", "expires_at", "date?"]
+        ]},
+        { id: "media_assets", c: 1, r: 2, d: "field", cols: [
+          ["PK", "id", "uuid"], ["FK", "entry_id", "uuid?"], ["", "s3_key", "WebP<=150KB"],
+          ["", "mime_type", "text"], ["", "alt_text", "text"], ["", "sha256_hex", "text"], ["FK", "uploaded_by", "uuid"]
+        ]},
+        { id: "field_entry_conflicts", c: 2, r: 2, d: "field", cols: [
+          ["PK", "id", "uuid"], ["FK", "entry_id", "uuid"], ["", "client_payload", "jsonb"],
+          ["", "server_payload", "jsonb"], ["", "resolution", "pending|.."], ["FK", "resolved_by", "uuid?"], ["", "resolved_at", "timestamptz?"]
+        ]},
+        { id: "inquiries", c: 3, r: 2, d: "crm", cols: [
+          ["PK", "id", "uuid"], ["FK", "contact_id", "uuid"], ["FK", "assigned_to", "uuid?"],
+          ["", "message / budget", "text"], ["", "status", "new|triaged"], ["", "spam_score", "numeric"], ["", "submitted_at", "timestamptz"]
+        ]},
+        { id: "contacts", c: 4, r: 2, d: "crm", cols: [
+          ["PK", "id", "uuid"], ["UK", "email", "citext"], ["", "full_name", "text"],
+          ["", "phone", "text?"], ["", "organization", "text?"], ["", "country / channel", "text"], ["", "created_at", "timestamptz"]
+        ]},
+        { id: "university_applications", c: 5, r: 2, d: "program", cols: [
+          ["PK", "id", "uuid"], ["FK", "problem_id", "uuid"], ["FK", "contact_id", "uuid"],
+          ["", "university_name", "text"], ["", "team_size", "int"], ["", "proposal_url", "text"], ["", "decision_status", "text"]
+        ]},
+
+        { id: "_rules_3nf", c: 0, r: 3, d: "rule", dashed: true, title: "3NF & Surrogate Key Rules", rules: [
+          "- Every entity uses an immutable <code>uuid</code> surrogate PK.",
+          "- Human URLs use unique <code>slug</code> keys; emails use <code>citext</code>.",
+          "- Inquiry multi-select fields split to <code>inquiry_pillars</code> and <code>inquiry_support_types</code>.",
+          "- <code>projects</code> and <code>businesses</code> stay distinct child tables."
+        ]},
+        { id: "_rules_xor", c: 1, r: 3, d: "rule", dashed: true, title: "XOR & Safeguarding Gates", rules: [
+          "- <code>field_entries</code> XOR CHECK: <code>(project_id IS NULL) &lt;&gt; (business_id IS NULL)</code>.",
+          "- Unverified <code>subject_type='minor'</code> blocks public asset visibility.",
+          "- Zero-PII payload enforced in <code>ai_triage_logs</code>."
+        ]},
+        { id: "inquiry_pillars", c: 2, r: 3, d: "crm", cols: [
+          ["PK", "id", "uuid"], ["FK", "inquiry_id", "uuid"], ["FK", "pillar_id", "uuid"],
+          ["UK", "inquiry_id+pillar_id", "idx"], ["", "created_at", "timestamptz"]
+        ]},
+        { id: "inquiry_support_types", c: 3, r: 3, d: "crm", cols: [
+          ["PK", "id", "uuid"], ["FK", "inquiry_id", "uuid"], ["", "support_type", "text"],
+          ["UK", "inquiry_id+support", "idx"], ["", "notes", "text?"]
+        ]},
+        { id: "crm_notes", c: 4, r: 3, d: "crm", cols: [
+          ["PK", "id", "uuid"], ["FK", "inquiry_id", "uuid"], ["FK", "author_id", "uuid"],
+          ["", "note_body", "text"], ["", "is_internal", "bool"], ["", "created_at", "timestamptz"]
+        ]},
+        { id: "ai_triage_logs", c: 5, r: 3, d: "ai", cols: [
+          ["PK", "id", "uuid"], ["FK", "inquiry_id", "uuid"], ["", "zero_pii_payload", "jsonb"],
+          ["", "suggested_pillar", "text"], ["", "draft_reply", "text"], ["FK", "reviewed_by", "uuid?"], ["", "approved_at", "timestamptz?"]
+        ]},
+      ];
+
+      const cardW = 200;
+      const cardH = 152;
+      const gx = 234;
+      const gy = 184;
+      const ox = 24;
+      const oy = 76;
+
+      const boxMap = {};
+      const cardsRoot = document.getElementById("cards");
+
+      for (const item of cards) {
+        const x = ox + item.c * gx;
+        const y = oy + item.r * gy;
+        boxMap[item.id] = { x, y, w: cardW, h: cardH, cx: x + cardW / 2, cy: y + cardH / 2 };
+
+        const dom = domains[item.d];
+        const el = document.createElement("div");
+        el.className = "card" + (item.dashed ? " dashed" : "");
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+        el.style.setProperty("--domain-ink", dom.ink);
+        el.style.setProperty("--domain-tint", dom.tint);
+        el.style.setProperty("--domain-border", dom.border);
+
+        const head = document.createElement("div");
+        head.className = "card-head";
+        head.innerHTML = `<span>${item.title || item.id}</span><span class="domain-tag">${dom.tag}</span>`;
+        el.appendChild(head);
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        if (item.cols) {
+          for (const [keyType, colName, colType] of item.cols) {
+            const kClass = keyType === "PK" ? "k-pk" : keyType === "FK" ? "k-fk" : keyType === "UK" ? "k-uk" : "k-none";
+            const row = document.createElement("div");
+            row.className = "col-row";
+            row.innerHTML = `
+              <span class="col-left">
+                <span class="k ${kClass}">${keyType || "."}</span>
+                <span class="col-name">${colName}</span>
+              </span>
+              <span class="col-type">${colType}</span>`;
+            body.appendChild(row);
+          }
+        } else if (item.rules) {
+          for (const line of item.rules) {
+            const p = document.createElement("div");
+            p.className = "rule-line";
+            p.innerHTML = line;
+            body.appendChild(p);
+          }
+        }
+        el.appendChild(body);
+        cardsRoot.appendChild(el);
+      }
+
+      const svgNS = "http://www.w3.org/2000/svg";
+      const svg = document.getElementById("wires");
+
+      function addEl(tag, attrs, parent = svg) {
+        const el = document.createElementNS(svgNS, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        parent.appendChild(el);
+        return el;
+      }
+
+      function drawNotation(pt, dir, type) {
+        // dir points AWAY from box edge toward line: [dx, dy]
+        const [dx, dy] = dir;
+        const px = -dy, py = dx; // perpendicular
+        const stroke = "#475569";
+        if (type === "one") {
+          const tx = pt[0] + dx * 6, ty = pt[1] + dy * 6;
+          addEl("line", { x1: tx - px * 4, y1: ty - py * 4, x2: tx + px * 4, y2: ty + py * 4, stroke, "stroke-width": 1.6 });
+        } else if (type === "opt_one") {
+          const tx = pt[0] + dx * 5, ty = pt[1] + dy * 5;
+          addEl("line", { x1: tx - px * 4, y1: ty - py * 4, x2: tx + px * 4, y2: ty + py * 4, stroke, "stroke-width": 1.5 });
+          const cx = pt[0] + dx * 11, cy = pt[1] + dy * 11;
+          addEl("circle", { cx, cy, r: 2.8, fill: "#F7F7F5", stroke, "stroke-width": 1.5 });
+        } else if (type === "many") {
+          const base = [pt[0] + dx * 9, pt[1] + dy * 9];
+          addEl("line", { x1: base[0], y1: base[1], x2: pt[0] + px * 4.5, y2: pt[1] + py * 4.5, stroke, "stroke-width": 1.5 });
+          addEl("line", { x1: base[0], y1: base[1], x2: pt[0] - px * 4.5, y2: pt[1] - py * 4.5, stroke, "stroke-width": 1.5 });
+        } else if (type === "zero_many") {
+          const base = [pt[0] + dx * 9, pt[1] + dy * 9];
+          addEl("line", { x1: base[0], y1: base[1], x2: pt[0] + px * 4.5, y2: pt[1] + py * 4.5, stroke, "stroke-width": 1.5 });
+          addEl("line", { x1: base[0], y1: base[1], x2: pt[0] - px * 4.5, y2: pt[1] - py * 4.5, stroke, "stroke-width": 1.5 });
+          const cx = pt[0] + dx * 13, cy = pt[1] + dy * 13;
+          addEl("circle", { cx, cy, r: 2.6, fill: "#F7F7F5", stroke, "stroke-width": 1.4 });
+        } else if (type === "one_many") {
+          const base = [pt[0] + dx * 9, pt[1] + dy * 9];
+          addEl("line", { x1: base[0], y1: base[1], x2: pt[0] + px * 4.5, y2: pt[1] + py * 4.5, stroke, "stroke-width": 1.5 });
+          addEl("line", { x1: base[0], y1: base[1], x2: pt[0] - px * 4.5, y2: pt[1] - py * 4.5, stroke, "stroke-width": 1.5 });
+          const tx = pt[0] + dx * 11, ty = pt[1] + dy * 11;
+          addEl("line", { x1: tx - px * 4, y1: ty - py * 4, x2: tx + px * 4, y2: ty + py * 4, stroke, "stroke-width": 1.5 });
+        }
+      }
+
+      function drawWire({ pts, startDir, startType, endDir, endType, label, labelPos, dashed = false }) {
+        const d = pts.map((p, i) => (i === 0 ? `M ${p[0]} ${p[1]}` : `L ${p[0]} ${p[1]}`)).join(" ");
+        addEl("path", {
+          d,
+          fill: "none",
+          stroke: dashed ? "#0E5A58" : "#475569",
+          "stroke-width": 1.5,
+          "stroke-dasharray": dashed ? "4 3" : "none",
+        });
+        drawNotation(pts[0], startDir, startType);
+        drawNotation(pts[pts.length - 1], endDir, endType);
+
+        if (label && labelPos) {
+          const [lx, ly] = labelPos;
+          const tw = label.length * 5.2 + 8;
+          addEl("rect", {
+            x: lx - tw / 2,
+            y: ly - 7,
+            width: tw,
+            height: 14,
+            rx: 4,
+            fill: "#FFFFFF",
+            stroke: "#DCDFD9",
+            "stroke-width": 0.9,
+          });
+          const t = addEl("text", {
+            x: lx,
+            y: ly + 3,
+            "text-anchor": "middle",
+            "font-family": "Segoe UI, sans-serif",
+            "font-size": 8.5,
+            "font-weight": 600,
+            fill: dashed ? "#0E5A58" : "#334155",
+          });
+          t.textContent = label;
+        }
+      }
+
+      const b = boxMap;
+      // Helper for adjacent horizontal & vertical connections
+      function hConn(leftId, rightId, leftType, rightType, label, yOff = 0, dashed = false) {
+        const L = b[leftId], R = b[rightId];
+        const y = L.cy + yOff;
+        drawWire({
+          pts: [[L.x + L.w, y], [R.x, y]],
+          startDir: [1, 0], startType: leftType,
+          endDir: [-1, 0], endType: rightType,
+          label, labelPos: [(L.x + L.w + R.x) / 2, y], dashed,
+        });
+      }
+      function vConn(topId, botId, topType, botType, label, xOff = 0, dashed = false) {
+        const T = b[topId], B = b[botId];
+        const x = T.cx + xOff;
+        drawWire({
+          pts: [[x, T.y + T.h], [x, B.y]],
+          startDir: [0, 1], startType: topType,
+          endDir: [0, -1], endType: botType,
+          label, labelPos: [x, (T.y + T.h + B.y) / 2], dashed,
+        });
+      }
+
+      // Row 0 horizontal adjacent
+      hConn("cms_page_versions", "cms_pages", "one_many", "one", "N:1");
+      hConn("cms_pages", "staff_users", "zero_many", "one", "N:1");
+      hConn("projects", "pillars", "zero_many", "one", "N:1");
+      hConn("pillars", "university_problems", "one", "zero_many", "1:N");
+
+      // Row 0 -> Row 1 gutter (y = 228..260 -> lanes at y = 239 and y = 250)
+      drawWire({
+        pts: [[b.staff_users.cx - 24, b.staff_users.y + b.staff_users.h], [b.staff_users.cx - 24, 239], [b.audit_logs.cx, 239], [b.audit_logs.cx, b.audit_logs.y]],
+        startDir: [0, 1], startType: "one", endDir: [0, -1], endType: "zero_many",
+        label: "1:0..N actor", labelPos: [345, 239],
+      });
+      drawWire({
+        pts: [[b.staff_users.cx + 18, b.staff_users.y + b.staff_users.h], [b.staff_users.cx + 18, 250], [b.ai_donor_updates.cx, 250], [b.ai_donor_updates.cx, b.ai_donor_updates.y]],
+        startDir: [0, 1], startType: "opt_one", endDir: [0, -1], endType: "zero_many",
+        label: "0..1:0..N", labelPos: [478, 250],
+      });
+      vConn("projects", "field_entries", "opt_one", "zero_many", "XOR", 0, true);
+      vConn("pillars", "businesses", "one", "zero_many", "1:N");
+      vConn("university_problems", "university_milestones", "one", "zero_many", "1:N");
+
+      // Row 1 horizontal adjacent
+      hConn("ai_donor_updates", "ai_donor_update_sources", "one", "one_many", "1:N");
+      hConn("ai_donor_update_sources", "field_entries", "zero_many", "one", "N:1");
+      hConn("field_entries", "businesses", "zero_many", "opt_one", "XOR", 0, true);
+
+      // Right-margin bypass: university_problems (5,0) -> university_applications (5,2)
+      drawWire({
+        pts: [
+          [b.university_problems.x + b.university_problems.w, b.university_problems.cy],
+          [1417, b.university_problems.cy],
+          [1417, b.university_applications.cy],
+          [b.university_applications.x + b.university_applications.w, b.university_applications.cy],
+        ],
+        startDir: [1, 0], startType: "one", endDir: [-1, 0], endType: "zero_many",
+        label: "1:N", labelPos: [1417, 336],
+      });
+
+      // Row 1 -> Row 2 gutter (y = 412..444 -> lanes at y = 423 and y = 434)
+      drawWire({
+        pts: [[b.field_entries.cx - 30, b.field_entries.y + b.field_entries.h], [b.field_entries.cx - 30, 423], [b.media_assets.cx, 423], [b.media_assets.cx, b.media_assets.y]],
+        startDir: [0, 1], startType: "opt_one", endDir: [0, -1], endType: "zero_many",
+        label: "0..1:0..N media", labelPos: [560, 423],
+      });
+      drawWire({
+        pts: [[b.field_entries.cx + 12, b.field_entries.y + b.field_entries.h], [b.field_entries.cx + 12, 434], [b.field_entry_conflicts.cx, 434], [b.field_entry_conflicts.cx, b.field_entry_conflicts.y]],
+        startDir: [0, 1], startType: "one", endDir: [0, -1], endType: "zero_many",
+        label: "1:0..N diff", labelPos: [708, 434],
+      });
+
+      // Row 2 horizontal adjacent
+      hConn("consent_records", "media_assets", "opt_one", "one", "0..1:1");
+      hConn("inquiries", "contacts", "zero_many", "one", "N:1");
+      hConn("contacts", "university_applications", "one", "zero_many", "1:N");
+
+      // Row 2 -> Row 3 gutter (y = 596..628 -> lanes at y = 607 and y = 618)
+      drawWire({
+        pts: [[b.inquiries.cx - 36, b.inquiries.y + b.inquiries.h], [b.inquiries.cx - 36, 607], [b.inquiry_pillars.cx, 607], [b.inquiry_pillars.cx, b.inquiry_pillars.y]],
+        startDir: [0, 1], startType: "one", endDir: [0, -1], endType: "one_many",
+        label: "1:1..N", labelPos: [686, 607],
+      });
+      vConn("inquiries", "inquiry_support_types", "one", "one_many", "1:1..N", -4);
+      drawWire({
+        pts: [[b.inquiries.cx + 22, b.inquiries.y + b.inquiries.h], [b.inquiries.cx + 22, 607], [b.crm_notes.cx, 607], [b.crm_notes.cx, b.crm_notes.y]],
+        startDir: [0, 1], startType: "one", endDir: [0, -1], endType: "zero_many",
+        label: "1:0..N notes", labelPos: [954, 607],
+      });
+      drawWire({
+        pts: [[b.inquiries.cx + 50, b.inquiries.y + b.inquiries.h], [b.inquiries.cx + 50, 618], [b.ai_triage_logs.cx, 618], [b.ai_triage_logs.cx, b.ai_triage_logs.y]],
+        startDir: [0, 1], startType: "one", endDir: [0, -1], endType: "opt_one",
+        label: "1:0..1 AI", labelPos: [1174, 618],
+      });
+    </script>
+  </body>
+</html>
