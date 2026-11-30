@@ -1,0 +1,16 @@
+{
+  "name": "SRCA Field App",
+  "short_name": "SRCA Field",
+  "start_url": "/field",
+  "display": "standalone",
+  "background_color": "#F7F7F5",
+  "theme_color": "#0E5A58",
+  "description": "Offline-first field reporting tool for Solomon Rise & Care Association staff.",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
