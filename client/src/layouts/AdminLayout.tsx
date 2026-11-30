@@ -1,0 +1,101 @@
+import { Link, NavLink, Outlet } from "react-router-dom";
+import { SrcaLogo } from "../components/brand/SrcaLogo";
+import { usePrototype } from "../context/PrototypeContext";
+import { StaffRole } from "../data/mockSrcaData";
+
+const ADMIN_NAV = [
+  { to: "/admin", label: "Overview", end: true },
+  { to: "/admin/crm", label: "Lite CRM & AI Triage" },
+  { to: "/admin/field-review", label: "Field Review & Conflicts" },
+  { to: "/admin/consent", label: "Consent Registry" },
+  { to: "/admin/cms", label: "Site CMS" },
+  { to: "/admin/university", label: "University Board" },
+  { to: "/admin/audit", label: "Audit Log" }
+];
+
+export function AdminLayout() {
+  const { role, setRole, mfaVerified, setMfaVerified } = usePrototype();
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F7F7F5] text-[#141615]">
+      <header className="border-b border-[#DCDFD9] bg-white px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <Link to="/" aria-label="Return to Public Site">
+              <SrcaLogo variant="full" tone="color" className="h-8 w-auto" />
+            </Link>
+            <span className="border-l border-[#DCDFD9] pl-4 text-sm font-semibold text-[#141615]">
+              Staff Admin Portal
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <label className="flex items-center gap-1.5">
+              <span className="text-[#4B5552]">Active role:</span>
+              <select
+                value={role}
+                onChange={(e) => setRole(e.target.value as StaffRole)}
+                className="rounded-md border border-[#DCDFD9] bg-white px-2.5 py-1 font-medium"
+                aria-label="Switch demo staff role"
+              >
+                <option value="admin">admin</option>
+                <option value="editor">editor</option>
+                <option value="viewer">viewer</option>
+              </select>
+            </label>
+
+            <button
+              type="button"
+              onClick={() => setMfaVerified(!mfaVerified)}
+              className={`rounded-md border px-2.5 py-1 font-medium cursor-pointer ${
+                mfaVerified
+                  ? "border-[#0E5A58] bg-[#E8F2F1] text-[#0E5A58]"
+                  : "border-[#B42318] bg-[#FEF3F2] text-[#B42318]"
+              }`}
+            >
+              {mfaVerified ? "MFA verified" : "MFA required"}
+            </button>
+
+            <Link to="/field" className="rounded-md border border-[#DCDFD9] px-2.5 py-1 hover:bg-[#F7F7F5]">
+              Field PWA
+            </Link>
+            <Link to="/" className="rounded-md border border-[#DCDFD9] px-2.5 py-1 hover:bg-[#F7F7F5]">
+              Public Site
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[220px_1fr]">
+        <nav className="space-y-1" aria-label="Admin navigation">
+          {ADMIN_NAV.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) =>
+                `block rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                  isActive
+                    ? "bg-[#0E5A58] text-white"
+                    : "text-[#4B5552] hover:bg-white hover:text-[#141615]"
+                }`
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
+          <Link
+            to="/admin/login"
+            className="mt-4 block rounded-md border border-[#DCDFD9] bg-white px-3 py-2 text-xs font-medium text-[#4B5552] hover:text-[#141615]"
+          >
+            MFA &amp; Role Login Screen
+          </Link>
+        </nav>
+
+        <main className="min-w-0">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}
