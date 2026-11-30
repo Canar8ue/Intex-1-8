@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SRCA — AWS Production System Architecture (us-east-2)</title>
+    <style>
+      :root {
+        --bg: #f7f7f5;
+        --surface: #ffffff;
+        --ink: #141615;
+        --muted: #4b5552;
+        --border: #dcdfd9;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 1440px;
+        height: 860px;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+      .canvas {
+        position: relative;
+        width: 1440px;
+        height: 860px;
+        background: var(--bg);
+      }
+      header {
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 60px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand-title h1 {
+        margin: 0;
+        font-family: "Georgia", "Cambria", serif;
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .brand-title .sub {
+        margin: 1px 0 0;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .pills {
+        display: flex;
+        gap: 8px;
+      }
+      .pill {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: #f7f7f5;
+      }
+      .pill.accent {
+        background: #e8f2f1;
+        border-color: #9ac6c4;
+        color: #0e5a58;
+      }
+      .pill.mono {
+        font-family: "Cascadia Code", "Consolas", monospace;
+        font-size: 10.5px;
+      }
+      .zone {
+        position: absolute;
+        border-radius: 10px;
+        z-index: 1;
+      }
+      .zone-title {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        padding: 8px 12px 0;
+      }
+      .zone-sub {
+        font-family: "Cascadia Code", "Consolas", monospace;
+        font-size: 9.5px;
+        padding: 2px 12px 0;
+        color: var(--muted);
+      }
+      svg.wires {
+        position: absolute;
+        inset: 0;
+        width: 1440px;
+        height: 860px;
+        pointer-events: none;
+        z-index: 2;
+      }
+      .nodes {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+      }
+      .node {
+        position: absolute;
+        background: var(--surface);
+        border: 1.5px solid var(--bdr, #dcdfd9);
+        border-radius: 8px;
+        box-shadow: 0 1px 2px rgba(20, 22, 21, 0.05);
+        overflow: hidden;
+      }
+      .node.dashed {
+        border-style: dashed;
+        background: #fcfcfb;
+      }
+      .node-head {
+        padding: 6px 10px;
+        background: var(--tint, #f1f2f0);
+        border-bottom: 1px solid var(--bdr, #dcdfd9);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--accent, #141615);
+      }
+      .node-badge {
+        font-size: 9px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        opacity: 0.85;
+      }
+      .node-body {
+        padding: 7px 10px;
+        font-size: 10.2px;
+        line-height: 1.42;
+        color: #1f2623;
+      }
+      .node-body code {
+        font-family: "Cascadia Code", "Consolas", monospace;
+        font-size: 9.3px;
+        background: #f1f2f0;
+        padding: 0 3px;
+        border-radius: 3px;
+        color: #0e5a58;
+      }
+      footer {
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 44px;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 10.5px;
+        color: var(--muted);
+      }
+      .legend {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+      }
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .line-sample {
+        width: 22px;
+        height: 0;
+        border-top: 2px solid #0e5a58;
+        display: inline-block;
+      }
+      .line-sample.dashed {
+        border-top-style: dashed;
+        border-top-color: #9e5e16;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="canvas">
+      <header>
+        <div class="brand-title">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="7" fill="#E8F2F1" stroke="#0E5A58" stroke-width="1.4" />
+            <path d="M9 19a7 7 0 0 1 14 0" fill="#9E5E16" />
+            <path d="M5.5 21.5c3.5-1.5 7-1.5 10.5 0s7 1.5 10.5 0" stroke="#0E5A58" stroke-width="2" stroke-linecap="round" />
+            <path d="M7.5 25c2.8-1.2 5.7-1.2 8.5 0s5.7 1.2 8.5 0" stroke="#0E5A58" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <div>
+            <h1>Solomon Rise &amp; Care Association — AWS Production System Architecture</h1>
+            <p class="sub">Single-Region us-east-2 Multi-AZ VPC · Cloudflare Full (Strict) TLS · Private Encrypted RDS PostgreSQL 16.11 · Zero-PII Gated AI</p>
+          </div>
+        </div>
+        <div class="pills">
+          <span class="pill accent">Region: us-east-2</span>
+          <span class="pill mono">vpc-0d1ae6de2ce35cfa0</span>
+          <span class="pill">Project 106537046056</span>
+          <span class="pill accent">Live: solomonriseandcare.com</span>
+        </div>
+      </header>
+
+      <!-- VPC & Subnet Background Containers -->
+      <div class="zone" style="left:348px;top:76px;width:720px;height:726px;background:#FAFAF8;border:1.8px solid #6E7874;">
+        <div class="zone-title" style="color:#141615;">AWS Project 106537046056 · Custom VPC <span style="font-family:Cascadia Code,Consolas,monospace;font-size:10px;">vpc-0d1ae6de2ce35cfa0</span> (10.42.0.0/16) · us-east-2</div>
+      </div>
+
+      <div class="zone" style="left:368px;top:206px;width:680px;height:300px;background:#F1F8F7;border:1.5px dashed #4E9692;">
+        <div class="zone-title" style="color:#0E5A58;">Public Subnets (Multi-AZ ALB + Elastic Beanstalk EC2)</div>
+        <div class="zone-sub">us-east-2a: 10.42.1.0/24 (subnet-099cb3186f92a2798) · us-east-2b: 10.42.2.0/24 (subnet-0a4add4f5d03de9d1)</div>
+      </div>
+
+      <div class="zone" style="left:368px;top:538px;width:680px;height:246px;background:#F2F9F4;border:1.5px dashed #4D9E6C;">
+        <div class="zone-title" style="color:#1B5E3A;">Private DB Subnets (No Public IP · Zero Internet Ingress)</div>
+        <div class="zone-sub">us-east-2a: 10.42.11.0/24 (subnet-0957fd729acaf9e24) · us-east-2b: 10.42.12.0/24 (subnet-0cfd04d1d44b37fb9)</div>
+      </div>
+
+      <svg id="wires" class="wires" viewBox="0 0 1440 860"></svg>
+
+      <div class="nodes">
+        <!-- Left Column: Clients & Edge (x=24..286) -->
+        <div class="node" style="left:24px;top:82px;width:262px;height:86px;--accent:#1E4E79;--tint:#EDF4FA;--bdr:#7AA6CD;">
+          <div class="node-head"><span>Public Visitors &amp; Donors</span><span class="node-badge">Browser</span></div>
+          <div class="node-body">Public Website, 6 Impact Pillars, Project &amp; Enterprise Views, 14-Field Inquiry Form</div>
+        </div>
+
+        <div class="node" style="left:24px;top:186px;width:262px;height:96px;--accent:#1B5E3A;--tint:#EBF5EE;--bdr:#76B58F;">
+          <div class="node-head"><span>Field Staff Offline PWA</span><span class="node-badge">Mobile</span></div>
+          <div class="node-body">IndexedDB Sync Queue, Solomon Pijin / English Audio Notes, Client WebP Resize <code>&lt;= 150 KB</code></div>
+        </div>
+
+        <div class="node" style="left:24px;top:300px;width:262px;height:86px;--accent:#5B3A7A;--tint:#F4EFFA;--bdr:#B69FD0;">
+          <div class="node-head"><span>Admin &amp; Editorial Staff</span><span class="node-badge">Staff</span></div>
+          <div class="node-body">CRM Inbox, AI Human Approval Gate, Consent Gate, CMS Versioning &amp; University Rubric</div>
+        </div>
+
+        <div class="node" style="left:24px;top:426px;width:262px;height:150px;--accent:#9E5E16;--tint:#FBF3E8;--bdr:#D7A66B;">
+          <div class="node-head"><span>Cloudflare Edge &amp; Strict TLS</span><span class="node-badge">DNS / WAF</span></div>
+          <div class="node-body">
+            Domains: <code>solomonriseandcare.com</code> + <code>www</code><br />
+            Proxied CNAME -&gt; ALB DNS · Always HTTPS<br />
+            SSL Mode: <strong>Full (Strict)</strong> · Edge Rate Limits<br />
+            Blocks abusive bots before reaching AWS VPC
+          </div>
+        </div>
+
+        <div class="node" style="left:24px;top:610px;width:262px;height:132px;--accent:#36403D;--tint:#F1F2F0;--bdr:#9FA8A4;">
+          <div class="node-head"><span>AWS ACM TLS Certificate</span><span class="node-badge">us-east-2</span></div>
+          <div class="node-body">
+            Status: <strong>ISSUED</strong> (DNS Auto-Renewal)<br />
+            ID: <code>2c62c59e-751a-4f77-bab1-d5d818a30464</code><br />
+            Terminates HTTPS <code>:443</code> directly on ALB
+          </div>
+        </div>
+
+        <!-- Center VPC Top: Internet Gateway -->
+        <div class="node" style="left:388px;top:114px;width:268px;height:64px;--accent:#36403D;--tint:#F1F2F0;--bdr:#9FA8A4;">
+          <div class="node-head"><span>Internet Gateway (IGW)</span><span class="node-badge">Ingress</span></div>
+          <div class="node-body"><code>srca-vpc-igw</code> · Public route <code>0.0.0.0/0</code> to ALB</div>
+        </div>
+
+        <!-- Center Public Subnets -->
+        <div class="node" style="left:388px;top:254px;width:268px;height:136px;--accent:#1E4E79;--tint:#EDF4FA;--bdr:#7AA6CD;">
+          <div class="node-head"><span>Application Load Balancer</span><span class="node-badge">Multi-AZ</span></div>
+          <div class="node-body">
+            SG: <code>sg-0955e5a7f91077e2d</code><br />
+            HTTPS <code>:443</code> (ACM Cert) + HTTP <code>:80 -&gt; 443</code><br />
+            Health checks &amp; forwards to EB targets <code>:8080</code>
+          </div>
+        </div>
+
+        <div class="node" style="left:708px;top:254px;width:320px;height:156px;--accent:#0E5A58;--tint:#E8F2F1;--bdr:#6DA7A4;">
+          <div class="node-head"><span>Elastic Beanstalk: srca-prod</span><span class="node-badge">App Tier</span></div>
+          <div class="node-body">
+            App: <code>srca-web</code> (AL2023 · Node.js 24 · <code>t3.micro</code>)<br />
+            SG: <code>sg-09d0bb3b19b70d1eb</code> · Multi-AZ ASG<br />
+            Express REST API + React/Vite Static SPA<br />
+            Endpoints: <code>/api/health</code> · <code>/api/db-health</code><br />
+            Runtime IAM: <code>srca-eb-ec2-profile</code>
+          </div>
+        </div>
+
+        <div class="node" style="left:388px;top:408px;width:268px;height:86px;--accent:#36403D;--tint:#F1F2F0;--bdr:#9FA8A4;">
+          <div class="node-head"><span>IAM Service &amp; EC2 Profiles</span><span class="node-badge">Least Priv</span></div>
+          <div class="node-body">
+            <code>srca-eb-service-role</code> &amp; <code>srca-eb-ec2-role</code><br />
+            Scoped S3 artifacts, SES, and Secrets access
+          </div>
+        </div>
+
+        <div class="node" style="left:792px;top:424px;width:236px;height:70px;--accent:#36403D;--tint:#F1F2F0;--bdr:#9FA8A4;">
+          <div class="node-head"><span>SG Chaining &amp; Rules</span><span class="node-badge">Firewall</span></div>
+          <div class="node-body">ALB SG -&gt; App SG (<code>:8080</code>) · App SG -&gt; DB SG (<code>:5432</code>)</div>
+        </div>
+
+        <!-- Center Private Subnets -->
+        <div class="node" style="left:388px;top:586px;width:316px;height:186px;--accent:#1B5E3A;--tint:#EBF5EE;--bdr:#76B58F;">
+          <div class="node-head"><span>Amazon RDS PostgreSQL 16.11</span><span class="node-badge">Private DB</span></div>
+          <div class="node-body">
+            Instance: <code>srca-prod-pg</code> (<code>db.t4g.micro</code>)<br />
+            Database: <code>srca_db</code> · 20 GB Encrypted gp3<br />
+            SG: <code>sg-0916334366e748cec</code> (App SG only)<br />
+            Subnet Group: <code>srca-vpc-dbsubnetgroup</code><br />
+            Automated 7-day snapshots (03:00 UTC)<br />
+            22-table 3NF schema + immutable audit log
+          </div>
+        </div>
+
+        <div class="node" style="left:736px;top:598px;width:292px;height:142px;--accent:#9E5E16;--tint:#FBF3E8;--bdr:#D7A66B;">
+          <div class="node-head"><span>AWS Secrets Manager</span><span class="node-badge">Vault</span></div>
+          <div class="node-body">
+            Secret: <code>srca/prod/db-uh0fJO</code><br />
+            Stores PG host, port, username, password<br />
+            Read securely at startup via IAM EC2 role<br />
+            Zero database credentials in GitHub repo
+          </div>
+        </div>
+
+        <!-- Right Column: Managed AWS & External AI (x=1136..1416) -->
+        <div class="node" style="left:1136px;top:82px;width:280px;height:124px;--accent:#0E5A58;--tint:#E8F2F1;--bdr:#6DA7A4;">
+          <div class="node-head"><span>Amazon S3 (us-east-2)</span><span class="node-badge">Storage</span></div>
+          <div class="node-body">
+            <code>srca-eb-artifacts-106537046056-us-east-2</code><br />
+            EB release bundles &amp; Field WebP <code>&lt;= 150 KB</code><br />
+            Presigned PUT/GET URLs · SSE-S3 encrypted
+          </div>
+        </div>
+
+        <div class="node" style="left:1136px;top:222px;width:280px;height:114px;--accent:#1E4E79;--tint:#EDF4FA;--bdr:#7AA6CD;">
+          <div class="node-head"><span>Amazon SES (us-east-2)</span><span class="node-badge">Email</span></div>
+          <div class="node-body">
+            Inquiry acknowledgements &amp; donor updates<br />
+            Only dispatches after human approval<br />
+            DKIM / SPF verified for domain
+          </div>
+        </div>
+
+        <div class="node" style="left:1136px;top:352px;width:280px;height:132px;--accent:#9E5E16;--tint:#FBF3E8;--bdr:#D7A66B;">
+          <div class="node-head"><span>DeepSeek Chat (Flash)</span><span class="node-badge">AI Text</span></div>
+          <div class="node-body">
+            Inquiry pillar triage &amp; donor summary drafts<br />
+            <strong>Zero-PII Gate:</strong> names, emails, phones stripped<br />
+            All drafts require explicit staff sign-off
+          </div>
+        </div>
+
+        <div class="node" style="left:1136px;top:500px;width:280px;height:118px;--accent:#9E5E16;--tint:#FBF3E8;--bdr:#D7A66B;">
+          <div class="node-head"><span>Z.ai Speech API (glm-asr)</span><span class="node-badge">AI Voice</span></div>
+          <div class="node-body">
+            Transcribes field voice notes (English &amp; Pijin)<br />
+            Maps transcripts -&gt; structured field draft JSON<br />
+            Staff verifies values before database commit
+          </div>
+        </div>
+
+        <div class="node dashed" style="left:1136px;top:636px;width:280px;height:166px;--accent:#36403D;--tint:#F4F4F1;--bdr:#9FA8A4;">
+          <div class="node-head"><span>Architecture Guardrails</span><span class="node-badge">SRCA Rules</span></div>
+          <div class="node-body">
+            - 100% Regional AWS resources pinned to <code>us-east-2</code><br />
+            - Strict SG isolation: zero direct public access to RDS<br />
+            - Minor photo consent required before publish<br />
+            - Budget-conscious <code>t3.micro</code> / <code>db.t4g.micro</code>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="legend">
+          <span><i class="line-sample"></i> Runtime Request / Data Flow</span>
+          <span><i class="line-sample dashed"></i> Control / TLS / IAM / Secret Path</span>
+        </div>
+        <div>Verified Live Production Endpoint: <strong>https://solomonriseandcare.com</strong> (ALB -&gt; srca-prod -&gt; srca-prod-pg)</div>
+      </footer>
+    </div>
+
+    <script>
+      const svgNS = "http://www.w3.org/2000/svg";
+      const svg = document.getElementById("wires");
+      function addEl(tag, attrs) {
+        const el = document.createElementNS(svgNS, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        svg.appendChild(el);
+        return el;
+      }
+      function arrowHead(pt, dir, color) {
+        const [dx, dy] = dir;
+        const px = -dy, py = dx;
+        const p1 = [pt[0] - dx * 7 + px * 4, pt[1] - dy * 7 + py * 4];
+        const p2 = [pt[0] - dx * 7 - px * 4, pt[1] - dy * 7 - py * 4];
+        addEl("polygon", {
+          points: `${pt[0]},${pt[1]} ${p1[0]},${p1[1]} ${p2[0]},${p2[1]}`,
+          fill: color,
+        });
+      }
+      function wire({ pts, endDir, color = "#0E5A58", dashed = false, label = "", labelPos = null }) {
+        const d = pts.map((p, i) => (i === 0 ? `M ${p[0]} ${p[1]}` : `L ${p[0]} ${p[1]}`)).join(" ");
+        addEl("path", {
+          d,
+          fill: "none",
+          stroke: color,
+          "stroke-width": 1.8,
+          "stroke-dasharray": dashed ? "5 4" : "none",
+        });
+        arrowHead(pts[pts.length - 1], endDir, color);
+        if (label && labelPos) {
+          const [lx, ly] = labelPos;
+          const tw = label.length * 5.3 + 10;
+          addEl("rect", {
+            x: lx - tw / 2,
+            y: ly - 8,
+            width: tw,
+            height: 16,
+            rx: 4,
+            fill: "#FFFFFF",
+            stroke: "#DCDFD9",
+            "stroke-width": 1,
+          });
+          const t = addEl("text", {
+            x: lx,
+            y: ly + 3,
+            "text-anchor": "middle",
+            "font-family": "Segoe UI, sans-serif",
+            "font-size": 9,
+            "font-weight": 600,
+            fill: color,
+          });
+          t.textContent = label;
+        }
+      }
+
+      // Left column: 3 user cards -> vertical bus at x=304 -> Cloudflare (y=470)
+      wire({ pts: [[286, 125], [304, 125], [304, 468], [286, 468]], endDir: [-1, 0], color: "#1E4E79", label: "HTTPS", labelPos: [304, 168] });
+      wire({ pts: [[286, 234], [304, 234]], endDir: [1, 0], color: "#1B5E3A" });
+      wire({ pts: [[286, 343], [304, 343]], endDir: [1, 0], color: "#5B3A7A" });
+
+      // Cloudflare -> IGW via x=324 channel
+      wire({ pts: [[286, 518], [324, 518], [324, 146], [388, 146]], endDir: [1, 0], color: "#9E5E16", label: "Strict TLS :443", labelPos: [324, 290] });
+
+      // ACM -> ALB via x=336 channel
+      wire({ pts: [[286, 676], [336, 676], [336, 336], [388, 336]], endDir: [1, 0], color: "#9E5E16", dashed: true, label: "ACM :443 Cert", labelPos: [336, 566] });
+
+      // IGW -> ALB -> EB
+      wire({ pts: [[522, 178], [522, 254]], endDir: [0, 1], color: "#1E4E79", label: "Ingress :443", labelPos: [522, 192] });
+      wire({ pts: [[656, 322], [708, 322]], endDir: [1, 0], color: "#0E5A58", label: ":8080", labelPos: [682, 322] });
+
+      // IAM -> EB (top/left clean path)
+      wire({ pts: [[656, 452], [682, 452], [682, 358], [708, 358]], endDir: [1, 0], color: "#4B5552", dashed: true, label: "IAM", labelPos: [682, 408] });
+
+      // EB -> RDS & Secrets through open inter-subnet corridor (y=522) and open channel x=738..766
+      wire({ pts: [[738, 410], [738, 522], [546, 522], [546, 586]], endDir: [0, 1], color: "#1B5E3A", label: "PG :5432 SSL", labelPos: [642, 522] });
+      wire({ pts: [[766, 410], [766, 598]], endDir: [0, 1], color: "#9E5E16", dashed: true, label: "GetSecretValue", labelPos: [824, 522] });
+
+      // EB -> Right Column via clean vertical trunk at x=1090
+      wire({ pts: [[1028, 324], [1090, 324], [1090, 144], [1136, 144]], endDir: [1, 0], color: "#0E5A58", label: "Presigned S3", labelPos: [1090, 210] });
+      wire({ pts: [[1090, 279], [1136, 279]], endDir: [1, 0], color: "#1E4E79", label: "SES Email", labelPos: [1090, 279] });
+      wire({ pts: [[1090, 324], [1090, 418], [1136, 418]], endDir: [1, 0], color: "#9E5E16", label: "Zero-PII AI", labelPos: [1090, 372] });
+      wire({ pts: [[1090, 418], [1090, 559], [1136, 559]], endDir: [1, 0], color: "#9E5E16", label: "glm-asr Audio", labelPos: [1090, 490] });
+    </script>
+  </body>
+</html>

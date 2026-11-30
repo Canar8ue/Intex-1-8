@@ -1,0 +1,254 @@
+erDiagram
+    staff_users {
+        uuid id PK
+        citext email UK
+        text full_name
+        text role "admin | field | university_coordinator"
+        text password_hash
+        bool is_active
+        timestamptz created_at
+    }
+
+    audit_logs {
+        uuid id PK
+        uuid actor_id FK
+        text action
+        text entity_table
+        uuid entity_id
+        jsonb diff_json
+        timestamptz created_at
+    }
+
+    cms_pages {
+        uuid id PK
+        text slug UK
+        text title
+        text status "draft | live"
+        uuid published_ver_id FK
+        uuid updated_by FK
+        timestamptz updated_at
+    }
+
+    cms_page_versions {
+        uuid id PK
+        uuid page_id FK
+        int version_no UK "unique with page_id"
+        jsonb blocks_json
+        text change_note
+        uuid created_by FK
+        timestamptz created_at
+    }
+
+    pillars {
+        uuid id PK
+        text slug UK
+        text name
+        text summary
+        int display_order
+        bool is_active
+        timestamptz updated_at
+    }
+
+    projects {
+        uuid id PK
+        uuid pillar_id FK
+        text slug UK
+        text title
+        text island_province
+        int beneficiary_count
+        text status "planned | active | completed"
+    }
+
+    businesses {
+        uuid id PK
+        uuid pillar_id FK
+        text slug UK
+        text name
+        text sector
+        text revenue_model
+        int jobs_created
+        bool is_published
+    }
+
+    university_problems {
+        uuid id PK
+        uuid pillar_id FK
+        text title
+        text scope_summary
+        text semester_term
+        jsonb rubric_weight_json
+        text status "open | matched | archived"
+    }
+
+    university_applications {
+        uuid id PK
+        uuid problem_id FK
+        uuid contact_id FK
+        text university_name
+        int team_size
+        text proposal_url
+        text decision_status "submitted | accepted | declined"
+    }
+
+    university_milestones {
+        uuid id PK
+        uuid problem_id FK
+        text milestone_title
+        date due_date
+        numeric rubric_score
+        text status "pending | reviewed | completed"
+    }
+
+    field_entries {
+        uuid id PK
+        uuid client_uuid UK
+        uuid project_id FK "XOR with business_id"
+        uuid business_id FK "XOR with project_id"
+        uuid author_id FK
+        text title
+        text summary
+        jsonb metrics_json
+        text publish_status "draft | pending_consent | published"
+        int version
+    }
+
+    field_entry_conflicts {
+        uuid id PK
+        uuid entry_id FK
+        jsonb client_payload
+        jsonb server_payload
+        text resolution "pending | keep_server | apply_client"
+        uuid resolved_by FK
+        timestamptz resolved_at
+    }
+
+    media_assets {
+        uuid id PK
+        uuid entry_id FK
+        text s3_key "WebP <= 150KB"
+        text mime_type
+        text alt_text
+        text sha256_hex
+        uuid uploaded_by FK
+    }
+
+    consent_records {
+        uuid id PK
+        uuid media_id FK
+        text subject_type "adult | minor"
+        bool consent_signed
+        text guardian_name
+        uuid verified_by FK
+        date expires_at
+    }
+
+    ai_donor_updates {
+        uuid id PK
+        text period_label
+        text draft_markdown
+        text status "draft | approved | sent"
+        text model_used "deepseek-chat"
+        uuid approved_by FK
+        timestamptz approved_at
+    }
+
+    ai_donor_update_sources {
+        uuid id PK
+        uuid update_id FK
+        uuid entry_id FK
+        text citation_excerpt
+        timestamptz created_at
+    }
+
+    contacts {
+        uuid id PK
+        citext email UK
+        text full_name
+        text phone
+        text organization
+        text country
+        text preferred_channel
+        timestamptz created_at
+    }
+
+    inquiries {
+        uuid id PK
+        uuid contact_id FK
+        uuid assigned_to FK
+        text message
+        text budget_range
+        text status "new | triaged | replied | closed"
+        numeric spam_score
+        timestamptz submitted_at
+    }
+
+    inquiry_pillars {
+        uuid id PK
+        uuid inquiry_id FK
+        uuid pillar_id FK
+        timestamptz created_at
+    }
+
+    inquiry_support_types {
+        uuid id PK
+        uuid inquiry_id FK
+        text support_type
+        text notes
+    }
+
+    crm_notes {
+        uuid id PK
+        uuid inquiry_id FK
+        uuid author_id FK
+        text note_body
+        bool is_internal
+        timestamptz created_at
+    }
+
+    ai_triage_logs {
+        uuid id PK
+        uuid inquiry_id FK
+        jsonb zero_pii_payload
+        text suggested_pillar
+        text draft_reply
+        uuid reviewed_by FK
+        timestamptz approved_at
+    }
+
+    staff_users ||--o{ audit_logs : "records"
+    staff_users ||--o{ cms_pages : "updates"
+    staff_users ||--o{ cms_page_versions : "authors"
+    cms_pages ||--|{ cms_page_versions : "versions"
+
+    pillars ||--o{ projects : "contains"
+    pillars ||--o{ businesses : "incubates"
+    pillars ||--o{ university_problems : "sponsors"
+
+    university_problems ||--o{ university_applications : "receives"
+    university_problems ||--o{ university_milestones : "tracks"
+    contacts ||--o{ university_applications : "submits"
+
+    projects |o..o{ field_entries : "logs (XOR)"
+    businesses |o..o{ field_entries : "logs (XOR)"
+    staff_users ||--o{ field_entries : "captures"
+    field_entries ||--o{ field_entry_conflicts : "flags"
+    staff_users |o--o{ field_entry_conflicts : "resolves"
+
+    field_entries |o..o{ media_assets : "attaches"
+    staff_users ||--o{ media_assets : "uploads"
+    media_assets ||--o| consent_records : "requires"
+    staff_users |o--o{ consent_records : "verifies"
+
+    staff_users |o--o{ ai_donor_updates : "approves"
+    ai_donor_updates ||--|{ ai_donor_update_sources : "cites"
+    field_entries ||--o{ ai_donor_update_sources : "evidences"
+
+    contacts ||--o{ inquiries : "submits"
+    staff_users |o--o{ inquiries : "assigned"
+    inquiries ||--|{ inquiry_pillars : "selects"
+    pillars ||--o{ inquiry_pillars : "tagged"
+    inquiries ||--|{ inquiry_support_types : "specifies"
+    inquiries ||--o{ crm_notes : "tracks"
+    staff_users ||--o{ crm_notes : "writes"
+    inquiries ||--o| ai_triage_logs : "triages"
+    staff_users |o--o{ ai_triage_logs : "approves"
