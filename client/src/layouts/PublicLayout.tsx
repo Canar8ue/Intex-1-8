@@ -28,7 +28,7 @@ export function PublicLayout() {
       {/* Compact prototype surface bar */}
       <div className="border-b border-[#DCDFD9] bg-[#F7F7F5] text-xs text-[#4B5552]">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-1.5 sm:px-6">
-          <span>SRCA Platform Prototype · Low-bandwidth build (&lt;1 MB)</span>
+          <span>SRCA Platform Prototype · Public Donor Site</span>
           <div className="flex items-center gap-4">
             <Link to="/prototypes" className="font-medium text-[#0E5A58] hover:underline">
               UI Options (3 Designs)
