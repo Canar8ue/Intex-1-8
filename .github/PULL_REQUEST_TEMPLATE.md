@@ -9,4 +9,4 @@
 - [ ] `npm run build` succeeds without warnings or errors
 - [ ] `npm run test` passes
 - [ ] Zero secrets, API keys, or `.env` files committed
-- [ ] Public and Field PWA screens checked for WCAG 2.2 AA contrast & `< 1 MB` payload budget
+- [ ] Field PWA (`/field`) and Admin (`/admin`) checked for `< 1 MB` payload budget; Public/Donor site checked for WCAG 2.2 AA contrast & 2025-winner visual benchmark
