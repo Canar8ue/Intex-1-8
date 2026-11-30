@@ -1,0 +1,246 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  SRCA Custom Multi-AZ VPC for Fall 2026 INTEX Team 1-08 in us-east-2.
+  Non-overlapping 10.42.0.0/16 CIDR with two public ALB/app subnets,
+  two private RDS PostgreSQL subnets, and least-privilege security groups.
+
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: "aws-cloudformation@3"
+
+Parameters:
+  VpcCidr:
+    Type: String
+    Default: "10.42.0.0/16"
+    AllowedPattern: "^([0-9]{1,3}\\.){3}[0-9]{1,3}/16$"
+    Description: Non-overlapping /16 CIDR block (strictly excludes 10.10.0.0/16)
+
+Resources:
+  SrcaVpc:
+    Type: AWS::EC2::VPC
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Isolate SRCA workloads in a custom non-overlapping CIDR away from 10.10.0.0/16.
+        must: EnableDnsSupport and EnableDnsHostnames must remain true for RDS and ALB DNS resolution.
+    Properties:
+      CidrBlock: !Ref VpcCidr
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-vpc"
+
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-igw"
+
+  VpcGatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref SrcaVpc
+      InternetGatewayId: !Ref InternetGateway
+
+  PublicSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref SrcaVpc
+      AvailabilityZone: !Sub "${AWS::Region}a"
+      CidrBlock: "10.42.1.0/24"
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-public-a"
+
+  PublicSubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref SrcaVpc
+      AvailabilityZone: !Sub "${AWS::Region}b"
+      CidrBlock: "10.42.2.0/24"
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-public-b"
+
+  PrivateDbSubnetA:
+    Type: AWS::EC2::Subnet
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Private subnet in AZ a for PostgreSQL RDS isolation.
+        must: MapPublicIpOnLaunch must stay false with no route to an Internet Gateway.
+    Properties:
+      VpcId: !Ref SrcaVpc
+      AvailabilityZone: !Sub "${AWS::Region}a"
+      CidrBlock: "10.42.11.0/24"
+      MapPublicIpOnLaunch: false
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-private-db-a"
+
+  PrivateDbSubnetB:
+    Type: AWS::EC2::Subnet
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Private subnet in AZ b to satisfy Multi-AZ DB subnet group requirements.
+        must: MapPublicIpOnLaunch must stay false with no route to an Internet Gateway.
+    Properties:
+      VpcId: !Ref SrcaVpc
+      AvailabilityZone: !Sub "${AWS::Region}b"
+      CidrBlock: "10.42.12.0/24"
+      MapPublicIpOnLaunch: false
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-private-db-b"
+
+  PublicRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref SrcaVpc
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-public-rt"
+
+  PublicDefaultRoute:
+    Type: AWS::EC2::Route
+    DependsOn: VpcGatewayAttachment
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      DestinationCidrBlock: "0.0.0.0/0"
+      GatewayId: !Ref InternetGateway
+
+  PublicSubnetARouteAssoc:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PublicSubnetA
+      RouteTableId: !Ref PublicRouteTable
+
+  PublicSubnetBRouteAssoc:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PublicSubnetB
+      RouteTableId: !Ref PublicRouteTable
+
+  PrivateDbRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref SrcaVpc
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-private-db-rt"
+
+  PrivateDbSubnetARouteAssoc:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PrivateDbSubnetA
+      RouteTableId: !Ref PrivateDbRouteTable
+
+  PrivateDbSubnetBRouteAssoc:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PrivateDbSubnetB
+      RouteTableId: !Ref PrivateDbRouteTable
+
+  AlbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Public-facing Application Load Balancer security group for HTTP redirect and HTTPS traffic.
+        must: Restrict ingress strictly to ports 80 and 443.
+    Properties:
+      GroupDescription: Public ALB ingress for HTTP (80) and HTTPS (443)
+      VpcId: !Ref SrcaVpc
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: "0.0.0.0/0"
+          Description: HTTP traffic redirected to HTTPS
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: "0.0.0.0/0"
+          Description: HTTPS traffic to Elastic Beanstalk ALB
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-alb-sg"
+
+  AppSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Restrict Elastic Beanstalk EC2 instances to receive HTTP traffic exclusively from the ALB.
+        must: Never open SSH (22) or HTTP (80) to 0.0.0.0/0.
+    Properties:
+      GroupDescription: Allow port 80 from ALB security group only
+      VpcId: !Ref SrcaVpc
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          SourceSecurityGroupId: !Ref AlbSecurityGroup
+          Description: ALB to nginx proxy on Beanstalk EC2
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-app-sg"
+
+  DbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Isolate PostgreSQL RDS so only the Beanstalk EC2 tier can reach port 5432.
+        must: Allow port 5432 solely from AppSecurityGroup.
+    Properties:
+      GroupDescription: Allow PostgreSQL 5432 from AppSecurityGroup only
+      VpcId: !Ref SrcaVpc
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          SourceSecurityGroupId: !Ref AppSecurityGroup
+          Description: PostgreSQL from Elastic Beanstalk EC2 instances
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-db-sg"
+
+  DbSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: Private multi-AZ subnets for SRCA PostgreSQL RDS
+      SubnetIds:
+        - !Ref PrivateDbSubnetA
+        - !Ref PrivateDbSubnetB
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-db-subnets"
+
+Outputs:
+  VpcId:
+    Description: Custom non-overlapping VPC ID
+    Value: !Ref SrcaVpc
+  PublicSubnetAId:
+    Description: Public subnet ID in AZ a
+    Value: !Ref PublicSubnetA
+  PublicSubnetBId:
+    Description: Public subnet ID in AZ b
+    Value: !Ref PublicSubnetB
+  PrivateDbSubnetAId:
+    Description: Private DB subnet ID in AZ a
+    Value: !Ref PrivateDbSubnetA
+  PrivateDbSubnetBId:
+    Description: Private DB subnet ID in AZ b
+    Value: !Ref PrivateDbSubnetB
+  AlbSecurityGroupId:
+    Description: Security group ID for ALB
+    Value: !Ref AlbSecurityGroup
+  AppSecurityGroupId:
+    Description: Security group ID for Beanstalk EC2 instances
+    Value: !Ref AppSecurityGroup
+  DbSecurityGroupId:
+    Description: Security group ID for private RDS PostgreSQL
+    Value: !Ref DbSecurityGroup
+  DbSubnetGroupName:
+    Description: DB Subnet Group name for RDS PostgreSQL
+    Value: !Ref DbSubnetGroup

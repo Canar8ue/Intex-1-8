@@ -1,0 +1,732 @@
+﻿{
+    "ConfigurationSettings": [
+        {
+            "SolutionStackName": "64bit Amazon Linux 2023 v6.12.4 running Node.js 24",
+            "PlatformArn": "arn:aws:elasticbeanstalk:us-east-2::platform/Node.js 24 running on 64bit Amazon Linux 2023/6.12.4",
+            "ApplicationName": "srca-web",
+            "TemplateName": "srca-prod-saved-config",
+            "Description": "Saved config for srca-prod Multi-AZ Node.js 24 environment",
+            "DeploymentStatus": "deployed",
+            "DateCreated": "2026-11-30T20:58:22+00:00",
+            "DateUpdated": "2026-11-30T20:58:22+00:00",
+            "OptionSettings": [
+                {
+                    "ResourceName": "AWSEBAutoScalingGroup",
+                    "Namespace": "aws:autoscaling:asg",
+                    "OptionName": "Availability Zones",
+                    "Value": "Any 2"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingGroup",
+                    "Namespace": "aws:autoscaling:asg",
+                    "OptionName": "Cooldown",
+                    "Value": "360"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingGroup",
+                    "Namespace": "aws:autoscaling:asg",
+                    "OptionName": "Custom Availability Zones",
+                    "Value": ""
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingGroup",
+                    "Namespace": "aws:autoscaling:asg",
+                    "OptionName": "EnableCapacityRebalancing",
+                    "Value": "false"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingGroup",
+                    "Namespace": "aws:autoscaling:asg",
+                    "OptionName": "MaxSize",
+                    "Value": "2"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingGroup",
+                    "Namespace": "aws:autoscaling:asg",
+                    "OptionName": "MinSize",
+                    "Value": "1"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingLaunchConfiguration",
+                    "Namespace": "aws:autoscaling:launchconfiguration",
+                    "OptionName": "BlockDeviceMappings"
+                },
+                {
+                    "Namespace": "aws:autoscaling:launchconfiguration",
+                    "OptionName": "DisableDefaultEC2SecurityGroup",
+                    "Value": "false"
+                },
+                {
+                    "Namespace": "aws:autoscaling:launchconfiguration",
+                    "OptionName": "DisableIMDSv1",
+                    "Value": "true"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingLaunchConfiguration",
+                    "Namespace": "aws:autoscaling:launchconfiguration",
+                    "OptionName": "EC2KeyName"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingLaunchConfiguration",
+                    "Namespace": "aws:autoscaling:launchconfiguration",
+                    "OptionName": "IamInstanceProfile",
+                    "Value": "srca-eb-ec2-profile"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingLaunchConfiguration",
+                    "Namespace": "aws:autoscaling:launchconfiguration",
+                    "OptionName": "ImageId",
+                    "Value": "ami-0e1874ebecb96a6d3"
+                },
+                {
+                    "Namespace": "aws:autoscaling:launchconfiguration",
+                    "OptionName": "InstanceType",
+                    "Value": "t3.micro"
+                },
+                {
+                    "Namespace": "aws:autoscaling:launchconfiguration",
+                    "OptionName": "LaunchTemplateTagPropagationEnabled"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingLaunchConfiguration",
+                    "Namespace": "aws:autoscaling:launchconfiguration",
+                    "OptionName": "MonitoringInterval",
+                    "Value": "5 minute"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingLaunchConfiguration",
+                    "Namespace": "aws:autoscaling:launchconfiguration",
+                    "OptionName": "RootVolumeIOPS"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingLaunchConfiguration",
+                    "Namespace": "aws:autoscaling:launchconfiguration",
+                    "OptionName": "RootVolumeSize"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingLaunchConfiguration",
+                    "Namespace": "aws:autoscaling:launchconfiguration",
+                    "OptionName": "RootVolumeThroughput"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingLaunchConfiguration",
+                    "Namespace": "aws:autoscaling:launchconfiguration",
+                    "OptionName": "RootVolumeType"
+                },
+                {
+                    "Namespace": "aws:autoscaling:launchconfiguration",
+                    "OptionName": "SSHSourceRestriction",
+                    "Value": "tcp,22,22,0.0.0.0/0"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingLaunchConfiguration",
+                    "Namespace": "aws:autoscaling:launchconfiguration",
+                    "OptionName": "SecurityGroups",
+                    "Value": "sg-09d0bb3b19b70d1eb"
+                },
+                {
+                    "ResourceName": "AWSEBCloudwatchAlarmLow",
+                    "Namespace": "aws:autoscaling:trigger",
+                    "OptionName": "BreachDuration",
+                    "Value": "5"
+                },
+                {
+                    "ResourceName": "AWSEBCloudwatchAlarmLow",
+                    "Namespace": "aws:autoscaling:trigger",
+                    "OptionName": "EvaluationPeriods",
+                    "Value": "1"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingScaleDownPolicy",
+                    "Namespace": "aws:autoscaling:trigger",
+                    "OptionName": "LowerBreachScaleIncrement",
+                    "Value": "-1"
+                },
+                {
+                    "ResourceName": "AWSEBCloudwatchAlarmLow",
+                    "Namespace": "aws:autoscaling:trigger",
+                    "OptionName": "LowerThreshold",
+                    "Value": "2000000"
+                },
+                {
+                    "ResourceName": "AWSEBCloudwatchAlarmLow",
+                    "Namespace": "aws:autoscaling:trigger",
+                    "OptionName": "MeasureName",
+                    "Value": "NetworkOut"
+                },
+                {
+                    "ResourceName": "AWSEBCloudwatchAlarmLow",
+                    "Namespace": "aws:autoscaling:trigger",
+                    "OptionName": "Period",
+                    "Value": "5"
+                },
+                {
+                    "ResourceName": "AWSEBCloudwatchAlarmLow",
+                    "Namespace": "aws:autoscaling:trigger",
+                    "OptionName": "Statistic",
+                    "Value": "Average"
+                },
+                {
+                    "ResourceName": "AWSEBCloudwatchAlarmLow",
+                    "Namespace": "aws:autoscaling:trigger",
+                    "OptionName": "Unit",
+                    "Value": "Bytes"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingScaleUpPolicy",
+                    "Namespace": "aws:autoscaling:trigger",
+                    "OptionName": "UpperBreachScaleIncrement",
+                    "Value": "1"
+                },
+                {
+                    "ResourceName": "AWSEBCloudwatchAlarmHigh",
+                    "Namespace": "aws:autoscaling:trigger",
+                    "OptionName": "UpperThreshold",
+                    "Value": "6000000"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingGroup",
+                    "Namespace": "aws:autoscaling:updatepolicy:rollingupdate",
+                    "OptionName": "MaxBatchSize"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingGroup",
+                    "Namespace": "aws:autoscaling:updatepolicy:rollingupdate",
+                    "OptionName": "MinInstancesInService"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingGroup",
+                    "Namespace": "aws:autoscaling:updatepolicy:rollingupdate",
+                    "OptionName": "PauseTime"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingGroup",
+                    "Namespace": "aws:autoscaling:updatepolicy:rollingupdate",
+                    "OptionName": "RollingUpdateEnabled",
+                    "Value": "false"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingGroup",
+                    "Namespace": "aws:autoscaling:updatepolicy:rollingupdate",
+                    "OptionName": "RollingUpdateType",
+                    "Value": "Time"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingGroup",
+                    "Namespace": "aws:autoscaling:updatepolicy:rollingupdate",
+                    "OptionName": "Timeout",
+                    "Value": "PT30M"
+                },
+                {
+                    "Namespace": "aws:cloudformation:template:parameter",
+                    "OptionName": "AppSource",
+                    "Value": "https://elasticbeanstalk-platform-assets-us-east-2.s3.us-east-2.amazonaws.com/stalks/eb_nodejs24_amazon_linux_2023_1.0.3955.0_20261119180831/sampleapp/EBSampleApp-Nodejs.zip"
+                },
+                {
+                    "Namespace": "aws:cloudformation:template:parameter",
+                    "OptionName": "EnvironmentVariables",
+                    "Value": "PGHOST=srca-prod-pg.c7qmge6euf44.us-east-2.rds.amazonaws.com,PORT=8080,PGPORT=5432,NODE_ENV=production,PGDATABASE=srca_db,APP_ORIGIN=https://solomonriseandcare.com"
+                },
+                {
+                    "Namespace": "aws:cloudformation:template:parameter",
+                    "OptionName": "HooksPkgUrl",
+                    "Value": "https://elasticbeanstalk-platform-assets-us-east-2.s3.us-east-2.amazonaws.com/stalks/eb_nodejs24_amazon_linux_2023_1.0.3955.0_20261119180831/lib/hooks.tar.gz"
+                },
+                {
+                    "Namespace": "aws:cloudformation:template:parameter",
+                    "OptionName": "InstancePort",
+                    "Value": "80"
+                },
+                {
+                    "Namespace": "aws:cloudformation:template:parameter",
+                    "OptionName": "InstanceTypeFamily",
+                    "Value": "t3"
+                },
+                {
+                    "Namespace": "aws:cloudformation:template:parameter",
+                    "OptionName": "StaticFiles"
+                },
+                {
+                    "Namespace": "aws:ec2:instances",
+                    "OptionName": "EnableSpot",
+                    "Value": "false"
+                },
+                {
+                    "Namespace": "aws:ec2:instances",
+                    "OptionName": "InstanceTypes",
+                    "Value": "t3.micro"
+                },
+                {
+                    "Namespace": "aws:ec2:instances",
+                    "OptionName": "SpotAllocationStrategy",
+                    "Value": "capacity-optimized"
+                },
+                {
+                    "Namespace": "aws:ec2:instances",
+                    "OptionName": "SpotFleetOnDemandAboveBasePercentage",
+                    "Value": "70"
+                },
+                {
+                    "Namespace": "aws:ec2:instances",
+                    "OptionName": "SpotFleetOnDemandBase",
+                    "Value": "0"
+                },
+                {
+                    "Namespace": "aws:ec2:instances",
+                    "OptionName": "SpotMaxPrice"
+                },
+                {
+                    "Namespace": "aws:ec2:instances",
+                    "OptionName": "SupportedArchitectures",
+                    "Value": "x86_64"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingLaunchConfiguration",
+                    "Namespace": "aws:ec2:vpc",
+                    "OptionName": "AssociatePublicIpAddress",
+                    "Value": "true"
+                },
+                {
+                    "Namespace": "aws:ec2:vpc",
+                    "OptionName": "ELBScheme",
+                    "Value": "internet facing"
+                },
+                {
+                    "Namespace": "aws:ec2:vpc",
+                    "OptionName": "ELBSubnets",
+                    "Value": "subnet-099cb3186f92a2798,subnet-0a4add4f5d03de9d1"
+                },
+                {
+                    "ResourceName": "AWSEBAutoScalingGroup",
+                    "Namespace": "aws:ec2:vpc",
+                    "OptionName": "Subnets",
+                    "Value": "subnet-0a4add4f5d03de9d1,subnet-099cb3186f92a2798"
+                },
+                {
+                    "ResourceName": "AWSEBSecurityGroup",
+                    "Namespace": "aws:ec2:vpc",
+                    "OptionName": "VPCId",
+                    "Value": "vpc-0d1ae6de2ce35cfa0"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:application",
+                    "OptionName": "Application Healthcheck URL",
+                    "Value": ""
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:application:environment",
+                    "OptionName": "APP_ORIGIN",
+                    "Value": "https://solomonriseandcare.com"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:application:environment",
+                    "OptionName": "NODE_ENV",
+                    "Value": "production"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:application:environment",
+                    "OptionName": "PGDATABASE",
+                    "Value": "srca_db"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:application:environment",
+                    "OptionName": "PGHOST",
+                    "Value": "srca-prod-pg.c7qmge6euf44.us-east-2.rds.amazonaws.com"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:application:environment",
+                    "OptionName": "PGPORT",
+                    "Value": "5432"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:application:environment",
+                    "OptionName": "PORT",
+                    "Value": "8080"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:application:environmentsecrets",
+                    "OptionName": "PGPASSWORD",
+                    "Value": "arn:aws:secretsmanager:us-east-2:106537046056:secret:srca/prod/db-uh0fJO:password"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:application:environmentsecrets",
+                    "OptionName": "PGUSER",
+                    "Value": "arn:aws:secretsmanager:us-east-2:106537046056:secret:srca/prod/db-uh0fJO:username"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:cloudwatch:logs",
+                    "OptionName": "DeleteOnTerminate",
+                    "Value": "false"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:cloudwatch:logs",
+                    "OptionName": "RetentionInDays",
+                    "Value": "7"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:cloudwatch:logs",
+                    "OptionName": "StreamLogs",
+                    "Value": "false"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:cloudwatch:logs:health",
+                    "OptionName": "DeleteOnTerminate",
+                    "Value": "false"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:cloudwatch:logs:health",
+                    "OptionName": "HealthStreamingEnabled",
+                    "Value": "false"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:cloudwatch:logs:health",
+                    "OptionName": "RetentionInDays",
+                    "Value": "7"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:command",
+                    "OptionName": "BatchSize",
+                    "Value": "100"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:command",
+                    "OptionName": "BatchSizeType",
+                    "Value": "Percentage"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:command",
+                    "OptionName": "DeploymentPolicy",
+                    "Value": "AllAtOnce"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:command",
+                    "OptionName": "IgnoreHealthCheck",
+                    "Value": "false"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:command",
+                    "OptionName": "Timeout",
+                    "Value": "600"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:control",
+                    "OptionName": "DefaultSSHPort",
+                    "Value": "22"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:control",
+                    "OptionName": "LaunchTimeout",
+                    "Value": "0"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:control",
+                    "OptionName": "LaunchType",
+                    "Value": "Migration"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:control",
+                    "OptionName": "RollbackLaunchOnFailure",
+                    "Value": "false"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:environment",
+                    "OptionName": "EnvironmentType",
+                    "Value": "LoadBalanced"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:environment",
+                    "OptionName": "ExternalExtensionsS3Bucket"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:environment",
+                    "OptionName": "ExternalExtensionsS3Key"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:environment",
+                    "OptionName": "LoadBalancerIsShared",
+                    "Value": "false"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:environment",
+                    "OptionName": "LoadBalancerType",
+                    "Value": "application"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:environment",
+                    "OptionName": "ServiceRole",
+                    "Value": "srca-eb-service-role"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerTargetGroup",
+                    "Namespace": "aws:elasticbeanstalk:environment:process:default",
+                    "OptionName": "DeregistrationDelay",
+                    "Value": "20"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerTargetGroup",
+                    "Namespace": "aws:elasticbeanstalk:environment:process:default",
+                    "OptionName": "HealthCheckInterval",
+                    "Value": "15"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerTargetGroup",
+                    "Namespace": "aws:elasticbeanstalk:environment:process:default",
+                    "OptionName": "HealthCheckPath",
+                    "Value": "/api/health"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerTargetGroup",
+                    "Namespace": "aws:elasticbeanstalk:environment:process:default",
+                    "OptionName": "HealthCheckTimeout",
+                    "Value": "5"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerTargetGroup",
+                    "Namespace": "aws:elasticbeanstalk:environment:process:default",
+                    "OptionName": "HealthyThresholdCount",
+                    "Value": "3"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerTargetGroup",
+                    "Namespace": "aws:elasticbeanstalk:environment:process:default",
+                    "OptionName": "MatcherHTTPCode"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerTargetGroup",
+                    "Namespace": "aws:elasticbeanstalk:environment:process:default",
+                    "OptionName": "Port",
+                    "Value": "80"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerTargetGroup",
+                    "Namespace": "aws:elasticbeanstalk:environment:process:default",
+                    "OptionName": "Protocol",
+                    "Value": "HTTP"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerTargetGroup",
+                    "Namespace": "aws:elasticbeanstalk:environment:process:default",
+                    "OptionName": "StickinessEnabled",
+                    "Value": "false"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerTargetGroup",
+                    "Namespace": "aws:elasticbeanstalk:environment:process:default",
+                    "OptionName": "StickinessLBCookieDuration",
+                    "Value": "86400"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerTargetGroup",
+                    "Namespace": "aws:elasticbeanstalk:environment:process:default",
+                    "OptionName": "StickinessType",
+                    "Value": "lb_cookie"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerTargetGroup",
+                    "Namespace": "aws:elasticbeanstalk:environment:process:default",
+                    "OptionName": "UnhealthyThresholdCount",
+                    "Value": "5"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:environment:proxy",
+                    "OptionName": "ProxyServer",
+                    "Value": "nginx"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:healthreporting:system",
+                    "OptionName": "ConfigDocument",
+                    "Value": "{\"Version\":1,\"CloudWatchMetrics\":{\"Instance\":{\"CPUIrq\":null,\"LoadAverage5min\":null,\"ApplicationRequests5xx\":null,\"ApplicationRequests4xx\":null,\"CPUUser\":null,\"LoadAverage1min\":null,\"ApplicationLatencyP50\":null,\"CPUIdle\":null,\"InstanceHealth\":null,\"ApplicationLatencyP95\":null,\"ApplicationLatencyP85\":null,\"RootFilesystemUtil\":null,\"ApplicationLatencyP90\":null,\"CPUSystem\":null,\"ApplicationLatencyP75\":null,\"CPUSoftirq\":null,\"ApplicationLatencyP10\":null,\"ApplicationLatencyP99\":null,\"ApplicationRequestsTotal\":null,\"ApplicationLatencyP99.9\":null,\"ApplicationRequests3xx\":null,\"ApplicationRequests2xx\":null,\"CPUIowait\":null,\"CPUNice\":null},\"Environment\":{\"InstancesSevere\":null,\"InstancesDegraded\":null,\"ApplicationRequests5xx\":null,\"ApplicationRequests4xx\":null,\"ApplicationLatencyP50\":null,\"ApplicationLatencyP95\":null,\"ApplicationLatencyP85\":null,\"InstancesUnknown\":null,\"ApplicationLatencyP90\":null,\"InstancesInfo\":null,\"InstancesPending\":null,\"ApplicationLatencyP75\":null,\"ApplicationLatencyP10\":null,\"ApplicationLatencyP99\":null,\"ApplicationRequestsTotal\":null,\"InstancesNoData\":null,\"ApplicationLatencyP99.9\":null,\"ApplicationRequests3xx\":null,\"ApplicationRequests2xx\":null,\"InstancesOk\":null,\"InstancesWarning\":null}}}"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:healthreporting:system",
+                    "OptionName": "EnhancedHealthAuthEnabled",
+                    "Value": "false"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:healthreporting:system",
+                    "OptionName": "HealthCheckSuccessThreshold",
+                    "Value": "Ok"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:healthreporting:system",
+                    "OptionName": "SystemType",
+                    "Value": "enhanced"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:hostmanager",
+                    "OptionName": "LogPublicationControl",
+                    "Value": "false"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:managedactions",
+                    "OptionName": "ManagedActionsEnabled",
+                    "Value": "false"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:managedactions",
+                    "OptionName": "PreferredStartTime"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:managedactions",
+                    "OptionName": "ServiceRoleForManagedUpdates",
+                    "Value": "srca-eb-service-role"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:managedactions:platformupdate",
+                    "OptionName": "InstanceRefreshEnabled",
+                    "Value": "false"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:managedactions:platformupdate",
+                    "OptionName": "UpdateLevel"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:monitoring",
+                    "OptionName": "Automatically Terminate Unhealthy Instances",
+                    "Value": "true"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:sns:topics",
+                    "OptionName": "Notification Endpoint"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:sns:topics",
+                    "OptionName": "Notification Protocol",
+                    "Value": "email"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:sns:topics",
+                    "OptionName": "Notification Topic ARN"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:sns:topics",
+                    "OptionName": "Notification Topic Name"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:trafficsplitting",
+                    "OptionName": "EvaluationTime"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:trafficsplitting",
+                    "OptionName": "NewVersionPercent"
+                },
+                {
+                    "Namespace": "aws:elasticbeanstalk:xray",
+                    "OptionName": "XRayEnabled",
+                    "Value": "false"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerListener443",
+                    "Namespace": "aws:elbv2:listener:443",
+                    "OptionName": "DefaultProcess",
+                    "Value": "default"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerListener443",
+                    "Namespace": "aws:elbv2:listener:443",
+                    "OptionName": "ListenerEnabled",
+                    "Value": "true"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerListener443",
+                    "Namespace": "aws:elbv2:listener:443",
+                    "OptionName": "Protocol",
+                    "Value": "HTTPS"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerListener443",
+                    "Namespace": "aws:elbv2:listener:443",
+                    "OptionName": "Rules"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerListener443",
+                    "Namespace": "aws:elbv2:listener:443",
+                    "OptionName": "SSLCertificateArns",
+                    "Value": "arn:aws:acm:us-east-2:106537046056:certificate/2c62c59e-751a-4f77-bab1-d5d818a30464"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerListener443",
+                    "Namespace": "aws:elbv2:listener:443",
+                    "OptionName": "SSLPolicy"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerListener",
+                    "Namespace": "aws:elbv2:listener:default",
+                    "OptionName": "DefaultProcess",
+                    "Value": "default"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerListener",
+                    "Namespace": "aws:elbv2:listener:default",
+                    "OptionName": "ListenerEnabled",
+                    "Value": "true"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerListener",
+                    "Namespace": "aws:elbv2:listener:default",
+                    "OptionName": "Protocol",
+                    "Value": "HTTP"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerListener",
+                    "Namespace": "aws:elbv2:listener:default",
+                    "OptionName": "Rules"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerListener",
+                    "Namespace": "aws:elbv2:listener:default",
+                    "OptionName": "SSLCertificateArns"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancerListener",
+                    "Namespace": "aws:elbv2:listener:default",
+                    "OptionName": "SSLPolicy"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancer",
+                    "Namespace": "aws:elbv2:loadbalancer",
+                    "OptionName": "AccessLogsS3Bucket"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancer",
+                    "Namespace": "aws:elbv2:loadbalancer",
+                    "OptionName": "AccessLogsS3Enabled",
+                    "Value": "false"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancer",
+                    "Namespace": "aws:elbv2:loadbalancer",
+                    "OptionName": "AccessLogsS3Prefix"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancer",
+                    "Namespace": "aws:elbv2:loadbalancer",
+                    "OptionName": "IdleTimeout"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancer",
+                    "Namespace": "aws:elbv2:loadbalancer",
+                    "OptionName": "IpAddressType",
+                    "Value": "ipv4"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancer",
+                    "Namespace": "aws:elbv2:loadbalancer",
+                    "OptionName": "ManagedSecurityGroup",
+                    "Value": "sg-0955e5a7f91077e2d"
+                },
+                {
+                    "ResourceName": "AWSEBV2LoadBalancer",
+                    "Namespace": "aws:elbv2:loadbalancer",
+                    "OptionName": "SecurityGroups",
+                    "Value": "sg-0955e5a7f91077e2d"
+                },
+                {
+                    "Namespace": "aws:rds:dbinstance",
+                    "OptionName": "HasCoupledDatabase",
+                    "Value": "false"
+                }
+            ]
+        }
+    ]
+}
