@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 56" role="img" aria-label="Solomon Rise and Care Association">
+  <title>Solomon Rise and Care Association</title>
+  <g transform="translate(4, 4)">
+    <rect width="48" height="48" rx="10" fill="#F7F7F5" stroke="#DCDFD9" stroke-width="1.5"/>
+    <circle cx="24" cy="24" r="7.5" fill="#C87D28"/>
+    <path d="M10 31.5 C15 27.5, 21 27.5, 24 29.5 C27 31.5, 33 31.5, 38 27.5" fill="none" stroke="#0E5A58" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M12 37.5 C16.5 34.5, 21.5 34.5, 24 36 C26.5 37.5, 31.5 37.5, 36 34.5" fill="none" stroke="#0E5A58" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="24" y1="9" x2="24" y2="12.5" stroke="#C87D28" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="13.5" y1="13.5" x2="16" y2="16" stroke="#C87D28" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="34.5" y1="13.5" x2="32" y2="16" stroke="#C87D28" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+  <text x="64" y="25" font-family="'Source Serif 4', Georgia, serif" font-size="18" font-weight="700" fill="#141615">Solomon Rise &amp; Care</text>
+  <text x="64" y="42" font-family="'Inter', system-ui, sans-serif" font-size="11" font-weight="500" letter-spacing="0.06em" fill="#4B5552">ASSOCIATION · SOLOMON ISLANDS</text>
+</svg>

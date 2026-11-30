@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Build outputs
+dist/
+build/
+client/dist/
+server/dist/
+*.tsbuildinfo
+
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Testing and coverage
+coverage/
+client/coverage/
+server/coverage/
+test-results/
+
+# OS and editor artifacts
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

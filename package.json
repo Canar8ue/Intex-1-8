@@ -1,0 +1,16 @@
+{
+  "name": "intex-1-8-srca",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Solomon Rise & Care Association (SRCA) — Fall 2026 BYU IS INTEX Team 1-08",
+  "scripts": {
+    "install:all": "npm --prefix client install && npm --prefix server install",
+    "dev:client": "npm --prefix client run dev",
+    "dev:server": "npm --prefix server run dev",
+    "build:client": "npm --prefix client run build",
+    "build:server": "npm --prefix server run build",
+    "build": "npm run build:server && npm run build:client",
+    "typecheck": "npm --prefix server run typecheck && npm --prefix client run typecheck",
+    "test": "npm --prefix client run test"
+  }
+}
