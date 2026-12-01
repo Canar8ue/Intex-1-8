@@ -136,8 +136,8 @@ export function HomePage() {
       {/* Full-bleed Photo Hero with Right-Aligned Imperative CTA */}
       <section className="relative flex min-h-[86vh] items-center overflow-hidden bg-[#0A2540]">
         <img
-          src="/images/hero-solomon-community.webp"
-          srcSet="/images/hero-solomon-community-sm.webp 768w, /images/hero-solomon-community.webp 1440w"
+          src="/images/hero-solomon-community.webp?v=8"
+          srcSet="/images/hero-solomon-community-sm.webp?v=8 768w, /images/hero-solomon-community.webp?v=8 1440w"
           sizes="100vw"
           width={1440}
           height={810}

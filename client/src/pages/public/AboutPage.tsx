@@ -85,7 +85,7 @@ export function AboutPage() {
 
         <figure className="space-y-3">
           <img
-            src="/images/real-honiara-team.webp"
+            src="/images/real-honiara-team.webp?v=8"
             width={1120}
             height={700}
             loading="eager"

@@ -10,21 +10,21 @@ const PILLAR_DETAILS: Record<
     goal: "Keep 977 students (Nursery–Form 7) in school.",
     approach:
       "Authorized Church P-13 Subsidy Scholarship provider covering fees (MEHRD caps SBD $1,200–$4,000/yr), uniforms, books, and BYU Pathway mentoring.",
-    image: "/images/pillar-education.webp",
+    image: "/images/pillar-education.webp?v=8",
     alt: "Solomon Islands uniformed school students with local teachers and SRCA founders Corey and Janis Lindley"
   },
   "basic-human-needs": {
     goal: "Safe water, storm-resilient homes, and food for vulnerable families.",
     approach:
       "105 Home WASH Stations (450+ served), cyclone-safe home repairs, emergency relief for families with disabilities, and food for 65 widows and mothers.",
-    image: "/images/real-wash-station.webp",
+    image: "/images/real-wash-station.webp?v=8",
     alt: "Solomon Islander women beside a newly installed rainwater tank and concrete wash sink"
   },
   "job-creation": {
     goal: "A job first, then a business — addressing 9,000 annual youth for ~2,100 formal jobs.",
     approach:
       "110 local staff plus SR&C-owned pilots (Café, Farming, Makira HER) built on 600+ microloan lessons.",
-    image: "/images/real-construction-crew.webp",
+    image: "/images/real-construction-crew.webp?v=8",
     alt: "SR&C Honiara construction crew standing beside a completed WASH facility and rainwater tank"
   }
 };
