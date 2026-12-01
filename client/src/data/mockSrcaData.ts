@@ -4,9 +4,17 @@ export type PillarId = "education" | "basic-human-needs" | "job-creation";
 export type StaffRole = "admin" | "editor" | "viewer";
 export type ReviewStatus = "pending" | "approved" | "rejected";
 export type InquiryStatus = "New" | "Contacted" | "In conversation" | "Partner/Donor" | "Closed";
+export type FieldTemplateType =
+  | "wash_build"
+  | "home_repair"
+  | "p13_education"
+  | "business_log"
+  | "general";
 
 export interface FieldEntry {
   id: string;
+  clientUuid?: string;
+  templateType?: FieldTemplateType;
   projectOrBusiness: string;
   province: "Guadalcanal" | "Malaita" | "Western Province" | "Isabel" | "Makira";
   siteName: string;
@@ -20,10 +28,14 @@ export interface FieldEntry {
   employeesCount?: number;
   hoursWorked?: number;
   monthlyRevenueUsd?: number;
+  monthlyRevenueSbd?: number;
+  templateData?: Record<string, unknown>;
   photoLabel?: string;
   photoCompressedKb?: number;
   photoUrl?: string;
   photoAlt?: string;
+  beforePhotoUrl?: string;
+  photoPendingWifi?: boolean;
   consentPersonName?: string;
   isMinor?: boolean;
   guardianName?: string;
@@ -31,8 +43,68 @@ export interface FieldEntry {
   note: string;
   recordedBy: string;
   reviewStatus: ReviewStatus;
+  reviewNote?: string;
+  revision?: number;
   offlineRevision?: number;
 }
+
+export const SRCA_FIELD_PROJECTS: {
+  name: string;
+  pillar: PillarId;
+  defaultProvince: FieldEntry["province"];
+  defaultSite: string;
+  template: FieldTemplateType;
+}[] = [
+  {
+    name: "Home WASH Stations (Honiara & Guadalcanal)",
+    pillar: "basic-human-needs",
+    defaultProvince: "Guadalcanal",
+    defaultSite: "Honiara",
+    template: "wash_build"
+  },
+  {
+    name: "Cyclone-Safe Home Repairs & Widow Support",
+    pillar: "basic-human-needs",
+    defaultProvince: "Guadalcanal",
+    defaultSite: "Honiara",
+    template: "home_repair"
+  },
+  {
+    name: "Church P-13 School Fees & Supplies",
+    pillar: "education",
+    defaultProvince: "Guadalcanal",
+    defaultSite: "Honiara",
+    template: "p13_education"
+  },
+  {
+    name: "Pilot 1: Café & Shave Ice Shop",
+    pillar: "job-creation",
+    defaultProvince: "Guadalcanal",
+    defaultSite: "Honiara",
+    template: "business_log"
+  },
+  {
+    name: "Pilot 2: Guadalcanal Farming & Gardens",
+    pillar: "job-creation",
+    defaultProvince: "Guadalcanal",
+    defaultSite: "Honiara",
+    template: "business_log"
+  },
+  {
+    name: "Possible Pilot: Makira HER Project (World Vision)",
+    pillar: "job-creation",
+    defaultProvince: "Makira",
+    defaultSite: "Kirakira",
+    template: "business_log"
+  },
+  {
+    name: "Outer-Island Outreach (Malaita / Ulawa)",
+    pillar: "basic-human-needs",
+    defaultProvince: "Malaita",
+    defaultSite: "Auki",
+    template: "wash_build"
+  }
+];
 
 export interface OfflineConflict {
   id: string;

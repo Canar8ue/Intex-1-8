@@ -9,8 +9,10 @@ import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
 import { Pool } from "pg";
 import { createMailStore, type MailStore } from "./db/mailStore.js";
+import { createFieldStore, type FieldStore } from "./db/fieldStore.js";
 import { createMailRouter } from "./routes/mailRoutes.js";
 import { createAiRouter } from "./routes/aiRoutes.js";
+import { createFieldRouter } from "./routes/fieldRoutes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -54,7 +56,7 @@ function createDbPool(): Pool | null {
   });
 }
 
-export function createApp(injectedStore?: MailStore) {
+export function createApp(injectedStore?: MailStore, injectedFieldStore?: FieldStore) {
   const app = express();
   const isProduction = process.env.NODE_ENV === "production";
 
@@ -85,19 +87,13 @@ export function createApp(injectedStore?: MailStore) {
   );
   app.use(compression());
   app.use(cookieParser());
-  app.use(express.json({ limit: "1mb" }));
-
-  const publicLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 200,
-    standardHeaders: true,
-    legacyHeaders: false
-  });
-  app.use("/api/public", publicLimiter);
-
+  // Mount field routes before global 1mb json parser so batch offline sync (up to 3mb) works cleanly
   let dbPool: Pool | null = null;
   let mailStorePromise: Promise<MailStore> | null = injectedStore
     ? Promise.resolve(injectedStore)
+    : null;
+  let fieldStorePromise: Promise<FieldStore> | null = injectedFieldStore
+    ? Promise.resolve(injectedFieldStore)
     : null;
 
   function ensurePool(): Pool | null {
@@ -115,6 +111,27 @@ export function createApp(injectedStore?: MailStore) {
     }
     return mailStorePromise;
   }
+
+  function getFieldStore(): Promise<FieldStore> {
+    if (!fieldStorePromise) {
+      const pool = ensurePool();
+      fieldStorePromise = createFieldStore({ pgPool: pool }).catch(async () => {
+        return createFieldStore({ pgPool: null });
+      });
+    }
+    return fieldStorePromise;
+  }
+
+  app.use(createFieldRouter(getFieldStore));
+  app.use(express.json({ limit: "1mb" }));
+
+  const publicLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 200,
+    standardHeaders: true,
+    legacyHeaders: false
+  });
+  app.use("/api/public", publicLimiter);
 
   /**
    * Lightweight ALB target group health check.

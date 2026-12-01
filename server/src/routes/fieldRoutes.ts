@@ -1,0 +1,219 @@
+import express, { Router, type NextFunction, type Request, type Response } from "express";
+import { z } from "zod";
+import { FieldValidationError, type FieldStore, type SyncFieldEntryInput } from "../db/fieldStore.js";
+
+function requireStaffWrite(req: Request, res: Response, next: NextFunction) {
+  const role = String(req.header("x-srca-role") || "admin").toLowerCase();
+  if (role === "viewer") {
+    return res.status(403).json({ error: "Viewer role is read-only" });
+  }
+  return next();
+}
+
+const FieldEntryInputSchema = z.object({
+  clientUuid: z.string().min(4).max(120),
+  templateType: z
+    .enum(["wash_build", "home_repair", "p13_education", "business_log", "general"])
+    .optional(),
+  projectOrBusiness: z.string().min(1).max(200),
+  province: z.enum(["Guadalcanal", "Malaita", "Western Province", "Isabel", "Makira"]),
+  siteName: z.string().min(1).max(120),
+  pillar: z.enum(["education", "basic-human-needs", "job-creation"]),
+  entryType: z.enum(["visit", "people served", "business metrics", "story"]),
+  date: z.string().min(4).max(40),
+  gps: z.string().max(80).optional(),
+  peopleServed: z.number().int().min(0).max(100000).optional(),
+  waterSystemsBuilt: z.number().int().min(0).max(10000).optional(),
+  employeesCount: z.number().int().min(0).max(10000).optional(),
+  hoursWorked: z.number().min(0).max(100000).optional(),
+  monthlyRevenueSbd: z.number().min(0).max(10000000).optional(),
+  monthlyRevenueUsd: z.number().min(0).max(10000000).optional(),
+  templateData: z.record(z.unknown()).optional(),
+  photoLabel: z.string().max(160).optional(),
+  photoCompressedKb: z.number().int().min(0).max(500).optional(),
+  photoDataUrl: z.string().max(400000).optional(),
+  photoAlt: z.string().max(240).optional(),
+  beforePhotoDataUrl: z.string().max(400000).optional(),
+  photoPendingWifi: z.boolean().optional(),
+  consentPersonName: z.string().max(160).optional(),
+  isMinor: z.boolean().optional(),
+  guardianName: z.string().max(160).optional(),
+  note: z.string().max(4000).optional(),
+  recordedBy: z.string().min(1).max(120),
+  deviceLabel: z.string().max(120).optional(),
+  targetEntryId: z.string().max(80).optional(),
+  baseRevision: z.number().int().min(0).optional(),
+  forceConflictDemo: z.boolean().optional()
+});
+
+const AttachMediaSchema = z.object({
+  slot: z.enum(["primary", "before"]).default("primary"),
+  dataUrl: z.string().min(20).max(400000),
+  photoLabel: z.string().max(160).optional()
+});
+
+const ReviewSchema = z.object({
+  status: z.enum(["approved", "rejected"]),
+  reviewNote: z.string().max(500).optional()
+});
+
+const ConsentSchema = z.object({
+  withdrawn: z.boolean()
+});
+
+const ResolveConflictSchema = z.object({
+  choice: z.enum(["A", "B"])
+});
+
+export function createFieldRouter(getStore: () => Promise<FieldStore>): Router {
+  const router = Router();
+
+  router.get("/api/field/entries", async (_req, res) => {
+    const store = await getStore();
+    const [entries, conflicts] = await Promise.all([store.listEntries(), store.listConflicts()]);
+    return res.json({ entries, conflicts, backend: store.backend });
+  });
+
+  // Accept up to 3 MB specifically for multi-entry offline WebP batches
+  router.post(
+    "/api/field/sync",
+    express.json({ limit: "3mb" }),
+    requireStaffWrite,
+    async (req, res) => {
+      const payloadList = Array.isArray(req.body?.entries) ? req.body.entries : [req.body];
+      if (payloadList.length === 0 || payloadList.length > 25) {
+        return res.status(400).json({ error: "Provide 1 to 25 field entries per sync batch." });
+      }
+
+      const validated: SyncFieldEntryInput[] = [];
+      for (const rawItem of payloadList) {
+        const parsed = FieldEntryInputSchema.safeParse(rawItem);
+        if (!parsed.success) {
+          return res.status(400).json({
+            error: "Invalid field entry payload",
+            details: parsed.error.flatten()
+          });
+        }
+        validated.push(parsed.data);
+      }
+
+      const store = await getStore();
+      try {
+        const syncedEntries = [];
+        const conflicts = [];
+        let deduplicatedCount = 0;
+
+        for (const item of validated) {
+          const resItem = await store.syncEntry(item);
+          if (resItem.deduplicated) deduplicatedCount += 1;
+          if (resItem.conflict) conflicts.push(resItem.conflict);
+          syncedEntries.push(resItem.entry);
+        }
+
+        return res.status(201).json({
+          entries: syncedEntries,
+          conflicts,
+          deduplicatedCount,
+          syncedCount: syncedEntries.length - deduplicatedCount - conflicts.length
+        });
+      } catch (err) {
+        if (err instanceof FieldValidationError) {
+          return res.status(400).json({ error: err.message });
+        }
+        throw err;
+      }
+    }
+  );
+
+  router.post(
+    "/api/field/entries/:id/media",
+    express.json({ limit: "1mb" }),
+    requireStaffWrite,
+    async (req, res) => {
+      const parsed = AttachMediaSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Invalid media attachment payload" });
+      }
+      const store = await getStore();
+      try {
+        const updated = await store.attachMedia(
+          String(req.params.id),
+          parsed.data.slot,
+          parsed.data.dataUrl,
+          parsed.data.photoLabel
+        );
+        if (!updated) return res.status(404).json({ error: "Field entry not found" });
+        return res.json({ entry: updated });
+      } catch (err) {
+        if (err instanceof FieldValidationError) {
+          return res.status(400).json({ error: err.message });
+        }
+        throw err;
+      }
+    }
+  );
+
+  router.get("/api/field/media/:id", async (req, res) => {
+    const store = await getStore();
+    const asset = await store.getMedia(String(req.params.id));
+    if (!asset) return res.status(404).json({ error: "Media asset not found" });
+    if (asset.consentWithdrawn) {
+      return res.status(403).json({ error: "Media withheld: consent has been withdrawn." });
+    }
+    res.setHeader("Content-Type", asset.mimeType);
+    res.setHeader("Cache-Control", "public, max-age=604800");
+    return res.send(asset.buffer);
+  });
+
+  router.post("/api/field/entries/:id/review", express.json(), requireStaffWrite, async (req, res) => {
+    const parsed = ReviewSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Invalid review decision" });
+    }
+    const actor = String(req.header("x-srca-actor") || "Admin");
+    const store = await getStore();
+    const updated = await store.reviewEntry(
+      String(req.params.id),
+      parsed.data.status,
+      actor,
+      parsed.data.reviewNote
+    );
+    if (!updated) return res.status(404).json({ error: "Field entry not found" });
+    return res.json({ entry: updated });
+  });
+
+  router.post("/api/field/entries/:id/consent", express.json(), requireStaffWrite, async (req, res) => {
+    const parsed = ConsentSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Invalid consent update" });
+    }
+    const actor = String(req.header("x-srca-actor") || "Admin");
+    const store = await getStore();
+    const updated = await store.setConsentWithdrawn(
+      String(req.params.id),
+      parsed.data.withdrawn,
+      actor
+    );
+    if (!updated) return res.status(404).json({ error: "Field entry not found" });
+    return res.json({ entry: updated });
+  });
+
+  router.post("/api/field/conflicts/:id/resolve", express.json(), requireStaffWrite, async (req, res) => {
+    const parsed = ResolveConflictSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Invalid conflict choice" });
+    }
+    const actor = String(req.header("x-srca-actor") || "Admin");
+    const store = await getStore();
+    const conflict = await store.resolveConflict(
+      String(req.params.id),
+      parsed.data.choice,
+      actor
+    );
+    if (!conflict) return res.status(404).json({ error: "Conflict not found" });
+    const entries = await store.listEntries();
+    return res.json({ conflict, entries });
+  });
+
+  return router;
+}

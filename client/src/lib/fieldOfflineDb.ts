@@ -1,0 +1,159 @@
+import type { FieldEntry, FieldTemplateType, OfflineConflict } from "../data/mockSrcaData";
+
+export interface OfflineQueueItem extends FieldEntry {
+  clientUuid: string;
+  queuedLocally: boolean;
+  templateType?: FieldTemplateType;
+  monthlyRevenueSbd?: number;
+  templateData?: Record<string, unknown>;
+  photoDataUrl?: string;
+  beforePhotoDataUrl?: string;
+  photoPendingWifi?: boolean;
+  textSyncedAwaitingPhoto?: boolean;
+  voiceNoteTranscript?: string;
+  targetEntryId?: string;
+  baseRevision?: number;
+  forceConflictDemo?: boolean;
+}
+
+export interface FieldOfflineMeta {
+  wifiOnlyPhotos: boolean;
+  isOfflineMode?: boolean;
+  totalKbSynced: number;
+  lastSyncedAt: string | null;
+  cachedEntries?: FieldEntry[];
+  cachedConflicts?: OfflineConflict[];
+}
+
+const DB_NAME = "srca_field_offline_v1";
+const DB_VERSION = 1;
+const QUEUE_STORE = "queue";
+const META_STORE = "meta";
+const META_KEY = "state";
+const FALLBACK_QUEUE_KEY = "srca_field_queue_fallback_v1";
+const FALLBACK_META_KEY = "srca_field_meta_fallback_v1";
+
+function hasIndexedDb(): boolean {
+  return typeof window !== "undefined" && typeof window.indexedDB !== "undefined";
+}
+
+function openDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const req = window.indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(QUEUE_STORE)) {
+        db.createObjectStore(QUEUE_STORE, { keyPath: "clientUuid" });
+      }
+      if (!db.objectStoreNames.contains(META_STORE)) {
+        db.createObjectStore(META_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function readFallbackQueue(): OfflineQueueItem[] {
+  try {
+    const raw = window.localStorage.getItem(FALLBACK_QUEUE_KEY);
+    return raw ? (JSON.parse(raw) as OfflineQueueItem[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeFallbackQueue(items: OfflineQueueItem[]): void {
+  try {
+    window.localStorage.setItem(FALLBACK_QUEUE_KEY, JSON.stringify(items));
+  } catch {
+    // Ignore storage quota errors in restricted test environments
+  }
+}
+
+export async function loadOfflineQueue(): Promise<OfflineQueueItem[]> {
+  if (!hasIndexedDb()) return readFallbackQueue();
+  try {
+    const db = await openDb();
+    return await new Promise((resolve) => {
+      const tx = db.transaction(QUEUE_STORE, "readonly");
+      const req = tx.objectStore(QUEUE_STORE).getAll();
+      req.onsuccess = () => {
+        const rows = (req.result as OfflineQueueItem[]) || [];
+        rows.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        resolve(rows);
+      };
+      req.onerror = () => resolve(readFallbackQueue());
+    });
+  } catch {
+    return readFallbackQueue();
+  }
+}
+
+export async function saveOfflineQueue(items: OfflineQueueItem[]): Promise<void> {
+  writeFallbackQueue(items);
+  if (!hasIndexedDb()) return;
+  try {
+    const db = await openDb();
+    await new Promise<void>((resolve) => {
+      const tx = db.transaction(QUEUE_STORE, "readwrite");
+      const store = tx.objectStore(QUEUE_STORE);
+      store.clear();
+      for (const item of items) {
+        store.put(item);
+      }
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch {
+    // Fallback already saved to localStorage
+  }
+}
+
+export async function loadOfflineMeta(): Promise<FieldOfflineMeta> {
+  const defaultMeta: FieldOfflineMeta = {
+    wifiOnlyPhotos: false,
+    totalKbSynced: 0,
+    lastSyncedAt: null
+  };
+  if (!hasIndexedDb()) {
+    try {
+      const raw = window.localStorage.getItem(FALLBACK_META_KEY);
+      return raw ? { ...defaultMeta, ...(JSON.parse(raw) as Partial<FieldOfflineMeta>) } : defaultMeta;
+    } catch {
+      return defaultMeta;
+    }
+  }
+  try {
+    const db = await openDb();
+    return await new Promise((resolve) => {
+      const tx = db.transaction(META_STORE, "readonly");
+      const req = tx.objectStore(META_STORE).get(META_KEY);
+      req.onsuccess = () =>
+        resolve(req.result ? { ...defaultMeta, ...(req.result as Partial<FieldOfflineMeta>) } : defaultMeta);
+      req.onerror = () => resolve(defaultMeta);
+    });
+  } catch {
+    return defaultMeta;
+  }
+}
+
+export async function saveOfflineMeta(meta: FieldOfflineMeta): Promise<void> {
+  try {
+    window.localStorage.setItem(FALLBACK_META_KEY, JSON.stringify(meta));
+  } catch {
+    // Ignore storage quota errors
+  }
+  if (!hasIndexedDb()) return;
+  try {
+    const db = await openDb();
+    await new Promise<void>((resolve) => {
+      const tx = db.transaction(META_STORE, "readwrite");
+      tx.objectStore(META_STORE).put(meta, META_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch {
+    // Ignore IDB errors
+  }
+}
