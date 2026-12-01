@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1080" width="1600" height="1080" role="img" aria-label="SRCA Bilateral Island Logo Direction Exploration Sheet">
+  <defs>
+    <style>
+      .title { font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; fill: #111820; }
+      .sans { font-family: 'Inter', system-ui, -apple-system, sans-serif; fill: #111820; }
+      .muted { font-family: 'Inter', system-ui, -apple-system, sans-serif; fill: #4E5D6C; }
+      .eyebrow { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-weight: 600; font-size: 12px; letter-spacing: 2.2px; fill: #0F4477; }
+      .guide { stroke: #CBD5E1; stroke-width: 1.2; stroke-dasharray: 5 5; fill: none; }
+      .axis { stroke: #94A3B8; stroke-width: 1.2; stroke-dasharray: 4 4; fill: none; }
+    </style>
+    <g id="mark-kapkap">
+      <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#0F4477"/>
+      <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#0F4477" transform="rotate(90 24 24)"/>
+      <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#0F4477" transform="rotate(180 24 24)"/>
+      <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#0F4477" transform="rotate(270 24 24)"/>
+      <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#175C3E"/>
+      <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#175C3E" transform="rotate(90 24 24)"/>
+      <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#175C3E" transform="rotate(180 24 24)"/>
+      <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#175C3E" transform="rotate(270 24 24)"/>
+      <path d="M 24 19.6 L 28.4 24 L 24 28.4 L 19.6 24 Z" fill="#D49A22"/>
+    </g>
+    <g id="mark-island-crest">
+      <path d="M 24 4.5 L 28.5 10.2 L 24 15.9 L 19.5 10.2 Z" fill="#D49A22"/>
+      <path d="M 24 18.6 C 27.2 22.4, 30.6 26.2, 33.4 29.6 L 14.6 29.6 C 17.4 26.2, 20.8 22.4, 24 18.6 Z" fill="#175C3E"/>
+      <path d="M 9.6 22.2 C 7.0 24.8, 4.8 27.2, 3.2 29.6 L 12.2 29.6 C 11.4 27.0, 10.6 24.4, 9.6 22.2 Z" fill="#175C3E"/>
+      <path d="M 38.4 22.2 C 41.0 24.8, 43.2 27.2, 44.8 29.6 L 35.8 29.6 C 36.6 27.0, 37.4 24.4, 38.4 22.2 Z" fill="#175C3E"/>
+      <path d="M 4.4 32.4 Q 24 36.8, 43.6 32.4 L 41.2 36.4 Q 24 40.4, 6.8 36.4 Z" fill="#0F4477"/>
+      <path d="M 11.6 39.2 Q 24 42.6, 36.4 39.2 L 32.8 42.6 Q 24 45.4, 15.2 42.6 Z" fill="#0F4477"/>
+    </g>
+    <g id="mark-island-crest-mono">
+      <path d="M 24 4.5 L 28.5 10.2 L 24 15.9 L 19.5 10.2 Z"/>
+      <path d="M 24 18.6 C 27.2 22.4, 30.6 26.2, 33.4 29.6 L 14.6 29.6 C 17.4 26.2, 20.8 22.4, 24 18.6 Z"/>
+      <path d="M 9.6 22.2 C 7.0 24.8, 4.8 27.2, 3.2 29.6 L 12.2 29.6 C 11.4 27.0, 10.6 24.4, 9.6 22.2 Z"/>
+      <path d="M 38.4 22.2 C 41.0 24.8, 43.2 27.2, 44.8 29.6 L 35.8 29.6 C 36.6 27.0, 37.4 24.4, 38.4 22.2 Z"/>
+      <path d="M 4.4 32.4 Q 24 36.8, 43.6 32.4 L 41.2 36.4 Q 24 40.4, 6.8 36.4 Z"/>
+      <path d="M 11.6 39.2 Q 24 42.6, 36.4 39.2 L 32.8 42.6 Q 24 45.4, 15.2 42.6 Z"/>
+    </g>
+    <g id="mark-kapkap-island">
+      <path d="M 24 2.4 L 28.4 10.0 L 24 15.0 L 19.6 10.0 Z" fill="#0F4477"/>
+      <path d="M 9.4 9.0 L 16.4 10.6 L 19.6 18.2 L 11.4 15.6 Z" fill="#175C3E"/>
+      <path d="M 38.6 9.0 L 31.6 10.6 L 28.4 18.2 L 36.6 15.6 Z" fill="#175C3E"/>
+      <path d="M 24 16.8 L 27.8 20.6 L 24 24.4 L 20.2 20.6 Z" fill="#D49A22"/>
+      <path d="M 5.6 31.2 Q 24 22.8, 42.4 31.2 Z" fill="#175C3E"/>
+      <path d="M 6.0 34.0 Q 24 38.0, 42.0 34.0 L 39.6 37.6 Q 24 41.2, 8.4 37.6 Z" fill="#0F4477"/>
+      <path d="M 12.6 40.4 Q 24 43.4, 35.4 40.4 L 32.0 43.6 Q 24 46.0, 16.0 43.6 Z" fill="#0F4477"/>
+    </g>
+    <g id="mark-faceted-lagoon">
+      <path d="M 24 4.0 L 28.2 9.4 L 24 14.8 L 19.8 9.4 Z" fill="#D49A22"/>
+      <path d="M 24 17.2 L 32.6 27.2 L 15.4 27.2 Z" fill="#175C3E"/>
+      <path d="M 11.4 20.6 L 13.0 27.2 L 4.0 27.2 Z" fill="#175C3E"/>
+      <path d="M 36.6 20.6 L 44.0 27.2 L 35.0 27.2 Z" fill="#175C3E"/>
+      <path d="M 5.6 29.8 L 42.4 29.8 L 37.6 34.2 L 24 36.2 L 10.4 34.2 Z" fill="#0F4477"/>
+      <path d="M 13.4 37.8 L 24 39.4 L 34.6 37.8 L 24 45.4 Z" fill="#0F4477"/>
+    </g>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1600" height="1080" fill="#FFFFFF"/>
+  <rect x="32" y="32" width="1536" height="1016" rx="20" fill="#F7F9FB" stroke="#E2E8EE" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="72" y="82" class="eyebrow">SOLOMON RISE &amp; CARE ASSOCIATION · LOGO DIRECTION EXPLORATION</text>
+  <text x="72" y="126" class="title" font-size="34">Bilateral Island Evolutions — Side-by-Side vs. Kapkap Wayfinder</text>
+  <line x1="72" y1="148" x2="1528" y2="148" stroke="#E2E8EE" stroke-width="1.5"/>
+
+  <!-- ROW 1: FOUR MARKS COMPARED -->
+  <text x="72" y="182" class="eyebrow">01 · FOUR MARKS COMPARED (VERTICAL MIRROR SYMMETRY x = 24)</text>
+
+  <!-- Card 0: Current Live Kapkap -->
+  <rect x="72" y="200" width="345" height="270" rx="16" fill="#FFFFFF" stroke="#E2E8EE" stroke-width="1.5"/>
+  <rect x="234" y="216" width="167" height="22" rx="11" fill="#F1F5F9"/>
+  <text x="317" y="231" text-anchor="middle" class="muted" font-size="10.5" font-weight="700">CURRENT LIVE · PRESERVED</text>
+  <text x="96" y="262" class="sans" font-size="15.5" font-weight="700">Current (v2) — Kapkap Wayfinder</text>
+  <text x="96" y="282" class="muted" font-size="12.5">D4 radial star-compass (kept untouched)</text>
+  <g transform="translate(184, 306)">
+    <circle cx="60" cy="66" r="54" class="guide"/>
+    <line x1="60" y1="6" x2="60" y2="126" class="axis"/>
+    <g transform="translate(12, 18) scale(2)">
+      <use href="#mark-kapkap"/>
+    </g>
+  </g>
+
+  <!-- Card 1: Concept 1 Archipelago Crest (Recommended Lead) -->
+  <rect x="445" y="200" width="345" height="270" rx="16" fill="#FFFFFF" stroke="#0F4477" stroke-width="2"/>
+  <rect x="615" y="216" width="159" height="22" rx="11" fill="#EBF2F9"/>
+  <text x="694" y="231" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" style="fill:#0F4477">RECOMMENDED LEAD</text>
+  <text x="469" y="262" class="sans" font-size="15.5" font-weight="700">Concept 1 — Archipelago Crest</text>
+  <text x="469" y="282" class="muted" font-size="12.5">D1 L-R symmetry · 3 peaks + 2 ocean swells</text>
+  <g transform="translate(557, 306)">
+    <circle cx="60" cy="66" r="54" class="guide"/>
+    <line x1="60" y1="6" x2="60" y2="126" class="axis"/>
+    <g transform="translate(12, 18) scale(2)">
+      <use href="#mark-island-crest"/>
+    </g>
+  </g>
+
+  <!-- Card 2: Concept 2 Kapkap Rising Island -->
+  <rect x="818" y="200" width="345" height="270" rx="16" fill="#FFFFFF" stroke="#E2E8EE" stroke-width="1.5"/>
+  <rect x="1032" y="216" width="115" height="22" rx="11" fill="#E8F4EE"/>
+  <text x="1089" y="231" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" style="fill:#175C3E">HYBRID D1</text>
+  <text x="842" y="262" class="sans" font-size="15.5" font-weight="700">Concept 2 — Kapkap Rising Island</text>
+  <text x="842" y="282" class="muted" font-size="12.5">Upper compass crown + emerald island dome</text>
+  <g transform="translate(930, 306)">
+    <circle cx="60" cy="66" r="54" class="guide"/>
+    <line x1="60" y1="6" x2="60" y2="126" class="axis"/>
+    <g transform="translate(12, 18) scale(2)">
+      <use href="#mark-kapkap-island"/>
+    </g>
+  </g>
+
+  <!-- Card 3: Concept 3 Faceted Lagoon Compass -->
+  <rect x="1191" y="200" width="337" height="270" rx="16" fill="#FFFFFF" stroke="#E2E8EE" stroke-width="1.5"/>
+  <rect x="1394" y="216" width="118" height="22" rx="11" fill="#FBF5E6"/>
+  <text x="1453" y="231" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" style="fill:#946208">GEOMETRIC</text>
+  <text x="1215" y="262" class="sans" font-size="15.5" font-weight="700">Concept 3 — Faceted Lagoon</text>
+  <text x="1215" y="282" class="muted" font-size="12.5">Straight-line crystal islands &amp; ocean keel</text>
+  <g transform="translate(1299, 306)">
+    <circle cx="60" cy="66" r="54" class="guide"/>
+    <line x1="60" y1="6" x2="60" y2="126" class="axis"/>
+    <g transform="translate(12, 18) scale(2)">
+      <use href="#mark-faceted-lagoon"/>
+    </g>
+  </g>
+
+  <!-- ROW 2 LEFT: ANATOMY & CONSTRUCTION GRID FOR CONCEPT 1 -->
+  <text x="72" y="514" class="eyebrow">02 · GEOMETRIC ANATOMY &amp; PART-BY-PART INTENTION (CONCEPT 1 — ARCHIPELAGO CREST)</text>
+  <rect x="72" y="532" width="840" height="484" rx="16" fill="#FFFFFF" stroke="#E2E8EE" stroke-width="1.5"/>
+
+  <g transform="translate(148, 606)">
+    <rect x="0" y="0" width="336" height="336" fill="none" stroke="#E2E8EE" stroke-width="1"/>
+    <circle cx="168" cy="168" r="154" class="guide"/>
+    <line x1="168" y1="-16" x2="168" y2="352" class="axis"/>
+    <line x1="-12" y1="207.2" x2="348" y2="207.2" class="guide"/>
+    <g transform="scale(7)">
+      <use href="#mark-island-crest"/>
+    </g>
+  </g>
+
+  <!-- Anatomy Callout Lines & Descriptions -->
+  <line x1="336" y1="678" x2="540" y2="602" stroke="#946208" stroke-width="1.5"/>
+  <circle cx="336" cy="678" r="4" fill="#D49A22"/>
+  <text x="552" y="598" class="sans" font-size="14" font-weight="700" style="fill:#946208">1. Rising Dawn Diamond (#D49A22)</text>
+  <text x="552" y="618" class="muted" font-size="12.5">Kapkap-faceted diamond sun above the peak:</text>
+  <text x="552" y="635" class="muted" font-size="12.5">local dignity, dawn &amp; rising community agency.</text>
+
+  <line x1="364" y1="772" x2="540" y2="698" stroke="#175C3E" stroke-width="1.5"/>
+  <circle cx="364" cy="772" r="4" fill="#175C3E"/>
+  <text x="552" y="694" class="sans" font-size="14" font-weight="700" style="fill:#175C3E">2. Three-Peak Emerald Archipelago (#175C3E)</text>
+  <text x="552" y="714" class="muted" font-size="12.5">Central main island flanked by two outer islets:</text>
+  <text x="552" y="731" class="muted" font-size="12.5">provincial chain unity &amp; 3 SRCA mission pillars.</text>
+
+  <line x1="382" y1="858" x2="540" y2="796" stroke="#0F4477" stroke-width="1.5"/>
+  <circle cx="382" cy="858" r="4" fill="#0F4477"/>
+  <text x="552" y="792" class="sans" font-size="14" font-weight="700" style="fill:#0F4477">3. Layered Pacific Swells &amp; Keel (#0F4477)</text>
+  <text x="552" y="812" class="muted" font-size="12.5">Two tapering ocean swells anchor the islands</text>
+  <text x="552" y="829" class="muted" font-size="12.5">like a hull — avoiding generic wavy-bar clichés.</text>
+
+  <line x1="316" y1="813" x2="540" y2="892" stroke="#4E5D6C" stroke-width="1.5"/>
+  <circle cx="316" cy="813" r="4" fill="#4E5D6C"/>
+  <text x="552" y="888" class="sans" font-size="14" font-weight="700">4. Sea Channels &amp; Mirror Axis (x = 24)</text>
+  <text x="552" y="908" class="muted" font-size="12.5">Exact L-R symmetry with 2.4-2.8px open channels</text>
+  <text x="552" y="925" class="muted" font-size="12.5">keeps every silhouette clear in 1-color &amp; 16px.</text>
+
+  <!-- ROW 2 RIGHT: WORDMARK LOCKUPS, MONOCHROME & SCALE TESTS -->
+  <text x="944" y="514" class="eyebrow">03 · WORDMARK LOCKUPS, 1-COLOR PRINT &amp; 16PX SCALE TEST</text>
+  <rect x="944" y="532" width="584" height="484" rx="16" fill="#FFFFFF" stroke="#E2E8EE" stroke-width="1.5"/>
+
+  <!-- Color Horizontal Lockup -->
+  <text x="976" y="570" class="sans" font-size="14" font-weight="700">Primary Color Lockup (Navbar &amp; Editorial Hero)</text>
+  <rect x="976" y="586" width="520" height="84" rx="12" fill="#FFFFFF" stroke="#E2E8EE" stroke-width="1.2"/>
+  <g transform="translate(1004, 604) scale(1.0)">
+    <use href="#mark-island-crest"/>
+  </g>
+  <text x="1068" y="627" class="title" font-size="21">Solomon Rise &amp; Care</text>
+  <text x="1068" y="646" class="muted" font-size="11" letter-spacing="1.4" font-weight="500">SOLOMON ISLANDS</text>
+
+  <!-- 1-Color Black & Reversed -->
+  <text x="976" y="706" class="sans" font-size="14" font-weight="700">1-Color Print &amp; Reversed Lockups</text>
+
+  <rect x="976" y="722" width="250" height="96" rx="12" fill="#F7F9FB" stroke="#E2E8EE" stroke-width="1"/>
+  <g transform="translate(996, 744) scale(1.08)" fill="#111820">
+    <use href="#mark-island-crest-mono"/>
+  </g>
+  <text x="1060" y="768" class="title" font-size="14">Solomon Rise &amp; Care</text>
+  <text x="1060" y="785" class="muted" font-size="9.5" letter-spacing="1.1">1-COLOR BLACK PRINT</text>
+
+  <rect x="1246" y="722" width="250" height="96" rx="12" fill="#0F4477"/>
+  <g transform="translate(1266, 744) scale(1.08)" fill="#FFFFFF">
+    <use href="#mark-island-crest-mono"/>
+  </g>
+  <text x="1330" y="768" font-family="'Source Serif 4', Georgia, serif" font-size="14" font-weight="700" fill="#FFFFFF">Solomon Rise &amp; Care</text>
+  <text x="1330" y="785" font-family="'Inter', sans-serif" font-size="9.5" letter-spacing="1.1" fill="#DCE8F5">1-COLOR REVERSED</text>
+
+  <!-- Scale Stress Test -->
+  <text x="976" y="860" class="sans" font-size="14" font-weight="700">Scale Legibility Stress Test</text>
+
+  <g transform="translate(996, 882) scale(1.333)">
+    <use href="#mark-island-crest"/>
+  </g>
+  <text x="1028" y="972" text-anchor="middle" class="muted" font-size="12">64px App Icon</text>
+
+  <g transform="translate(1168, 898) scale(0.667)">
+    <use href="#mark-island-crest"/>
+  </g>
+  <text x="1184" y="972" text-anchor="middle" class="muted" font-size="12">32px Nav Mark</text>
+
+  <g transform="translate(1320, 906) scale(0.333)">
+    <use href="#mark-island-crest"/>
+  </g>
+  <text x="1328" y="972" text-anchor="middle" class="muted" font-size="12">16px Favicon</text>
+
+  <g transform="translate(1432, 906) scale(0.333)" fill="#111820">
+    <use href="#mark-island-crest-mono"/>
+  </g>
+  <text x="1440" y="972" text-anchor="middle" class="muted" font-size="12">16px 1-Color</text>
+</svg>
