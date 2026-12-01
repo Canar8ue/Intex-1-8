@@ -13,6 +13,8 @@ This repository is structured for rapid TA, grader, and client handoff review ac
 - **Security Proof Matrix:** [docs/SECURITY_POC.md](docs/SECURITY_POC.md)
 - **Prototype Demo Credentials:** [docs/TEST_CREDENTIALS.md](docs/TEST_CREDENTIALS.md)
 - **Brand Guide & SVGs:** [brand/BRAND_GUIDE.md](brand/BRAND_GUIDE.md)
+- **Design Decisions & Research Justifications:** [docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md)
+- **Data Sources & Methodology:** [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md)
 
 ## Repository Architecture
 

@@ -29,6 +29,11 @@ export function BusinessesPage() {
                   <img
                     src={biz.photoUrl}
                     alt={biz.photoAlt ?? biz.name}
+                    width={800}
+                    height={598}
+                    loading={idx === 0 ? "eager" : "lazy"}
+                    fetchPriority={idx === 0 ? "high" : undefined}
+                    decoding="async"
                     className="aspect-[4/3] w-full rounded-2xl object-cover shadow-xs"
                   />
                 )}

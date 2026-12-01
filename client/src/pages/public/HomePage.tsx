@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
 import { DIGITAL_GAP_SERIES, NATIONAL_CONTEXT } from "../../data/solomonStatsData";
 import { SolomonIslandsMap } from "../../components/public/SolomonIslandsMap";
-import { StoriesCarousel } from "../../components/public/StoriesCarousel";
+import { SupportStewardshipSection } from "../../components/public/SupportStewardshipSection";
 
 /**
  * Minimalist 10-figure silhouette graphic (7 Ocean Blue, 3 neutral gray)
@@ -137,6 +137,13 @@ export function HomePage() {
       <section className="relative flex min-h-[86vh] items-center overflow-hidden bg-[#0A2540]">
         <img
           src="/images/hero-solomon-community.webp"
+          srcSet="/images/hero-solomon-community-sm.webp 768w, /images/hero-solomon-community.webp 1280w"
+          sizes="100vw"
+          width={1280}
+          height={714}
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
           alt="Solomon Islander instructor guiding learners on a laptop overlooking the coast in Honiara"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
@@ -329,9 +336,9 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Consented Stories Carousel */}
+      {/* Evidence-Backed Support Stewardship & Single Consented Field Spotlight */}
       <section className="border-y border-[#E2E8EE] bg-[#F7F9FB] py-20 sm:py-24">
-        <StoriesCarousel entries={approvedStories} />
+        <SupportStewardshipSection entries={approvedStories} />
       </section>
 
       {/* Signature Tinted Bottom CTA Band */}

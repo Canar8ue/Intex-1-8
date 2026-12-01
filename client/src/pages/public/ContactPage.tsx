@@ -367,6 +367,10 @@ export function ContactPage() {
                   <img
                     src={person.photo}
                     alt={person.name}
+                    width={160}
+                    height={160}
+                    loading="lazy"
+                    decoding="async"
                     className="h-12 w-12 shrink-0 rounded-full object-cover border border-[#E2E8EE]"
                   />
                   <div className="min-w-0">

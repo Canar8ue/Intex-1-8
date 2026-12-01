@@ -3,14 +3,18 @@ import { usePrototype } from "../../context/PrototypeContext";
 import { PILLAR_LABELS, PillarId } from "../../data/mockSrcaData";
 import { NATIONAL_CONTEXT } from "../../data/solomonStatsData";
 import { SolomonIslandsMap } from "../../components/public/SolomonIslandsMap";
-import { StoriesCarousel } from "../../components/public/StoriesCarousel";
+import { VerifiedFieldReportsGrid } from "../../components/public/VerifiedFieldReportsGrid";
 
 export function ImpactMapPage() {
   const { fieldEntries, metrics } = usePrototype();
   const [filter, setFilter] = useState<PillarId | "all">("all");
 
-  const approvedStories = fieldEntries.filter(
-    (e) => e.reviewStatus === "approved" && !e.consentWithdrawn && e.consentPersonName
+  const filteredApprovedStories = fieldEntries.filter(
+    (e) =>
+      e.reviewStatus === "approved" &&
+      !e.consentWithdrawn &&
+      e.consentPersonName &&
+      (filter === "all" || e.pillar === filter)
   );
 
   return (
@@ -96,9 +100,9 @@ export function ImpactMapPage() {
         <SolomonIslandsMap entries={fieldEntries} pillarFilter={filter} variant="interactive" />
       </section>
 
-      {/* Stories Carousel */}
+      {/* Verified Field Reports Grid */}
       <section className="border-y border-[#E2E8EE] bg-[#F7F9FB] py-16">
-        <StoriesCarousel entries={approvedStories} />
+        <VerifiedFieldReportsGrid entries={filteredApprovedStories} />
       </section>
 
       {/* Outcomes Narrative + 3-row Stacked KPI Card */}

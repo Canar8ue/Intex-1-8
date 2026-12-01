@@ -84,6 +84,11 @@ export function OurWorkPage() {
           <img
             src={details.image}
             alt={details.alt}
+            width={800}
+            height={598}
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
             className="aspect-[4/3] w-full rounded-2xl object-cover shadow-xs"
           />
 
@@ -173,6 +178,10 @@ export function OurWorkPage() {
                   <img
                     src={entry.photoUrl}
                     alt={entry.photoAlt ?? entry.projectOrBusiness}
+                    width={800}
+                    height={598}
+                    loading="lazy"
+                    decoding="async"
                     className="h-52 w-full object-cover"
                   />
                 )}

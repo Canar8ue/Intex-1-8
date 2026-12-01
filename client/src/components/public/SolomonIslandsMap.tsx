@@ -285,6 +285,10 @@ export function SolomonIslandsMap({
           <img
             src={siteWithPhoto.photoUrl}
             alt={siteWithPhoto.photoAlt ?? `${activeMarker.siteName} community project`}
+            width={800}
+            height={598}
+            loading="lazy"
+            decoding="async"
             className="h-44 w-full object-cover"
           />
         )}

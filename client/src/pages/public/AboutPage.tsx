@@ -52,6 +52,11 @@ export function AboutPage() {
 
         <img
           src="/images/about-islands-coast.webp"
+          width={1200}
+          height={514}
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
           alt="Sunrise over lush emerald hills and calm coastal lagoon in the Solomon Islands"
           className="aspect-[21/9] w-full rounded-2xl object-cover shadow-xs"
         />
@@ -92,6 +97,10 @@ export function AboutPage() {
                 <img
                   src={leader.photo}
                   alt={leader.name}
+                  width={160}
+                  height={160}
+                  loading="lazy"
+                  decoding="async"
                   className="h-14 w-14 shrink-0 rounded-full object-cover border border-[#E2E8EE]"
                 />
                 <div className="min-w-0">

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
+import compression from "compression";
 import helmet from "helmet";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -82,6 +83,7 @@ export function createApp(injectedStore?: MailStore) {
       credentials: true
     })
   );
+  app.use(compression());
   app.use(cookieParser());
   app.use(express.json({ limit: "1mb" }));
 
@@ -164,6 +166,21 @@ export function createApp(injectedStore?: MailStore) {
   const publicDir = fs.existsSync(bundledPublicDir) ? bundledPublicDir : localClientDistDir;
 
   if (fs.existsSync(publicDir)) {
+    app.use(
+      "/assets",
+      express.static(path.join(publicDir, "assets"), {
+        index: false,
+        maxAge: isProduction ? "1y" : 0,
+        immutable: isProduction
+      })
+    );
+    app.use(
+      "/images",
+      express.static(path.join(publicDir, "images"), {
+        index: false,
+        maxAge: isProduction ? "7d" : 0
+      })
+    );
     app.use(express.static(publicDir, { index: false, maxAge: isProduction ? "1h" : 0 }));
   }
 

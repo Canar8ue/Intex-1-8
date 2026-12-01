@@ -21,6 +21,16 @@ describe("SRCA Prototype Routes", () => {
     expect(screen.getByText("637")).toBeInTheDocument();
     expect(screen.getByText("Seven in Ten")).toBeInTheDocument();
     expect(screen.getByText("581k")).toBeInTheDocument();
+    expect(screen.getByText("Where Your Support Goes")).toBeInTheDocument();
+    expect(screen.getByText(/88% of funding supports direct education/i)).toBeInTheDocument();
+    expect(screen.getByText(/Lydia Vave/i)).toBeInTheDocument();
+  });
+
+  it("renders static Verified Field Reports grid on Impact Map", async () => {
+    renderRoute("/impact-map");
+    expect(await screen.findByText("Verified Field Reports")).toBeInTheDocument();
+    expect(screen.getByText(/Mary Talo/i)).toBeInTheDocument();
+    expect(screen.getByText(/Verified report FE-2026-041/i)).toBeInTheDocument();
   });
 
   it("renders conditional university field on the Contact page", async () => {
