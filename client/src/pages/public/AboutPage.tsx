@@ -3,10 +3,11 @@ import { ORCHARD_CHARITIES_990PF, SRCA_PROGRAM_BASELINE } from "../../data/solom
 export function AboutPage() {
   const leaders = [
     {
-      name: "Corey Lindley",
-      role: "Co-Founder, Orchard Charities · Client Sponsor",
+      name: "Corey & Janis Lindley",
+      role: "Co-Founders & Directors, Orchard Charities · Client Sponsors",
       email: "partnerships@solomonriseandcare.com",
-      detail: "Former CFO/CEO (Nu Skin, dōTERRA; Deloitte); served a Solomon Islands mission.",
+      detail:
+        "Former dōTERRA/Nu Skin exec (Deloitte); served a Solomon Islands mission and organized the Ulawa Branch (Nov 2024).",
       photo: "/images/team-samuel.webp"
     },
     {

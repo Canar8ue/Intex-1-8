@@ -77,6 +77,15 @@ export const ORCHARD_CHARITIES_990PF = {
   name: "Orchard Charities",
   cityState: "Orem, Utah",
   rulingDate: "February 2022",
+  directors: "Janis Lindley & Corey Lindley",
+  hasPublicWebsite: false,
+  sampleOtherGrantees: [
+    "Utah Valley University Foundation",
+    "Stella H. Oaks Foundation",
+    "Huntsman Mental Health Foundation",
+    "Now I Can Foundation",
+    "Mama Baby International"
+  ],
   propublicaUrl: "https://projects.propublica.org/nonprofits/organizations/871167341",
   filings: [
     {
@@ -112,4 +121,35 @@ export const ORCHARD_CHARITIES_990PF = {
     totalExpensesUsd: 1703709,
     directGrantPct: 97.7
   }
+} as const;
+
+/**
+ * Official Solomon Islands Ministry of Education and Human Resource Development (MEHRD)
+ * urban school fee limits under the Education Act 2023 & Regulations (solomons.gov.sb),
+ * converted at the Central Bank of Solomon Islands (CBSI) indicative rate (~8.1 SBD/USD).
+ */
+export const MEHRD_SCHOOL_FEE_CAPS = {
+  exchangeRateNote: "1 USD ≈ 8.1 SBD (CBSI)",
+  sourceLabel: "MEHRD Education Act 2023 & CBSI",
+  caps: [
+    {
+      level: "Primary (Urban / Honiara)",
+      sbdPerYear: 1200,
+      approxUsdPerYear: 150,
+      mode: "Day"
+    },
+    {
+      level: "Junior Secondary (Urban / Honiara)",
+      sbdPerYear: 2000,
+      approxUsdPerYear: 245,
+      mode: "Day (SBD $4,500 boarding)"
+    },
+    {
+      level: "Senior Secondary (Urban / Honiara)",
+      sbdPerYear: 4000,
+      approxUsdPerYear: 495,
+      mode: "Day (SBD $9,000 boarding)"
+    }
+  ],
+  note: "Uniforms, books, and stationery are extra — covered via SR&C's authorized Church P-13 Subsidy Scholarship partnership."
 } as const;

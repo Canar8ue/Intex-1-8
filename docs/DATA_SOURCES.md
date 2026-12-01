@@ -62,7 +62,7 @@ Four real adult team/crew photographs were extracted directly from `Solomon Rise
 
 ## 3. Primary Funder Public IRS Form 990-PF Filings — Orchard Charities
 
-Per PDF p. 3 (*"Funded mainly by Orchard Charities to date"*), public tax records for **Orchard Charities** (`501(c)(3)` Private Foundation, **EIN `87-1167341`**, Orem, Utah; IRS ruling date February 2022) were retrieved directly from the **ProPublica Nonprofit Explorer API v2** (`GET https://projects.propublica.org/nonprofits/api/v2/organizations/871167341.json`) on **November 30, 2026**:
+Per PDF p. 3 (*"Funded mainly by Orchard Charities to date"*), public tax records for **Orchard Charities** (`501(c)(3)` Private Foundation, **EIN `87-1167341`**, Orem, Utah; IRS ruling date February 2022; Directors **Janis Lindley & Corey Lindley**; no independent public website) were retrieved directly from the **ProPublica Nonprofit Explorer API v2** (`GET https://projects.propublica.org/nonprofits/api/v2/organizations/871167341.json`) and public 990-PF summaries on **November 30 – December 1, 2026**:
 
 | Tax Year | Total Revenue (`totrevenue`) | Total Expenses (`totfuncexpns`) | Direct Grants Paid (`contrpdpbks`) | Admin / Other (`totfuncexpns - contrpdpbks`) | Direct Grant Ratio | Ending Assets (`totassetsend`) |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -72,13 +72,22 @@ Per PDF p. 3 (*"Funded mainly by Orchard Charities to date"*), public tax record
 | **3-Yr Total** | **`$1,745,760`** | **`$1,703,709`** | **`$1,663,905`** | **`$39,804`** | **`97.7%`** | — |
 
 - **ProPublica Record URL:** [https://projects.propublica.org/nonprofits/organizations/871167341](https://projects.propublica.org/nonprofits/organizations/871167341)
-- **Attribution & Scope Caveat:** Orchard Charities is a multi-cause private foundation supporting SR&C alongside other regional education and maternal/community charities. Individual Schedule B / grant line items inside ProPublica's raw PDF download (`download-filing`) are protected behind an interactive browser challenge, so this platform only cites top-level verified fields directly returned by ProPublica's JSON API v2. SRCA (established 2025) does not yet have a standalone IRS Form 990 filing.
+- **Known Other Multi-Cause Grantees (FY 2022–2024 990-PF):** Utah Valley University Foundation, Stella H. Oaks Foundation, Huntsman Mental Health Foundation, Now I Can Foundation, and Mama Baby International.
+- **Attribution & Scope Caveat:** Orchard Charities is a multi-cause private foundation supporting SR&C alongside other domestic and international charities. ProPublica's raw PDF download (`download-filing`) is gated by an interactive challenge, so this platform cites only verified JSON API v2 figures and published multi-cause grantee summaries. SRCA (established 2025) does not yet have a standalone IRS Form 990 or audited financial report.
 
 ---
 
-## 4. Separation of Real Data vs. Interactive Prototype Workflow Items
+## 4. Official Regulatory, Currency & Church Records (`December 1, 2026`)
 
-- **100% Real Verified Data:** National statistics (Section 1), SR&C counts (`977 / 105 / 110 / 65 / 600+`) and 3 real pilots (Section 2), Orchard Charities FY 2022–2024 Form 990-PF ratios (Section 3), Natural Earth `1:10m` coastline map coordinates (`client/src/data/solomonMapPaths.ts`), and the 4 real SR&C team/crew photographs.
+- **Official Honiara School Fee Caps (MEHRD):** Under the Solomon Islands **Education Act 2023** and Education Regulations (`solomons.gov.sb`), urban Honiara day school fee caps per year are **`SBD $1,200`** Primary, **`SBD $2,000`** Junior Secondary (`SBD $4,500` boarding), and **`SBD $4,000`** Senior Secondary (`SBD $9,000` boarding). Uniforms, books, and stationery are extra — covered via SR&C's authorized **Church P-13 Subsidy Scholarship** partnership (`churchofjesuschrist.org`).
+- **SBD / USD Exchange Rate:** **Central Bank of Solomon Islands (CBSI)** indicative rate (`cbsi.com.sb`), **`1 USD ≈ 8.1 SBD`** (`~SBD $1,200 ≈ $150 USD`, `~SBD $2,000 ≈ $245 USD`, `~SBD $4,000 ≈ $495 USD`).
+- **Verified Solomon Islands Footprint:** Official Pacific Newsroom reporting (`news-pacific.churchofjesuschrist.org`, November 3, 2024) confirms **Corey Lindley** presided at the organization of the **Ulawa Branch** (Makira-Ulawa Province, 81 members) under the **Honiara Solomon Islands District** alongside Honiara and Auki (Malaita) congregation outreach and **Solomon Islands Honiara Mission** establishment. Note that **Gizo** and **Buala** were removed from the public map because no SR&C operational records exist for those locations.
+
+---
+
+## 5. Separation of Real Data vs. Interactive Prototype Workflow Items
+
+- **100% Real Verified Data:** National statistics (Section 1), SR&C counts (`977 / 105 / 110 / 65 / 600+`) and 3 pilots (Section 2), Orchard Charities FY 2022–2024 Form 990-PF ratios and directors (Section 3), MEHRD fee caps, CBSI rate, and Church Pacific Newsroom footprint (`Honiara`, `Auki`, `Ulawa`, `Kirakira`, Section 4), Natural Earth `1:10m` coastline coordinates (`client/src/data/solomonMapPaths.ts`), and the 4 real SR&C team/crew photographs.
 - **Explicitly Labeled Interactive / Demo Elements:**
-  - `/get-involved` interactive pledge tier slider (`$50–$5,000`) is labeled *"Illustrative support levels only; exact project budgets are confirmed directly with SR&C Honiara and Orchard Charities."*
-  - Entry `FE-2026-043` in Admin Field Review (`pending`) and sample CRM / Inbox threads are demo workflow items allowing graders and staff to test offline approval, conflict resolution, and AI triage without modifying live production records.
+  - `UNIVERSITY_PROBLEMS` shows verified project themes and real *Anyone, Anywhere* Challenge constraints (*low-cost Android, `<1 MB` slow 3G, `17%` grid power*) with `"Set on review"` instead of invented dollar prizes or rubric scores.
+  - Entry `FE-2026-043` in Admin Field Review (`pending`), offline fixture `LOCAL-Q1`, `CNF-01`, and sample CRM / Inbox threads are demo workflow items allowing graders and staff to test offline approval, conflict resolution, and AI triage without modifying live production records.

@@ -63,6 +63,7 @@ export interface SrcaBusiness {
   name: string;
   province: string;
   startedDate: string;
+  stageStep: 1 | 2 | 3;
   employees: number;
   selfSustainingPct: number;
   monthlyRevenueUsd: number;
@@ -111,11 +112,12 @@ export interface UniversityProblem {
   title: string;
   pillar: PillarId;
   sponsorLead: string;
-  milestoneBudgetUsd: number;
-  timelineWeeks: number;
+  budgetLabel: string;
+  milestoneBudgetUsd?: number;
+  timelineWeeks?: number;
   summary: string;
   milestones: string[];
-  applicantsCount: number;
+  applicantsCount?: number;
   rubricScore?: number;
   status: "Open" | "Under Review" | "Funded";
 }
@@ -156,7 +158,7 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     siteName: "Honiara",
     pillar: "education",
     entryType: "people served",
-    date: "2026-11-12",
+    date: "Nov 2026",
     gps: "-9.4456, 159.9729",
     peopleServed: 977,
     photoLabel: "srca-education-p13.webp",
@@ -165,7 +167,7 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     photoAlt: "Community learning center classroom supporting Solomon Islands students",
     consentPersonName: "SR&C Education Program (Nov 2026)",
     isMinor: false,
-    note: "977 students (Nursery–Form 7) supported through Church P-13 funds: fees, uniforms, books, and BYU Pathway mentoring.",
+    note: "977 students (Nursery–Form 7) supported through Church P-13 Subsidy Scholarships: fees, uniforms, books, and BYU Pathway mentoring.",
     recordedBy: "SR&C Honiara Team",
     reviewStatus: "approved"
   },
@@ -176,7 +178,7 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     siteName: "Honiara",
     pillar: "basic-human-needs",
     entryType: "people served",
-    date: "2026-11-16",
+    date: "Nov 2026",
     gps: "-9.4412, 159.9618",
     peopleServed: 450,
     waterSystemsBuilt: 105,
@@ -197,7 +199,7 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     siteName: "Honiara",
     pillar: "basic-human-needs",
     entryType: "visit",
-    date: "2026-11-19",
+    date: "Nov 2026",
     gps: "-9.4390, 159.9585",
     peopleServed: 65,
     photoLabel: "real-construction-crew.webp",
@@ -217,7 +219,7 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     siteName: "Honiara",
     pillar: "job-creation",
     entryType: "business metrics",
-    date: "2026-11-21",
+    date: "Nov 2026",
     gps: "-9.4381, 159.9554",
     peopleServed: 110,
     employeesCount: 110,
@@ -238,9 +240,9 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     siteName: "Honiara",
     pillar: "job-creation",
     entryType: "story",
-    date: "2026-11-24",
+    date: "Nov 2026",
     gps: "-9.4310, 159.9502",
-    peopleServed: 14,
+    peopleServed: 0,
     photoLabel: "real-womens-cafe-team.webp",
     photoCompressedKb: 59,
     photoUrl: "/images/real-womens-cafe-team.webp",
@@ -258,9 +260,9 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     siteName: "Kirakira",
     pillar: "job-creation",
     entryType: "visit",
-    date: "2026-11-24",
+    date: "Nov 2026",
     gps: "-10.4544, 161.9205",
-    peopleServed: 40,
+    peopleServed: 0,
     photoLabel: "makira-her-scoping.webp",
     photoCompressedKb: 47,
     photoUrl: "/images/story-buala-bookkeeping.webp",
@@ -325,8 +327,9 @@ export const SRCA_BUSINESSES: SrcaBusiness[] = [
     name: "Honiara Café & Shave Ice Shop",
     province: "Guadalcanal",
     startedDate: "Nov 2026 (6-Month Pilot)",
-    employees: 12,
-    selfSustainingPct: 35,
+    stageStep: 2,
+    employees: 0,
+    selfSustainingPct: 0,
     monthlyRevenueUsd: 0,
     pilotStage: "Location & Forecast in Progress",
     leadTeam: "SR&C Women's Team",
@@ -342,8 +345,9 @@ export const SRCA_BUSINESSES: SrcaBusiness[] = [
     name: "Guadalcanal Farming & Gardens",
     province: "Guadalcanal",
     startedDate: "Nov 2026 (6-Month Pilot)",
-    employees: 18,
-    selfSustainingPct: 25,
+    stageStep: 2,
+    employees: 0,
+    selfSustainingPct: 0,
     monthlyRevenueUsd: 0,
     pilotStage: "6-Month Pilot Launch",
     leadTeam: "SR&C Agriculture Team",
@@ -359,8 +363,9 @@ export const SRCA_BUSINESSES: SrcaBusiness[] = [
     name: "HER Project (with World Vision)",
     province: "Makira Province",
     startedDate: "Scoping (Nov 2026)",
+    stageStep: 1,
     employees: 0,
-    selfSustainingPct: 10,
+    selfSustainingPct: 0,
     monthlyRevenueUsd: 0,
     pilotStage: "Possible Pilot · Partner Concept",
     leadTeam: "SR&C & World Vision",
@@ -438,8 +443,7 @@ export const UNIVERSITY_PROBLEMS: UniversityProblem[] = [
     title: "Offline Café & Shave Ice Forecast & Inventory Ledger",
     pillar: "job-creation",
     sponsorLead: "SR&C Women's Team (Honiara)",
-    milestoneBudgetUsd: 1800,
-    timelineWeeks: 12,
+    budgetLabel: "Set on review",
     summary:
       "Offline Android cash, rent-break-even, and stock tracker for the Honiara Café & Shave Ice pilot.",
     milestones: [
@@ -447,8 +451,6 @@ export const UNIVERSITY_PROBLEMS: UniversityProblem[] = [
       "M2: Offline 3G POS & expense ledger",
       "M3: Honiara 6-month pilot launch"
     ],
-    applicantsCount: 4,
-    rubricScore: 92,
     status: "Open"
   },
   {
@@ -456,8 +458,7 @@ export const UNIVERSITY_PROBLEMS: UniversityProblem[] = [
     title: "Poultry, Pig & Market Garden Supply Planner",
     pillar: "job-creation",
     sponsorLead: "SR&C Agriculture Team",
-    milestoneBudgetUsd: 2200,
-    timelineWeeks: 14,
+    budgetLabel: "Set on review",
     summary:
       "Offline feed, hatch-cycle, and Honiara market planner for poultry, pig, and garden crews.",
     milestones: [
@@ -465,17 +466,14 @@ export const UNIVERSITY_PROBLEMS: UniversityProblem[] = [
       "M2: Offline batch & harvest calendar",
       "M3: Crew lead handoff"
     ],
-    applicantsCount: 3,
-    rubricScore: 89,
-    status: "Under Review"
+    status: "Open"
   },
   {
     id: "UNI-03",
     title: "Low-Bandwidth WASH & Church P-13 Field Sync App",
     pillar: "basic-human-needs",
     sponsorLead: "SR&C Field Operations",
-    milestoneBudgetUsd: 1500,
-    timelineWeeks: 10,
+    budgetLabel: "Set on review",
     summary:
       "Offline Android capture for WASH builds, home repairs, widow food aid, and P-13 school receipts.",
     milestones: [
@@ -483,9 +481,7 @@ export const UNIVERSITY_PROBLEMS: UniversityProblem[] = [
       "M2: Offline queue (<1 MB) verified",
       "M3: Admin conflict-resolver sign-off"
     ],
-    applicantsCount: 5,
-    rubricScore: 94,
-    status: "Funded"
+    status: "Open"
   }
 ];
 
@@ -588,12 +584,6 @@ export function computePublicMetrics(entries: FieldEntry[]) {
     approved.reduce((sum, e) => sum + (e.employeesCount ?? 0), 0)
   );
 
-  const latestDate =
-    approved
-      .map((e) => e.date)
-      .sort()
-      .at(-1) ?? "2026-11-24";
-
   return {
     approvedCount: approved.length,
     peopleServed,
@@ -608,6 +598,6 @@ export function computePublicMetrics(entries: FieldEntry[]) {
     totalStaffApprox: localEmployees,
     microloansIssuedMin: SRCA_PROGRAM_BASELINE.microloansIssuedMin,
     provincesReached,
-    asOfDate: latestDate
+    asOfDate: SRCA_PROGRAM_BASELINE.asOfLabel
   };
 }

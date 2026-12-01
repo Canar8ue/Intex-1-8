@@ -95,9 +95,27 @@ export function BusinessesPage() {
                       </p>
                     </div>
                   </div>
-                  <div className="border-t border-[#E2E8EE] pt-3 flex items-center justify-between text-xs text-[#4E5D6C]">
-                    <span>Source: {biz.sourceCitation ?? "SR&C Nov 2026 Client Brief"}</span>
-                    <span className="font-medium text-[#0F4477]">Pre-revenue pilot</span>
+                  <div className="border-t border-[#E2E8EE] pt-4 space-y-2">
+                    <div className="grid grid-cols-3 gap-2 text-[11px] font-medium">
+                      {["1. Scoping", "2. 6-Month Pilot", "3. Local Spin-Out"].map((stage, sIdx) => {
+                        const active = sIdx + 1 <= biz.stageStep;
+                        return (
+                          <div key={stage} className="space-y-1">
+                            <div
+                              className={`h-1.5 rounded-full ${
+                                active ? "bg-[#0F4477]" : "bg-[#DCE6EF]"
+                              }`}
+                            />
+                            <span className={active ? "text-[#0F4477] font-semibold" : "text-[#4E5D6C]"}>
+                              {stage}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <p className="text-xs text-[#4E5D6C]">
+                      Source: {biz.sourceCitation ?? "SR&C Nov 2026 Client Brief"}
+                    </p>
                   </div>
                 </div>
               </div>

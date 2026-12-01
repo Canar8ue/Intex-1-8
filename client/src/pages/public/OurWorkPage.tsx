@@ -9,7 +9,7 @@ const PILLAR_DETAILS: Record<
   "education": {
     goal: "Keep 977 students (Nursery–Form 7) in school.",
     approach:
-      "Authorized Church P-13 provider covering fees, uniforms, books, and BYU Pathway mentoring.",
+      "Authorized Church P-13 Subsidy Scholarship provider covering fees (MEHRD caps SBD $1,200–$4,000/yr), uniforms, books, and BYU Pathway mentoring.",
     image: "/images/pillar-education.webp",
     alt: "Community learning center supporting Solomon Islands students"
   },
@@ -148,8 +148,16 @@ export function OurWorkPage() {
                   <p className="mt-3 text-sm leading-relaxed text-[#4E5D6C]">{entry.note}</p>
                   <div className="mt-4 flex flex-wrap gap-4 border-t border-[#E2E8EE] pt-3 text-xs text-[#4E5D6C] tabular-nums">
                     <span>
-                      People served:{" "}
-                      <strong className="text-[#111820]">{entry.peopleServed}</strong>
+                      {entry.peopleServed > 0 ? (
+                        <>
+                          People served:{" "}
+                          <strong className="text-[#111820]">{entry.peopleServed}</strong>
+                        </>
+                      ) : (
+                        <>
+                          Stage: <strong className="text-[#111820]">Pre-launch pilot</strong>
+                        </>
+                      )}
                     </span>
                     {entry.consentPersonName && <span>Team: {entry.consentPersonName}</span>}
                     <span className="ml-auto text-[#0F4477]">{entry.id}</span>

@@ -23,12 +23,13 @@ export function UniversityReviewPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-bold text-[#141615]">{p.title}</h2>
               <span className="text-xs font-semibold text-[#0E5A58] tabular-nums">
-                {p.status} · Budget ${p.milestoneBudgetUsd}
+                {p.status} · Budget{" "}
+                {p.milestoneBudgetUsd ? `$${p.milestoneBudgetUsd}` : p.budgetLabel}
               </span>
             </div>
             <p className="text-sm text-[#4B5552]">{p.summary}</p>
             <div className="flex flex-wrap items-center gap-4 border-t border-[#EFEFEA] pt-3 text-xs">
-              <span>Applicants: <strong className="tabular-nums">{p.applicantsCount}</strong></span>
+              <span>Applicants: <strong className="tabular-nums">{p.applicantsCount ?? 0}</strong></span>
               <label className="flex items-center gap-2">
                 <span>Rubric score (0–100):</span>
                 <input

@@ -79,14 +79,6 @@ export const ISLAND_LABELS: { name: string; x: number; y: number }[] = [
 ];
 
 export const PROJECTED_SITE_COORDS: Record<string, { x: number; y: number }> = {
-  "Gizo": {
-    "x": 168.7,
-    "y": 120.8
-  },
-  "Buala": {
-    "x": 336.0,
-    "y": 123.4
-  },
   "Honiara": {
     "x": 359.2,
     "y": 203.6
@@ -94,6 +86,10 @@ export const PROJECTED_SITE_COORDS: Record<string, { x: number; y: number }> = {
   "Auki": {
     "x": 403.7,
     "y": 161.8
+  },
+  "Ulawa": {
+    "x": 480.1,
+    "y": 224.1
   },
   "Kirakira": {
     "x": 477.7,

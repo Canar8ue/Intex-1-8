@@ -10,6 +10,7 @@ interface SiteMarker {
   id: string;
   siteName: string;
   province: FieldEntry["province"];
+  statusLabel: string;
   x: number;
   y: number;
   labelDx: number;
@@ -19,54 +20,48 @@ interface SiteMarker {
 
 const SITE_MARKERS: SiteMarker[] = [
   {
-    id: "gizo",
-    siteName: "Gizo",
-    province: "Western Province",
-    x: PROJECTED_SITE_COORDS.Gizo.x,
-    y: PROJECTED_SITE_COORDS.Gizo.y,
-    labelDx: 10,
-    labelDy: -8,
-    summary: "Rainwater catchments and coastal cold storage."
-  },
-  {
-    id: "buala",
-    siteName: "Buala",
-    province: "Isabel",
-    x: PROJECTED_SITE_COORDS.Buala.x,
-    y: PROJECTED_SITE_COORDS.Buala.y,
-    labelDx: 10,
-    labelDy: -8,
-    summary: "Learning center and small-business bookkeeping."
-  },
-  {
     id: "honiara",
     siteName: "Honiara",
     province: "Guadalcanal",
+    statusLabel: "Active HQ",
     x: PROJECTED_SITE_COORDS.Honiara.x,
     y: PROJECTED_SITE_COORDS.Honiara.y,
     labelDx: -56,
     labelDy: -8,
-    summary: "HQ: 110 staff, 977 students, 105 WASH stations, and business pilots."
+    summary: "HQ: 110 local staff, 977 students, 105 WASH stations, and 6-month pilots."
   },
   {
-    id: "auki",
-    siteName: "Auki",
-    province: "Malaita",
-    x: PROJECTED_SITE_COORDS.Auki.x,
-    y: PROJECTED_SITE_COORDS.Auki.y,
-    labelDx: 11,
+    id: "ulawa",
+    siteName: "Ulawa",
+    province: "Makira",
+    statusLabel: "Church Branch",
+    x: PROJECTED_SITE_COORDS.Ulawa.x,
+    y: PROJECTED_SITE_COORDS.Ulawa.y,
+    labelDx: 10,
     labelDy: 4,
-    summary: "Outer-island WASH and home-repair coordination."
+    summary: "Ulawa Branch organized Nov 3, 2024 (81 members) under Honiara District."
   },
   {
     id: "kirakira",
     siteName: "Kirakira",
     province: "Makira",
+    statusLabel: "Pilot Scoping",
     x: PROJECTED_SITE_COORDS.Kirakira.x,
     y: PROJECTED_SITE_COORDS.Kirakira.y,
     labelDx: -54,
     labelDy: -10,
-    summary: "Scoping World Vision HER reusable-pad pilot."
+    summary: "Scoping World Vision HER reusable-pad pilot in Makira-Ulawa."
+  },
+  {
+    id: "auki",
+    siteName: "Auki",
+    province: "Malaita",
+    statusLabel: "District Outreach",
+    x: PROJECTED_SITE_COORDS.Auki.x,
+    y: PROJECTED_SITE_COORDS.Auki.y,
+    labelDx: 11,
+    labelDy: 4,
+    summary: "Honiara District Church congregation outreach on Malaita."
   }
 ];
 
@@ -132,7 +127,7 @@ export function SolomonIslandsMap({
   );
 
   const activeMarker =
-    SITE_MARKERS.find((m) => m.siteName === selectedSite) ?? SITE_MARKERS[2];
+    SITE_MARKERS.find((m) => m.siteName === selectedSite) ?? SITE_MARKERS[0];
   const siteEntries = approved.filter((e) => e.siteName === activeMarker.siteName);
   const sitePeople = siteEntries.reduce((sum, e) => sum + e.peopleServed, 0);
   const siteWithPhoto = siteEntries.find((e) => e.photoUrl);
@@ -144,7 +139,7 @@ export function SolomonIslandsMap({
           viewBox="0 0 600 380"
           className="w-full h-auto"
           role="img"
-          aria-label="Detailed coastline map of Solomon Islands sites in Gizo, Buala, Honiara, and Auki"
+          aria-label="Detailed coastline map of Solomon Islands sites in Honiara, Auki, Ulawa, and Kirakira"
         >
           <RealArchipelagoSvg minimal />
 
@@ -198,7 +193,7 @@ export function SolomonIslandsMap({
             {activeMarker.summary}
           </span>
           <span className="font-semibold text-[#0F4477] tabular-nums">
-            {sitePeople} people served
+            {sitePeople > 0 ? `${sitePeople} people served` : activeMarker.statusLabel}
           </span>
         </div>
       </div>
@@ -301,9 +296,12 @@ export function SolomonIslandsMap({
           />
         )}
         <div className="p-6">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#0F4477]">
-            {activeMarker.province}
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#0F4477]">
+              {activeMarker.province}
+            </p>
+            <span className="text-xs font-medium text-[#175C3E]">{activeMarker.statusLabel}</span>
+          </div>
           <h3 className="mt-1 text-2xl font-bold text-[#111820]">{activeMarker.siteName}</h3>
           <p className="mt-2 text-sm leading-relaxed text-[#4E5D6C]">{activeMarker.summary}</p>
 
@@ -315,9 +313,11 @@ export function SolomonIslandsMap({
               </p>
             </div>
             <div>
-              <p className="text-xs text-[#4E5D6C]">People served</p>
+              <p className="text-xs text-[#4E5D6C]">
+                {sitePeople > 0 ? "People served" : "Current status"}
+              </p>
               <p className="mt-0.5 text-2xl font-bold font-serif-display tabular-nums text-[#0F4477]">
-                {sitePeople}
+                {sitePeople > 0 ? sitePeople : activeMarker.statusLabel}
               </p>
             </div>
           </div>

@@ -29,13 +29,20 @@ export function UniversityBoardPage() {
           </p>
         </header>
 
-        <section className="grid gap-6 border-y border-[#E2E8EE] py-8 sm:grid-cols-3">
-          {workflowSteps.map((step) => (
-            <div key={step.title}>
-              <h2 className="text-base font-bold text-[#111820]">{step.title}</h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#4E5D6C]">{step.detail}</p>
-            </div>
-          ))}
+        <section className="space-y-4 border-y border-[#E2E8EE] py-8">
+          <div className="grid gap-6 sm:grid-cols-3">
+            {workflowSteps.map((step) => (
+              <div key={step.title}>
+                <h2 className="text-base font-bold text-[#111820]">{step.title}</h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#4E5D6C]">{step.detail}</p>
+              </div>
+            ))}
+          </div>
+          <p className="border-t border-[#E2E8EE] pt-4 text-xs text-[#4E5D6C]">
+            <strong className="font-semibold text-[#111820]">Field constraints:</strong> Low-cost
+            Android phones · Spotty 3G (&lt;1 MB pages) · 17% grid power · Judged on impact, local
+            fit, sustainability, and feasibility.
+          </p>
         </section>
 
         <div className="space-y-6">
@@ -48,9 +55,8 @@ export function UniversityBoardPage() {
                 <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F4477]">
                   {PILLAR_LABELS[problem.pillar]} · {problem.status}
                 </span>
-                <span className="text-xs text-[#4E5D6C] tabular-nums">
-                  Milestone budget: ${problem.milestoneBudgetUsd.toLocaleString()} ·{" "}
-                  {problem.timelineWeeks} weeks
+                <span className="text-xs text-[#4E5D6C]">
+                  Milestone budget: {problem.budgetLabel}
                 </span>
               </div>
 

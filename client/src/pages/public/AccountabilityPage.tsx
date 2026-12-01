@@ -96,7 +96,12 @@ export function AccountabilityPage() {
                 {ORCHARD_CHARITIES_990PF.threeYearSummary.totalExpensesUsd.toLocaleString()} in
                 grants ({ORCHARD_CHARITIES_990PF.threeYearSummary.directGrantPct}%).
               </p>
-              <p>Multi-cause private foundation; SRCA standalone audit forthcoming.</p>
+              <p>
+                Directors: {ORCHARD_CHARITIES_990PF.directors} (IRS ruling{" "}
+                {ORCHARD_CHARITIES_990PF.rulingDate}). Multi-cause private foundation (also backing
+                UVU, Stella H. Oaks, Huntsman Mental Health, and Mama Baby International) with no
+                standalone site; SRCA audit forthcoming.
+              </p>
             </div>
           </div>
 

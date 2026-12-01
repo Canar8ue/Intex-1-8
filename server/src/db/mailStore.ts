@@ -191,7 +191,7 @@ const SEED_ACCOUNTS: Omit<MailAccount, "createdAt">[] = [
   {
     address: "field@solomonriseandcare.com",
     displayName: "SRCA Field Operations",
-    purpose: "Provincial coordinators in Honiara, Auki, Gizo, and Buala",
+    purpose: "Field operations in Honiara (Guadalcanal), Malaita, and Makira-Ulawa",
     colorHex: "#1D5E7A",
     isActive: true
   }
@@ -211,7 +211,7 @@ const SEED_KNOWLEDGE: Omit<KnowledgeEntry, "updatedAt">[] = [
     category: "Active Locations",
     title: "Where SRCA Operates",
     content:
-      "SRCA is operated by a local team of 110 employees headquartered in Honiara (Guadalcanal), working closely with local Church leaders, Relief Society sisters, and ministering teams to identify needs, and scoping new outer-island partnerships including a possible World Vision HER Project pilot in Makira Province. Live details are at https://solomonriseandcare.com/impact-map.",
+      "SRCA is operated by 110 local employees headquartered in Honiara (Guadalcanal), working closely with local Church leaders, Relief Society sisters, and ministering teams across Honiara and Malaita outreach (Auki), alongside the Ulawa Branch organized Nov 3, 2024 (Makira-Ulawa) and possible World Vision HER Project pilot scoping in Makira. Live map: https://solomonriseandcare.com/impact-map.",
     isPublic: true
   },
   {
@@ -219,7 +219,7 @@ const SEED_KNOWLEDGE: Omit<KnowledgeEntry, "updatedAt">[] = [
     category: "Accountability",
     title: "Orchard Charities IRS 990-PF & Funding Stewardship",
     content:
-      "To date, SRCA has been funded primarily by Orchard Charities (501(c)(3) Private Foundation, EIN 87-1167341, Orem, Utah). Public IRS Form 990-PF filings (ProPublica Nonprofit Explorer) show Orchard Charities distributed $887,500 of $922,778 total 2024 expenses (96.2%) directly in charitable grants, and $1,663,905 of $1,703,709 across FY 2022-2024 (97.7%). Note that Orchard Charities is a multi-cause foundation supporting SRCA and other charities. Details are at https://solomonriseandcare.com/accountability.",
+      "SRCA has been funded primarily by Orchard Charities (501(c)(3) Private Foundation, EIN 87-1167341, Orem, Utah; IRS ruling Feb 2022; directors Janis & Corey Lindley; no independent website). Public IRS Form 990-PF filings (ProPublica Nonprofit Explorer) show Orchard Charities distributed $887,500 of $922,778 total 2024 expenses (96.2%) in grants, and $1,663,905 of $1,703,709 across FY 2022-2024 (97.7%), also supporting UVU, Stella H. Oaks, Huntsman Mental Health, and Mama Baby International. Details: https://solomonriseandcare.com/accountability.",
     isPublic: true
   },
   {
@@ -227,7 +227,7 @@ const SEED_KNOWLEDGE: Omit<KnowledgeEntry, "updatedAt">[] = [
     category: "University Board",
     title: "How University Student Teams Apply & Anyone, Anywhere Challenge",
     content:
-      "University capstone teams and faculty advisors can view open field challenges supporting SRCA's Honiara café/shave ice pilot, poultry & garden supply planner, and low-bandwidth WASH/P-13 offline sync at https://solomonriseandcare.com/university-board and apply through the contact form. Any student pitch must work on low-cost Android phones with spotty data and limited power (17% grid connectivity).",
+      "University capstone teams and faculty advisors can view open field challenges supporting SRCA's Honiara café/shave ice pilot, poultry & garden supply planner, and low-bandwidth WASH/P-13 offline sync at https://solomonriseandcare.com/university-board and apply through the contact form. Any student pitch must work on low-cost Android phones with spotty 3G (<1 MB) and 17% grid connectivity.",
     isPublic: true
   },
   {
@@ -241,9 +241,9 @@ const SEED_KNOWLEDGE: Omit<KnowledgeEntry, "updatedAt">[] = [
   {
     id: "KB-06",
     category: "Donations & Support",
-    title: "How to Support SRCA",
+    title: "How to Support SRCA & Official School Fee Context",
     content:
-      "Individual donors, institutional funders, and business mentors can partner with SRCA and Orchard Charities at https://solomonriseandcare.com/get-involved or submit an inquiry at https://solomonriseandcare.com/contact.",
+      "Under the Solomon Islands Education Act 2023 (MEHRD), urban Honiara day school fee caps are SBD $1,200/yr (~$150 USD) primary, SBD $2,000/yr (~$245 USD) junior secondary, and SBD $4,000/yr (~$495 USD) senior secondary (CBSI rate ~8.1 SBD/USD), with uniforms/books extra via Church P-13. Exact WASH, home-repair, and pilot budgets are confirmed via https://solomonriseandcare.com/get-involved or https://solomonriseandcare.com/contact.",
     isPublic: true
   },
   {
