@@ -7,14 +7,15 @@ export function AboutPage() {
       role: "Co-Founders & Directors, Orchard Charities · Client Sponsors",
       email: "partnerships@solomonriseandcare.com",
       detail:
-        "Former dōTERRA/Nu Skin exec (Deloitte); served a Solomon Islands mission and organized the Ulawa Branch (Nov 2024).",
+        "Former dōTERRA CEO/CFO & Nu Skin exec; Janis founded Hope4Orem & Bridle Up Hope Mapleton. Served an 18-month Solomon Islands mission (2,000+ baptisms; organized Ulawa Branch, Nov 2024).",
       photo: "/images/team-samuel.webp"
     },
     {
       name: "Devin Lindley",
       role: "Advisory Board · CFO, Skill Struck",
       email: "contact@solomonriseandcare.com",
-      detail: "BYU Accounting, Wharton MBA; investment banking and K-12 CS education.",
+      detail:
+        "CFO & Treasurer at Skill Struck; former VP at Orchard Ventures; BYU Accounting & Wharton MBA '24 (Director's List).",
       photo: "/images/team-tanner.webp"
     },
     {
@@ -52,7 +53,8 @@ export function AboutPage() {
             <strong className="font-semibold text-[#111820]">
               Dignity, faith, and self-reliance.
             </strong>{" "}
-            Founded in {SRCA_PROGRAM_BASELINE.foundedYear}, SRCA employs{" "}
+            Founded in {SRCA_PROGRAM_BASELINE.foundedYear} after Corey &amp; Janis Lindley&apos;s
+            18-month Solomon Islands mission, SRCA employs{" "}
             {SRCA_PROGRAM_BASELINE.localEmployees} local staff in Honiara, funded primarily by{" "}
             {ORCHARD_CHARITIES_990PF.name}.
           </p>
