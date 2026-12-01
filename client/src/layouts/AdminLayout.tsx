@@ -1,42 +1,234 @@
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { useState } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import {
+  ChevronRight,
+  ClipboardCheck,
+  ExternalLink,
+  FileCheck2,
+  FilePenLine,
+  GraduationCap,
+  History,
+  KeyRound,
+  LayoutDashboard,
+  Mail,
+  Menu,
+  ShieldAlert,
+  ShieldCheck,
+  Smartphone,
+  Users,
+  X
+} from "lucide-react";
 import { SrcaLogo } from "../components/brand/SrcaLogo";
 import { usePrototype } from "../context/PrototypeContext";
 import { StaffRole } from "../data/mockSrcaData";
 
-const ADMIN_NAV = [
-  { to: "/admin", label: "Overview", end: true },
-  { to: "/admin/mail", label: "Mail & AI Assistant" },
-  { to: "/admin/crm", label: "Lite CRM & AI Triage" },
-  { to: "/admin/field-review", label: "Field Review & Conflicts" },
-  { to: "/admin/consent", label: "Consent Registry" },
-  { to: "/admin/cms", label: "Site CMS" },
-  { to: "/admin/university", label: "University Board" },
-  { to: "/admin/audit", label: "Audit Log" }
+interface NavItem {
+  to: string;
+  label: string;
+  end?: boolean;
+  icon: typeof LayoutDashboard;
+  badgeCount?: number;
+  badgeTone?: "danger" | "warning";
+}
+
+interface NavGroup {
+  heading: string;
+  items: NavItem[];
+}
+
+const ROUTE_TITLES: { prefix: string; title: string }[] = [
+  { prefix: "/admin/mail", title: "Mail & AI Assistant" },
+  { prefix: "/admin/crm", title: "Lite CRM & AI Triage" },
+  { prefix: "/admin/field-review", title: "Field Review & Conflicts" },
+  { prefix: "/admin/consent", title: "Consent Registry" },
+  { prefix: "/admin/cms", title: "Site CMS" },
+  { prefix: "/admin/university", title: "University Board" },
+  { prefix: "/admin/audit", title: "Audit Log" },
+  { prefix: "/admin/login", title: "MFA & Role Sign-In" }
 ];
 
+const ROLE_SUMMARY: Record<StaffRole, string> = {
+  admin: "Full Mail, AI, CRM, CSV export & site publishing",
+  editor: "Mail, AI triage, field approvals & site publishing",
+  viewer: "Read-only inspection across workspace views"
+};
+
 export function AdminLayout() {
-  const { role, setRole, mfaVerified, setMfaVerified } = usePrototype();
+  const { role, setRole, mfaVerified, setMfaVerified, inquiries, fieldEntries, conflicts } =
+    usePrototype();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+
+  const overdueInquiries = inquiries.filter(
+    (i) => i.businessDaysOpen >= 5 && i.status === "New"
+  ).length;
+  const pendingReviews = fieldEntries.filter((e) => e.reviewStatus === "pending").length;
+  const openConflicts = conflicts.filter((c) => !c.resolvedChoice).length;
+  const fieldAttentionCount = pendingReviews + openConflicts;
+
+  const currentTitle =
+    ROUTE_TITLES.find((r) => pathname.startsWith(r.prefix))?.title ?? "Operations Overview";
+
+  const navGroups: NavGroup[] = [
+    {
+      heading: "Workspace",
+      items: [
+        { to: "/admin", label: "Overview", end: true, icon: LayoutDashboard },
+        { to: "/admin/mail", label: "Mail & AI Assistant", icon: Mail },
+        {
+          to: "/admin/crm",
+          label: "Lite CRM",
+          icon: Users,
+          badgeCount: overdueInquiries,
+          badgeTone: "danger"
+        }
+      ]
+    },
+    {
+      heading: "Field & Content",
+      items: [
+        {
+          to: "/admin/field-review",
+          label: "Field Review",
+          icon: ClipboardCheck,
+          badgeCount: fieldAttentionCount,
+          badgeTone: "warning"
+        },
+        { to: "/admin/consent", label: "Consent Registry", icon: FileCheck2 },
+        { to: "/admin/cms", label: "Site CMS", icon: FilePenLine },
+        { to: "/admin/university", label: "University Board", icon: GraduationCap }
+      ]
+    },
+    {
+      heading: "Security & Access",
+      items: [
+        { to: "/admin/audit", label: "Audit Log", icon: History },
+        { to: "/admin/login", label: "MFA & Role Sign-In", icon: KeyRound }
+      ]
+    }
+  ];
+
+  const renderNavGroups = (onNavigate?: () => void) => (
+    <div className="space-y-5">
+      {navGroups.map((group) => (
+        <div key={group.heading}>
+          <p className="px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#4E5D6C]">
+            {group.heading}
+          </p>
+          <div className="mt-1.5 space-y-1">
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  onClick={onNavigate}
+                  className={({ isActive }) =>
+                    `flex items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-sm transition-colors ${
+                      isActive
+                        ? "bg-[#EBF2F9] text-[#0F4477] font-semibold ring-1 ring-[#D2E0EE]"
+                        : "font-medium text-[#4E5D6C] hover:bg-white hover:text-[#111820]"
+                    }`
+                  }
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  {item.badgeCount !== undefined && item.badgeCount > 0 && (
+                    <span
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+                        item.badgeTone === "danger"
+                          ? "bg-[#FEF3F2] text-[#B42318]"
+                          : "bg-[#FBF5E6] text-[#946208]"
+                      }`}
+                    >
+                      {item.badgeCount}
+                    </span>
+                  )}
+                </NavLink>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F9FB] text-[#111820]">
-      <header className="border-b border-[#E2E8EE] bg-white px-4 py-3 sm:px-6 lg:px-8 xl:px-10">
-        <div className="mx-auto flex max-w-[96rem] flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <Link to="/" aria-label="Return to Public Site">
+    <div className="min-h-screen flex flex-col bg-[#F5F7FA] text-[#111820]">
+      <header className="sticky top-0 z-30 border-b border-[#E2E8EE] bg-white/95 backdrop-blur-sm">
+        <div className="mx-auto flex h-16 max-w-[96rem] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 xl:px-10">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              className="lg:hidden rounded-xl border border-[#E2E8EE] p-2 text-[#111820] hover:bg-[#F7F9FB] cursor-pointer"
+              aria-expanded={menuOpen}
+              aria-label={menuOpen ? "Close admin navigation" : "Open admin navigation"}
+            >
+              {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+
+            <Link to="/admin" aria-label="SRCA Admin Overview" className="shrink-0">
               <SrcaLogo variant="full" tone="color" className="h-8 w-auto" />
             </Link>
-            <span className="border-l border-[#E2E8EE] pl-4 text-sm font-semibold text-[#111820]">
-              Staff Admin Portal
-            </span>
+
+            <span className="hidden sm:inline-block h-5 w-px bg-[#E2E8EE]" aria-hidden="true" />
+
+            <nav aria-label="Breadcrumb" className="hidden sm:flex items-center gap-1.5 text-sm min-w-0">
+              <Link
+                to="/admin"
+                className="font-medium text-[#4E5D6C] hover:text-[#111820] transition-colors shrink-0"
+              >
+                Admin
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5 text-[#4E5D6C] shrink-0" aria-hidden="true" />
+              <span className="font-semibold text-[#111820] truncate">{currentTitle}</span>
+            </nav>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            <label className="flex items-center gap-1.5">
-              <span className="text-[#4E5D6C]">Active role:</span>
+          <div className="flex items-center gap-2 sm:gap-2.5 text-xs shrink-0">
+            <Link
+              to="/field"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-[#E2E8EE] bg-white px-3 py-1.5 font-medium text-[#111820] hover:bg-[#F7F9FB] transition-colors"
+            >
+              <Smartphone className="h-3.5 w-3.5 text-[#0F4477]" aria-hidden="true" />
+              <span>Field PWA</span>
+            </Link>
+
+            <Link
+              to="/"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-[#E2E8EE] bg-white px-3 py-1.5 font-medium text-[#111820] hover:bg-[#F7F9FB] transition-colors"
+            >
+              <span>Public Site</span>
+              <ExternalLink className="h-3 w-3 text-[#4E5D6C]" aria-hidden="true" />
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setMfaVerified(!mfaVerified)}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-semibold cursor-pointer transition-colors ${
+                mfaVerified
+                  ? "border-[#175C3E]/30 bg-[#E8F4EE] text-[#175C3E] hover:bg-[#DCF0E6]"
+                  : "border-[#B42318]/30 bg-[#FEF3F2] text-[#B42318] hover:bg-[#FEE4E2]"
+              }`}
+            >
+              {mfaVerified ? (
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>{mfaVerified ? "MFA verified" : "MFA required"}</span>
+            </button>
+
+            <label className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-3 py-1">
+              <span className="hidden sm:inline text-[#4E5D6C]">Role</span>
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value as StaffRole)}
-                className="rounded-lg border border-[#E2E8EE] bg-white px-2.5 py-1 font-medium text-[#111820]"
+                className="bg-transparent font-semibold text-[#111820] focus:outline-none cursor-pointer"
                 aria-label="Switch demo staff role"
               >
                 <option value="admin">admin</option>
@@ -45,61 +237,72 @@ export function AdminLayout() {
               </select>
             </label>
 
-            <button
-              type="button"
-              onClick={() => setMfaVerified(!mfaVerified)}
-              className={`rounded-full border px-3 py-1 font-medium cursor-pointer ${
-                mfaVerified
-                  ? "border-[#175C3E] bg-[#E8F4EE] text-[#175C3E]"
-                  : "border-[#B42318] bg-[#FEF3F2] text-[#B42318]"
-              }`}
-            >
-              {mfaVerified ? "MFA verified" : "MFA required"}
-            </button>
-
             <Link
-              to="/field"
-              className="rounded-full border border-[#E2E8EE] px-3 py-1 hover:bg-[#F7F9FB]"
+              to="/admin/login"
+              aria-label="MFA and role sign-in"
+              title="MFA & Role Sign-In"
+              className="inline-flex items-center justify-center rounded-full border border-[#E2E8EE] bg-white p-1.5 text-[#4E5D6C] hover:bg-[#F7F9FB] hover:text-[#111820] transition-colors"
             >
-              Field PWA
-            </Link>
-            <Link
-              to="/"
-              className="rounded-full border border-[#E2E8EE] px-3 py-1 hover:bg-[#F7F9FB]"
-            >
-              Public Site
+              <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
         </div>
+
+        {menuOpen && (
+          <nav
+            className="lg:hidden border-t border-[#E2E8EE] bg-white px-4 py-4 shadow-md max-h-[calc(100vh-4rem)] overflow-y-auto"
+            aria-label="Mobile admin navigation"
+          >
+            {renderNavGroups(() => setMenuOpen(false))}
+            <div className="mt-5 grid grid-cols-2 gap-2 border-t border-[#E2E8EE] pt-4 text-xs">
+              <Link
+                to="/field"
+                onClick={() => setMenuOpen(false)}
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#E2E8EE] px-3 py-2 font-medium text-[#111820] hover:bg-[#F7F9FB]"
+              >
+                <Smartphone className="h-3.5 w-3.5 text-[#0F4477]" aria-hidden="true" />
+                <span>Field PWA</span>
+              </Link>
+              <Link
+                to="/"
+                onClick={() => setMenuOpen(false)}
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#E2E8EE] px-3 py-2 font-medium text-[#111820] hover:bg-[#F7F9FB]"
+              >
+                <span>Public Site</span>
+                <ExternalLink className="h-3 w-3 text-[#4E5D6C]" aria-hidden="true" />
+              </Link>
+            </div>
+          </nav>
+        )}
       </header>
 
-      <div className="mx-auto grid w-full max-w-[96rem] flex-1 gap-6 px-4 py-6 sm:px-6 lg:px-8 xl:px-10 lg:grid-cols-[230px_1fr] xl:grid-cols-[248px_1fr]">
-        <nav className="space-y-1" aria-label="Admin navigation">
-          {ADMIN_NAV.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                `block rounded-xl px-3.5 py-2 text-sm font-medium transition-colors ${
-                  isActive
-                    ? "bg-[#0F4477] text-white"
-                    : "text-[#4E5D6C] hover:bg-white hover:text-[#111820]"
-                }`
-              }
-            >
-              {item.label}
-            </NavLink>
-          ))}
-          <Link
-            to="/admin/login"
-            className="mt-4 block rounded-xl border border-[#E2E8EE] bg-white px-3.5 py-2 text-xs font-medium text-[#4E5D6C] hover:text-[#111820]"
-          >
-            MFA &amp; Role Login Screen
-          </Link>
-        </nav>
+      <div className="mx-auto grid w-full max-w-[96rem] flex-1 gap-6 px-4 py-6 sm:px-6 lg:px-8 xl:px-10 lg:grid-cols-[232px_1fr] xl:grid-cols-[252px_1fr]">
+        <aside className="hidden lg:block lg:sticky lg:top-22 lg:self-start space-y-5">
+          <nav aria-label="Admin navigation">{renderNavGroups()}</nav>
 
-        <main className="min-w-0">
+          <div className="rounded-2xl border border-[#E2E8EE] bg-white p-4 shadow-2xs space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-[#111820]">Access Level</span>
+              <span className="rounded-full bg-[#EBF2F9] px-2.5 py-0.5 font-semibold capitalize text-[#0F4477]">
+                {role}
+              </span>
+            </div>
+            <p className="text-xs leading-relaxed text-[#4E5D6C]">{ROLE_SUMMARY[role]}</p>
+          </div>
+        </aside>
+
+        <main className="min-w-0 space-y-5">
+          {role === "viewer" && (
+            <div
+              role="status"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#D2E0EE] bg-[#EBF2F9] px-4 py-2.5 text-xs text-[#0F4477]"
+            >
+              <span>
+                <strong>Read-only mode:</strong> switch to <strong>editor</strong> or{" "}
+                <strong>admin</strong> in the top bar to approve, edit, or export records.
+              </span>
+            </div>
+          )}
           <Outlet />
         </main>
       </div>

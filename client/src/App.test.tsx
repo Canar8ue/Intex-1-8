@@ -63,4 +63,18 @@ describe("SRCA Prototype Routes", () => {
     renderRoute("/prototypes/design-3/screen-3");
     expect(await screen.findByText(/SRCA Sync Table/i)).toBeInTheDocument();
   });
+
+  it("renders sticky Admin header, grouped navigation, Operations Overview, and CRM triage", async () => {
+    renderRoute("/admin");
+    expect(await screen.findByRole("heading", { name: /Operations Overview/i })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toHaveTextContent("Admin");
+    expect(screen.getByRole("navigation", { name: "Admin navigation" })).toBeInTheDocument();
+    expect(screen.getByText(/Priority Action Queue/i)).toBeInTheDocument();
+
+    renderRoute("/admin/crm");
+    expect(
+      await screen.findByRole("heading", { name: /Lite CRM & AI Inquiry Triage/i })
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/Search CRM inquiries/i)).toBeInTheDocument();
+  });
 });

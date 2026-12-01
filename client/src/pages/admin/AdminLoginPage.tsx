@@ -1,7 +1,27 @@
 import { FormEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { KeyRound, ShieldCheck } from "lucide-react";
+import { SrcaLogo } from "../../components/brand/SrcaLogo";
 import { usePrototype } from "../../context/PrototypeContext";
 import { StaffRole } from "../../data/mockSrcaData";
+
+const ROLE_OPTIONS: { value: StaffRole; title: string; summary: string }[] = [
+  {
+    value: "admin",
+    title: "Admin",
+    summary: "Full Mail, AI triage, CRM, CSV export & site publishing"
+  },
+  {
+    value: "editor",
+    title: "Editor",
+    summary: "Mail, AI triage, field approvals & site publishing (no CSV export)"
+  },
+  {
+    value: "viewer",
+    title: "Viewer",
+    summary: "Read-only access across admin queues and logs"
+  }
+];
 
 export function AdminLoginPage() {
   const { setRole, setMfaVerified } = usePrototype();
@@ -18,53 +38,82 @@ export function AdminLoginPage() {
   };
 
   return (
-    <div className="mx-auto max-w-md rounded-2xl border border-[#E2E8EE] bg-white p-6">
-      <h1 className="text-2xl font-bold text-[#111820]">Staff Sign-In &amp; MFA</h1>
-      <p className="mt-1 text-sm text-[#4E5D6C]">
-        Staff authentication supporting TOTP MFA and three RBAC roles.
-      </p>
+    <div className="mx-auto max-w-md my-4 rounded-2xl border border-[#E2E8EE] bg-white p-7 shadow-xs">
+      <div className="flex items-center gap-3 pb-5 border-b border-[#E2E8EE]">
+        <SrcaLogo variant="icon" tone="color" className="h-10 w-10 shrink-0" />
+        <div>
+          <h1 className="text-xl font-bold text-[#111820]">Staff Sign-In &amp; MFA</h1>
+          <p className="text-xs text-[#4E5D6C]">
+            TOTP multi-factor verification and role-based access control.
+          </p>
+        </div>
+      </div>
 
-      <form onSubmit={handleSignIn} className="mt-5 space-y-4">
+      <form onSubmit={handleSignIn} className="mt-5 space-y-5">
         <label className="block text-sm">
-          <span className="font-medium text-[#111820]">Staff email</span>
+          <span className="font-semibold text-[#111820]">Staff email</span>
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-[#E2E8EE] px-3 py-2 text-sm"
+            required
+            className="mt-1.5 w-full rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-2.5 text-sm text-[#111820] focus:bg-white"
           />
         </label>
 
-        <label className="block text-sm">
-          <span className="font-medium text-[#111820]">Staff role</span>
-          <select
-            value={selectedRole}
-            onChange={(e) => setSelectedRole(e.target.value as StaffRole)}
-            className="mt-1 w-full rounded-lg border border-[#E2E8EE] bg-white px-3 py-2 text-sm"
-          >
-            <option value="admin">admin (full Mail, AI, CRM + CSV export + publish)</option>
-            <option value="editor">editor (Mail, AI, CRM + publish, no CSV export)</option>
-            <option value="viewer">viewer (read-only)</option>
-          </select>
-        </label>
+        <fieldset>
+          <legend className="text-sm font-semibold text-[#111820]">Staff role</legend>
+          <div className="mt-2 space-y-2">
+            {ROLE_OPTIONS.map((opt) => {
+              const active = selectedRole === opt.value;
+              return (
+                <label
+                  key={opt.value}
+                  className={`flex items-start gap-3 rounded-xl border p-3 text-xs cursor-pointer transition-colors ${
+                    active
+                      ? "border-[#0F4477] bg-[#EBF2F9]"
+                      : "border-[#E2E8EE] bg-white hover:bg-[#F7F9FB]"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="staff-role"
+                    value={opt.value}
+                    checked={active}
+                    onChange={() => setSelectedRole(opt.value)}
+                    className="mt-0.5 accent-[#0F4477]"
+                  />
+                  <div>
+                    <p className="font-semibold text-[#111820]">{opt.title}</p>
+                    <p className="mt-0.5 text-[#4E5D6C]">{opt.summary}</p>
+                  </div>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
 
         <label className="block text-sm">
-          <span className="font-medium text-[#111820]">6-digit authenticator code</span>
+          <span className="flex items-center gap-1.5 font-semibold text-[#111820]">
+            <KeyRound className="h-3.5 w-3.5 text-[#0F4477]" aria-hidden="true" />
+            <span>6-digit authenticator code</span>
+          </span>
           <input
             type="text"
             inputMode="numeric"
             maxLength={6}
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-[#E2E8EE] px-3 py-2 text-sm tabular-nums"
+            className="mt-1.5 w-full rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-2.5 text-center text-base font-semibold tracking-[0.25em] tabular-nums text-[#111820] focus:bg-white"
           />
         </label>
 
         <button
           type="submit"
-          className="w-full rounded-full bg-[#0F4477] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#0B335A] cursor-pointer"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F4477] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0B335A] transition-colors cursor-pointer"
         >
-          Verify MFA &amp; Continue
+          <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+          <span>Verify MFA &amp; Continue</span>
         </button>
       </form>
     </div>
