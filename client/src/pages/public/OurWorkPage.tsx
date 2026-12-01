@@ -7,23 +7,23 @@ const PILLAR_DETAILS: Record<
   { goal: string; approach: string; image: string; alt: string }
 > = {
   "education": {
-    goal: "Keep 977 children and youth in school (Nursery through Form 7) where families would otherwise be unable to pay school fees.",
+    goal: "Keep 977 students (Nursery–Form 7) in school.",
     approach:
-      "Authorized provider of Church P-13 education funds, supplying fees, uniforms, books, supplies, and academic/spiritual mentoring alongside BYU Pathway partnerships.",
+      "Authorized Church P-13 provider covering fees, uniforms, books, and BYU Pathway mentoring.",
     image: "/images/pillar-education.webp",
     alt: "Community learning center supporting Solomon Islands students"
   },
   "basic-human-needs": {
-    goal: "Deliver safe water, sanitation, cyclone-resilient home repairs, and food security for vulnerable families.",
+    goal: "Safe water, storm-resilient homes, and food for vulnerable families.",
     approach:
-      "105 home WASH stations (water tank, toilet, shower, and sink) serving 450+ people, cyclone home repairs for widows and the elderly, and food support for 65 widows and single mothers.",
+      "105 Home WASH Stations (450+ served), cyclone repairs, and food for 65 widows and mothers.",
     image: "/images/real-wash-station.webp",
     alt: "SR&C local construction crew installing a blue rainwater tank WASH station and timber home frame"
   },
   "job-creation": {
-    goal: "Bridge the gap between ~9,000 youth entering the market and ~2,100 annual formal jobs with our model: a job first, then a business.",
+    goal: "A job first, then a business — addressing 9,000 annual youth for ~2,100 formal jobs.",
     approach:
-      "Employs 110 local staff on building crews and launches SR&C-owned pilots (Café/Shave Ice, Farming & Gardens, Makira HER Project) applying lessons from 600+ past microloans.",
+      "110 local staff plus SR&C-owned pilots (Café, Farming, Makira HER) built on 600+ microloan lessons.",
     image: "/images/real-construction-crew.webp",
     alt: "Local SR&C building crew laying concrete block foundations in Honiara"
   }
@@ -53,8 +53,7 @@ export function OurWorkPage() {
             Our Work
           </h1>
           <p className="mt-3 text-base text-[#4E5D6C]">
-            Select a focus area to inspect verified SR&amp;C programs, Nov 2026 counts, and
-            field-documented operations.
+            Verified programs and field records by focus area.
           </p>
 
           <div
@@ -130,14 +129,7 @@ export function OurWorkPage() {
 
         <section className="mt-14">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-            <div>
-              <h2 className="text-2xl font-bold text-[#111820]">
-                Verified Program &amp; Field Records
-              </h2>
-              <p className="mt-1 text-sm text-[#4E5D6C]">
-                Grounded in SR&amp;C November 2026 program data and reviewed field records.
-              </p>
-            </div>
+            <h2 className="text-2xl font-bold text-[#111820]">Field Records</h2>
             <Link to="/contact" className="text-sm font-medium text-[#0F4477] hover:underline">
               Support this pillar
             </Link>

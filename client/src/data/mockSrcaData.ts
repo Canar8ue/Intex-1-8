@@ -165,7 +165,7 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     photoAlt: "Community learning center classroom supporting Solomon Islands students",
     consentPersonName: "SR&C Education Program (Nov 2026)",
     isMinor: false,
-    note: "977 children and youth kept in school across Nursery through Form 7 (K-12 equivalent). SR&C is an authorized provider of Church P-13 education funds, covering fees, uniforms, books, supplies, and BYU Pathway mentoring.",
+    note: "977 students (Nursery–Form 7) supported through Church P-13 funds: fees, uniforms, books, and BYU Pathway mentoring.",
     recordedBy: "SR&C Honiara Team",
     reviewStatus: "approved"
   },
@@ -186,7 +186,7 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     photoAlt: "SR&C local construction crew building a timber home and blue rainwater tank WASH station",
     consentPersonName: "SR&C WASH Construction Crew",
     isMinor: false,
-    note: "105 WASH stations built at members' homes — each including a water tank, toilet, shower, and sink — serving 450+ people with safe water and sanitation.",
+    note: "105 home WASH stations (water tank, toilet, shower, sink) serving 450+ people.",
     recordedBy: "SR&C WASH Team",
     reviewStatus: "approved"
   },
@@ -206,7 +206,7 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     photoAlt: "SR&C local building crew laying concrete block foundations for cyclone-resilient home repairs",
     consentPersonName: "SR&C Home Repair & Relief Crew",
     isMinor: false,
-    note: "65 widows and single mothers receiving regular food support alongside cyclone-reinforced home repairs built directly by local SR&C crews.",
+    note: "Regular food support for 65 widows and single mothers, plus cyclone-safe home repairs.",
     recordedBy: "SR&C Relief Society Liaison",
     reviewStatus: "approved"
   },
@@ -227,7 +227,7 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     photoAlt: "Solomon Rise & Care Association local team and leadership in the Honiara office",
     consentPersonName: "SR&C Honiara Local Team",
     isMinor: false,
-    note: "110 local employees based in Honiara, including local priesthood leaders. After 600+ microloans showed borrowers needed formal workplace experience first, SR&C adopted a new model: a job first, then a business.",
+    note: "110 local Honiara staff. After 600+ microloans, SR&C shifted to jobs first, then businesses.",
     recordedBy: "SR&C Honiara Office",
     reviewStatus: "approved"
   },
@@ -247,7 +247,7 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     photoAlt: "SR&C women's enterprise team reviewing site quotes and plans for the Honiara café and shave ice pilot",
     consentPersonName: "SR&C Women's Enterprise Team",
     isMinor: false,
-    note: "Led by the SR&C women's team. Evaluating 6-month pilot locations outside Honiara hotels such as Pematina Plaza or the port, with rent quotes and financial forecasts in progress.",
+    note: "Women-led 6-month pilot scoping high-traffic Honiara sites (Pematina Plaza or port), with rent quotes and forecasts underway.",
     recordedBy: "SR&C Women's Team",
     reviewStatus: "approved"
   },
@@ -267,7 +267,7 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     photoAlt: "Community enterprise coordinator reviewing training plans and household inventory records",
     consentPersonName: "SR&C & World Vision Scoping",
     isMinor: false,
-    note: "Possible pilot with World Vision in Makira Province: local women manufacture and sell reusable sanitary pads alongside menstrual health education for schoolgirls.",
+    note: "Proposed World Vision pilot in Makira: local women make reusable sanitary pads paired with girls' health education.",
     recordedBy: "SI Trip Report (Nov 2026)",
     reviewStatus: "approved"
   },
@@ -332,7 +332,7 @@ export const SRCA_BUSINESSES: SrcaBusiness[] = [
     leadTeam: "SR&C Women's Team",
     sourceCitation: "SR&C program data; SI trip report, Nov 2026",
     summary:
-      "Led by the SR&C women's team. Looking for a location outside the hotels, such as Pematina Plaza or the port, with rent quotes and a financial forecast in progress.",
+      "Women-led 6-month pilot evaluating Honiara sites like Pematina Plaza or the port, with rent quotes and forecasts underway.",
     sourceEntryId: "FE-2026-041",
     photoUrl: "/images/real-womens-cafe-team.webp",
     photoAlt: "SR&C women's team discussing the Honiara café and shave ice pilot"
@@ -349,7 +349,7 @@ export const SRCA_BUSINESSES: SrcaBusiness[] = [
     leadTeam: "SR&C Agriculture Team",
     sourceCitation: "SR&C program data; SI trip report, Nov 2026",
     summary:
-      "Raising chickens, pigs, and crops to sell in local markets. Poultry demand is high: one supplier currently imports all the day-old chicks.",
+      "Raising chickens, pigs, and crops for Honiara markets where one supplier imports all day-old chicks.",
     sourceEntryId: "FE-2026-039",
     photoUrl: "/images/real-construction-crew.webp",
     photoAlt: "Local SR&C work crew building community infrastructure in Honiara"
@@ -366,7 +366,7 @@ export const SRCA_BUSINESSES: SrcaBusiness[] = [
     leadTeam: "SR&C & World Vision",
     sourceCitation: "World Vision HER Project concept note, Nov 2026",
     summary:
-      "Proposed partnership with World Vision: local women make and sell reusable sanitary pads, paired with menstrual health education for girls in Makira Province.",
+      "Proposed World Vision partnership: local women produce reusable pads alongside girls' menstrual health education.",
     sourceEntryId: "FE-2026-042",
     photoUrl: "/images/story-buala-bookkeeping.webp",
     photoAlt: "Women's enterprise planning and record-keeping session in the Solomon Islands"
@@ -441,11 +441,11 @@ export const UNIVERSITY_PROBLEMS: UniversityProblem[] = [
     milestoneBudgetUsd: 1800,
     timelineWeeks: 12,
     summary:
-      "Support Pilot 1 (Café / Shave Ice outside Honiara hotels like Pematina Plaza or the port) with a low-cost Android daily cash, rent-break-even, and stock tracker that works offline.",
+      "Offline Android cash, rent-break-even, and stock tracker for the Honiara Café & Shave Ice pilot.",
     milestones: [
-      "M1: Rent quote & unit-economics template with women's team",
-      "M2: Offline single-file POS & expense ledger tested on slow 3G",
-      "M3: 6-month pilot rollout in Honiara"
+      "M1: Unit-economics & rent template",
+      "M2: Offline 3G POS & expense ledger",
+      "M3: Honiara 6-month pilot launch"
     ],
     applicantsCount: 4,
     rubricScore: 92,
@@ -459,11 +459,11 @@ export const UNIVERSITY_PROBLEMS: UniversityProblem[] = [
     milestoneBudgetUsd: 2200,
     timelineWeeks: 14,
     summary:
-      "Because one supplier imports all day-old chicks into Honiara, track feed schedules, hatch cycles, and local market demand offline for Pilot 2 farming & garden crews.",
+      "Offline feed, hatch-cycle, and Honiara market planner for poultry, pig, and garden crews.",
     milestones: [
-      "M1: Feed & chick import bottleneck mapping",
-      "M2: Offline batch & harvest calendar for Honiara market sales",
-      "M3: Pilot handoff to local crew leads"
+      "M1: Chick import & feed mapping",
+      "M2: Offline batch & harvest calendar",
+      "M3: Crew lead handoff"
     ],
     applicantsCount: 3,
     rubricScore: 89,
@@ -477,11 +477,11 @@ export const UNIVERSITY_PROBLEMS: UniversityProblem[] = [
     milestoneBudgetUsd: 1500,
     timelineWeeks: 10,
     summary:
-      "Enable Relief Society sisters, Church leaders, and SR&C building crews to record home WASH builds, cyclone repairs, widow food support, and student fee receipts offline.",
+      "Offline Android capture for WASH builds, home repairs, widow food aid, and P-13 school receipts.",
     milestones: [
-      "M1: Consent & P-13 verification checklist review",
-      "M2: Offline Android queue under 1 MB verified in airplane mode",
-      "M3: Admin conflict resolver acceptance sign-off"
+      "M1: Consent & P-13 checklist",
+      "M2: Offline queue (<1 MB) verified",
+      "M3: Admin conflict-resolver sign-off"
     ],
     applicantsCount: 5,
     rubricScore: 94,
@@ -496,7 +496,7 @@ export const INITIAL_CMS_PAGES: CmsPageItem[] = [
     title: "Public Home — Mission & Verified Results",
     headline: "Help Communities Rise Across the Islands",
     summary:
-      "Uplifting families in the Solomon Islands with school fees, clean water, cyclone-safe homes, and steady local jobs.",
+      "School fees, clean water, safe homes, and local jobs across the Solomon Islands.",
     status: "Published",
     version: 4,
     updatedBy: "Tanner Abbott",
@@ -522,7 +522,7 @@ export const INITIAL_CMS_PAGES: CmsPageItem[] = [
     title: "Accountability & Governance",
     headline: "Verified stewardship & public filings.",
     summary:
-      "IRS Form 990-PF records for Orchard Charities (EIN 87-1167341) alongside SRCA field program accountability.",
+      "Public Orchard Charities IRS 990-PF filings (EIN 87-1167341) and SRCA field records.",
     status: "Published",
     version: 3,
     updatedBy: "Jarin Canar",

@@ -15,25 +15,25 @@ const REAL_PROGRAM_AVENUES = [
     headline: `${SRCA_PROGRAM_BASELINE.childrenInSchool} Students`,
     pillar: "Education",
     pillarColor: "text-[#0F4477]",
-    outcome:
-      "Nursery–Form 7 school fees, uniforms, books, authorized Church P-13 education funds, and BYU Pathway mentoring.",
-    cta: "Support education",
+    outcome: "Fees, uniforms, books, and BYU Pathway mentoring (Nursery–Form 7).",
+    cta: "Education",
     to: "/work/education"
   },
   {
     headline: `${SRCA_PROGRAM_BASELINE.washStationsBuilt} Stations`,
-    pillar: "Clean Water & Shelter",
+    pillar: "Water & Homes",
     pillarColor: "text-[#175C3E]",
-    outcome: `Home WASH stations (tank, toilet, shower, sink) for ${SRCA_PROGRAM_BASELINE.washPeopleServedMin}+ people, cyclone home repairs, and food for ${SRCA_PROGRAM_BASELINE.widowsAndMothersFed} widows & mothers.`,
-    cta: "Support clean water & homes",
+    outcome: `Home WASH stations for ${SRCA_PROGRAM_BASELINE.washPeopleServedMin}+ people, storm repairs, and food for ${SRCA_PROGRAM_BASELINE.widowsAndMothersFed} widows.`,
+    cta: "Water & homes",
     to: "/work/basic-human-needs"
   },
   {
-    headline: `${SRCA_PROGRAM_BASELINE.localEmployees} Local Staff`,
-    pillar: "Job Creation & Pilots",
+    headline: `${SRCA_PROGRAM_BASELINE.localEmployees} Staff`,
+    pillar: "Local Jobs",
     pillarColor: "text-[#0F4477]",
-    outcome: `A job first, then a business (${SRCA_PROGRAM_BASELINE.microloansIssuedMin}+ microloans lesson): local crews plus 6-month Café/Shave Ice, Farming & Gardens, and Makira HER pilots.`,
-    cta: "Explore SR&C business pilots",
+    outcome:
+      "Jobs first, then businesses: local crews plus Café, Farming, and Makira pilots.",
+    cta: "Business pilots",
     to: "/businesses"
   }
 ];
@@ -53,7 +53,7 @@ export function SupportStewardshipSection({ entries }: SupportStewardshipSection
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="max-w-3xl">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0F4477]">
-              Verified Stewardship &amp; Program Reach
+              Stewardship
             </p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl">
               Where Your Support Goes
@@ -63,20 +63,19 @@ export function SupportStewardshipSection({ entries }: SupportStewardshipSection
               <strong className="font-semibold text-[#111820]">
                 {ORCHARD_CHARITIES_990PF.name}
               </strong>{" "}
-              (501(c)(3), EIN {ORCHARD_CHARITIES_990PF.ein}), which directed{" "}
+              (EIN {ORCHARD_CHARITIES_990PF.ein}):{" "}
               <strong className="font-semibold text-[#0F4477]">
                 {LATEST_FILING.directGrantPct}%
               </strong>{" "}
-              of {LATEST_FILING.taxYear} expenses (${LATEST_FILING.grantsPaidUsd.toLocaleString()} of
-              ${LATEST_FILING.totalExpensesUsd.toLocaleString()}) directly to charitable grants (
-              {ORCHARD_CHARITIES_990PF.threeYearSummary.directGrantPct}% three-year average, 2022–2024).
+              of {LATEST_FILING.taxYear} expenses went directly to grants (
+              {ORCHARD_CHARITIES_990PF.threeYearSummary.directGrantPct}% three-year average).
             </p>
           </div>
           <Link
             to="/accountability"
             className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#0F4477] hover:underline"
           >
-            <span>Inspect IRS 990-PF &amp; stewardship</span>
+            <span>View IRS 990-PF</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
@@ -103,21 +102,21 @@ export function SupportStewardshipSection({ entries }: SupportStewardshipSection
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
               <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#0F4477]" aria-hidden="true" />
-                <span className="font-medium text-[#111820]">Direct Charitable Grants (2024)</span>
+                <span className="font-medium text-[#111820]">Direct Grants:</span>
                 <span className="font-semibold text-[#0F4477]">
                   {LATEST_FILING.directGrantPct}% (${LATEST_FILING.grantsPaidUsd.toLocaleString()})
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#C88A19]" aria-hidden="true" />
-                <span className="font-medium text-[#111820]">Admin &amp; Operating (2024)</span>
+                <span className="font-medium text-[#111820]">Admin:</span>
                 <span className="font-semibold text-[#946208]">
                   {ADMIN_PCT}% (${LATEST_FILING.adminOperatingUsd.toLocaleString()})
                 </span>
               </div>
             </div>
             <span className="text-[11px] text-[#4E5D6C]">
-              IRS Form 990-PF (ProPublica API) · Multi-cause foundation; SR&amp;C (est. 2025) standalone audit forthcoming
+              2024 IRS 990-PF · Multi-cause foundation
             </span>
           </div>
         </div>
@@ -184,24 +183,17 @@ export function SupportStewardshipSection({ entries }: SupportStewardshipSection
                   {spotlight.consentPersonName ?? "SR&C Field Team"} — {spotlight.projectOrBusiness}
                 </h3>
                 <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">{spotlight.note}</p>
-                {spotlight.id === "FE-2026-041" && (
-                  <p className="mt-3 text-sm leading-relaxed text-[#4E5D6C]">
-                    Drawing directly on lessons from 600+ past microloans, SR&amp;C&apos;s new model
-                    provides a steady job inside an SR&amp;C-owned enterprise first so team members
-                    build lasting management experience before launching businesses of their own.
-                  </p>
-                )}
               </div>
 
               <div className="mt-7 flex flex-col gap-3 border-t border-[#E2E8EE] pt-5 text-xs sm:flex-row sm:items-center sm:justify-between">
                 <span className="text-[#4E5D6C] tabular-nums">
-                  SR&amp;C Nov 2026 Client Brief · Report {spotlight.id} ({spotlight.date})
+                  Report {spotlight.id} · {spotlight.date}
                 </span>
                 <Link
                   to="/impact-map#field-reports"
                   className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[#0F4477] hover:underline"
                 >
-                  <span>View all {entries.length} verified field reports</span>
+                  <span>All {entries.length} field reports</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>

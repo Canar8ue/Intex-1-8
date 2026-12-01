@@ -38,7 +38,7 @@ function SevenInTenGraphic() {
         })}
       </svg>
       <p className="mt-4 text-center text-xs text-[#4E5D6C]">
-        World Bank / ILOSTAT (2025) and WHO/UNICEF JMP (2024)
+        World Bank / ILOSTAT (2025)
       </p>
     </div>
   );
@@ -113,7 +113,7 @@ function DigitalDivideChart() {
           Global gap widened {NATIONAL_CONTEXT.gapIncreasePts} pts
         </p>
         <p className="text-[11px] text-[#4E5D6C]">
-          World Bank / ITU World Development Indicators (2019-2024)
+          World Bank / ITU (2019–2024)
         </p>
       </div>
     </div>
@@ -167,7 +167,7 @@ export function HomePage() {
             </h1>
             <p className="mt-5 text-base leading-relaxed text-[#E2ECF5] sm:text-lg">
               {homeCms?.summary ??
-                "Uplifting families in the Solomon Islands with school fees, clean water, cyclone-safe homes, and steady local jobs."}
+                "School fees, clean water, safe homes, and local jobs across the Solomon Islands."}
             </p>
             <div className="mt-8 flex lg:justify-end">
               <Link
@@ -227,9 +227,8 @@ export function HomePage() {
             </div>
           </div>
           <p className="mt-8 text-center text-xs text-[#4E5D6C] tabular-nums">
-            Source: SR&amp;C program data (Nov 2026) · 450+ served with safe water ·{" "}
-            {metrics.microloansIssuedMin}+ microloans issued · Live from {metrics.approvedCount}{" "}
-            approved field records.
+            Nov 2026 SR&amp;C data · 450+ with clean water ·{" "}
+            {metrics.microloansIssuedMin}+ microloans
           </p>
         </div>
       </section>
@@ -248,14 +247,18 @@ export function HomePage() {
                 Seven in Ten
               </h2>
               <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
-                Nearly <strong className="font-semibold text-[#111820]">7 in 10 workers</strong>{" "}
-                ({NATIONAL_CONTEXT.vulnerableEmploymentPct}%) rely on informal or subsistence
-                livelihoods, <strong className="font-semibold text-[#111820]">{NATIONAL_CONTEXT.belowPovertyLinePct}%</strong>{" "}
-                live below $3.65/day, and{" "}
                 <strong className="font-semibold text-[#111820]">
-                  ~{NATIONAL_CONTEXT.annualYouthEnteringJobMarket.toLocaleString()} young Solomon Islanders
+                  {NATIONAL_CONTEXT.vulnerableEmploymentPct}%
                 </strong>{" "}
-                enter the job market each year for only ~
+                of workers hold informal jobs and{" "}
+                <strong className="font-semibold text-[#111820]">
+                  {NATIONAL_CONTEXT.belowPovertyLinePct}%
+                </strong>{" "}
+                live under $3.65/day. Roughly{" "}
+                <strong className="font-semibold text-[#111820]">
+                  {NATIONAL_CONTEXT.annualYouthEnteringJobMarket.toLocaleString()} youth
+                </strong>{" "}
+                enter the workforce each year for only{" "}
                 {NATIONAL_CONTEXT.annualFormalJobsCreated.toLocaleString()} formal jobs.
               </p>
               <div className="mt-7">
@@ -279,18 +282,18 @@ export function HomePage() {
                 Falling Further Behind Online
               </h2>
               <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
-                While global internet access climbed past 71% after 2019, only{" "}
-                <strong className="font-semibold text-[#111820]">{NATIONAL_CONTEXT.gridConnectedPct}%</strong>{" "}
-                of Solomon Islands households are connected to the power grid and{" "}
-                {NATIONAL_CONTEXT.offlinePct2024}% of residents remain offline.
+                Only{" "}
+                <strong className="font-semibold text-[#111820]">
+                  {NATIONAL_CONTEXT.gridConnectedPct}%
+                </strong>{" "}
+                of homes have grid power, and {NATIONAL_CONTEXT.offlinePct2024}% of residents
+                remain offline.
               </p>
               <div className="mt-6 flex items-baseline gap-3">
                 <span className="text-5xl sm:text-6xl font-bold font-serif-display tabular-nums text-[#0F4477]">
                   {NATIONAL_CONTEXT.offlineCount2024Label}
                 </span>
-                <span className="text-sm text-[#4E5D6C]">
-                  Solomon Islanders without internet access in 2024
-                </span>
+                <span className="text-sm text-[#4E5D6C]">offline in 2024</span>
               </div>
               <div className="mt-7">
                 <Link
@@ -321,14 +324,8 @@ export function HomePage() {
                 Honiara Hub &amp; Outer Islands.
               </h2>
               <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
-                Based in Honiara with {metrics.localEmployees} local employees, SRCA works with
-                local Church leaders and Relief Society sisters to deliver school fees, 105
-                clean-water WASH stations, cyclone-safe home repairs, and new pilots expanding toward
-                Makira Province.
-              </p>
-              <p className="mt-4 text-sm font-medium text-[#111820] tabular-nums">
-                {metrics.childrenInSchool} students · {metrics.washStationsBuilt} WASH stations ·{" "}
-                {metrics.localEmployees} local staff · {metrics.microloansIssuedMin}+ microloans
+                From Honiara, {metrics.localEmployees} local staff partner with Church leaders and
+                Relief Society teams across Guadalcanal and Makira.
               </p>
               <div className="mt-7">
                 <Link
@@ -353,10 +350,10 @@ export function HomePage() {
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <div>
             <h2 className="text-3xl font-bold tracking-tight text-[#111820]">
-              Ready to build alongside us?
+              Build alongside us.
             </h2>
             <p className="mt-2 text-base text-[#4E5D6C]">
-              Partner as a donor, institutional funder, university team, or business mentor.
+              Give, mentor a pilot, or join a university project.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">

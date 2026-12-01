@@ -6,42 +6,38 @@ export function AboutPage() {
       name: "Corey Lindley",
       role: "Co-Founder, Orchard Charities · Client Sponsor",
       email: "partnerships@solomonriseandcare.com",
-      detail:
-        "Former CFO/CEO across Nu Skin & dōTERRA (30+ yrs direct selling; started at Deloitte in 1987); served a Church mission in the Solomon Islands.",
+      detail: "Former CFO/CEO (Nu Skin, dōTERRA; Deloitte); served a Solomon Islands mission.",
       photo: "/images/team-samuel.webp"
     },
     {
       name: "Devin Lindley",
       role: "Advisory Board · CFO, Skill Struck",
       email: "contact@solomonriseandcare.com",
-      detail:
-        "BYU BS in Accounting, Wharton MBA; background in investment banking, private equity, venture investing, and K-12 CS education.",
+      detail: "BYU Accounting, Wharton MBA; investment banking and K-12 CS education.",
       photo: "/images/team-tanner.webp"
     },
     {
       name: "Honiara Operations Team",
       role: `${SRCA_PROGRAM_BASELINE.localEmployees} Local Employees · Guadalcanal`,
       email: "field@solomonriseandcare.com",
-      detail:
-        "All members of the Church in the Solomon Islands, including local priesthood leaders coordinating WASH builds, school fees, and workshops.",
+      detail: "Local Church members and leaders running WASH builds, school aid, and crews.",
       photo: "/images/team-doreen.webp"
     },
     {
       name: "Tanner Abbott & Austin Pence",
       role: "BYU IS Engineering & University Desk",
       email: "universities@solomonriseandcare.com",
-      detail:
-        "BYU Information Systems team partnering with SRCA on low-bandwidth field capture, governance portals, and university challenges.",
+      detail: "BYU IS team supporting offline field capture and university projects.",
       photo: "/images/team-austin.webp"
     }
   ];
 
   const partners = [
-    "Orchard Charities (501(c)(3) Private Foundation · Orem, Utah)",
-    "Local Church Leaders, Relief Society Sisters & Ministering Teams (Honiara)",
-    "Authorized Church P-13 Education Fund & BYU Pathway Mentors",
-    "World Vision Solomon Islands (Makira HER Project Scoping)",
-    "Brigham Young University Information Systems Teams"
+    "Orchard Charities (501(c)(3) · Orem, Utah)",
+    "Local Church Leaders & Relief Society Teams (Honiara)",
+    "Church P-13 Education Fund & BYU Pathway",
+    "World Vision Solomon Islands (Makira Scoping)",
+    "BYU Information Systems"
   ];
 
   return (
@@ -52,12 +48,11 @@ export function AboutPage() {
             About SRCA · Founded {SRCA_PROGRAM_BASELINE.foundedYear}
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
-            Bridging the gap between need and opportunity with dignity, faith, and self-reliance.
+            Dignity, faith, and self-reliance.
           </h1>
           <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
-            Established in {SRCA_PROGRAM_BASELINE.foundedYear} by a couple serving a mission in the
-            Solomon Islands, Solomon Rise &amp; Care Association now employs{" "}
-            {SRCA_PROGRAM_BASELINE.localEmployees} local team members in Honiara funded primarily by{" "}
+            Founded in {SRCA_PROGRAM_BASELINE.foundedYear}, SRCA employs{" "}
+            {SRCA_PROGRAM_BASELINE.localEmployees} local staff in Honiara, funded primarily by{" "}
             {ORCHARD_CHARITIES_990PF.name}.
           </p>
         </header>
@@ -74,8 +69,7 @@ export function AboutPage() {
             className="mx-auto aspect-[16/10] w-full max-w-4xl rounded-2xl object-cover shadow-xs"
           />
           <figcaption className="text-center text-xs text-[#4E5D6C]">
-            SR&amp;C local Honiara team with Corey Lindley — Solomon Rise &amp; Care Association
-            client brief, November 2026.
+            SR&amp;C Honiara team with Corey Lindley (Nov 2026).
           </figcaption>
         </figure>
 
@@ -83,8 +77,8 @@ export function AboutPage() {
           <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6">
             <h2 className="text-sm font-bold uppercase tracking-wider text-[#0F4477]">Mission</h2>
             <p className="mt-2 text-sm leading-relaxed text-[#4E5D6C]">
-              Uplift families in the Solomon Islands by bridging the gap between need and
-              opportunity, with dignity, faith, and self-reliance.
+              Bridge need and opportunity across the Solomon Islands with dignity, faith, and
+              self-reliance.
             </p>
           </div>
           <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6">
@@ -92,8 +86,8 @@ export function AboutPage() {
               Who We Serve
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-[#4E5D6C]">
-              Members of The Church of Jesus Christ of Latter-day Saints in the Solomon Islands, and
-              others in the community when Church leaders direct.
+              Latter-day Saints in the Solomon Islands, and neighbors as local Church leaders
+              direct.
             </p>
           </div>
           <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6">
@@ -101,8 +95,8 @@ export function AboutPage() {
               How Needs Are Found
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-[#4E5D6C]">
-              Local Church leaders, Relief Society sisters, and ministering visits identify the
-              families most in need.
+              Local Church leaders, Relief Society sisters, and ministering teams identify families
+              in need.
             </p>
           </div>
           <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6">
@@ -110,8 +104,8 @@ export function AboutPage() {
               How It&apos;s Run
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-[#4E5D6C]">
-              A local team based in Honiara funded mainly by Orchard Charities to date, expanding its
-              donor base and self-sustaining pilot enterprises.
+              Local Honiara staff funded mainly by Orchard Charities, building toward
+              self-sustaining pilots.
             </p>
           </div>
         </section>
@@ -129,9 +123,6 @@ export function AboutPage() {
 
         <section>
           <h2 className="text-2xl font-bold text-[#111820]">Leadership, Advisors &amp; Contacts</h2>
-          <p className="mt-1 text-sm text-[#4E5D6C]">
-            Verified client leadership from the Fall 2026 INTEX kickoff brief and Honiara team.
-          </p>
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
             {leaders.map((leader) => (
               <div

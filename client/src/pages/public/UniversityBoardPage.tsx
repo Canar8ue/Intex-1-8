@@ -5,15 +5,15 @@ export function UniversityBoardPage() {
   const workflowSteps = [
     {
       title: "Apply as a Team",
-      detail: "Pick an open field problem and submit your university program and faculty advisor details."
+      detail: "Pick an open challenge and share your program and faculty advisor."
     },
     {
-      title: "Rubric Evaluation",
-      detail: "SRCA reviewers score feasibility, offline reliability, and local fit inside the admin portal."
+      title: "Rubric Review",
+      detail: "SRCA scores feasibility, offline readiness, and local fit."
     },
     {
       title: "Milestone Funding",
-      detail: "Approved student teams unlock funding in stages as field staff verify each milestone."
+      detail: "Funds release in stages as field staff verify milestones."
     }
   ];
 
@@ -28,8 +28,7 @@ export function UniversityBoardPage() {
             University Project Board
           </h1>
           <p className="mt-3 text-base text-[#4E5D6C]">
-            Scoped engineering and operations challenges for student teams, backed by field mentors
-            and milestone-gated funding.
+            Real field challenges with milestone funding and local mentors.
           </p>
         </header>
 

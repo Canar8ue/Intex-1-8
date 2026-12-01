@@ -65,8 +65,7 @@ export function ImpactMapPage() {
               Impact Map
             </h1>
             <p className="mt-2 text-sm text-[#4E5D6C]">
-              Grounded in SR&amp;C November 2026 program operations in Honiara and pilot scoping
-              across the archipelago.
+              Honiara operations and outer-island pilot scoping (Nov 2026).
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -114,18 +113,16 @@ export function ImpactMapPage() {
               Verification Standard
             </p>
             <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#111820]">
-              Numbers tied to real field visits.
+              Verified on the ground.
             </h2>
             <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
-              Field staff record attendance, WASH station builds, home repairs, GPS coordinates, and
-              participant consent offline on Android phones. Nothing appears publicly until reviewed
-              in the admin portal.
+              Staff log counts, WASH builds, GPS, and consent offline on Android. Nothing publishes
+              without admin review.
             </p>
             <p className="mt-4 text-sm leading-relaxed text-[#4E5D6C]">
-              National context ({NATIONAL_CONTEXT.sourceCitation}):{" "}
-              {NATIONAL_CONTEXT.belowPovertyLinePct}% live below $3.65/day, only{" "}
-              {NATIONAL_CONTEXT.gridConnectedPct}% connect to the power grid, and{" "}
-              {NATIONAL_CONTEXT.offlinePct2024}% remain offline.
+              National context: {NATIONAL_CONTEXT.belowPovertyLinePct}% under $3.65/day ·{" "}
+              {NATIONAL_CONTEXT.gridConnectedPct}% grid power · {NATIONAL_CONTEXT.offlinePct2024}%
+              offline.
             </p>
           </div>
 
@@ -134,25 +131,21 @@ export function ImpactMapPage() {
               <p className="text-3xl font-bold font-serif-display tabular-nums text-[#111820]">
                 {metrics.childrenInSchool}
               </p>
-              <p className="mt-1 text-sm text-[#4E5D6C]">
-                Students kept in school (Nursery–Form 7, Church P-13 education partner)
-              </p>
+              <p className="mt-1 text-sm text-[#4E5D6C]">Students kept in school (P-13)</p>
             </div>
             <div className="py-4">
               <p className="text-3xl font-bold font-serif-display tabular-nums text-[#111820]">
                 {metrics.washStationsBuilt}
               </p>
               <p className="mt-1 text-sm text-[#4E5D6C]">
-                Home WASH stations built serving {metrics.washPeopleServed}+ people
+                Home WASH stations ({metrics.washPeopleServed}+ served)
               </p>
             </div>
             <div className="pt-4">
               <p className="text-3xl font-bold font-serif-display tabular-nums text-[#0F4477]">
                 {metrics.microloansIssuedMin}+
               </p>
-              <p className="mt-1 text-sm text-[#4E5D6C]">
-                Past microloans evaluated, shaping SR&amp;C&apos;s job-first enterprise model
-              </p>
+              <p className="mt-1 text-sm text-[#4E5D6C]">Past microloans studied</p>
             </div>
           </div>
         </div>

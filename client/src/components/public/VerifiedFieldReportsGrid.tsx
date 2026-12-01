@@ -13,7 +13,7 @@ interface VerifiedFieldReportsGridProps {
 export function VerifiedFieldReportsGrid({
   entries,
   heading = "Verified Field Reports",
-  subtitle = "Every name and photograph carries documented consent. Staff withdrawal removes an entry immediately."
+  subtitle = "Consented, staff-reviewed field records."
 }: VerifiedFieldReportsGridProps) {
   return (
     <div id="field-reports" className="scroll-mt-24 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

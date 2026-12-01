@@ -26,7 +26,7 @@ const SITE_MARKERS: SiteMarker[] = [
     y: PROJECTED_SITE_COORDS.Gizo.y,
     labelDx: 10,
     labelDy: -8,
-    summary: "Clean rainwater catchments and solar coastal cold storage."
+    summary: "Rainwater catchments and coastal cold storage."
   },
   {
     id: "buala",
@@ -36,7 +36,7 @@ const SITE_MARKERS: SiteMarker[] = [
     y: PROJECTED_SITE_COORDS.Buala.y,
     labelDx: 10,
     labelDy: -8,
-    summary: "Community learning center and small-business bookkeeping."
+    summary: "Learning center and small-business bookkeeping."
   },
   {
     id: "honiara",
@@ -46,8 +46,7 @@ const SITE_MARKERS: SiteMarker[] = [
     y: PROJECTED_SITE_COORDS.Honiara.y,
     labelDx: -56,
     labelDy: -8,
-    summary:
-      "SR&C headquarters: 110 local staff, 977 school-fee students, 105 home WASH stations, and 6-month business pilots."
+    summary: "HQ: 110 staff, 977 students, 105 WASH stations, and business pilots."
   },
   {
     id: "auki",
@@ -57,7 +56,7 @@ const SITE_MARKERS: SiteMarker[] = [
     y: PROJECTED_SITE_COORDS.Auki.y,
     labelDx: 11,
     labelDy: 4,
-    summary: "Outer-island WASH station and home-repair field coordination hub."
+    summary: "Outer-island WASH and home-repair coordination."
   },
   {
     id: "kirakira",
@@ -67,8 +66,7 @@ const SITE_MARKERS: SiteMarker[] = [
     y: PROJECTED_SITE_COORDS.Kirakira.y,
     labelDx: -54,
     labelDy: -10,
-    summary:
-      "Possible World Vision HER Project pilot for reusable sanitary pads and girls' menstrual health education."
+    summary: "Scoping World Vision HER reusable-pad pilot."
   }
 ];
 
@@ -212,11 +210,9 @@ export function SolomonIslandsMap({
       <div className="rounded-2xl border border-[#E2E8EE] bg-white p-5 sm:p-6 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#0F4477]">
-            Solomon Islands Archipelago (1:10m Coastline)
+            Solomon Islands
           </span>
-          <span className="text-xs text-[#4E5D6C]">
-            Select a pin on the map to explore verified field work
-          </span>
+          <span className="text-xs text-[#4E5D6C]">Click a pin for site details</span>
         </div>
 
         <svg
@@ -229,7 +225,7 @@ export function SolomonIslandsMap({
           <RealArchipelagoSvg minimal={false} />
 
           <text x="20" y="362" fontSize="10.5" fill="#4E5D6C" fontFamily="var(--font-sans)">
-            South Pacific Ocean · Verified GPS field locations
+            South Pacific · Field locations
           </text>
 
           {SITE_MARKERS.map((marker) => {

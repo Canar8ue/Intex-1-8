@@ -14,10 +14,9 @@ export function BusinessesPage() {
             SR&amp;C-Owned Business Pilots
           </h1>
           <p className="mt-3 text-base text-[#4E5D6C]">
-            After issuing {SRCA_PROGRAM_BASELINE.microloansIssuedMin}+ microloans, SR&amp;C learned
-            most borrowers had never held a formal job and business capital often went to household
-            needs. Today our {SRCA_PROGRAM_BASELINE.localEmployees} local employees gain steady work
-            habits inside SR&amp;C-owned pilots first.
+            After {SRCA_PROGRAM_BASELINE.microloansIssuedMin}+ microloans, we learned jobs must
+            come before ownership. Our {SRCA_PROGRAM_BASELINE.localEmployees} local staff build
+            experience inside SR&amp;C-owned pilots first.
           </p>
         </header>
 
@@ -110,18 +109,16 @@ export function BusinessesPage() {
 
         <div className="rounded-2xl border border-[#D2E0EE] bg-[#E8F0F8] p-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
-            <h3 className="text-2xl font-bold text-[#111820]">
-              Have a sustainable social-enterprise pitch for the Solomon Islands?
-            </h3>
+            <h3 className="text-2xl font-bold text-[#111820]">Pitch a social enterprise</h3>
             <p className="mt-1 text-sm text-[#4E5D6C]">
-              Submit a concept under the Anyone, Anywhere challenge or mentor an SR&amp;C pilot crew.
+              Join the Anyone, Anywhere challenge or mentor a pilot crew.
             </p>
           </div>
           <Link
             to="/contact?type=business"
             className="shrink-0 rounded-full bg-[#0F4477] px-6 py-3 text-sm font-medium text-white hover:bg-[#0B335A] transition-colors"
           >
-            Business Partnership Inquiry
+            Partner with us
           </Link>
         </div>
       </div>

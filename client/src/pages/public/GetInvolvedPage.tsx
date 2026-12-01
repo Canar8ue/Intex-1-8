@@ -5,36 +5,31 @@ import { ORCHARD_CHARITIES_990PF, SRCA_PROGRAM_BASELINE } from "../../data/solom
 const ILLUSTRATIVE_TIERS = [
   {
     amount: 50,
-    outcome:
-      "Helps equip students in need with school uniforms, notebooks, or classroom supplies (supporting our 977-student P-13 education program).",
+    outcome: "Uniforms, books, and supplies for students in our 977-student P-13 program.",
     pillar: "Education",
     rangeParam: "Under $1,000"
   },
   {
     amount: 250,
-    outcome:
-      "Contributes toward household food parcels for the 65 widows and single mothers identified through local Relief Society visits.",
+    outcome: "Food parcels for 65 widows and single mothers identified locally.",
     pillar: "Basic Human Needs",
     rangeParam: "Under $1,000"
   },
   {
     amount: 650,
-    outcome:
-      "Helps sponsor an apprentice wage placement inside SR&C's 110-person Honiara building crews or business pilots.",
+    outcome: "Apprentice wages inside our 110-person Honiara crews and business pilots.",
     pillar: "Job Creation",
     rangeParam: "Under $1,000"
   },
   {
     amount: 2400,
-    outcome:
-      "Contributes toward home WASH hardware (water tank, toilet, shower, sink) and cyclone-resilient home repairs (105 stations completed).",
+    outcome: "Home WASH hardware (tank, toilet, shower, sink) and storm repairs.",
     pillar: "Clean Water & Shelter",
     rangeParam: "$1,000 - $5,000"
   },
   {
     amount: 5000,
-    outcome:
-      "Supports startup inventory and working capital for SR&C-owned 6-month pilots (Honiara Café/Shave Ice or Farming & Gardens).",
+    outcome: "Working capital for 6-month Café/Shave Ice or Farming pilots.",
     pillar: "Job Creation Pilots",
     rangeParam: "$5,000 - $25,000"
   }
@@ -46,23 +41,23 @@ export function GetInvolvedPage() {
 
   const paths = [
     {
-      title: "Individual Donors & Institutional Foundations",
-      description: `Join primary funder ${ORCHARD_CHARITIES_990PF.name} in backing 977 students, 105 WASH stations, cyclone home repairs, and 110 local jobs across the Solomon Islands.`,
-      cta: "Start a donor or funder inquiry",
+      title: "Donors & Foundations",
+      description: `Join ${ORCHARD_CHARITIES_990PF.name} in backing 977 students, 105 WASH stations, and 110 local jobs.`,
+      cta: "Donor inquiry",
       to: "/contact?type=donor"
     },
     {
-      title: "Universities & The Anyone, Anywhere Challenge",
+      title: "Universities",
       description:
-        "Submit a low-bandwidth tech or sustainable social-enterprise concept that helps Solomon Islanders learn, earn, or grow right where they are.",
-      cta: "Apply via University Inquiry",
+        "Submit low-bandwidth tech or enterprise concepts for the Anyone, Anywhere challenge.",
+      cta: "University inquiry",
       to: "/contact?type=university"
     },
     {
       title: "Business & Pilot Partners",
       description:
-        "Mentor our women's Honiara café/shave ice team, agricultural supply crews, or partner on the World Vision Makira HER Project.",
-      cta: "Propose a business partnership",
+        "Mentor our Café/Shave Ice, agricultural, or Makira HER pilot teams.",
+      cta: "Business inquiry",
       to: "/contact?type=business"
     }
   ];
@@ -78,9 +73,9 @@ export function GetInvolvedPage() {
             Support work that lasts.
           </h1>
           <p className="mt-3 text-base text-[#4E5D6C]">
-            Explore ways to stand behind SR&amp;C&apos;s {SRCA_PROGRAM_BASELINE.localEmployees} local
-            employees, {SRCA_PROGRAM_BASELINE.childrenInSchool} students, and{" "}
-            {SRCA_PROGRAM_BASELINE.washStationsBuilt} community WASH stations.
+            Stand behind {SRCA_PROGRAM_BASELINE.localEmployees} local staff,{" "}
+            {SRCA_PROGRAM_BASELINE.childrenInSchool} students, and{" "}
+            {SRCA_PROGRAM_BASELINE.washStationsBuilt} WASH stations.
           </p>
         </header>
 
@@ -128,16 +123,15 @@ export function GetInvolvedPage() {
                 </div>
               </div>
               <p className="mt-4 text-[11px] text-[#4E5D6C]">
-                Illustrative pledge levels only; exact project budgets are confirmed directly with
-                SR&amp;C Honiara and Orchard Charities.
+                Illustrative tiers only; exact budgets are confirmed with SR&amp;C and Orchard
+                Charities.
               </p>
             </div>
 
             <div className="rounded-2xl border border-[#E2E8EE] bg-white p-6 space-y-4">
               <h2 className="text-lg font-bold text-[#111820]">Start a Direct Partnership</h2>
               <p className="text-xs leading-relaxed text-[#4E5D6C]">
-                SRCA coordinates funding directly with donors and institutional partners alongside{" "}
-                {ORCHARD_CHARITIES_990PF.name} so every commitment maps to an approved local need.
+                Every gift aligns directly with a verified local need.
               </p>
               <Link
                 to={`/contact?type=donor&range=${encodeURIComponent(currentTier.rangeParam)}`}

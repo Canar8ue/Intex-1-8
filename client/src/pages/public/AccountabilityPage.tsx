@@ -8,22 +8,22 @@ export function AccountabilityPage() {
 
   const documents = [
     {
-      title: "Orchard Charities IRS Form 990-PF Filings (FY 2022–2024)",
+      title: "Orchard Charities IRS 990-PF (2022–2024)",
       format: `Public IRS Record · EIN ${ORCHARD_CHARITIES_990PF.ein}`,
       updated: "ProPublica Nonprofit Explorer",
       href: ORCHARD_CHARITIES_990PF.propublicaUrl,
       external: true
     },
     {
-      title: "SR&C November 2026 Program Briefing (Students, WASH & Pilots)",
+      title: "SR&C Nov 2026 Program Briefing",
       format: `${SRCA_PROGRAM_BASELINE.childrenInSchool} students · ${SRCA_PROGRAM_BASELINE.washStationsBuilt} WASH · ${SRCA_PROGRAM_BASELINE.localEmployees} staff`,
       updated: SRCA_PROGRAM_BASELINE.asOfLabel,
       href: "/impact-map#field-reports",
       external: false
     },
     {
-      title: "SRCA Guardian Consent, Privacy & Minor Protection Standard",
-      format: "Public Policy · Consent-First Architecture",
+      title: "Consent & Privacy Standard",
+      format: "Consent-First Architecture",
       updated: "Nov 2026",
       href: "/privacy",
       external: false
@@ -38,13 +38,13 @@ export function AccountabilityPage() {
             Stewardship &amp; Public Filings
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
-            Verified primary funder filings.
+            Primary funder filings.
           </h1>
           <p className="mt-3 text-base text-[#4E5D6C]">
-            SRCA (est. {SRCA_PROGRAM_BASELINE.foundedYear} in Honiara) is funded primarily by{" "}
+            SRCA (est. {SRCA_PROGRAM_BASELINE.foundedYear}) is primarily funded by{" "}
             <strong className="font-semibold text-[#111820]">{ORCHARD_CHARITIES_990PF.name}</strong>{" "}
-            (501(c)(3), {ORCHARD_CHARITIES_990PF.cityState}). Below are their verified IRS Form
-            990-PF records while SRCA expands its donor base toward standalone audited reporting.
+            (501(c)(3), {ORCHARD_CHARITIES_990PF.cityState}). Public IRS Form 990-PF records are
+            below.
           </p>
         </header>
 
@@ -93,16 +93,12 @@ export function AccountabilityPage() {
 
             <div className="border-t border-[#E2E8EE] pt-4 space-y-1.5 text-xs text-[#4E5D6C] leading-relaxed">
               <p>
-                <strong className="text-[#111820]">3-Year Cumulative (2022–2024):</strong> $
-                {ORCHARD_CHARITIES_990PF.threeYearSummary.grantsPaidUsd.toLocaleString()} distributed
-                in grants out of $
-                {ORCHARD_CHARITIES_990PF.threeYearSummary.totalExpensesUsd.toLocaleString()} total
-                expenses ({ORCHARD_CHARITIES_990PF.threeYearSummary.directGrantPct}%).
+                <strong className="text-[#111820]">3-yr total (2022–2024):</strong> $
+                {ORCHARD_CHARITIES_990PF.threeYearSummary.grantsPaidUsd.toLocaleString()} of $
+                {ORCHARD_CHARITIES_990PF.threeYearSummary.totalExpensesUsd.toLocaleString()} in
+                grants ({ORCHARD_CHARITIES_990PF.threeYearSummary.directGrantPct}%).
               </p>
-              <p>
-                Note: Orchard Charities is a multi-cause private foundation supporting SRCA alongside
-                regional education and maternal-health charities.
-              </p>
+              <p>Multi-cause private foundation; SRCA standalone audit forthcoming.</p>
             </div>
           </div>
 
@@ -177,15 +173,14 @@ export function AccountabilityPage() {
         </section>
 
         <p className="text-sm text-[#4E5D6C]">
-          Need grant documentation or SRCA standalone governance records?{" "}
+          Need a funder packet?{" "}
           <Link to="/contact?type=funder" className="font-medium text-[#0F4477] underline">
-            Request our institutional funder packet
+            Contact us
           </Link>{" "}
-          or review our{" "}
+          ·{" "}
           <Link to="/privacy" className="font-medium text-[#0F4477] underline">
             Privacy Policy
           </Link>
-          .
         </p>
       </div>
     </div>

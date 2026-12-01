@@ -133,8 +133,7 @@ export function ContactPage() {
             We&apos;d love to hear from you
           </h1>
           <p className="mt-3 text-base text-[#4E5D6C]">
-            Donations, university projects, business partnerships, or questions. We are here to
-            help.
+            Donors, universities, business partners, or general inquiries.
           </p>
         </header>
 
@@ -343,9 +342,7 @@ export function ContactPage() {
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                <p className="text-xs text-[#4E5D6C]">
-                  We respond to every inquiry within 5 business days.
-                </p>
+                <p className="text-xs text-[#4E5D6C]">We reply within 5 business days.</p>
                 <button
                   type="submit"
                   className="rounded-full bg-[#0F4477] px-7 py-2.5 text-sm font-medium text-white hover:bg-[#0B335A] transition-colors cursor-pointer"

@@ -17,9 +17,8 @@ export function PrivacyPolicyPage() {
         <section className="space-y-2 text-sm leading-relaxed text-[#4E5D6C]">
           <h2 className="text-lg font-bold text-[#111820]">Minimal Data Collection</h2>
           <p>
-            SRCA collects only the contact and partnership fields required to respond to inquiries
-            and coordinate verified field programs across the Solomon Islands and U.S. partner
-            network.
+            SRCA collects only the contact details needed to answer inquiries and coordinate
+            verified programs.
           </p>
         </section>
 
@@ -28,18 +27,16 @@ export function PrivacyPolicyPage() {
             Beneficiary &amp; Minor Photo Consent
           </h2>
           <p>
-            Every published story or photograph carries an explicit consent timestamp and named
-            consent record. Photos depicting minors require documented guardian consent. Consent can
-            be withdrawn at any time by SRCA staff, immediately removing the item from public pages.
+            Published stories and photos require documented consent (guardian consent for minors)
+            and can be withdrawn immediately at any time.
           </p>
         </section>
 
         <section className="space-y-2 text-sm leading-relaxed text-[#4E5D6C]">
           <h2 className="text-lg font-bold text-[#111820]">AI Processing Safeguards</h2>
           <p>
-            Staff-assisted AI triage and reply drafting never receive beneficiary personal
-            information or unconsented photos. Human staff review and approve all AI-assisted
-            replies and donor updates before external delivery.
+            Staff AI tools never receive beneficiary personal data or unconsented photos. Human
+            staff review all replies before delivery.
           </p>
         </section>
       </div>
