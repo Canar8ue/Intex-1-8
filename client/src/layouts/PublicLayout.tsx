@@ -1,20 +1,24 @@
 import { useState } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { SrcaLogo } from "../components/brand/SrcaLogo";
 import { CookieConsentBanner } from "../components/public/CookieConsentBanner";
 
 const PUBLIC_NAV = [
   { to: "/work", label: "Our Work" },
-  { to: "/impact-map", label: "Impact" },
-  { to: "/businesses", label: "Businesses" },
-  { to: "/university-board", label: "Universities" },
   { to: "/accountability", label: "Accountability" },
-  { to: "/about", label: "About" }
+  { to: "/about", label: "About" },
+  { to: "/contact?type=donor", label: "Donate" }
 ];
 
 export function PublicLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { search } = useLocation();
+  const contactType = new URLSearchParams(search).get("type");
+  const isNavActive = (to: string, isActive: boolean) =>
+    to === "/contact?type=donor"
+      ? isActive && (!contactType || contactType === "donor")
+      : isActive;
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#111820]">
@@ -39,7 +43,7 @@ export function PublicLayout() {
                   to={item.to}
                   className={({ isActive }) =>
                     `text-sm font-medium transition-colors pb-1 border-b-2 ${
-                      isActive
+                      isNavActive(item.to, isActive)
                         ? "border-[#0F4477] text-[#111820]"
                         : "border-transparent text-[#4E5D6C] hover:text-[#111820]"
                     }`
@@ -89,7 +93,7 @@ export function PublicLayout() {
                 onClick={() => setMenuOpen(false)}
                 className={({ isActive }) =>
                   `block rounded-lg px-3.5 py-2.5 text-sm font-medium ${
-                    isActive
+                    isNavActive(item.to, isActive)
                       ? "bg-[#EBF2F9] text-[#0F4477]"
                       : "text-[#111820] hover:bg-[#F7F9FB]"
                   }`
