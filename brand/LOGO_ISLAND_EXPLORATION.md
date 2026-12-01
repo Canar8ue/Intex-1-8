@@ -16,8 +16,8 @@ Visual comparison sheet: [`logo-island-exploration.png`](./logo-island-explorati
 
 | Mark | Symmetry & Heritage | Visual Silhouette | Assessment |
 |---|---|---|---|
-| **Current (`v2`) — Kapkap Wayfinder** *(Preserved)* | Exact `D4` symmetry (4-fold + 4 mirror axes) | 8-point cardinal compass & nested *kapkap* facets around a gold core | Strongest square app badge & emblem; kept intact in `brand/svg/`, `brand/png/`, `brand/pdf/`, and as `"kapkap"` in `SrcaLogo.tsx`. |
-| **Concept 1 — Archipelago Crest** *(Recommended Lead)* | Exact `D1` vertical mirror (`x = 24`) | Kapkap gold diamond dawn above 3 sculpted emerald peaks (main island + 2 islets) resting over 2 tapering Pacific swells | Most immediately recognizable as **"Solomon Islands"** while retaining heirloom geometric craft and clean `16px` separation. |
+| **Preserved (`v2`) — Kapkap Wayfinder** *(Available via `?logo=kapkap`)* | Exact `D4` symmetry (4-fold + 4 mirror axes) | 8-point cardinal compass & nested *kapkap* facets around a gold core | Strongest square app badge & emblem; kept intact in `brand/svg/`, `brand/png/`, `brand/pdf/`, and as `"kapkap"` in `SrcaLogo.tsx`. |
+| **Concept 1 — Archipelago Crest** *(Active Live — Circle Sun)* | Exact `D1` vertical mirror (`x = 24`) | Circular Sun Gold dawn above 3 sculpted emerald peaks (main island + 2 islets) resting over 2 tapering Pacific swells | Most immediately recognizable as **"Solomon Islands"** while retaining clean geometry and crisp `16px` separation. |
 | **Concept 2 — Kapkap Rising Island** *(Hybrid `D1`)* | Exact `D1` vertical mirror (`x = 24`) | Upper Kapkap compass arms framing an emerald island dome & 2 swells | Direct bridge from Kapkap geometry to an island horizon; slightly denser in `16px` monochrome favicons. |
 | **Concept 3 — Faceted Lagoon Compass** *(Geometric `D1`)* | Exact `D1` vertical mirror (`x = 24`) | Straight-line faceted emerald peaks above a deep Ocean Blue V-keel | Ultra-sharp crystal facets; reads slightly sharper/more nautical-anchor than tropical archipelago. |
 
@@ -29,7 +29,7 @@ Every vector shape in `viewBox="0 0 48 48"` carries both symbolic intention and 
 
 | Part | Geometry & Color | Symbolic Meaning | Design & Engineering Role |
 |---|---|---|---|
-| **1. Rising Dawn Diamond** | Rotated geometric diamond (`24, 4.5` to `24, 15.9`) · **Sun Gold (`#D49A22`)** | Preserves the center diamond spark from our Kapkap Wayfinder as a rising dawn of opportunity, dignity, and local leadership above the islands. | Distinguishes the sky focal point from generic round suns with crisp faceted symmetry. |
+| **1. Rising Sun Circle** | Geometric circle centered (`cx="24"`, `cy="10.6"`, `r="4.8"`) · **Sun Gold (`#D49A22`)** | Clean rising tropical sun of opportunity, dignity, and local leadership `3.2px` above the central island peak. | Instant warm readability at `16px` favicon scale while balancing the peaked emerald archipelago below. |
 | **2. Three-Peak Emerald Archipelago** | Central island peak flanked symmetrically by left & right islets (`18.6–29.6` vertically) · **Forest Emerald (`#175C3E`)** | Immediately reads as an **island archipelago** (Guadalcanal, Malaita, Western Province, Isabel) and echoes SRCA's **three focus pillars**: Education, Basic Human Needs, and Job Creation. | Balanced triangular mountain silhouettes lock cleanly onto the central mirror axis (`x = 24`). |
 | **3. Layered Pacific Swells & Keel** | Two tapering horizontal swells (`32.4–45.4`) curving gently upward toward the outer edges · **Deep Ocean Blue (`#0F4477`)** | Represents the **South Pacific Ocean** and inter-island boat travel uniting communities rather than separating them. | Creates a stable hull-like base that mirrors the top diamond peak vertically without becoming a boxy outline. |
 | **4. Open Sea Channels & Mirror Axis** | Uniform `2.4px–2.8px` transparent negative space separating peaks, diamond, and waves along `x = 24` | Openness, clear governance, and separation of programs from overhead. | Keeps every island peak and wave stroke distinct at `16px` favicon size and in 1-color black ink on provincial printers. |
@@ -53,6 +53,6 @@ Every vector shape in `viewBox="0 0 48 48"` carries both symbolic intention and 
 - **1-line permanent code switch:**
   Change `DEFAULT_MARK` near the top of [`SrcaLogo.tsx`](../client/src/components/brand/SrcaLogo.tsx):
   ```ts
-  export const DEFAULT_MARK: SrcaLogoMark = "kapkap"; // currently active default; switch to "island" anytime
+  export const DEFAULT_MARK: SrcaLogoMark = "island"; // currently active default (Archipelago Crest); switch to "kapkap" anytime
   ```
-  `DEFAULT_MARK = "kapkap"` uses [`brand/svg/srca-icon-color.svg`](./svg/srca-icon-color.svg) as `client/public/favicon.svg`. If switching to `"island"`, copy [`brand/island-v3/svg/srca-island-icon-color.svg`](./island-v3/svg/srca-island-icon-color.svg) over `client/public/favicon.svg`.
+  `DEFAULT_MARK = "island"` uses [`brand/island-v3/svg/srca-island-icon-color.svg`](./island-v3/svg/srca-island-icon-color.svg) as `client/public/favicon.svg`. If switching back to `"kapkap"`, copy [`brand/svg/srca-icon-color.svg`](./svg/srca-icon-color.svg) over `client/public/favicon.svg`.

@@ -1,6 +1,6 @@
 export type SrcaLogoMark = "island" | "kapkap";
 
-export const DEFAULT_MARK: SrcaLogoMark = "kapkap";
+export const DEFAULT_MARK: SrcaLogoMark = "island";
 
 interface SrcaLogoProps {
   variant?: "full" | "icon";
@@ -15,7 +15,6 @@ const DIAGONAL_FACET = "M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z";
 const CENTER_CORE = "M 24 19.6 L 28.4 24 L 24 28.4 L 19.6 24 Z";
 
 // Bilateral D1 Archipelago Crest paths (left-to-right mirror symmetrical around x = 24)
-const ISLAND_DAWN = "M 24 4.5 L 28.5 10.2 L 24 15.9 L 19.5 10.2 Z";
 const ISLAND_MAIN_PEAK =
   "M 24 18.6 C 27.2 22.4, 30.6 26.2, 33.4 29.6 L 14.6 29.6 C 17.4 26.2, 20.8 22.4, 24 18.6 Z";
 const ISLAND_LEFT_ISLET =
@@ -76,7 +75,7 @@ export function SrcaLogo({
       </>
     ) : (
       <>
-        <path d={ISLAND_DAWN} fill={gold} />
+        <circle cx="24" cy="10.6" r="4.8" fill={gold} />
         <path d={ISLAND_MAIN_PEAK} fill={emerald} />
         <path d={ISLAND_LEFT_ISLET} fill={emerald} />
         <path d={ISLAND_RIGHT_ISLET} fill={emerald} />
