@@ -34,14 +34,12 @@ export function AccountabilityPage() {
     <div className="bg-white">
       <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8 space-y-14">
         <header className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0F4477]">
+          <h1 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
             Stewardship &amp; Public Filings
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
-            Primary funder filings.
           </h1>
           <p className="mt-3 text-base text-[#4E5D6C]">
-            SRCA (est. {SRCA_PROGRAM_BASELINE.foundedYear}) is primarily funded by{" "}
+            <strong className="font-semibold text-[#111820]">Primary funder filings.</strong> SRCA
+            (est. {SRCA_PROGRAM_BASELINE.foundedYear}) is primarily funded by{" "}
             <strong className="font-semibold text-[#111820]">{ORCHARD_CHARITIES_990PF.name}</strong>{" "}
             (501(c)(3), {ORCHARD_CHARITIES_990PF.cityState}). Public IRS Form 990-PF records are
             below.

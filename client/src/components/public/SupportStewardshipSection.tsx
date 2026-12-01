@@ -52,10 +52,7 @@ export function SupportStewardshipSection({ entries }: SupportStewardshipSection
       <div>
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="max-w-3xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0F4477]">
-              Stewardship
-            </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl">
+            <h2 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl">
               Where Your Support Goes
             </h2>
             <p className="mt-3 text-base text-[#4E5D6C]">
@@ -176,13 +173,16 @@ export function SupportStewardshipSection({ entries }: SupportStewardshipSection
 
             <div className="flex flex-col justify-between p-7 sm:p-10">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#175C3E]">
-                  Field Spotlight · {spotlight.siteName}, {spotlight.province}
-                </p>
-                <h3 className="mt-2.5 text-2xl font-bold tracking-tight text-[#111820] sm:text-3xl">
-                  {spotlight.consentPersonName ?? "SR&C Field Team"} — {spotlight.projectOrBusiness}
+                <h3 className="text-2xl font-bold tracking-tight text-[#111820] sm:text-3xl">
+                  Field Spotlight
                 </h3>
-                <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">{spotlight.note}</p>
+                <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
+                  <strong className="font-semibold text-[#111820]">
+                    {spotlight.consentPersonName ?? "SR&C Field Team"} —{" "}
+                    {spotlight.projectOrBusiness} ({spotlight.siteName}, {spotlight.province}).
+                  </strong>{" "}
+                  {spotlight.note}
+                </p>
               </div>
 
               <div className="mt-7 flex flex-col gap-3 border-t border-[#E2E8EE] pt-5 text-xs sm:flex-row sm:items-center sm:justify-between">

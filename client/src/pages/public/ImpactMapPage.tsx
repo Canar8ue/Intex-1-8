@@ -109,13 +109,11 @@ export function ImpactMapPage() {
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="max-w-xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#175C3E]">
+            <h2 className="text-3xl font-bold tracking-tight text-[#111820]">
               Verification Standard
-            </p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#111820]">
-              Verified on the ground.
             </h2>
             <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
+              <strong className="font-semibold text-[#111820]">Verified on the ground.</strong>{" "}
               Staff log counts, WASH builds, GPS, and consent offline on Android. Nothing publishes
               without admin review.
             </p>

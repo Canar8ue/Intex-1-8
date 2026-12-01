@@ -22,7 +22,8 @@ describe("SRCA Prototype Routes", () => {
     expect(screen.getByText("105")).toBeInTheDocument();
     expect(screen.getByText("110")).toBeInTheDocument();
     expect(screen.getByText("65")).toBeInTheDocument();
-    expect(screen.getByText("Seven in Ten")).toBeInTheDocument();
+    expect(screen.getByText("Why It Matters")).toBeInTheDocument();
+    expect(screen.getByText(/Seven in ten/i)).toBeInTheDocument();
     expect(screen.getByText("581k")).toBeInTheDocument();
     expect(screen.getByText("Where Your Support Goes")).toBeInTheDocument();
     expect(screen.getAllByText(/96\.2%/i).length).toBeGreaterThan(0);

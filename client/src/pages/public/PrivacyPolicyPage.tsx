@@ -3,10 +3,7 @@ export function PrivacyPolicyPage() {
     <div className="bg-white">
       <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 space-y-8">
         <header className="border-b border-[#E2E8EE] pb-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0F4477]">
-            Privacy &amp; Consent
-          </p>
-          <h1 className="mt-2 text-3xl font-bold text-[#111820] sm:text-4xl">
+          <h1 className="text-3xl font-bold text-[#111820] sm:text-4xl">
             Privacy &amp; Consent Policy
           </h1>
           <p className="mt-2 text-sm text-[#4E5D6C]">

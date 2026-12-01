@@ -126,13 +126,11 @@ export function ContactPage() {
     <div className="bg-white">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         <header className="mx-auto max-w-2xl text-center pb-10 border-b border-[#E2E8EE]">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0F4477]">
+          <h1 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
             Contact SRCA
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
-            We&apos;d love to hear from you
           </h1>
           <p className="mt-3 text-base text-[#4E5D6C]">
+            <strong className="font-semibold text-[#111820]">We&apos;d love to hear from you.</strong>{" "}
             Donors, universities, business partners, or general inquiries.
           </p>
         </header>

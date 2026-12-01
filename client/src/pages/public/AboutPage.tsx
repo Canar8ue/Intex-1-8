@@ -44,13 +44,13 @@ export function AboutPage() {
     <div className="bg-white">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 space-y-16">
         <header className="mx-auto max-w-3xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0F4477]">
-            About SRCA · Founded {SRCA_PROGRAM_BASELINE.foundedYear}
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
-            Dignity, faith, and self-reliance.
+          <h1 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
+            About SRCA
           </h1>
           <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
+            <strong className="font-semibold text-[#111820]">
+              Dignity, faith, and self-reliance.
+            </strong>{" "}
             Founded in {SRCA_PROGRAM_BASELINE.foundedYear}, SRCA employs{" "}
             {SRCA_PROGRAM_BASELINE.localEmployees} local staff in Honiara, funded primarily by{" "}
             {ORCHARD_CHARITIES_990PF.name}.

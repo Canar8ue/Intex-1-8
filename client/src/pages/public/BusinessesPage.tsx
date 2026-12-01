@@ -7,13 +7,11 @@ export function BusinessesPage() {
     <div className="bg-white">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 space-y-12">
         <header className="mx-auto max-w-3xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#175C3E]">
-            A Job First, Then a Business
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
+          <h1 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
             SR&amp;C-Owned Business Pilots
           </h1>
           <p className="mt-3 text-base text-[#4E5D6C]">
+            <strong className="font-semibold text-[#111820]">A job first, then a business.</strong>{" "}
             After {SRCA_PROGRAM_BASELINE.microloansIssuedMin}+ microloans, we learned jobs must
             come before ownership. Our {SRCA_PROGRAM_BASELINE.localEmployees} local staff build
             experience inside SR&amp;C-owned pilots first.

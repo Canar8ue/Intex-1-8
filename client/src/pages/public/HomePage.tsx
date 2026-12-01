@@ -240,17 +240,15 @@ export function HomePage() {
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
             <SevenInTenGraphic />
             <div className="max-w-lg">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0F4477]">
+              <h2 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl">
                 Why It Matters
-              </p>
-              <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl">
-                Seven in Ten
               </h2>
               <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
+                <strong className="font-semibold text-[#111820]">Seven in ten</strong> workers (
                 <strong className="font-semibold text-[#111820]">
                   {NATIONAL_CONTEXT.vulnerableEmploymentPct}%
-                </strong>{" "}
-                of workers hold informal jobs and{" "}
+                </strong>
+                ) hold informal jobs and{" "}
                 <strong className="font-semibold text-[#111820]">
                   {NATIONAL_CONTEXT.belowPovertyLinePct}%
                 </strong>{" "}
@@ -275,13 +273,13 @@ export function HomePage() {
           {/* Row 2: THE DIGITAL DIVIDE - Falling Further Behind Online */}
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
             <div className="max-w-lg order-2 lg:order-1">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0F4477]">
+              <h2 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl">
                 The Digital Divide
-              </p>
-              <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl">
-                Falling Further Behind Online
               </h2>
               <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
+                <strong className="font-semibold text-[#111820]">
+                  Falling further behind online.
+                </strong>{" "}
                 Only{" "}
                 <strong className="font-semibold text-[#111820]">
                   {NATIONAL_CONTEXT.gridConnectedPct}%
@@ -317,13 +315,13 @@ export function HomePage() {
             </div>
 
             <div className="max-w-lg">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#175C3E]">
+              <h2 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl">
                 Where We Work
-              </p>
-              <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl">
-                Honiara Hub &amp; Outer Islands.
               </h2>
               <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
+                <strong className="font-semibold text-[#111820]">
+                  Honiara hub &amp; outer islands.
+                </strong>{" "}
                 From Honiara, {metrics.localEmployees} local staff partner with Church leaders and
                 Relief Society teams across Guadalcanal and Makira.
               </p>

@@ -46,14 +46,11 @@ export function OurWorkPage() {
     <div className="bg-white">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         <header className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0F4477]">
-            Programs · Nov 2026 Data
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
+          <h1 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
             Our Work
           </h1>
           <p className="mt-3 text-base text-[#4E5D6C]">
-            Verified programs and field records by focus area.
+            Verified programs and field records by focus area (Nov 2026 data).
           </p>
 
           <div
