@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { CheckCircle2, ChevronDown } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
-import { SRCA_BUSINESSES } from "../../data/mockSrcaData";
+import { DIGITAL_GAP_SERIES, NATIONAL_CONTEXT } from "../../data/solomonStatsData";
 import { SolomonIslandsMap } from "../../components/public/SolomonIslandsMap";
 import { StoriesCarousel } from "../../components/public/StoriesCarousel";
 
@@ -12,6 +12,121 @@ const TRUST_ITEMS = [
   "Open Financial Reports"
 ];
 
+/**
+ * Minimalist 10-figure silhouette graphic (7 Ocean Blue, 3 neutral gray)
+ * illustrating 68.7% informal/vulnerable livelihoods (World Bank / ILOSTAT, 2025).
+ */
+function SevenInTenGraphic() {
+  const figures = Array.from({ length: 10 }, (_, idx) => idx);
+  return (
+    <div className="flex flex-col items-center justify-center rounded-2xl bg-white p-6 sm:p-8">
+      <svg
+        viewBox="0 0 320 152"
+        className="w-full max-w-sm h-auto"
+        role="img"
+        aria-label="Seven out of ten silhouettes highlighted in blue representing 68.7 percent of Solomon Islands workers in informal or subsistence livelihoods"
+      >
+        {figures.map((idx) => {
+          const col = idx % 5;
+          const row = Math.floor(idx / 5);
+          const x = 32 + col * 64;
+          const y = 16 + row * 70;
+          const active = idx < 7;
+          const fill = active ? "#0F4477" : "#D6DEE6";
+          return (
+            <g key={idx} transform={`translate(${x}, ${y})`}>
+              <circle cx="0" cy="0" r="8.5" fill={fill} />
+              <path
+                d="M -11 16 C -11 11.5, -6 10, 0 10 C 6 10, 11 11.5, 11 16 L 13 33 L 8 33 L 7 49 L -7 49 L -8 33 L -13 33 Z"
+                fill={fill}
+              />
+            </g>
+          );
+        })}
+      </svg>
+      <p className="mt-4 text-center text-xs text-[#4E5D6C]">
+        World Bank / ILOSTAT (2025) and WHO/UNICEF JMP (2024)
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Clean monochrome Ocean Blue bar chart plotting the percentage-point gap
+ * between global internet access and Solomon Islands access (2019-2024).
+ */
+function DigitalDivideChart() {
+  const maxPts = 50;
+  const barColors = [
+    "bg-[#8EB2D6]",
+    "bg-[#4E84BA]",
+    "bg-[#24609B]",
+    "bg-[#1A5188]",
+    "bg-[#134B80]",
+    "bg-[#0F4477]"
+  ];
+
+  return (
+    <div className="rounded-2xl bg-white p-4 sm:p-6">
+      <div className="relative pt-6">
+        {/* Horizontal dashed reference lines (0, 25, 50 pts) */}
+        <div
+          className="pointer-events-none absolute inset-x-0 top-6 bottom-8 flex flex-col justify-between"
+          aria-hidden="true"
+        >
+          <div className="flex items-center gap-2">
+            <span className="w-10 text-right text-[11px] tabular-nums text-[#738291]">50 pts</span>
+            <div className="flex-1 border-t border-dashed border-[#E2E8EE]" />
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="w-10 text-right text-[11px] tabular-nums text-[#738291]">25 pts</span>
+            <div className="flex-1 border-t border-dashed border-[#E2E8EE]" />
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="w-10 text-right text-[11px] tabular-nums text-[#738291]">0 pts</span>
+            <div className="flex-1 border-t border-[#E2E8EE]" />
+          </div>
+        </div>
+
+        <div className="relative ml-12 grid grid-cols-6 items-end gap-2.5 sm:gap-4 h-52">
+          {DIGITAL_GAP_SERIES.map((point, idx) => {
+            const heightPct = Math.round((point.gapPts / maxPts) * 100);
+            return (
+              <div key={point.year} className="flex flex-col items-center justify-end h-full">
+                <span className="mb-1.5 text-[11px] sm:text-xs font-semibold tabular-nums text-[#0F4477]">
+                  {point.gapPts.toFixed(0)} pts
+                </span>
+                <div
+                  className={`w-full max-w-[44px] rounded-t-md transition-all ${barColors[idx % barColors.length]}`}
+                  style={{ height: `${heightPct}%` }}
+                  aria-label={`${point.year}: ${point.gapPts} percentage points behind global average (${point.slbPct}% vs ${point.worldPct}%)`}
+                />
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="ml-12 mt-2 grid grid-cols-6 gap-2.5 sm:gap-4 text-center">
+          {DIGITAL_GAP_SERIES.map((point) => (
+            <span key={point.year} className="text-xs font-medium tabular-nums text-[#4E5D6C]">
+              {point.year}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-5 flex flex-col items-center gap-1 text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F4477] tabular-nums">
+          Global gap widened {NATIONAL_CONTEXT.gapIncreasePts} pts
+        </p>
+        <p className="text-[11px] text-[#4E5D6C]">
+          World Bank / ITU World Development Indicators (2019-2024)
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function HomePage() {
   const { metrics, fieldEntries, cmsPages } = usePrototype();
   const homeCms = cmsPages.find((p) => p.id === "CMS-HOME");
@@ -19,42 +134,47 @@ export function HomePage() {
     (e) => e.reviewStatus === "approved" && !e.consentWithdrawn && e.consentPersonName
   );
 
+  const defaultHeadline = "Help Communities Rise Across the Islands";
+  const headlineText = homeCms?.headline ?? defaultHeadline;
+  const isDefaultHeadline = headlineText === defaultHeadline;
+
   return (
     <div>
-      {/* Full-bleed Photo Hero */}
-      <section className="relative flex min-h-[84vh] items-center overflow-hidden bg-[#0A2540]">
+      {/* Full-bleed Photo Hero with Right-Aligned Imperative CTA */}
+      <section className="relative flex min-h-[86vh] items-center overflow-hidden bg-[#0A2540]">
         <img
           src="/images/hero-solomon-community.webp"
           alt="Solomon Islander instructor guiding learners on a laptop overlooking the coast in Honiara"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-r from-[#071B2F]/45 via-[#09243F]/72 to-[#071C33]/92"
+          className="absolute inset-0 bg-gradient-to-r from-[#071B2F]/35 via-[#09243F]/68 to-[#071C33]/92"
           aria-hidden="true"
         />
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-          <div className="ml-auto max-w-xl text-left lg:text-left">
-            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.25rem] leading-[1.1]">
-              {homeCms?.headline ??
-                "Education, clean water, and local jobs across the Solomon Islands."}
+          <div className="ml-auto max-w-lg text-left lg:text-right">
+            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.5rem] leading-[1.08]">
+              {isDefaultHeadline ? (
+                <>
+                  Help Communities Rise
+                  <br />
+                  Across the Islands
+                </>
+              ) : (
+                headlineText
+              )}
             </h1>
             <p className="mt-5 text-base leading-relaxed text-[#E2ECF5] sm:text-lg">
               {homeCms?.summary ??
-                "Founded in 2025 with 115 local staff, we equip communities with computers, clean water, and steady work."}
+                "Your support provides computers, clean drinking water, and steady local jobs across the Solomon Islands."}
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="mt-8 flex lg:justify-end">
               <Link
                 to="/get-involved"
-                className="inline-flex items-center rounded-full bg-white px-7 py-3 text-sm font-semibold text-[#0F4477] shadow-xs hover:bg-[#EBF2F9] transition-colors"
+                className="inline-flex items-center rounded-full bg-white px-8 py-3 text-sm font-semibold text-[#0F4477] shadow-xs hover:bg-[#EBF2F9] transition-colors"
               >
                 Get Involved
-              </Link>
-              <Link
-                to="/work"
-                className="inline-flex items-center rounded-full border border-white/40 px-6 py-3 text-sm font-medium text-white hover:bg-white/10 transition-colors"
-              >
-                Our Work
               </Link>
             </div>
           </div>
@@ -69,7 +189,7 @@ export function HomePage() {
         </a>
       </section>
 
-      {/* Clean 4-Column Live KPI Strip */}
+      {/* Clean 4-Column Live SRCA KPI Strip */}
       <section id="impact-summary" className="border-b border-[#E2E8EE] bg-white py-14">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 text-center">
@@ -113,30 +233,59 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Alternating 50/50 Editorial Splits */}
+      {/* Alternating 50/50 Real-Data Narrative Band */}
       <section className="bg-white py-20 sm:py-28">
         <div className="mx-auto max-w-6xl space-y-24 px-4 sm:space-y-28 sm:px-6 lg:px-8">
-          {/* Row A: Photo Left, Copy Right */}
+          {/* Row 1: WHY IT MATTERS - Seven in Ten */}
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-            <img
-              src="/images/pillar-education.webp"
-              alt="Solomon Islander teacher guiding students on laptops in a community learning center"
-              className="aspect-[4/3] w-full rounded-2xl object-cover shadow-xs"
-            />
+            <SevenInTenGraphic />
             <div className="max-w-lg">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0F4477]">
-                Education
+                Why It Matters
               </p>
               <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl">
-                Practical skills where access is scarce.
+                Seven in Ten
               </h2>
               <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
-                Many rural communities lack reliable electricity, internet, or computers. We place{" "}
-                <strong className="font-semibold text-[#111820] tabular-nums">
-                  {metrics.computersPlaced} offline-capable laptops
-                </strong>{" "}
-                and train local technicians to keep them running.
+                Nearly <strong className="font-semibold text-[#111820]">7 in 10 workers</strong>{" "}
+                ({NATIONAL_CONTEXT.vulnerableEmploymentPct}%) in the Solomon Islands rely on
+                informal or subsistence livelihoods without steady wages. Outside Honiara,{" "}
+                {NATIONAL_CONTEXT.ruralWithoutBasicWaterPct}% of rural residents still lack basic
+                drinking water.
               </p>
+              <div className="mt-7">
+                <Link
+                  to="/work"
+                  className="inline-flex items-center rounded-full bg-[#0F4477] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#0B335A] transition-colors"
+                >
+                  Our Work
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Row 2: THE DIGITAL DIVIDE - Falling Further Behind Online */}
+          <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+            <div className="max-w-lg order-2 lg:order-1">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0F4477]">
+                The Digital Divide
+              </p>
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl">
+                Falling Further Behind Online
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
+                While global internet access climbed past 71% after 2019, rural Solomon Islands
+                communities remained largely disconnected. Today {NATIONAL_CONTEXT.offlinePct2024}%
+                of the country is still offline.
+              </p>
+              <div className="mt-6 flex items-baseline gap-3">
+                <span className="text-5xl sm:text-6xl font-bold font-serif-display tabular-nums text-[#0F4477]">
+                  {NATIONAL_CONTEXT.offlineCount2024Label}
+                </span>
+                <span className="text-sm text-[#4E5D6C]">
+                  Solomon Islanders without internet access in 2024
+                </span>
+              </div>
               <div className="mt-7">
                 <Link
                   to="/work/education"
@@ -146,108 +295,40 @@ export function HomePage() {
                 </Link>
               </div>
             </div>
-          </div>
 
-          {/* Row B: Copy Left, Clean Sustainability Bar Chart Right */}
-          <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-            <div className="max-w-lg order-2 lg:order-1">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#175C3E]">
-                Job Creation
-              </p>
-              <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl">
-                Steady wages before starting alone.
-              </h2>
-              <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
-                SRCA launches local workshops in joinery, solar repair, and coastal cold storage so
-                Islanders earn dependable pay and build workplace experience first.
-              </p>
-              <div className="mt-6 flex items-baseline gap-3">
-                <span className="text-5xl font-bold font-serif-display tabular-nums text-[#0F4477]">
-                  {metrics.businessJobs}
-                </span>
-                <span className="text-sm text-[#4E5D6C]">
-                  workers employed across {SRCA_BUSINESSES.length} community enterprises
-                </span>
-              </div>
-              <div className="mt-7">
-                <Link
-                  to="/businesses"
-                  className="inline-flex items-center rounded-full bg-[#0F4477] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#0B335A] transition-colors"
-                >
-                  View our businesses
-                </Link>
-              </div>
-            </div>
-
-            <div className="order-1 lg:order-2 rounded-2xl border border-[#E2E8EE] bg-white p-6 sm:p-8">
-              <div className="flex items-baseline justify-between">
-                <div>
-                  <h3 className="text-base font-semibold text-[#111820]">
-                    Progress Toward Self-Sustaining
-                  </h3>
-                  <p className="mt-0.5 text-xs text-[#4E5D6C]">
-                    Share of operating costs covered by local workshop revenue
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-8 grid grid-cols-3 items-end gap-6 h-52 border-b border-[#E2E8EE] pb-3 px-2">
-                {SRCA_BUSINESSES.map((biz, idx) => {
-                  const barColors = ["bg-[#0F4477]", "bg-[#175C3E]", "bg-[#4E84BA]"];
-                  return (
-                    <div key={biz.id} className="flex flex-col items-center justify-end h-full">
-                      <span className="mb-2 text-sm font-semibold tabular-nums text-[#0F4477]">
-                        {biz.selfSustainingPct}%
-                      </span>
-                      <div
-                        className={`w-full max-w-[72px] rounded-t-lg transition-all ${barColors[idx % barColors.length]}`}
-                        style={{ height: `${biz.selfSustainingPct}%` }}
-                        aria-label={`${biz.name}: ${biz.selfSustainingPct}% self-sustaining`}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="mt-3 grid grid-cols-3 gap-4 text-center px-2">
-                {SRCA_BUSINESSES.map((biz) => (
-                  <div key={biz.id}>
-                    <p className="text-xs font-medium text-[#111820] leading-snug">
-                      {biz.name.replace("Honiara Community ", "").replace("Auki ", "").replace("Gizo Coastal ", "")}
-                    </p>
-                    <p className="text-[11px] text-[#4E5D6C]">{biz.province}</p>
-                  </div>
-                ))}
-              </div>
+            <div className="order-1 lg:order-2">
+              <DigitalDivideChart />
             </div>
           </div>
 
-          {/* Row C: Minimal Coastline Map Left, Copy Right */}
+          {/* Row 3: WHERE WE WORK - Four Provinces. One Local Team. */}
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-            <div className="rounded-2xl border border-[#E2E8EE] bg-white p-4">
+            <div>
               <SolomonIslandsMap entries={fieldEntries} variant="minimal" />
             </div>
 
             <div className="max-w-lg">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0F4477]">
-                Across Four Provinces
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#175C3E]">
+                Where We Work
               </p>
               <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl">
-                Clean water and shelter beyond Honiara.
+                Four Provinces. One Local Team.
               </h2>
               <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
-                Field teams have built{" "}
-                <strong className="font-semibold text-[#111820] tabular-nums">
-                  {metrics.waterSystemsBuilt} rainwater catchment systems
-                </strong>{" "}
-                and learning hubs across Guadalcanal, Malaita, Western Province, and Isabel.
+                Since 2025, our ~{metrics.totalStaffApprox} local staff have built offline computer
+                hubs, clean rainwater catchments, and local workshops across Guadalcanal, Malaita,
+                Western Province, and Isabel.
+              </p>
+              <p className="mt-4 text-sm font-medium text-[#111820] tabular-nums">
+                {metrics.computersPlaced} computers · {metrics.waterSystemsBuilt} water systems ·{" "}
+                {metrics.businessJobs} workshop jobs
               </p>
               <div className="mt-7">
                 <Link
                   to="/impact-map"
                   className="inline-flex items-center rounded-full bg-[#0F4477] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#0B335A] transition-colors"
                 >
-                  Explore the impact map
+                  See Our Locations
                 </Link>
               </div>
             </div>

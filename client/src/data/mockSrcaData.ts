@@ -533,14 +533,14 @@ export const INITIAL_CMS_PAGES: CmsPageItem[] = [
     id: "CMS-HOME",
     slug: "/",
     title: "Public Home — Mission & Verified Results",
-    headline: "Education, clean water, and local jobs across the Solomon Islands.",
-    summary: "Founded in 2025 with 115 local staff, we equip communities with computers, clean water, and steady work.",
+    headline: "Help Communities Rise Across the Islands",
+    summary: "Your support provides computers, clean drinking water, and steady local jobs across the Solomon Islands.",
     status: "Published",
     version: 3,
     updatedBy: "Tanner Abbott",
     updatedAt: "2026-11-24 09:30",
     history: [
-      { version: 3, updatedBy: "Tanner Abbott", updatedAt: "2026-11-24 09:30", headline: "Education, clean water, and local jobs across the Solomon Islands." },
+      { version: 3, updatedBy: "Tanner Abbott", updatedAt: "2026-11-24 09:30", headline: "Help Communities Rise Across the Islands" },
       { version: 2, updatedBy: "Austin Pence", updatedAt: "2026-11-20 15:10", headline: "Practical skills and community enterprises across four provinces." }
     ]
   },

@@ -1,0 +1,238 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1100" width="1600" height="1100" role="img" aria-label="SRCA Logo Design Sketch Sheet and Construction Anatomy">
+  <defs>
+    <style>
+      .title { font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; fill: #111820; }
+      .sans { font-family: 'Inter', system-ui, -apple-system, sans-serif; fill: #111820; }
+      .muted { font-family: 'Inter', system-ui, -apple-system, sans-serif; fill: #4E5D6C; }
+      .eyebrow { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-weight: 600; font-size: 12px; letter-spacing: 2.2px; fill: #0F4477; }
+      .guide { stroke: #CBD5E1; stroke-width: 1.2; stroke-dasharray: 5 5; fill: none; }
+      .sketch { stroke: #334155; stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1600" height="1100" fill="#FFFFFF"/>
+  <rect x="32" y="32" width="1536" height="1036" rx="20" fill="#F7F9FB" stroke="#E2E8EE" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="72" y="84" class="eyebrow">SOLOMON RISE &amp; CARE ASSOCIATION · IDENTITY DESIGN SHEET</text>
+  <text x="72" y="128" class="title" font-size="36">The Solomon Kapkap Wayfinder — Sketches, Symmetry &amp; Anatomy</text>
+  <line x1="72" y1="152" x2="1528" y2="152" stroke="#E2E8EE" stroke-width="1.5"/>
+
+  <!-- ROW 1: THREE CONCEPT SKETCHES -->
+  <text x="72" y="190" class="eyebrow">01 · CONCEPT EXPLORATIONS</text>
+
+  <!-- Concept A -->
+  <rect x="72" y="210" width="460" height="270" rx="16" fill="#FFFFFF" stroke="#E2E8EE" stroke-width="1.5"/>
+  <text x="100" y="246" class="sans" font-size="16" font-weight="700">Concept A — Tri-Pillar Woven Knot</text>
+  <text x="100" y="268" class="muted" font-size="13">120° rotational symmetry · Rejected (too close to recycling/SaaS icons)</text>
+  <g transform="translate(242, 290)">
+    <circle cx="60" cy="70" r="54" class="guide"/>
+    <path d="M60 20 L84 62 L60 76 L36 62 Z" class="sketch"/>
+    <path d="M60 20 L84 62 L60 76 L36 62 Z" class="sketch" transform="rotate(120 60 70)"/>
+    <path d="M60 20 L84 62 L60 76 L36 62 Z" class="sketch" transform="rotate(240 60 70)"/>
+    <circle cx="60" cy="70" r="10" class="sketch"/>
+  </g>
+
+  <!-- Concept B -->
+  <rect x="570" y="210" width="460" height="270" rx="16" fill="#FFFFFF" stroke="#E2E8EE" stroke-width="1.5"/>
+  <text x="598" y="246" class="sans" font-size="16" font-weight="700">Concept B — Five-Star Archipelago Prism</text>
+  <text x="598" y="268" class="muted" font-size="13">5-fold radial symmetry · Rejected (reads floral/resort at 16px)</text>
+  <g transform="translate(740, 290)">
+    <circle cx="60" cy="70" r="54" class="guide"/>
+    <path d="M60 18 L70 46 L60 58 L50 46 Z" class="sketch"/>
+    <path d="M60 18 L70 46 L60 58 L50 46 Z" class="sketch" transform="rotate(72 60 70)"/>
+    <path d="M60 18 L70 46 L60 58 L50 46 Z" class="sketch" transform="rotate(144 60 70)"/>
+    <path d="M60 18 L70 46 L60 58 L50 46 Z" class="sketch" transform="rotate(216 60 70)"/>
+    <path d="M60 18 L70 46 L60 58 L50 46 Z" class="sketch" transform="rotate(288 60 70)"/>
+    <circle cx="60" cy="70" r="7" class="sketch"/>
+  </g>
+
+  <!-- Concept C (Selected) -->
+  <rect x="1068" y="210" width="460" height="270" rx="16" fill="#FFFFFF" stroke="#0F4477" stroke-width="2"/>
+  <rect x="1406" y="226" width="102" height="24" rx="12" fill="#EBF2F9"/>
+  <text x="1457" y="242" text-anchor="middle" class="sans" font-size="11" font-weight="700" style="fill:#0F4477">SELECTED</text>
+  <text x="1096" y="246" class="sans" font-size="16" font-weight="700">Concept C — Kapkap Wayfinder</text>
+  <text x="1096" y="268" class="muted" font-size="13">Pure D4 symmetry (4-fold + 4 mirror axes) · Unmistakable at 16px</text>
+  <g transform="translate(1238, 290)">
+    <circle cx="60" cy="70" r="54" class="guide"/>
+    <line x1="60" y1="8" x2="60" y2="132" class="guide"/>
+    <line x1="-2" y1="70" x2="122" y2="70" class="guide"/>
+    <g transform="translate(12, 22) scale(2)">
+      <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" stroke="#0F4477" stroke-width="1.1" fill="#EBF2F9"/>
+      <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" stroke="#0F4477" stroke-width="1.1" fill="#EBF2F9" transform="rotate(90 24 24)"/>
+      <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" stroke="#0F4477" stroke-width="1.1" fill="#EBF2F9" transform="rotate(180 24 24)"/>
+      <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" stroke="#0F4477" stroke-width="1.1" fill="#EBF2F9" transform="rotate(270 24 24)"/>
+      <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" stroke="#175C3E" stroke-width="1.1" fill="#E8F4EE"/>
+      <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" stroke="#175C3E" stroke-width="1.1" fill="#E8F4EE" transform="rotate(90 24 24)"/>
+      <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" stroke="#175C3E" stroke-width="1.1" fill="#E8F4EE" transform="rotate(180 24 24)"/>
+      <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" stroke="#175C3E" stroke-width="1.1" fill="#E8F4EE" transform="rotate(270 24 24)"/>
+      <path d="M 24 19.6 L 28.4 24 L 24 28.4 L 19.6 24 Z" stroke="#946208" stroke-width="1.1" fill="#FBF5E6"/>
+    </g>
+  </g>
+
+  <!-- ROW 2 LEFT: ANATOMY & CONSTRUCTION GRID -->
+  <text x="72" y="528" class="eyebrow">02 · GEOMETRIC ANATOMY &amp; PART-BY-PART INTENTION</text>
+  <rect x="72" y="546" width="840" height="486" rx="16" fill="#FFFFFF" stroke="#E2E8EE" stroke-width="1.5"/>
+
+  <!-- Construction Grid -->
+  <g transform="translate(150, 622)">
+    <!-- 48x48 scaled x7 = 336x336 -->
+    <rect x="0" y="0" width="336" height="336" fill="none" stroke="#E2E8EE" stroke-width="1"/>
+    <circle cx="168" cy="168" r="154" class="guide"/>
+    <circle cx="168" cy="168" r="96" class="guide"/>
+    <line x1="168" y1="-16" x2="168" y2="352" class="guide"/>
+    <line x1="-16" y1="168" x2="352" y2="168" class="guide"/>
+    <line x1="-8" y1="-8" x2="344" y2="344" class="guide"/>
+    <line x1="344" y1="-8" x2="-8" y2="344" class="guide"/>
+
+    <g transform="scale(7)">
+      <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#0F4477"/>
+      <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#0F4477" transform="rotate(90 24 24)"/>
+      <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#0F4477" transform="rotate(180 24 24)"/>
+      <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#0F4477" transform="rotate(270 24 24)"/>
+      <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#175C3E"/>
+      <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#175C3E" transform="rotate(90 24 24)"/>
+      <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#175C3E" transform="rotate(180 24 24)"/>
+      <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#175C3E" transform="rotate(270 24 24)"/>
+      <path d="M 24 19.6 L 28.4 24 L 24 28.4 L 19.6 24 Z" fill="#D49A22"/>
+    </g>
+  </g>
+
+  <!-- Anatomy Callout Lines & Descriptions -->
+  <line x1="340" y1="655" x2="540" y2="610" stroke="#0F4477" stroke-width="1.5"/>
+  <circle cx="340" cy="655" r="4" fill="#0F4477"/>
+  <text x="552" y="608" class="sans" font-size="14" font-weight="700" style="fill:#0F4477">1. Cardinal Compass Arms (#0F4477)</text>
+  <text x="552" y="628" class="muted" font-size="12.5">Pacific Ocean connection across N, E, S, W</text>
+  <text x="552" y="645" class="muted" font-size="12.5">provinces and steady institutional reach.</text>
+
+  <line x1="414" y1="705" x2="540" y2="705" stroke="#175C3E" stroke-width="1.5"/>
+  <circle cx="414" cy="705" r="4" fill="#175C3E"/>
+  <text x="552" y="702" class="sans" font-size="14" font-weight="700" style="fill:#175C3E">2. Woven Diagonal Facets (#175C3E)</text>
+  <text x="552" y="722" class="muted" font-size="12.5">Inspired by carved Solomon kapkap lattice;</text>
+  <text x="552" y="739" class="muted" font-size="12.5">island land, local trades, and growth.</text>
+
+  <line x1="336" y1="790" x2="540" y2="800" stroke="#946208" stroke-width="1.5"/>
+  <circle cx="336" cy="790" r="4" fill="#D49A22"/>
+  <text x="552" y="796" class="sans" font-size="14" font-weight="700" style="fill:#946208">3. Central Diamond Core (#D49A22)</text>
+  <text x="552" y="816" class="muted" font-size="12.5">Local human dignity and rising agency at</text>
+  <text x="552" y="833" class="muted" font-size="12.5">the heart of every community program.</text>
+
+  <line x1="366" y1="762" x2="540" y2="892" stroke="#4E5D6C" stroke-width="1.5"/>
+  <circle cx="366" cy="762" r="4" fill="#4E5D6C"/>
+  <text x="552" y="888" class="sans" font-size="14" font-weight="700">4. Negative-Space Lattice Channels</text>
+  <text x="552" y="908" class="muted" font-size="12.5">2.2-3.0px gaps ensure crisp printing in 1-color</text>
+  <text x="552" y="925" class="muted" font-size="12.5">black ink and zero blur at 16px favicon size.</text>
+
+  <!-- ROW 2 RIGHT: COLOR HARMONY, MONOCHROME & SCALE TESTS -->
+  <text x="944" y="528" class="eyebrow">03 · COLOR HARMONY, PRINT &amp; SCALE TESTS</text>
+  <rect x="944" y="546" width="584" height="486" rx="16" fill="#FFFFFF" stroke="#E2E8EE" stroke-width="1.5"/>
+
+  <!-- Swatches -->
+  <text x="976" y="586" class="sans" font-size="14" font-weight="700">Subtle Solomon Flag Palette</text>
+  <rect x="976" y="604" width="160" height="58" rx="10" fill="#0F4477"/>
+  <text x="990" y="630" class="sans" font-size="12" font-weight="700" style="fill:#FFFFFF">Ocean Blue</text>
+  <text x="990" y="648" class="sans" font-size="11" style="fill:#DCE8F5">#0F4477 · Primary</text>
+
+  <rect x="1152" y="604" width="160" height="58" rx="10" fill="#175C3E"/>
+  <text x="1166" y="630" class="sans" font-size="12" font-weight="700" style="fill:#FFFFFF">Forest Emerald</text>
+  <text x="1166" y="648" class="sans" font-size="11" style="fill:#DCF0E6">#175C3E · Growth</text>
+
+  <rect x="1328" y="604" width="168" height="58" rx="10" fill="#D49A22"/>
+  <text x="1342" y="630" class="sans" font-size="12" font-weight="700" fill="#111820">Sun Gold</text>
+  <text x="1342" y="648" class="sans" font-size="11" fill="#111820">#D49A22 · Core Spark</text>
+
+  <!-- Monochrome & Reversed -->
+  <text x="976" y="704" class="sans" font-size="14" font-weight="700">1-Color Print &amp; Reversed Lockups</text>
+
+  <!-- 1-Color Black -->
+  <rect x="976" y="722" width="250" height="104" rx="12" fill="#F7F9FB" stroke="#E2E8EE" stroke-width="1"/>
+  <g transform="translate(996, 748) scale(1.1)">
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#111820"/>
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#111820" transform="rotate(90 24 24)"/>
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#111820" transform="rotate(180 24 24)"/>
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#111820" transform="rotate(270 24 24)"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#111820"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#111820" transform="rotate(90 24 24)"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#111820" transform="rotate(180 24 24)"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#111820" transform="rotate(270 24 24)"/>
+    <path d="M 24 19.6 L 28.4 24 L 24 28.4 L 19.6 24 Z" fill="#111820"/>
+  </g>
+  <text x="1062" y="772" class="title" font-size="14">Solomon Rise &amp; Care</text>
+  <text x="1062" y="789" class="muted" font-size="9.5" letter-spacing="1.1">1-COLOR BLACK PRINT</text>
+
+  <!-- 1-Color White -->
+  <rect x="1246" y="722" width="250" height="104" rx="12" fill="#0F4477"/>
+  <g transform="translate(1266, 748) scale(1.1)">
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#FFFFFF"/>
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#FFFFFF" transform="rotate(90 24 24)"/>
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#FFFFFF" transform="rotate(180 24 24)"/>
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#FFFFFF" transform="rotate(270 24 24)"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#FFFFFF"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#FFFFFF" transform="rotate(90 24 24)"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#FFFFFF" transform="rotate(180 24 24)"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#FFFFFF" transform="rotate(270 24 24)"/>
+    <path d="M 24 19.6 L 28.4 24 L 24 28.4 L 19.6 24 Z" fill="#FFFFFF"/>
+  </g>
+  <text x="1332" y="772" font-family="'Source Serif 4', Georgia, serif" font-size="14" font-weight="700" fill="#FFFFFF">Solomon Rise &amp; Care</text>
+  <text x="1332" y="789" font-family="'Inter', sans-serif" font-size="9.5" letter-spacing="1.1" fill="#DCE8F5">1-COLOR REVERSED</text>
+
+  <!-- Scale Stress Test -->
+  <text x="976" y="870" class="sans" font-size="14" font-weight="700">Scale Legibility Stress Test</text>
+
+  <!-- 64px -->
+  <g transform="translate(996, 894) scale(1.333)">
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#0F4477"/>
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#0F4477" transform="rotate(90 24 24)"/>
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#0F4477" transform="rotate(180 24 24)"/>
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#0F4477" transform="rotate(270 24 24)"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#175C3E"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#175C3E" transform="rotate(90 24 24)"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#175C3E" transform="rotate(180 24 24)"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#175C3E" transform="rotate(270 24 24)"/>
+    <path d="M 24 19.6 L 28.4 24 L 24 28.4 L 19.6 24 Z" fill="#D49A22"/>
+  </g>
+  <text x="1028" y="982" text-anchor="middle" class="muted" font-size="12">64px App Icon</text>
+
+  <!-- 32px -->
+  <g transform="translate(1168, 910) scale(0.667)">
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#0F4477"/>
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#0F4477" transform="rotate(90 24 24)"/>
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#0F4477" transform="rotate(180 24 24)"/>
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#0F4477" transform="rotate(270 24 24)"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#175C3E"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#175C3E" transform="rotate(90 24 24)"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#175C3E" transform="rotate(180 24 24)"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#175C3E" transform="rotate(270 24 24)"/>
+    <path d="M 24 19.6 L 28.4 24 L 24 28.4 L 19.6 24 Z" fill="#D49A22"/>
+  </g>
+  <text x="1184" y="982" text-anchor="middle" class="muted" font-size="12">32px Nav Mark</text>
+
+  <!-- 16px -->
+  <g transform="translate(1320, 918) scale(0.333)">
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#0F4477"/>
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#0F4477" transform="rotate(90 24 24)"/>
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#0F4477" transform="rotate(180 24 24)"/>
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#0F4477" transform="rotate(270 24 24)"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#175C3E"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#175C3E" transform="rotate(90 24 24)"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#175C3E" transform="rotate(180 24 24)"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#175C3E" transform="rotate(270 24 24)"/>
+    <path d="M 24 19.6 L 28.4 24 L 24 28.4 L 19.6 24 Z" fill="#D49A22"/>
+  </g>
+  <text x="1328" y="982" text-anchor="middle" class="muted" font-size="12">16px Favicon</text>
+
+  <!-- 16px Black -->
+  <g transform="translate(1432, 918) scale(0.333)">
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#111820"/>
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#111820" transform="rotate(90 24 24)"/>
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#111820" transform="rotate(180 24 24)"/>
+    <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#111820" transform="rotate(270 24 24)"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#111820"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#111820" transform="rotate(90 24 24)"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#111820" transform="rotate(180 24 24)"/>
+    <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#111820" transform="rotate(270 24 24)"/>
+    <path d="M 24 19.6 L 28.4 24 L 24 28.4 L 19.6 24 Z" fill="#111820"/>
+  </g>
+  <text x="1440" y="982" text-anchor="middle" class="muted" font-size="12">16px 1-Color</text>
+</svg>

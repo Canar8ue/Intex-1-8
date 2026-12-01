@@ -1,10 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="SRCA mark">
-  <title>SRCA</title>
-  <rect x="1" y="1" width="46" height="46" rx="9" fill="none" stroke="#141615" stroke-width="2"/>
-  <circle cx="24" cy="24" r="7.5" fill="#141615"/>
-  <path d="M10 31.5 C15 27.5, 21 27.5, 24 29.5 C27 31.5, 33 31.5, 38 27.5" fill="none" stroke="#141615" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M12 37.5 C16.5 34.5, 21.5 34.5, 24 36 C26.5 37.5, 31.5 37.5, 36 34.5" fill="none" stroke="#141615" stroke-width="2.2" stroke-linecap="round"/>
-  <line x1="24" y1="9" x2="24" y2="12.5" stroke="#141615" stroke-width="2.2" stroke-linecap="round"/>
-  <line x1="13.5" y1="13.5" x2="16" y2="16" stroke="#141615" stroke-width="2.2" stroke-linecap="round"/>
-  <line x1="34.5" y1="13.5" x2="32" y2="16" stroke="#141615" stroke-width="2.2" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Solomon Rise and Care mark">
+  <title>Solomon Rise and Care Association (1-Color Black)</title>
+  <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#111820"/>
+  <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#111820" transform="rotate(90 24 24)"/>
+  <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#111820" transform="rotate(180 24 24)"/>
+  <path d="M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z" fill="#111820" transform="rotate(270 24 24)"/>
+  <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#111820"/>
+  <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#111820" transform="rotate(90 24 24)"/>
+  <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#111820" transform="rotate(180 24 24)"/>
+  <path d="M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z" fill="#111820" transform="rotate(270 24 24)"/>
+  <path d="M 24 19.6 L 28.4 24 L 24 28.4 L 19.6 24 Z" fill="#111820"/>
 </svg>

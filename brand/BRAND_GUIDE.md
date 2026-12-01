@@ -2,12 +2,13 @@
 
 SRCA owns all rights to the marks, typography tokens, and brand assets in `brand/`.
 
-## Logo System
-The mark depicts a calm rising sun above twin Pacific horizon waves, symbolizing practical community resilience, education, and local enterprise across the Solomon Islands. The color version pairs warm sun gold with deep ocean blue and island emerald inspired subtly by the Solomon Islands flag.
+## Logo System — The Solomon Kapkap Wayfinder
+The mark is an unboxed, `D4`-symmetrical emblem inspired by traditional Solomon Islands *kapkap* geometric shell inlays and Pacific compass wayfinding. Four Ocean Blue (`#0F4477`) cardinal arms anchor N/E/S/W outreach, four Forest Emerald (`#175C3E`) nested diagonal facets represent island land and local enterprise, and a central Sun Gold (`#D49A22`) diamond anchors human dignity at the heart of the work. See [`LOGO_DESIGN_PROCESS.md`](./LOGO_DESIGN_PROCESS.md) and [`logo-sketch-sheet.png`](./logo-sketch-sheet.png) for full concept sketches and part-by-part rationale.
 
-- **Full Logo:** `srca-logo-color.svg`, `srca-logo-black.svg`, `srca-logo-white.svg`
-- **Compact Icon:** `srca-icon-color.svg`, `srca-icon-black.svg`, `srca-icon-white.svg`
-- **Print & Low-Size Legibility:** Built on clean geometric strokes (no hairlines, no gradients, no fine halftone fills) so it scales cleanly down to `16px` favicons and prints clearly in single-color black ink on local printers.
+- **Vector SVGs (`brand/svg/`):** `srca-logo-{color,black,white}.svg` and `srca-icon-{color,black,white}.svg`
+- **Raster PNGs (`brand/png/`):** `srca-logo-{color,black,white}.png` (`1120×224`) and `srca-icon-{color,black,white}.png` (`512×512`)
+- **Printable PDF Brand Pack (`brand/pdf/`):** `SRCA-Logo-Brand-Sheet.pdf`
+- **Print & Low-Size Legibility:** Uniform `2.2px–3.0px` negative-space lattice channels keep all 9 facets distinct down to `16px` favicons and in single-color black ink on local printers.
 
 ## WCAG 2.2 AA Color Palette
 | Token | Hex | Role | Contrast on `#FFFFFF` |
@@ -22,7 +23,7 @@ The mark depicts a calm rising sun above twin Pacific horizon waves, symbolizing
 | `--accent-soft` | `#EBF2F9` | Subtle ocean tint | — |
 | `--emerald` | `#175C3E` | Solomon Forest Emerald growth & verification | `7.9:1` (AAA) |
 | `--emerald-soft` | `#E8F4EE` | Subtle emerald status tint | — |
-| `--gold` | `#D49A22` | Sun Gold graphic & wave accent | Graphic accent |
+| `--gold` | `#D49A22` | Sun Gold core & graphic accent | Graphic accent |
 | `--gold-text` | `#946208` | Accessible Sun Gold text & warning label | `5.1:1` (AA) |
 | `--danger` | `#B42318` | Overdue SLA & consent withdrawal | `6.1:1` (AA) |
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { usePrototype } from "../../context/PrototypeContext";
 import { PILLAR_LABELS, PillarId } from "../../data/mockSrcaData";
+import { NATIONAL_CONTEXT } from "../../data/solomonStatsData";
 import { SolomonIslandsMap } from "../../components/public/SolomonIslandsMap";
 import { StoriesCarousel } from "../../components/public/StoriesCarousel";
 
@@ -114,6 +115,11 @@ export function ImpactMapPage() {
               Field staff record attendance, installations, GPS coordinates, and participant consent
               offline on Android phones. Nothing appears on this page until a reviewer approves the
               entry in the admin portal.
+            </p>
+            <p className="mt-4 text-sm leading-relaxed text-[#4E5D6C]">
+              National context ({NATIONAL_CONTEXT.sourceCitation}):{" "}
+              {NATIONAL_CONTEXT.ruralWithoutBasicWaterPct}% of rural Solomon Islanders lack basic
+              drinking water and {NATIONAL_CONTEXT.offlinePct2024}% remain offline.
             </p>
           </div>
 

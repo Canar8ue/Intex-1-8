@@ -15,12 +15,12 @@ function renderRoute(initialEntry: string) {
 }
 
 describe("SRCA Prototype Routes", () => {
-  it("renders dynamic field-verified metrics on the Home page", async () => {
+  it("renders Hero CTA, dynamic field metrics, and real Solomon Islands data on Home", async () => {
     renderRoute("/");
-    expect(
-      await screen.findByText(/Education, clean water, and local jobs across the Solomon Islands\./i)
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Help Communities Rise/i)).toBeInTheDocument();
     expect(screen.getByText("637")).toBeInTheDocument();
+    expect(screen.getByText("Seven in Ten")).toBeInTheDocument();
+    expect(screen.getByText("581k")).toBeInTheDocument();
   });
 
   it("renders conditional university field on the Contact page", async () => {

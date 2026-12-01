@@ -4,6 +4,10 @@ interface SrcaLogoProps {
   className?: string;
 }
 
+const CARDINAL_ARM = "M 24 2 L 29.6 11.4 L 24 17.6 L 18.4 11.4 Z";
+const DIAGONAL_FACET = "M 39.4 8.6 L 37.6 15.6 L 28.8 19.2 L 32.4 10.4 Z";
+const CENTER_CORE = "M 24 19.6 L 28.4 24 L 24 28.4 L 19.6 24 Z";
+
 export function SrcaLogo({
   variant = "full",
   tone = "color",
@@ -14,39 +18,26 @@ export function SrcaLogo({
   const gold = tone === "color" ? "#D49A22" : tone === "white" ? "#FFFFFF" : "#111820";
   const ink = tone === "white" ? "#FFFFFF" : "#111820";
   const muted = tone === "white" ? "#D6E2EE" : "#4E5D6C";
-  const boxFill = tone === "color" ? "#FFFFFF" : "none";
-  const boxStroke = tone === "color" ? "#D8E2EC" : ink;
 
   const icon = (
     <>
-      <rect
-        x="1"
-        y="1"
-        width="46"
-        height="46"
-        rx="10"
-        fill={boxFill}
-        stroke={boxStroke}
-        strokeWidth={tone === "color" ? 1.5 : 2}
-      />
-      <circle cx="24" cy="23.5" r="7.2" fill={gold} />
-      <path
-        d="M10 31.5 C15 27.5, 21 27.5, 24 29.5 C27 31.5, 33 31.5, 38 27.5"
-        fill="none"
-        stroke={oceanBlue}
-        strokeWidth="2.6"
-        strokeLinecap="round"
-      />
-      <path
-        d="M12 37.5 C16.5 34.5, 21.5 34.5, 24 36 C26.5 37.5, 31.5 37.5, 36 34.5"
-        fill="none"
-        stroke={emerald}
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-      <line x1="24" y1="8.5" x2="24" y2="12" stroke={gold} strokeWidth="2.2" strokeLinecap="round" />
-      <line x1="13.5" y1="13" x2="16" y2="15.5" stroke={gold} strokeWidth="2.2" strokeLinecap="round" />
-      <line x1="34.5" y1="13" x2="32" y2="15.5" stroke={gold} strokeWidth="2.2" strokeLinecap="round" />
+      {[0, 90, 180, 270].map((deg) => (
+        <path
+          key={`arm-${deg}`}
+          d={CARDINAL_ARM}
+          fill={oceanBlue}
+          transform={deg === 0 ? undefined : `rotate(${deg} 24 24)`}
+        />
+      ))}
+      {[0, 90, 180, 270].map((deg) => (
+        <path
+          key={`facet-${deg}`}
+          d={DIAGONAL_FACET}
+          fill={emerald}
+          transform={deg === 0 ? undefined : `rotate(${deg} 24 24)`}
+        />
+      ))}
+      <path d={CENTER_CORE} fill={gold} />
     </>
   );
 
