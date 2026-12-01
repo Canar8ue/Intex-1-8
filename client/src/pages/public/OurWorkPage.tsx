@@ -11,21 +11,21 @@ const PILLAR_DETAILS: Record<
     approach:
       "Authorized Church P-13 Subsidy Scholarship provider covering fees (MEHRD caps SBD $1,200–$4,000/yr), uniforms, books, and BYU Pathway mentoring.",
     image: "/images/pillar-education.webp",
-    alt: "Community learning center supporting Solomon Islands students"
+    alt: "Solomon Islands uniformed school students with local teachers and SRCA founders Corey and Janis Lindley"
   },
   "basic-human-needs": {
     goal: "Safe water, storm-resilient homes, and food for vulnerable families.",
     approach:
-      "105 Home WASH Stations (450+ served), cyclone repairs, and food for 65 widows and mothers.",
+      "105 Home WASH Stations (450+ served), cyclone-safe home repairs, emergency relief for families with disabilities, and food for 65 widows and mothers.",
     image: "/images/real-wash-station.webp",
-    alt: "SR&C local construction crew installing a blue rainwater tank WASH station and timber home frame"
+    alt: "Solomon Islander women beside a newly installed rainwater tank and concrete wash sink"
   },
   "job-creation": {
     goal: "A job first, then a business — addressing 9,000 annual youth for ~2,100 formal jobs.",
     approach:
       "110 local staff plus SR&C-owned pilots (Café, Farming, Makira HER) built on 600+ microloan lessons.",
     image: "/images/real-construction-crew.webp",
-    alt: "Local SR&C building crew laying concrete block foundations in Honiara"
+    alt: "SR&C Honiara construction crew standing beside a completed WASH facility and rainwater tank"
   }
 };
 
@@ -123,6 +123,52 @@ export function OurWorkPage() {
             </div>
           </div>
         </section>
+
+        {activePillar === "basic-human-needs" && (
+          <section className="mt-12 rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 sm:p-8">
+            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+              <div>
+                <h2 className="text-2xl font-bold text-[#111820]">Home Repair: Before &amp; After</h2>
+                <p className="mt-1 text-sm text-[#4E5D6C]">
+                  Replacing damaged corrugated shelters with elevated, storm-safe homes and clean water tanks.
+                </p>
+              </div>
+              <span className="text-xs font-medium text-[#175C3E]">Guadalcanal Field Crew</span>
+            </div>
+
+            <div className="mt-6 grid gap-6 md:grid-cols-2">
+              <figure className="overflow-hidden rounded-xl border border-[#E2E8EE] bg-white">
+                <img
+                  src="/images/real-home-repair-before.webp"
+                  alt="Leaning corrugated iron structure before SR&C structural home repair"
+                  width={900}
+                  height={675}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[4/3] w-full object-cover"
+                />
+                <figcaption className="px-4 py-3 text-xs font-semibold text-[#4E5D6C]">
+                  Before — Damaged tin shelter exposed to heavy rain and storms
+                </figcaption>
+              </figure>
+
+              <figure className="overflow-hidden rounded-xl border border-[#E2E8EE] bg-white">
+                <img
+                  src="/images/real-home-repair-after.webp"
+                  alt="Completed blue elevated cyclone-safe home with covered porch and rainwater tank"
+                  width={900}
+                  height={675}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[4/3] w-full object-cover"
+                />
+                <figcaption className="px-4 py-3 text-xs font-semibold text-[#175C3E]">
+                  After — Elevated cyclone-resilient home with covered porch &amp; rainwater tank
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+        )}
 
         <section className="mt-14">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">

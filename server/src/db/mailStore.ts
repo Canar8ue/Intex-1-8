@@ -203,23 +203,23 @@ const SEED_KNOWLEDGE: Omit<KnowledgeEntry, "updatedAt">[] = [
     category: "Mission & Pillars",
     title: "SRCA Three Focus Pillars",
     content:
-      "Solomon Rise & Care Association (SRCA), founded in 2025, uplifts families in the Solomon Islands by bridging need and opportunity with dignity, faith, and self-reliance across three pillars: (1) Education (977 children kept in school Nursery-Form 7; authorized provider of Church P-13 education funds, uniforms, books, and BYU Pathway mentoring), (2) Basic Human Needs (105 home WASH stations serving 450+ people, cyclone-safe home repairs, and food support for 65 widows and single mothers), and (3) Job Creation (110 local employees in Honiara applying the model 'a job first, then a business' after learning from 600+ microloans).",
+      "Solomon Rise & Care Association (SRCA; CT 134 OF 2026, Charitable Trust Act; motto 'Rising Together, Caring Forever'), founded in 2025, uplifts families in the Solomon Islands across three pillars: (1) Education (977 children kept in school Nursery-Form 7; authorized provider of Church P-13 education funds, uniforms, books, and BYU Pathway mentoring), (2) Basic Human Needs (105 home WASH stations serving 450+ people, cyclone-safe home repairs, emergency disaster/disability relief, and food support for 65 widows and single mothers), and (3) Job Creation (110 local employees in Honiara applying the model 'a job first, then a business' after learning from 600+ microloans).",
     isPublic: true
   },
   {
     id: "KB-02",
     category: "Active Locations",
-    title: "Where SRCA Operates",
+    title: "Where SRCA Operates & Official Office Contact",
     content:
-      "SRCA is operated by 110 local employees headquartered in Honiara (Guadalcanal), working closely with local Church leaders, Relief Society sisters, and ministering teams across Honiara and Malaita outreach (Auki), alongside the Ulawa Branch organized Nov 3, 2024 (Makira-Ulawa) and possible World Vision HER Project pilot scoping in Makira. Live map: https://solomonriseandcare.com/impact-map.",
+      "SRCA is headquartered at Unit F, Ace Compound, Kukum Highway, Honiara, Solomon Islands (PO Box 739, Honiara; phones +677 715 0132 / +677 756 6868; direct office email solomonriseandcare@gmail.com). Its 110 local employees partner with Church leaders, Relief Society sisters, and ministering teams across Honiara and Malaita outreach (Auki), alongside the Ulawa Branch organized Nov 3, 2024 (Makira-Ulawa) and possible World Vision HER Project scoping in Makira. Live map: https://solomonriseandcare.com/impact-map.",
     isPublic: true
   },
   {
     id: "KB-03",
     category: "Accountability",
-    title: "Orchard Charities IRS 990-PF & Funding Stewardship",
+    title: "Orchard Charities IRS 990-PF & SRCA Financial Oversight",
     content:
-      "SRCA has been funded primarily by Orchard Charities (501(c)(3) Private Foundation, EIN 87-1167341, Orem, Utah; IRS ruling Feb 2022; directors Janis & Corey Lindley; no independent website). Public IRS Form 990-PF filings (ProPublica Nonprofit Explorer) show Orchard Charities distributed $887,500 of $922,778 total 2024 expenses (96.2%) in grants, and $1,663,905 of $1,703,709 across FY 2022-2024 (97.7%), also supporting UVU, Stella H. Oaks, Huntsman Mental Health, and Mama Baby International. Details: https://solomonriseandcare.com/accountability.",
+      "SRCA (CT 134 OF 2026, Charitable Trust Act) uses cash-based accounting with monthly reports submitted to donors and authorities, and is funded primarily by Orchard Charities (501(c)(3), EIN 87-1167341, Orem, Utah; IRS ruling Feb 2022; directors Janis & Corey Lindley). Public IRS Form 990-PF filings (ProPublica) show Orchard Charities distributed $887,500 of $922,778 total 2024 expenses (96.2%) in grants, and $1,663,905 of $1,703,709 across FY 2022-2024 (97.7%). Details: https://solomonriseandcare.com/accountability.",
     isPublic: true
   },
   {
@@ -251,7 +251,7 @@ const SEED_KNOWLEDGE: Omit<KnowledgeEntry, "updatedAt">[] = [
     category: "Privacy & Consent",
     title: "Photo Consent & Minor Protection",
     content:
-      "SRCA never publishes beneficiary photos or stories without documented consent records. Photos of minors require explicit guardian consent (children photos from internal briefings are intentionally withheld until guardian consent is logged), and consent can be withdrawn at any time. Full policy: https://solomonriseandcare.com/privacy.",
+      "SRCA publishes only client-supplied photographs and consent-cleared field stories. Photos of minors require guardian/school release confirmation, and consent can be withdrawn at any time. Full policy: https://solomonriseandcare.com/privacy.",
     isPublic: true
   },
   {
@@ -259,7 +259,7 @@ const SEED_KNOWLEDGE: Omit<KnowledgeEntry, "updatedAt">[] = [
     category: "Response SLA",
     title: "Response Time & Named Contacts",
     content:
-      "Human staff review and respond to every partnership, grant, or complex inquiry within 5 business days. Client sponsors include Corey Lindley (Orchard Charities) and Devin Lindley (CFO, Skill Struck), alongside SR&C's 110-person Honiara operations team and BYU IS university liaison team.",
+      "Human staff review and respond to every partnership, grant, or complex inquiry within 5 business days. Founders/sponsors Corey & Janis Lindley (Orchard Charities) and advisor Devin Lindley (CFO, Skill Struck) partner with SR&C's 110-person Honiara office (Unit F, Ace Compound, Kukum Highway; +677 715 0132 / +677 756 6868; solomonriseandcare@gmail.com) and BYU IS university liaison team.",
     isPublic: true
   }
 ];

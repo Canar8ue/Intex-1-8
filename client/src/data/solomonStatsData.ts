@@ -56,6 +56,29 @@ export const SRCA_PROGRAM_BASELINE = {
   sourceCitation: "SR&C program data, November 2026"
 } as const;
 
+/**
+ * Official Solomon Rise and Care Association Company Profile details
+ * (CT 134 OF 2026, Charitable Trust Act, Honiara, Solomon Islands).
+ */
+export const SRCA_ORGANIZATION = {
+  legalName: "Solomon Rise and Care Association",
+  registration: "CT 134 OF 2026, Charitable Trust Act",
+  motto: "Rising Together, Caring Forever",
+  physicalAddress: "Unit F, Ace Compound, Kukum Highway, Honiara, Solomon Islands",
+  postalAddress: "PO Box 739, Honiara, Solomon Islands",
+  phones: ["+677 715 0132", "+677 756 6868"],
+  officialEmail: "solomonriseandcare@gmail.com",
+  accountingPolicy:
+    "Cash-based accounting with monthly reports submitted to donors and authorities.",
+  coreValues: [
+    "Faith in Action",
+    "Compassion",
+    "Integrity",
+    "Self-Reliance",
+    "Family-Centred Support"
+  ]
+} as const;
+
 export interface OrchardCharitiesFiling {
   taxYear: number;
   revenueUsd: number;

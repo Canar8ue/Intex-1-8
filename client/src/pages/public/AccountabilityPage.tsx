@@ -1,12 +1,23 @@
 import { Link } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
-import { ORCHARD_CHARITIES_990PF, SRCA_PROGRAM_BASELINE } from "../../data/solomonStatsData";
+import {
+  ORCHARD_CHARITIES_990PF,
+  SRCA_ORGANIZATION,
+  SRCA_PROGRAM_BASELINE
+} from "../../data/solomonStatsData";
 
 export function AccountabilityPage() {
   const latest = ORCHARD_CHARITIES_990PF.filings[0];
   const latestAdminPct = Number((100 - latest.directGrantPct).toFixed(1));
 
   const documents = [
+    {
+      title: `SRCA Registration (${SRCA_ORGANIZATION.registration})`,
+      format: `${SRCA_ORGANIZATION.physicalAddress} · ${SRCA_ORGANIZATION.accountingPolicy}`,
+      updated: "Charitable Trust Act",
+      href: "/about",
+      external: false
+    },
     {
       title: "Orchard Charities IRS 990-PF (2022–2024)",
       format: `Public IRS Record · EIN ${ORCHARD_CHARITIES_990PF.ein}`,

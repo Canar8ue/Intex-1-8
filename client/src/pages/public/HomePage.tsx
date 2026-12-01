@@ -137,14 +137,14 @@ export function HomePage() {
       <section className="relative flex min-h-[86vh] items-center overflow-hidden bg-[#0A2540]">
         <img
           src="/images/hero-solomon-community.webp"
-          srcSet="/images/hero-solomon-community-sm.webp 768w, /images/hero-solomon-community.webp 1280w"
+          srcSet="/images/hero-solomon-community-sm.webp 768w, /images/hero-solomon-community.webp 1440w"
           sizes="100vw"
-          width={1280}
-          height={714}
+          width={1440}
+          height={810}
           loading="eager"
           decoding="async"
           fetchPriority="high"
-          alt="Solomon Islander instructor guiding learners on a laptop overlooking the coast in Honiara"
+          alt="Coastal village jetty, palms, and calm lagoon in the Solomon Islands"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
         <div

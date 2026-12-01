@@ -35,6 +35,8 @@ Retrieved from the **World Bank Open Data API v2** (`SLB` vs. `WLD`, November 30
 
 Source files provided by the client & faculty:
 - `C:\Users\jarin\OneDrive\Desktop\VibeDev\Intex\Solomon Rise & Care - BYU IS Students.pdf` (9 pages, dated Week of November 30, 2026; cites *"Source: SR&C program data, November 2026"* and *"SI trip report, Nov 2026"*)
+- `C:\Users\jarin\OneDrive\Desktop\VibeDev\Intex\Images\Solomon Rises materials to share with students\Company Profile (1).pdf` (3-page official SRCA Company Profile: **CT 134 OF 2026, Charitable Trust Act**; motto *"Rising Together, Caring Forever"*; **Unit F, Ace Compound, Kukum Highway, Honiara**; **PO Box 739, Honiara**; `+677 715 0132` / `+677 756 6868`; `solomonriseandcare@gmail.com`; cash-based accounting with monthly reporting to donors and authorities; Education, Housing Repair, Clean Water & Sanitation, Humanitarian Assistance)
+- `C:\Users\jarin\OneDrive\Desktop\VibeDev\Intex\Images\Solomon Rises materials to share with students\SRCA Founders Bio.docx` (Official Founders Bio for **Corey & Janis Lindley**: Nu Skin CFO, dōTERRA CFO & CEO, Bridle Up Hope Mapleton blending horses with *The 7 Habits®*, 18-month Solomon Islands mission, 8 children & 31 grandchildren)
 - `C:\Users\jarin\OneDrive\Desktop\VibeDev\Intex\INTEX Kickoff Fall 2026.pptx` (29 slides, Fall 2026 INTEX kickoff)
 
 ### Verified SR&C Operational Metrics & Narrative
@@ -50,13 +52,19 @@ Source files provided by the client & faculty:
   - **Pilot 2:** *Farming & Gardens* (6-month pilot raising chickens, pigs, and crops for local markets; one local supplier currently imports all day-old chicks).
   - **Possible Pilot:** *HER Project with World Vision* (women make and sell reusable sanitary pads alongside menstrual health education for girls in Makira Province; cites World Vision HER Project concept note, Nov 2026).
 
-### Real SR&C Field Photographs & Consent Safeguard
-Four real adult team/crew photographs were extracted directly from `Solomon Rise & Care - BYU IS Students.pdf`, cropped cleanly inside frame margins, resized (`LANCZOS`) to `800×598`, and saved as WebP:
-- `/images/real-honiara-team.webp` (PDF p. 1 — Honiara local team with Corey Lindley)
-- `/images/real-wash-station.webp` (PDF p. 5 — blue rainwater tank & SR&C timber home/WASH construction crew)
-- `/images/real-construction-crew.webp` (PDF p. 6 — SR&C crew laying concrete blocks)
-- `/images/real-womens-cafe-team.webp` (PDF p. 7 — SR&C women's team planning Pilot 1 café/shave ice shop)
-- **Strict Minor Consent Rule Applied:** Page 4's photograph showing young children in a village was intentionally **withheld and NOT extracted** into the public codebase because individual guardian consent records (`guardianName` + timestamp) are not yet logged in SRCA's Consent Registry.
+### Real SR&C Field Photographs (100% Client-Provided, Zero AI Images)
+All AI-generated placeholder images were removed and replaced with real, orientation-corrected WebP assets converted from `"Solomon Rises materials to share with students"` and the November 2026 client brief:
+- `/images/hero-solomon-community.webp` (`1440×810`) & `/images/hero-solomon-community-sm.webp` (`768×432`) — coastal Solomon Islands village jetty, palms, and lagoon
+- `/images/pillar-education.webp` (`900×675`) — `Education - 2.JPG` (uniformed students, local teachers, and Corey & Janis Lindley)
+- `/images/real-wash-station.webp` (`900×675`) — `Water Tank - 3.JPG` (Solomon Islander women beside rainwater tank & concrete wash sink)
+- `/images/real-home-repair-before.webp` (`900×675`) & `/images/real-home-repair-after.webp` (`900×675`) — `Home Repair - Before.JPG` & `Home Repair - After.JPG` (before/after cyclone-safe elevated housing repair)
+- `/images/real-construction-crew.webp` (`900×675`) — `IMG_8953.HEIC` (Honiara WASH construction crew beside completed facility & rainwater tank)
+- `/images/real-small-business-classes.webp` (`900×675`) — `Small business classes.JPG` (women's small business training class with Janis Lindley)
+- `/images/real-womens-cafe-team.webp` (`800×598`) — client PDF p. 7 (women's enterprise team scoping Honiara Café & Shave Ice pilot)
+- `/images/real-honiara-team.webp` (`1120×700`) — `Office Team.HEIC` (SRCA Honiara office team at Unit F, Ace Compound)
+- `/images/team-corey-janis.webp` (`240×240`) — `WASH Station.JPG` crop (Corey & Janis Lindley portrait)
+- `/images/team-honiara-officers.webp` (`240×240`) — `Field Officers.JPG` crop (Honiara field officers portrait)
+- Individuals without a provided headshot (`Devin Lindley`, `Tanner Abbott & Austin Pence`) render clean circular initials badges (`DL`, `TA`/`AP`) rather than synthetic portraits.
 
 ---
 

@@ -160,7 +160,7 @@ export function PublicLayout() {
           <div className="flex flex-col gap-3 border-t border-[#E2E8EE] py-6 text-xs text-[#4E5D6C] sm:flex-row sm:items-center sm:justify-between">
             <p>© 2026 Solomon Rise &amp; Care Association. All rights reserved.</p>
             <div className="flex flex-wrap items-center gap-4">
-              <span>Registered Solomon Islands charity</span>
+              <span>Charitable Trust CT 134 of 2026 · Honiara, Solomon Islands</span>
               <span className="h-3.5 w-px bg-[#E2E8EE]" aria-hidden="true" />
               <Link to="/field" className="hover:text-[#111820] hover:underline">
                 Field App

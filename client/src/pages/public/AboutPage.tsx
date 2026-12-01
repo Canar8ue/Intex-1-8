@@ -1,36 +1,56 @@
-import { ORCHARD_CHARITIES_990PF, SRCA_PROGRAM_BASELINE } from "../../data/solomonStatsData";
+import {
+  ORCHARD_CHARITIES_990PF,
+  SRCA_ORGANIZATION,
+  SRCA_PROGRAM_BASELINE
+} from "../../data/solomonStatsData";
+
+interface LeaderCard {
+  name: string;
+  role: string;
+  email: string;
+  detail: string;
+  photo?: string;
+  initials: string;
+  badgeTone: string;
+}
 
 export function AboutPage() {
-  const leaders = [
+  const leaders: LeaderCard[] = [
     {
       name: "Corey & Janis Lindley",
       role: "Co-Founders & Directors, Orchard Charities · Client Sponsors",
       email: "partnerships@solomonriseandcare.com",
       detail:
-        "Former dōTERRA CEO/CFO & Nu Skin exec; Janis founded Hope4Orem & Bridle Up Hope Mapleton. Served an 18-month Solomon Islands mission (2,000+ baptisms; organized Ulawa Branch, Nov 2024).",
-      photo: "/images/team-samuel.webp"
+        "Corey served as CFO & CEO of dōTERRA and CFO of Nu Skin (NYSE: NUS); Janis founded Bridle Up Hope Mapleton and Hope4Orem. Founded SRCA during their 18-month Solomon Islands mission.",
+      photo: "/images/team-corey-janis.webp",
+      initials: "CJ",
+      badgeTone: "bg-[#E8F0F8] text-[#0F4477]"
     },
     {
       name: "Devin Lindley",
       role: "Advisory Board · CFO, Skill Struck",
       email: "contact@solomonriseandcare.com",
       detail:
-        "CFO & Treasurer at Skill Struck; former VP at Orchard Ventures; BYU Accounting & Wharton MBA '24 (Director's List).",
-      photo: "/images/team-tanner.webp"
+        "CFO & Treasurer at Skill Struck; former VP at Orchard Ventures; BYU BS Accounting & Wharton MBA '24 (Director's List).",
+      initials: "DL",
+      badgeTone: "bg-[#E8F0F8] text-[#0F4477]"
     },
     {
       name: "Honiara Operations Team",
       role: `${SRCA_PROGRAM_BASELINE.localEmployees} Local Employees · Guadalcanal`,
       email: "field@solomonriseandcare.com",
-      detail: "Local Church members and leaders running WASH builds, school aid, and crews.",
-      photo: "/images/team-doreen.webp"
+      detail: "Local Church members and field officers running WASH builds, school aid, and home repair crews.",
+      photo: "/images/team-honiara-officers.webp",
+      initials: "HO",
+      badgeTone: "bg-[#E8F4EE] text-[#175C3E]"
     },
     {
       name: "Tanner Abbott & Austin Pence",
       role: "BYU IS Engineering & University Desk",
       email: "universities@solomonriseandcare.com",
       detail: "BYU IS team supporting offline field capture and university projects.",
-      photo: "/images/team-austin.webp"
+      initials: "TA",
+      badgeTone: "bg-[#E8F4EE] text-[#175C3E]"
     }
   ];
 
@@ -46,7 +66,10 @@ export function AboutPage() {
     <div className="bg-white">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 space-y-16">
         <header className="mx-auto max-w-3xl text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0F4477]">
+            {SRCA_ORGANIZATION.registration} · “{SRCA_ORGANIZATION.motto}”
+          </p>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
             About SRCA
           </h1>
           <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
@@ -55,24 +78,24 @@ export function AboutPage() {
             </strong>{" "}
             Founded in {SRCA_PROGRAM_BASELINE.foundedYear} after Corey &amp; Janis Lindley&apos;s
             18-month Solomon Islands mission, SRCA employs{" "}
-            {SRCA_PROGRAM_BASELINE.localEmployees} local staff in Honiara, funded primarily by{" "}
-            {ORCHARD_CHARITIES_990PF.name}.
+            {SRCA_PROGRAM_BASELINE.localEmployees} local staff from Honiara ({SRCA_ORGANIZATION.physicalAddress}),
+            funded primarily by {ORCHARD_CHARITIES_990PF.name}.
           </p>
         </header>
 
         <figure className="space-y-3">
           <img
             src="/images/real-honiara-team.webp"
-            width={800}
-            height={598}
+            width={1120}
+            height={700}
             loading="eager"
             decoding="async"
             fetchPriority="high"
-            alt="Solomon Rise & Care Association Honiara local team with Corey Lindley inside the operations office"
+            alt="Solomon Rise and Care Association Honiara operations team at the Ace Compound office"
             className="mx-auto aspect-[16/10] w-full max-w-4xl rounded-2xl object-cover shadow-xs"
           />
           <figcaption className="text-center text-xs text-[#4E5D6C]">
-            SR&amp;C Honiara team with Corey Lindley (Nov 2026).
+            SR&amp;C Honiara operations office · {SRCA_ORGANIZATION.physicalAddress}.
           </figcaption>
         </figure>
 
@@ -132,15 +155,24 @@ export function AboutPage() {
                 key={leader.name}
                 className="flex items-start gap-4 rounded-2xl border border-[#E2E8EE] bg-white p-5"
               >
-                <img
-                  src={leader.photo}
-                  alt={leader.name}
-                  width={160}
-                  height={160}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-14 w-14 shrink-0 rounded-full object-cover border border-[#E2E8EE]"
-                />
+                {leader.photo ? (
+                  <img
+                    src={leader.photo}
+                    alt={leader.name}
+                    width={160}
+                    height={160}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-14 w-14 shrink-0 rounded-full object-cover border border-[#E2E8EE]"
+                  />
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#E2E8EE] text-sm font-bold tracking-wide ${leader.badgeTone}`}
+                  >
+                    {leader.initials}
+                  </div>
+                )}
                 <div className="min-w-0">
                   <p className="font-bold text-[#111820]">{leader.name}</p>
                   <p className="text-xs font-medium text-[#0F4477]">{leader.role}</p>
