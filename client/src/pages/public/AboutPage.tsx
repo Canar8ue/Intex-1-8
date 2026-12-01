@@ -64,7 +64,7 @@ export function AboutPage() {
 
   return (
     <div className="bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 space-y-16">
+      <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-14 sm:px-6 lg:px-8 xl:px-12 xl:py-16 space-y-16">
         <header className="mx-auto max-w-3xl text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0F4477]">
             {SRCA_ORGANIZATION.registration} · “{SRCA_ORGANIZATION.motto}”
@@ -92,22 +92,22 @@ export function AboutPage() {
             decoding="async"
             fetchPriority="high"
             alt="Solomon Rise and Care Association Honiara operations team at the Ace Compound office"
-            className="mx-auto aspect-[16/10] w-full max-w-4xl rounded-2xl object-cover shadow-xs"
+            className="mx-auto aspect-[16/10] w-full max-w-5xl xl:max-w-6xl rounded-2xl object-cover shadow-xs"
           />
           <figcaption className="text-center text-xs text-[#4E5D6C]">
             SR&amp;C Honiara operations office · {SRCA_ORGANIZATION.physicalAddress}.
           </figcaption>
         </figure>
 
-        <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6">
+        <section className="grid gap-6 xl:gap-8 md:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 xl:p-7">
             <h2 className="text-sm font-bold uppercase tracking-wider text-[#0F4477]">Mission</h2>
             <p className="mt-2 text-sm leading-relaxed text-[#4E5D6C]">
               Bridge need and opportunity across the Solomon Islands with dignity, faith, and
               self-reliance.
             </p>
           </div>
-          <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6">
+          <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 xl:p-7">
             <h2 className="text-sm font-bold uppercase tracking-wider text-[#175C3E]">
               Who We Serve
             </h2>
@@ -116,7 +116,7 @@ export function AboutPage() {
               direct.
             </p>
           </div>
-          <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6">
+          <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 xl:p-7">
             <h2 className="text-sm font-bold uppercase tracking-wider text-[#0F4477]">
               How Needs Are Found
             </h2>
@@ -125,7 +125,7 @@ export function AboutPage() {
               in need.
             </p>
           </div>
-          <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6">
+          <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 xl:p-7">
             <h2 className="text-sm font-bold uppercase tracking-wider text-[#175C3E]">
               How It&apos;s Run
             </h2>
@@ -149,11 +149,11 @@ export function AboutPage() {
 
         <section>
           <h2 className="text-2xl font-bold text-[#111820]">Leadership, Advisors &amp; Contacts</h2>
-          <div className="mt-6 grid gap-5 sm:grid-cols-2">
+          <div className="mt-6 grid gap-5 xl:gap-7 sm:grid-cols-2">
             {leaders.map((leader) => (
               <div
                 key={leader.name}
-                className="flex items-start gap-4 rounded-2xl border border-[#E2E8EE] bg-white p-5"
+                className="flex items-start gap-4 rounded-2xl border border-[#E2E8EE] bg-white p-5 xl:p-7"
               >
                 {leader.photo ? (
                   <img

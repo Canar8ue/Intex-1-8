@@ -47,7 +47,7 @@ export function SupportStewardshipSection({ entries }: SupportStewardshipSection
   const spotlight = entries.find((e) => e.entryType === "story") ?? entries[0];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8 xl:px-12">
       {/* Sub-block 1: Where Your Support Goes (Verified IRS 990-PF + Real SR&C Program Avenues) */}
       <div>
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -119,11 +119,11 @@ export function SupportStewardshipSection({ entries }: SupportStewardshipSection
         </div>
 
         {/* 3 Verified SR&C Program Avenues (No Invented Dollar Price Tags) */}
-        <div className="mt-8 grid gap-5 md:grid-cols-3">
+        <div className="mt-8 grid gap-5 xl:gap-7 md:grid-cols-3">
           {REAL_PROGRAM_AVENUES.map((item) => (
             <article
               key={item.headline}
-              className="flex flex-col justify-between rounded-2xl border border-[#E2E8EE] bg-white p-6"
+              className="flex flex-col justify-between rounded-2xl border border-[#E2E8EE] bg-white p-6 xl:p-8"
             >
               <div>
                 <div className="flex items-baseline justify-between gap-2">
@@ -166,17 +166,17 @@ export function SupportStewardshipSection({ entries }: SupportStewardshipSection
                   height={598}
                   loading="lazy"
                   decoding="async"
-                  className="h-64 w-full object-cover lg:h-full"
+                  className="h-64 w-full object-cover lg:h-full lg:max-h-[440px]"
                 />
               </div>
             )}
 
-            <div className="flex flex-col justify-between p-7 sm:p-10">
+            <div className="flex flex-col justify-between p-7 sm:p-10 xl:p-12">
               <div>
                 <h3 className="text-2xl font-bold tracking-tight text-[#111820] sm:text-3xl">
                   Field Spotlight
                 </h3>
-                <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
+                <p className="mt-4 text-base xl:text-lg leading-relaxed text-[#4E5D6C]">
                   <strong className="font-semibold text-[#111820]">
                     {spotlight.consentPersonName ?? "SR&C Field Team"} —{" "}
                     {spotlight.projectOrBusiness} ({spotlight.siteName}, {spotlight.province}).

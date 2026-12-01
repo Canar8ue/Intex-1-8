@@ -19,7 +19,7 @@ export function UniversityBoardPage() {
 
   return (
     <div className="bg-white">
-      <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8 space-y-12">
+      <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-14 sm:px-6 lg:px-8 xl:px-12 xl:py-16 space-y-12">
         <header className="mx-auto max-w-2xl text-center">
           <h1 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
             University Project Board
@@ -45,35 +45,37 @@ export function UniversityBoardPage() {
           </p>
         </section>
 
-        <div className="space-y-6">
+        <div className="grid gap-6 xl:grid-cols-3 xl:gap-7">
           {UNIVERSITY_PROBLEMS.map((problem) => (
             <article
               key={problem.id}
-              className="rounded-2xl border border-[#E2E8EE] bg-white p-7 space-y-5"
+              className="flex flex-col justify-between rounded-2xl border border-[#E2E8EE] bg-white p-7 space-y-5"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F4477]">
-                  {PILLAR_LABELS[problem.pillar]} · {problem.status}
-                </span>
-                <span className="text-xs text-[#4E5D6C]">
-                  Milestone budget: {problem.budgetLabel}
-                </span>
-              </div>
+              <div className="space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F4477]">
+                    {PILLAR_LABELS[problem.pillar]} · {problem.status}
+                  </span>
+                  <span className="text-xs text-[#4E5D6C]">
+                    Milestone budget: {problem.budgetLabel}
+                  </span>
+                </div>
 
-              <div>
-                <h2 className="text-2xl font-bold text-[#111820]">{problem.title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-[#4E5D6C]">{problem.summary}</p>
-              </div>
+                <div>
+                  <h2 className="text-2xl font-bold text-[#111820]">{problem.title}</h2>
+                  <p className="mt-2 text-sm leading-relaxed text-[#4E5D6C]">{problem.summary}</p>
+                </div>
 
-              <div className="grid gap-3 sm:grid-cols-3">
-                {problem.milestones.map((m) => (
-                  <div
-                    key={m}
-                    className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] p-3.5 text-xs leading-relaxed text-[#111820]"
-                  >
-                    {m}
-                  </div>
-                ))}
+                <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-1">
+                  {problem.milestones.map((m) => (
+                    <div
+                      key={m}
+                      className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] p-3.5 text-xs leading-relaxed text-[#111820]"
+                    >
+                      {m}
+                    </div>
+                  ))}
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8EE] pt-4">

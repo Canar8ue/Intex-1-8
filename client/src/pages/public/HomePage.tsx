@@ -16,7 +16,7 @@ function SevenInTenGraphic() {
     <div className="flex flex-col items-center justify-center rounded-2xl bg-white p-6 sm:p-8">
       <svg
         viewBox="0 0 320 152"
-        className="w-full max-w-sm h-auto"
+        className="w-full max-w-sm lg:max-w-md xl:max-w-lg h-auto"
         role="img"
         aria-label="Seven out of ten silhouettes highlighted in blue representing 68.7 percent of Solomon Islands workers in informal or subsistence livelihoods"
       >
@@ -82,7 +82,7 @@ function DigitalDivideChart() {
           </div>
         </div>
 
-        <div className="relative ml-12 grid grid-cols-6 items-end gap-2.5 sm:gap-4 h-52">
+        <div className="relative ml-12 grid grid-cols-6 items-end gap-2.5 sm:gap-4 xl:gap-6 h-52 xl:h-64">
           {DIGITAL_GAP_SERIES.map((point, idx) => {
             const heightPct = Math.round((point.gapPts / maxPts) * 100);
             return (
@@ -91,7 +91,7 @@ function DigitalDivideChart() {
                   {point.gapPts.toFixed(0)} pts
                 </span>
                 <div
-                  className={`w-full max-w-[44px] rounded-t-md transition-all ${barColors[idx % barColors.length]}`}
+                  className={`w-full max-w-[44px] xl:max-w-[56px] rounded-t-md transition-all ${barColors[idx % barColors.length]}`}
                   style={{ height: `${heightPct}%` }}
                   aria-label={`${point.year}: ${point.gapPts} percentage points behind global average (${point.slbPct}% vs ${point.worldPct}%)`}
                 />
@@ -100,7 +100,7 @@ function DigitalDivideChart() {
           })}
         </div>
 
-        <div className="ml-12 mt-2 grid grid-cols-6 gap-2.5 sm:gap-4 text-center">
+        <div className="ml-12 mt-2 grid grid-cols-6 gap-2.5 sm:gap-4 xl:gap-6 text-center">
           {DIGITAL_GAP_SERIES.map((point) => (
             <span key={point.year} className="text-xs font-medium tabular-nums text-[#4E5D6C]">
               {point.year}
@@ -135,7 +135,7 @@ export function HomePage() {
   return (
     <div>
       {/* Full-bleed Photo Hero with Right-Aligned Imperative CTA */}
-      <section className="relative flex min-h-[86vh] items-center overflow-hidden bg-[#0A2540]">
+      <section className="relative flex min-h-[clamp(560px,80vh,860px)] items-center overflow-hidden bg-[#0A2540]">
         <img
           src="/images/hero-solomon-community.webp?v=8"
           srcSet="/images/hero-solomon-community-sm.webp?v=8 768w, /images/hero-solomon-community.webp?v=8 1440w"
@@ -153,9 +153,9 @@ export function HomePage() {
           aria-hidden="true"
         />
 
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-          <div className="ml-auto max-w-lg text-left lg:text-right">
-            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.5rem] leading-[1.08]">
+        <div className="relative z-10 mx-auto w-full max-w-7xl 2xl:max-w-[90rem] px-4 py-20 sm:px-6 lg:px-8 xl:px-12 2xl:py-28">
+          <div className="ml-auto max-w-xl xl:max-w-2xl text-left lg:text-right">
+            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.5rem] xl:text-[4rem] 2xl:text-[4.25rem] leading-[1.06]">
               {isDefaultHeadline ? (
                 <>
                   Help Communities Rise
@@ -166,7 +166,7 @@ export function HomePage() {
                 headlineText
               )}
             </h1>
-            <p className="mt-5 text-base leading-relaxed text-[#E2ECF5] sm:text-lg">
+            <p className="mt-5 max-w-lg lg:ml-auto text-base leading-relaxed text-[#E2ECF5] sm:text-lg xl:text-xl">
               {homeCms?.summary ??
                 "School fees, clean water, safe homes, and local jobs across the Solomon Islands."}
             </p>
@@ -192,10 +192,10 @@ export function HomePage() {
 
       {/* Clean 4-Column Live SRCA KPI Strip */}
       <section id="impact-summary" className="scroll-mt-20 border-b border-[#E2E8EE] bg-white py-14">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 text-center">
+        <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8 xl:px-12">
+          <div className="grid grid-cols-2 gap-8 xl:gap-12 sm:grid-cols-4 text-center">
             <div>
-              <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl">
+              <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl xl:text-6xl">
                 {metrics.childrenInSchool}
               </p>
               <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
@@ -203,7 +203,7 @@ export function HomePage() {
               </p>
             </div>
             <div>
-              <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl">
+              <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl xl:text-6xl">
                 {metrics.washStationsBuilt}
               </p>
               <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
@@ -211,7 +211,7 @@ export function HomePage() {
               </p>
             </div>
             <div>
-              <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl">
+              <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl xl:text-6xl">
                 {metrics.localEmployees}
               </p>
               <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
@@ -219,7 +219,7 @@ export function HomePage() {
               </p>
             </div>
             <div>
-              <p className="text-4xl font-bold font-serif-display tabular-nums text-[#0F4477] sm:text-5xl">
+              <p className="text-4xl font-bold font-serif-display tabular-nums text-[#0F4477] sm:text-5xl xl:text-6xl">
                 {metrics.widowsAndMothersFed}
               </p>
               <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
@@ -236,15 +236,15 @@ export function HomePage() {
 
       {/* Alternating 50/50 Real-Data Narrative Band */}
       <section className="bg-white py-20 sm:py-28">
-        <div className="mx-auto max-w-6xl space-y-24 px-4 sm:space-y-28 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] space-y-24 px-4 sm:space-y-28 xl:space-y-32 sm:px-6 lg:px-8 xl:px-12">
           {/* Row 1: WHY IT MATTERS - Seven in Ten */}
-          <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+          <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-24">
             <SevenInTenGraphic />
-            <div className="max-w-lg">
-              <h2 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl">
+            <div className="max-w-lg xl:max-w-xl">
+              <h2 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl xl:text-[2.625rem]">
                 Why It Matters
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
+              <p className="mt-4 text-base xl:text-lg leading-relaxed text-[#4E5D6C]">
                 <strong className="font-semibold text-[#111820]">Seven in ten</strong> workers (
                 <strong className="font-semibold text-[#111820]">
                   {NATIONAL_CONTEXT.vulnerableEmploymentPct}%
@@ -272,12 +272,12 @@ export function HomePage() {
           </div>
 
           {/* Row 2: THE DIGITAL DIVIDE - Falling Further Behind Online */}
-          <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-            <div className="max-w-lg order-2 lg:order-1">
-              <h2 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl">
+          <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-24">
+            <div className="max-w-lg xl:max-w-xl order-2 lg:order-1">
+              <h2 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl xl:text-[2.625rem]">
                 The Digital Divide
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
+              <p className="mt-4 text-base xl:text-lg leading-relaxed text-[#4E5D6C]">
                 <strong className="font-semibold text-[#111820]">
                   Falling further behind online.
                 </strong>{" "}
@@ -310,16 +310,16 @@ export function HomePage() {
           </div>
 
           {/* Row 3: WHERE WE WORK - Four Provinces. One Local Team. */}
-          <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+          <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-24">
             <div>
               <SolomonIslandsMap entries={fieldEntries} variant="minimal" />
             </div>
 
-            <div className="max-w-lg">
-              <h2 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl">
+            <div className="max-w-lg xl:max-w-xl">
+              <h2 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl xl:text-[2.625rem]">
                 Where We Work
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
+              <p className="mt-4 text-base xl:text-lg leading-relaxed text-[#4E5D6C]">
                 <strong className="font-semibold text-[#111820]">
                   Honiara hub &amp; outer islands.
                 </strong>{" "}
@@ -349,9 +349,9 @@ export function HomePage() {
 
       {/* Signature Tinted Bottom CTA Band */}
       <section className="border-b border-[#D2E0EE] bg-[#E8F0F8] py-16">
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl 2xl:max-w-[90rem] flex-col justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8 xl:px-12">
           <div>
-            <h2 className="text-3xl font-bold tracking-tight text-[#111820]">
+            <h2 className="text-3xl font-bold tracking-tight text-[#111820] xl:text-4xl">
               Build alongside us.
             </h2>
             <p className="mt-2 text-base text-[#4E5D6C]">

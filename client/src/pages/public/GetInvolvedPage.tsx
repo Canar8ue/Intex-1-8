@@ -31,7 +31,7 @@ export function GetInvolvedPage() {
 
   return (
     <div className="bg-white">
-      <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8 space-y-14">
+      <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-14 sm:px-6 lg:px-8 xl:px-12 xl:py-16 space-y-14">
         <header className="mx-auto max-w-2xl text-center">
           <h1 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
             Partner With SRCA
@@ -100,22 +100,24 @@ export function GetInvolvedPage() {
         </section>
 
         {/* Three Tailored Pathways */}
-        <section className="divide-y divide-[#E2E8EE] border-y border-[#E2E8EE]">
+        <section className="grid gap-6 lg:grid-cols-3 xl:gap-8">
           {paths.map((item) => (
             <div
               key={item.title}
-              className="flex flex-col justify-between gap-5 py-8 sm:flex-row sm:items-center"
+              className="flex flex-col justify-between rounded-2xl border border-[#E2E8EE] bg-white p-6 xl:p-8"
             >
-              <div className="max-w-xl">
+              <div>
                 <h2 className="text-xl font-bold text-[#111820]">{item.title}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-[#4E5D6C]">{item.description}</p>
               </div>
-              <Link
-                to={item.to}
-                className="shrink-0 rounded-full bg-[#0F4477] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#0B335A] transition-colors"
-              >
-                {item.cta}
-              </Link>
+              <div className="mt-6 pt-4 border-t border-[#E2E8EE]">
+                <Link
+                  to={item.to}
+                  className="inline-flex rounded-full bg-[#0F4477] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#0B335A] transition-colors"
+                >
+                  {item.cta}
+                </Link>
+              </div>
             </div>
           ))}
         </section>

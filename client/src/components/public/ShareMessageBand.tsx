@@ -137,7 +137,7 @@ export function ShareMessageBand({ variant = "section" }: ShareMessageBandProps)
 
   return (
     <section className="bg-white py-14 border-b border-[#E2E8EE]">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">{innerContent}</div>
+      <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8 xl:px-12">{innerContent}</div>
     </section>
   );
 }

@@ -5,7 +5,7 @@ import { NATIONAL_CONTEXT, SRCA_PROGRAM_BASELINE } from "../../data/solomonStats
 export function BusinessesPage() {
   return (
     <div className="bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 space-y-12">
+      <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-14 sm:px-6 lg:px-8 xl:px-12 xl:py-16 space-y-12">
         <header className="mx-auto max-w-3xl text-center">
           <h1 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
             SR&amp;C-Owned Business Pilots
@@ -50,7 +50,7 @@ export function BusinessesPage() {
           {SRCA_BUSINESSES.map((biz, idx) => (
             <article
               key={biz.id}
-              className="grid gap-10 py-12 lg:grid-cols-2 lg:items-center"
+              className="grid gap-10 xl:gap-16 py-12 xl:py-16 lg:grid-cols-2 lg:items-center"
             >
               <div className={idx % 2 === 1 ? "lg:order-2" : ""}>
                 {biz.photoUrl && (

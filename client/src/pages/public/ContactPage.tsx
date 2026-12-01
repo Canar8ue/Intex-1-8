@@ -138,7 +138,7 @@ export function ContactPage() {
 
   return (
     <div className="bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-14 sm:px-6 lg:px-8 xl:px-12 xl:py-16">
         <header className="mx-auto max-w-2xl text-center pb-10 border-b border-[#E2E8EE]">
           <h1 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
             Contact SRCA
@@ -149,7 +149,7 @@ export function ContactPage() {
           </p>
         </header>
 
-        <div className="mt-12 grid gap-10 lg:grid-cols-[1.35fr_0.95fr] items-start">
+        <div className="mt-12 grid gap-10 xl:gap-16 lg:grid-cols-[1.35fr_0.95fr] xl:grid-cols-[1.45fr_0.95fr] items-start">
           <div>
             <h2 className="text-xl font-bold text-[#111820] mb-4">Send us a message</h2>
             <form

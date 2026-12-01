@@ -21,9 +21,9 @@ export function ImpactMapPage() {
     <div className="bg-white">
       {/* Top 4-column Real SR&C KPI strip */}
       <section className="border-b border-[#E2E8EE] bg-white py-12">
-        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-4 sm:grid-cols-4 sm:px-6 lg:px-8 text-center">
+        <div className="mx-auto grid max-w-7xl 2xl:max-w-[90rem] grid-cols-2 gap-8 xl:gap-12 px-4 sm:grid-cols-4 sm:px-6 lg:px-8 xl:px-12 text-center">
           <div>
-            <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl">
+            <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl xl:text-6xl">
               {metrics.childrenInSchool}
             </p>
             <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
@@ -31,7 +31,7 @@ export function ImpactMapPage() {
             </p>
           </div>
           <div>
-            <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl">
+            <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl xl:text-6xl">
               {metrics.washStationsBuilt}
             </p>
             <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
@@ -39,7 +39,7 @@ export function ImpactMapPage() {
             </p>
           </div>
           <div>
-            <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl">
+            <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl xl:text-6xl">
               {metrics.localEmployees}
             </p>
             <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
@@ -47,7 +47,7 @@ export function ImpactMapPage() {
             </p>
           </div>
           <div>
-            <p className="text-4xl font-bold font-serif-display tabular-nums text-[#0F4477] sm:text-5xl">
+            <p className="text-4xl font-bold font-serif-display tabular-nums text-[#0F4477] sm:text-5xl xl:text-6xl">
               {metrics.widowsAndMothersFed}
             </p>
             <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
@@ -58,7 +58,7 @@ export function ImpactMapPage() {
       </section>
 
       {/* Interactive Archipelago Map */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 space-y-8">
+      <section className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-14 sm:px-6 lg:px-8 xl:px-12 space-y-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl">
@@ -106,8 +106,8 @@ export function ImpactMapPage() {
       </section>
 
       {/* Outcomes Narrative + 3-row Stacked KPI Card */}
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+      <section className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-16 sm:px-6 lg:px-8 xl:px-12">
+        <div className="grid items-center gap-10 xl:gap-16 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="max-w-xl">
             <h2 className="text-3xl font-bold tracking-tight text-[#111820]">
               Verification Standard

@@ -201,7 +201,7 @@ export function SolomonIslandsMap({
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr] items-start">
+    <div className="grid gap-8 xl:gap-10 lg:grid-cols-[1.4fr_1fr] xl:grid-cols-[1.5fr_1fr] items-start">
       <div className="rounded-2xl border border-[#E2E8EE] bg-white p-5 sm:p-6 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#0F4477]">
@@ -292,7 +292,7 @@ export function SolomonIslandsMap({
             height={598}
             loading="lazy"
             decoding="async"
-            className="h-44 w-full object-cover"
+            className="aspect-[16/9] w-full object-cover"
           />
         )}
         <div className="p-6">

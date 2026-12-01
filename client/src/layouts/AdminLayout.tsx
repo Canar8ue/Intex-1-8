@@ -19,8 +19,8 @@ export function AdminLayout() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F9FB] text-[#111820]">
-      <header className="border-b border-[#E2E8EE] bg-white px-4 py-3 sm:px-6">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
+      <header className="border-b border-[#E2E8EE] bg-white px-4 py-3 sm:px-6 lg:px-8 xl:px-10">
+        <div className="mx-auto flex max-w-[96rem] flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Link to="/" aria-label="Return to Public Site">
               <SrcaLogo variant="full" tone="color" className="h-8 w-auto" />
@@ -73,7 +73,7 @@ export function AdminLayout() {
         </div>
       </header>
 
-      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[220px_1fr]">
+      <div className="mx-auto grid w-full max-w-[96rem] flex-1 gap-6 px-4 py-6 sm:px-6 lg:px-8 xl:px-10 lg:grid-cols-[230px_1fr] xl:grid-cols-[248px_1fr]">
         <nav className="space-y-1" aria-label="Admin navigation">
           {ADMIN_NAV.map((item) => (
             <NavLink

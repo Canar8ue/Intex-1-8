@@ -16,7 +16,7 @@ export function VerifiedFieldReportsGrid({
   subtitle = "Consented, staff-reviewed field records."
 }: VerifiedFieldReportsGridProps) {
   return (
-    <div id="field-reports" className="scroll-mt-24 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div id="field-reports" className="scroll-mt-24 mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8 xl:px-12">
       <div className="max-w-2xl">
         <h2 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl">
           {heading}
@@ -29,7 +29,7 @@ export function VerifiedFieldReportsGrid({
           No consented field reports match the selected pillar filter right now.
         </p>
       ) : (
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-6 xl:gap-8 md:grid-cols-2 lg:grid-cols-3">
           {entries.map((story) => (
             <article
               key={story.id}
@@ -66,7 +66,7 @@ export function VerifiedFieldReportsGrid({
                   height={598}
                   loading="lazy"
                   decoding="async"
-                  className="h-52 w-full object-cover object-center"
+                  className="aspect-[16/10] w-full object-cover object-center"
                 />
               )}
             </article>

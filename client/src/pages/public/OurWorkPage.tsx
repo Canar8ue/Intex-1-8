@@ -87,7 +87,7 @@ export function OurWorkPage() {
 
   return (
     <div className="bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-14 sm:px-6 lg:px-8 xl:px-12 xl:py-16">
         <header className="mx-auto max-w-2xl text-center">
           <h1 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
             Our Work
@@ -119,7 +119,7 @@ export function OurWorkPage() {
           </div>
         </header>
 
-        <section className="mt-14 grid items-center gap-10 border-y border-[#E2E8EE] py-12 lg:grid-cols-2 lg:gap-14">
+        <section className="mt-14 grid items-center gap-10 border-y border-[#E2E8EE] py-12 lg:grid-cols-2 lg:gap-14 xl:gap-20">
           <img
             src={details.image}
             alt={details.alt}
@@ -221,7 +221,15 @@ export function OurWorkPage() {
             </Link>
           </div>
 
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
+          <div
+            className={`mt-8 grid gap-6 xl:gap-8 ${
+              entries.length >= 3
+                ? "md:grid-cols-2 xl:grid-cols-3"
+                : entries.length === 2
+                  ? "md:grid-cols-2"
+                  : "max-w-3xl"
+            }`}
+          >
             {entries.map((entry) => (
               <article
                 key={entry.id}
@@ -261,7 +269,7 @@ export function OurWorkPage() {
                     height={598}
                     loading="lazy"
                     decoding="async"
-                    className="h-52 w-full object-cover"
+                    className="aspect-[16/10] w-full object-cover"
                   />
                 )}
               </article>

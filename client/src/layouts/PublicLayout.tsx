@@ -5,10 +5,11 @@ import { SrcaLogo } from "../components/brand/SrcaLogo";
 import { CookieConsentBanner } from "../components/public/CookieConsentBanner";
 
 const PUBLIC_NAV = [
-  { to: "/work", label: "Our Work" },
-  { to: "/accountability", label: "Accountability" },
-  { to: "/about", label: "About" },
-  { to: "/contact?type=donor", label: "Donate" }
+  { to: "/", label: "Home", end: true },
+  { to: "/work", label: "Our Work", end: false },
+  { to: "/accountability", label: "Accountability", end: false },
+  { to: "/about", label: "About", end: false },
+  { to: "/contact?type=donor", label: "Donate", end: false }
 ];
 
 export function PublicLayout() {
@@ -30,17 +31,18 @@ export function PublicLayout() {
       </a>
 
       <header className="sticky top-0 z-30 border-b border-[#E2E8EE] bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-8">
+        <div className="mx-auto flex h-20 max-w-7xl 2xl:max-w-[90rem] items-center justify-between px-4 sm:px-6 lg:px-8 xl:px-12">
+          <div className="flex items-center gap-8 xl:gap-12">
             <Link to="/" aria-label="SRCA Home" className="shrink-0">
               <SrcaLogo variant="full" tone="color" className="h-10 w-auto" />
             </Link>
 
-            <nav className="hidden lg:flex items-center gap-7" aria-label="Primary navigation">
+            <nav className="hidden lg:flex items-center gap-7 xl:gap-9" aria-label="Primary navigation">
               {PUBLIC_NAV.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
+                  end={item.end}
                   className={({ isActive }) =>
                     `text-sm font-medium transition-colors pb-1 border-b-2 ${
                       isNavActive(item.to, isActive)
@@ -56,12 +58,6 @@ export function PublicLayout() {
           </div>
 
           <div className="hidden lg:flex items-center gap-5">
-            <Link
-              to="/admin"
-              className="text-sm font-medium text-[#111820] hover:text-[#0F4477] transition-colors"
-            >
-              Staff Sign In
-            </Link>
             <Link
               to="/get-involved"
               className="rounded-full bg-[#0F4477] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#0B335A] transition-colors"
@@ -90,6 +86,7 @@ export function PublicLayout() {
               <NavLink
                 key={item.to}
                 to={item.to}
+                end={item.end}
                 onClick={() => setMenuOpen(false)}
                 className={({ isActive }) =>
                   `block rounded-lg px-3.5 py-2.5 text-sm font-medium ${
@@ -110,22 +107,6 @@ export function PublicLayout() {
               >
                 Get Involved
               </Link>
-              <div className="grid grid-cols-2 gap-2">
-                <Link
-                  to="/admin"
-                  onClick={() => setMenuOpen(false)}
-                  className="block rounded-full border border-[#E2E8EE] px-3 py-2 text-center text-xs font-medium text-[#111820] hover:bg-[#F7F9FB]"
-                >
-                  Staff Sign In
-                </Link>
-                <Link
-                  to="/field"
-                  onClick={() => setMenuOpen(false)}
-                  className="block rounded-full border border-[#E2E8EE] px-3 py-2 text-center text-xs font-medium text-[#111820] hover:bg-[#F7F9FB]"
-                >
-                  Field App
-                </Link>
-              </div>
             </div>
           </nav>
         )}
@@ -136,7 +117,7 @@ export function PublicLayout() {
       </main>
 
       <footer className="border-t border-[#E2E8EE] bg-white text-sm text-[#4E5D6C]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8 xl:px-12">
           <div className="flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between">
             <Link to="/" aria-label="SRCA Home" className="shrink-0">
               <SrcaLogo variant="full" tone="color" className="h-8 w-auto" />
