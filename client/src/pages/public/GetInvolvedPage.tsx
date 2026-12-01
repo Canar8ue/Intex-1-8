@@ -4,6 +4,7 @@ import {
   ORCHARD_CHARITIES_990PF,
   SRCA_PROGRAM_BASELINE
 } from "../../data/solomonStatsData";
+import { ShareMessageBand } from "../../components/public/ShareMessageBand";
 
 export function GetInvolvedPage() {
   const paths = [
@@ -118,6 +119,8 @@ export function GetInvolvedPage() {
             </div>
           ))}
         </section>
+
+        <ShareMessageBand variant="card" />
       </div>
     </div>
   );

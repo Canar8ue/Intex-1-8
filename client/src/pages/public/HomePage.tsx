@@ -4,6 +4,7 @@ import { usePrototype } from "../../context/PrototypeContext";
 import { DIGITAL_GAP_SERIES, NATIONAL_CONTEXT } from "../../data/solomonStatsData";
 import { SolomonIslandsMap } from "../../components/public/SolomonIslandsMap";
 import { SupportStewardshipSection } from "../../components/public/SupportStewardshipSection";
+import { ShareMessageBand } from "../../components/public/ShareMessageBand";
 
 /**
  * Minimalist 10-figure silhouette graphic (7 Ocean Blue, 3 neutral gray)
@@ -342,6 +343,9 @@ export function HomePage() {
       <section className="border-y border-[#E2E8EE] bg-[#F7F9FB] py-20 sm:py-24">
         <SupportStewardshipSection entries={approvedStories} />
       </section>
+
+      {/* Free Advocacy: Share SRCA's Work */}
+      <ShareMessageBand variant="section" />
 
       {/* Signature Tinted Bottom CTA Band */}
       <section className="border-b border-[#D2E0EE] bg-[#E8F0F8] py-16">

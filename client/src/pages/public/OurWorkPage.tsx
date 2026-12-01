@@ -1,31 +1,74 @@
 import { Link, useParams } from "react-router-dom";
+import { ExternalLink } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
 import { PILLAR_LABELS, PillarId } from "../../data/mockSrcaData";
 
 const PILLAR_DETAILS: Record<
   PillarId,
-  { goal: string; approach: string; image: string; alt: string }
+  {
+    goal: string;
+    approach: string;
+    image: string;
+    alt: string;
+    resources: { title: string; subtitle: string; href: string }[];
+  }
 > = {
   "education": {
     goal: "Keep 977 students (Nursery–Form 7) in school.",
     approach:
       "Authorized Church P-13 Subsidy Scholarship provider covering fees (MEHRD caps SBD $1,200–$4,000/yr), uniforms, books, and BYU Pathway mentoring.",
     image: "/images/pillar-education.webp?v=8",
-    alt: "Solomon Islands uniformed school students with local teachers and SRCA founders Corey and Janis Lindley"
+    alt: "Solomon Islands uniformed school students with local teachers and SRCA founders Corey and Janis Lindley",
+    resources: [
+      {
+        title: "Solomon Islands MEHRD",
+        subtitle: "National school policy, fee caps, and education statistics",
+        href: "https://mehrd.gov.sb/"
+      },
+      {
+        title: "UNICEF Pacific Islands",
+        subtitle: "Education and child wellbeing programs across the Pacific",
+        href: "https://www.unicef.org/pacificislands"
+      }
+    ]
   },
   "basic-human-needs": {
     goal: "Safe water, storm-resilient homes, and food for vulnerable families.",
     approach:
       "105 Home WASH Stations (450+ served), cyclone-safe home repairs, emergency relief for families with disabilities, and food for 65 widows and mothers.",
     image: "/images/real-wash-station.webp?v=8",
-    alt: "Solomon Islander women beside a newly installed rainwater tank and concrete wash sink"
+    alt: "Solomon Islander women beside a newly installed rainwater tank and concrete wash sink",
+    resources: [
+      {
+        title: "WHO / UNICEF JMP Household Data",
+        subtitle: "Official drinking water, sanitation, and hygiene data",
+        href: "https://washdata.org/data/household"
+      },
+      {
+        title: "UNICEF Pacific Islands",
+        subtitle: "Water, sanitation, and emergency relief across Pacific nations",
+        href: "https://www.unicef.org/pacificislands"
+      }
+    ]
   },
   "job-creation": {
     goal: "A job first, then a business — addressing 9,000 annual youth for ~2,100 formal jobs.",
     approach:
       "110 local staff plus SR&C-owned pilots (Café, Farming, Makira HER) built on 600+ microloan lessons.",
     image: "/images/real-construction-crew.webp?v=8",
-    alt: "SR&C Honiara construction crew standing beside a completed WASH facility and rainwater tank"
+    alt: "SR&C Honiara construction crew standing beside a completed WASH facility and rainwater tank",
+    resources: [
+      {
+        title: "Asian Development Bank — Solomon Islands",
+        subtitle: "Economic updates and development programs",
+        href: "https://www.adb.org/countries/solomon-islands"
+      },
+      {
+        title: "World Bank Open Data — Solomon Islands",
+        subtitle: "National labor, poverty, and connectivity indicators",
+        href: "https://data.worldbank.org/country/solomon-islands"
+      }
+    ]
   }
 };
 
@@ -222,6 +265,35 @@ export function OurWorkPage() {
                   />
                 )}
               </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-14 border-t border-[#E2E8EE] pt-12">
+          <h2 className="text-xl font-bold text-[#111820]">External Context &amp; Official Sources</h2>
+          <p className="mt-1.5 text-sm text-[#4E5D6C]">
+            Independent government and multilateral data covering {PILLAR_LABELS[activePillar].toLowerCase()} in the Solomon Islands.
+          </p>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {details.resources.map((res) => (
+              <a
+                key={res.href + res.title}
+                href={res.href}
+                target="_blank"
+                rel="noreferrer"
+                className="group flex items-start justify-between gap-4 rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-5 hover:border-[#0F4477] hover:bg-white transition-colors"
+              >
+                <div>
+                  <p className="text-sm font-bold text-[#111820] group-hover:text-[#0F4477] transition-colors">
+                    {res.title}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#4E5D6C]">{res.subtitle}</p>
+                </div>
+                <ExternalLink
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#4E5D6C] group-hover:text-[#0F4477]"
+                  aria-hidden="true"
+                />
+              </a>
             ))}
           </div>
         </section>
