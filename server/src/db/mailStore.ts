@@ -382,6 +382,10 @@ function parseJsonObj(raw: unknown): Record<string, unknown> {
   return {};
 }
 
+function toIso(v: unknown): string {
+  return v instanceof Date ? v.toISOString() : String(v ?? "");
+}
+
 function rowToAccount(r: Record<string, unknown>): MailAccount {
   return {
     address: String(r.address),
@@ -389,7 +393,7 @@ function rowToAccount(r: Record<string, unknown>): MailAccount {
     purpose: String(r.purpose),
     colorHex: String(r.color_hex),
     isActive: Boolean(r.is_active),
-    createdAt: String(r.created_at)
+    createdAt: toIso(r.created_at)
   };
 }
 
@@ -422,7 +426,7 @@ function rowToMessage(r: Record<string, unknown>): MailMessage {
     aiTriageLabel: String(r.ai_triage_label || ""),
     humanReviewReason: String(r.human_review_reason || ""),
     via: String(r.via || "manual"),
-    createdAt: String(r.created_at)
+    createdAt: toIso(r.created_at)
   };
 }
 
@@ -435,7 +439,7 @@ function rowToDraft(r: Record<string, unknown>): MailDraft {
     subject: String(r.subject || ""),
     bodyText: String(r.body_text || ""),
     createdBy: String(r.created_by || "staff"),
-    updatedAt: String(r.updated_at)
+    updatedAt: toIso(r.updated_at)
   };
 }
 
@@ -446,7 +450,7 @@ function rowToKnowledge(r: Record<string, unknown>): KnowledgeEntry {
     title: String(r.title),
     content: String(r.content),
     isPublic: Boolean(r.is_public),
-    updatedAt: String(r.updated_at)
+    updatedAt: toIso(r.updated_at)
   };
 }
 
@@ -460,7 +464,7 @@ function rowToAiSettings(r: Record<string, unknown>): AiAssistantSettings {
     humanReviewFallback: Boolean(r.human_review_fallback),
     dailyAutoReplyCap: Number(r.daily_auto_reply_cap ?? 50),
     customInstructions: String(r.custom_instructions || ""),
-    updatedAt: String(r.updated_at)
+    updatedAt: toIso(r.updated_at)
   };
 }
 
@@ -477,7 +481,7 @@ function rowToAiRule(r: Record<string, unknown>): AiRule {
     dailyCap: Number(r.daily_cap ?? 50),
     runsToday: Number(r.runs_today ?? 0),
     runsDay: String(r.runs_day || ""),
-    createdAt: String(r.created_at)
+    createdAt: toIso(r.created_at)
   };
 }
 
@@ -487,7 +491,7 @@ function rowToChat(r: Record<string, unknown>): AiChatMessage {
     role: r.role as "user" | "assistant",
     content: String(r.content),
     toolCalls: parseJsonArray(r.tool_calls_json),
-    createdAt: String(r.created_at)
+    createdAt: toIso(r.created_at)
   };
 }
 
@@ -500,7 +504,7 @@ function rowToAudit(r: Record<string, unknown>): AiAuditLog {
     ruleId: r.rule_id ? String(r.rule_id) : null,
     detail: String(r.detail),
     metadata: parseJsonObj(r.metadata_json),
-    createdAt: String(r.created_at)
+    createdAt: toIso(r.created_at)
   };
 }
 
@@ -512,7 +516,7 @@ function rowToFilter(r: Record<string, unknown>): SpamFilterRule {
     pattern: String(r.pattern),
     isEnabled: Boolean(r.is_enabled),
     hits: Number(r.hits ?? 0),
-    createdAt: String(r.created_at)
+    createdAt: toIso(r.created_at)
   };
 }
 
@@ -676,10 +680,19 @@ function createSqliteDriver(dbFilePath: string): SqlDriver {
 }
 
 function createPgDriver(pool: Pool): SqlDriver {
-  const migrationPath = path.resolve(__dirname, "../../../database/migrations/001_mail_and_ai_schema.sql");
+  const candidates = [
+    path.resolve(__dirname, "../../migrations/001_mail_and_ai_schema.sql"),
+    path.resolve(__dirname, "../../../database/migrations/001_mail_and_ai_schema.sql")
+  ];
+  const migrationPath = candidates.find((candidate) => fs.existsSync(candidate));
   return {
     backend: "postgres",
     async execSchema() {
+      if (!migrationPath) {
+        throw new Error(
+          `PostgreSQL migration 001_mail_and_ai_schema.sql not found. Checked: ${candidates.join(", ")}`
+        );
+      }
       const sql = fs.readFileSync(migrationPath, "utf-8");
       await pool.query(sql);
     },

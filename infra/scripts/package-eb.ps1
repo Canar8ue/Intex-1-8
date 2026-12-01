@@ -28,6 +28,7 @@ Set-Content -Path (Join-Path $stageDir "Procfile") -Value "web: node dist/index.
 
 Copy-Item (Join-Path $repoRoot "server\dist") (Join-Path $stageDir "dist") -Recurse
 Copy-Item (Join-Path $repoRoot "client\dist") (Join-Path $stageDir "public") -Recurse
+Copy-Item (Join-Path $repoRoot "database\migrations") (Join-Path $stageDir "migrations") -Recurse
 
 # Build ZIP with POSIX forward slashes so Linux Elastic Beanstalk unpacks directory trees reliably.
 python -c "
