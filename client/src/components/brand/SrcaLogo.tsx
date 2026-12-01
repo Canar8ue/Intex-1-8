@@ -9,12 +9,13 @@ export function SrcaLogo({
   tone = "color",
   className = "h-9 w-auto"
 }: SrcaLogoProps) {
-  const teal = tone === "color" ? "#0E5A58" : tone === "white" ? "#FFFFFF" : "#141615";
-  const gold = tone === "color" ? "#C87D28" : tone === "white" ? "#FFFFFF" : "#141615";
-  const ink = tone === "white" ? "#FFFFFF" : "#141615";
-  const muted = tone === "white" ? "#D5E2E0" : "#4B5552";
-  const boxFill = tone === "color" ? "#F7F7F5" : "none";
-  const boxStroke = tone === "color" ? "#DCDFD9" : ink;
+  const oceanBlue = tone === "color" ? "#0F4477" : tone === "white" ? "#FFFFFF" : "#111820";
+  const emerald = tone === "color" ? "#175C3E" : tone === "white" ? "#FFFFFF" : "#111820";
+  const gold = tone === "color" ? "#D49A22" : tone === "white" ? "#FFFFFF" : "#111820";
+  const ink = tone === "white" ? "#FFFFFF" : "#111820";
+  const muted = tone === "white" ? "#D6E2EE" : "#4E5D6C";
+  const boxFill = tone === "color" ? "#FFFFFF" : "none";
+  const boxStroke = tone === "color" ? "#D8E2EC" : ink;
 
   const icon = (
     <>
@@ -32,14 +33,14 @@ export function SrcaLogo({
       <path
         d="M10 31.5 C15 27.5, 21 27.5, 24 29.5 C27 31.5, 33 31.5, 38 27.5"
         fill="none"
-        stroke={teal}
+        stroke={oceanBlue}
         strokeWidth="2.6"
         strokeLinecap="round"
       />
       <path
         d="M12 37.5 C16.5 34.5, 21.5 34.5, 24 36 C26.5 37.5, 31.5 37.5, 36 34.5"
         fill="none"
-        stroke={teal}
+        stroke={emerald}
         strokeWidth="2.2"
         strokeLinecap="round"
       />

@@ -24,27 +24,26 @@ export function CookieConsentBanner() {
   return (
     <aside
       aria-label="Cookie preferences"
-      className="fixed bottom-4 left-4 right-4 z-40 mx-auto max-w-3xl rounded-lg border border-[#DCDFD9] bg-white p-4 shadow-md sm:flex sm:items-center sm:justify-between sm:gap-4"
+      className="fixed bottom-5 right-5 z-40 max-w-sm rounded-xl border border-[#E2E8EE] bg-white p-4 shadow-lg"
     >
-      <p className="text-sm text-[#141615]">
-        We use essential cookies for staff session security and optional preference storage. Read our{" "}
-        <Link to="/privacy" className="font-medium text-[#0E5A58] underline">
+      <p className="text-xs leading-relaxed text-[#4E5D6C]">
+        We use essential cookies for staff session security and optional preference storage.{" "}
+        <Link to="/privacy" className="font-medium text-[#0F4477] underline">
           Privacy Policy
         </Link>
-        .
       </p>
-      <div className="mt-3 flex shrink-0 gap-2 sm:mt-0">
+      <div className="mt-3 flex items-center justify-end gap-2">
         <button
           type="button"
           onClick={() => save("essential")}
-          className="rounded-md border border-[#DCDFD9] bg-white px-3 py-1.5 text-sm font-medium text-[#141615] hover:bg-[#F7F7F5] cursor-pointer"
+          className="rounded-full border border-[#E2E8EE] bg-white px-3.5 py-1.5 text-xs font-medium text-[#111820] hover:bg-[#F7F9FB] cursor-pointer"
         >
           Essential only
         </button>
         <button
           type="button"
           onClick={() => save("accepted")}
-          className="rounded-md bg-[#0E5A58] px-3 py-1.5 text-sm font-medium text-white hover:bg-[#0A4341] cursor-pointer"
+          className="rounded-full bg-[#0F4477] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#0B335A] cursor-pointer"
         >
           Accept
         </button>

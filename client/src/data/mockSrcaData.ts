@@ -20,6 +20,8 @@ export interface FieldEntry {
   monthlyRevenueUsd?: number;
   photoLabel?: string;
   photoCompressedKb?: number;
+  photoUrl?: string;
+  photoAlt?: string;
   consentPersonName?: string;
   isMinor?: boolean;
   guardianName?: string;
@@ -64,6 +66,8 @@ export interface SrcaBusiness {
   monthlyRevenueUsd: number;
   summary: string;
   sourceEntryId: string;
+  photoUrl?: string;
+  photoAlt?: string;
 }
 
 export interface CrmInquiry {
@@ -153,6 +157,8 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     computersPlaced: 24,
     photoLabel: "honiara-lab-nov.webp",
     photoCompressedKb: 94,
+    photoUrl: "/images/pillar-education.webp",
+    photoAlt: "Instructor guiding Solomon Islands learners on laptops inside the Honiara timber learning center",
     consentPersonName: "Mary Talo",
     isMinor: false,
     note: "Completed cohort 3 practical spreadsheet and device maintenance training.",
@@ -174,6 +180,8 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     monthlyRevenueUsd: 3120,
     photoLabel: "auki-workshop.webp",
     photoCompressedKb: 88,
+    photoUrl: "/images/business-solar.webp",
+    photoAlt: "Solomon Islander technician testing a solar charge controller and laptop battery in Auki",
     consentPersonName: "Peter Maesulia",
     isMinor: false,
     note: "Added two apprentice technicians and serviced 31 community solar kits.",
@@ -193,6 +201,8 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     waterSystemsBuilt: 4,
     photoLabel: "gizo-tank-install.webp",
     photoCompressedKb: 102,
+    photoUrl: "/images/pillar-water.webp",
+    photoAlt: "Clean rainwater catchment tank and community tap stand installed beside a school in Western Province",
     consentPersonName: "Grace Pitakaka",
     isMinor: true,
     guardianName: "Ruth Pitakaka (Mother)",
@@ -215,6 +225,8 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     monthlyRevenueUsd: 4850,
     photoLabel: "joinery-desks.webp",
     photoCompressedKb: 91,
+    photoUrl: "/images/pillar-jobs.webp",
+    photoAlt: "Two Solomon Islander carpenters assembling solid hardwood school desks in Honiara",
     consentPersonName: "Samuel Fugui",
     isMinor: false,
     note: "Delivered 45 hardwood school desks built by local apprentices.",
@@ -235,6 +247,8 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     waterSystemsBuilt: 2,
     photoLabel: "buala-evening-class.webp",
     photoCompressedKb: 86,
+    photoUrl: "/images/story-buala-bookkeeping.webp",
+    photoAlt: "Small-business bookkeeper in Isabel Province reviewing a ledger beside an open laptop",
     consentPersonName: "Lydia Vave",
     isMinor: false,
     note: "Local small-business bookkeepers now finish monthly ledgers on offline laptops.",
@@ -254,6 +268,12 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     employeesCount: 22,
     hoursWorked: 790,
     monthlyRevenueUsd: 2680,
+    photoLabel: "gizo-coldstorage.webp",
+    photoCompressedKb: 92,
+    photoUrl: "/images/business-coldstorage.webp",
+    photoAlt: "Local fishers packing fresh catch with block ice outside the solar cold-storage shed in Gizo",
+    consentPersonName: "Thomas Bule",
+    isMinor: false,
     note: "Solar cold-storage uptime held at 98% across the past two weeks.",
     recordedBy: "D. Lilo",
     reviewStatus: "approved"
@@ -271,6 +291,8 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     computersPlaced: 12,
     photoLabel: "auki-annex-pending.webp",
     photoCompressedKb: 97,
+    photoUrl: "/images/pillar-education.webp",
+    photoAlt: "Students practicing on laptops at wooden desks in a Solomon Islands learning annex",
     consentPersonName: "Esther Kwaoga",
     isMinor: false,
     note: "Synced from Malaita after 36 hours offline. Ready for admin verification.",
@@ -314,7 +336,9 @@ export const SRCA_BUSINESSES: SrcaBusiness[] = [
     selfSustainingPct: 74,
     monthlyRevenueUsd: 4850,
     summary: "Trains local carpenters to build school desks, clinic shelving, and housing framing.",
-    sourceEntryId: "FE-2026-039"
+    sourceEntryId: "FE-2026-039",
+    photoUrl: "/images/pillar-jobs.webp",
+    photoAlt: "Carpenters sanding and assembling hardwood school desks at Honiara Community Joinery"
   },
   {
     id: "BIZ-02",
@@ -325,7 +349,9 @@ export const SRCA_BUSINESSES: SrcaBusiness[] = [
     selfSustainingPct: 62,
     monthlyRevenueUsd: 3120,
     summary: "Maintains off-grid solar kits, community batteries, and ruggedized learning laptops.",
-    sourceEntryId: "FE-2026-034"
+    sourceEntryId: "FE-2026-034",
+    photoUrl: "/images/business-solar.webp",
+    photoAlt: "Technician testing solar charge equipment and batteries in Auki"
   },
   {
     id: "BIZ-03",
@@ -336,7 +362,9 @@ export const SRCA_BUSINESSES: SrcaBusiness[] = [
     selfSustainingPct: 48,
     monthlyRevenueUsd: 2680,
     summary: "Reduces post-harvest spoilage for small-scale fishers through solar block ice.",
-    sourceEntryId: "FE-2026-042"
+    sourceEntryId: "FE-2026-042",
+    photoUrl: "/images/business-coldstorage.webp",
+    photoAlt: "Fishers loading insulated coolers with block ice outside the Gizo solar cold-storage facility"
   }
 ];
 
@@ -377,7 +405,7 @@ export const INITIAL_INQUIRIES: CrmInquiry[] = [
     countryOrState: "Utah, US",
     pillarsOfInterest: ["education", "job-creation"],
     supportTypes: ["student projects", "mentoring"],
-    universityAndProgram: "Brigham Young University — Information Systems",
+    universityAndProgram: "Brigham Young University, Information Systems",
     message: "Interested in matching two senior student teams to the Offline Solar Power Sizing Tool and Island Inventory Ledger problems.",
     newsletterOptIn: true,
     consentToContact: true,
@@ -506,7 +534,7 @@ export const INITIAL_CMS_PAGES: CmsPageItem[] = [
     slug: "/",
     title: "Public Home — Mission & Verified Results",
     headline: "Education, clean water, and local jobs across the Solomon Islands.",
-    summary: "Every metric on this page is calculated directly from field entries verified by SRCA staff.",
+    summary: "Founded in 2025 with 115 local staff, we equip communities with computers, clean water, and steady work.",
     status: "Published",
     version: 3,
     updatedBy: "Tanner Abbott",

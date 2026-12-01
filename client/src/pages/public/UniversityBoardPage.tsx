@@ -2,47 +2,92 @@ import { Link } from "react-router-dom";
 import { PILLAR_LABELS, UNIVERSITY_PROBLEMS } from "../../data/mockSrcaData";
 
 export function UniversityBoardPage() {
-  return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-8">
-      <header className="border-b border-[#DCDFD9] pb-6">
-        <h1 className="text-3xl font-bold text-[#141615] sm:text-4xl">University Project Board</h1>
-        <p className="mt-2 max-w-2xl text-sm text-[#4B5552]">
-          Open field challenges for student teams. Staff score applications against a rubric in the
-          admin portal, and approved teams unlock funding as milestones are verified.
-        </p>
-      </header>
+  const workflowSteps = [
+    {
+      title: "Apply as a Team",
+      detail: "Pick an open field problem and submit your university program and faculty advisor details."
+    },
+    {
+      title: "Rubric Evaluation",
+      detail: "SRCA reviewers score feasibility, offline reliability, and local fit inside the admin portal."
+    },
+    {
+      title: "Milestone Funding",
+      detail: "Approved student teams unlock funding in stages as field staff verify each milestone."
+    }
+  ];
 
-      <div className="space-y-4">
-        {UNIVERSITY_PROBLEMS.map((problem) => (
-          <article key={problem.id} className="rounded-lg border border-[#DCDFD9] bg-white p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#0E5A58]">
-                {PILLAR_LABELS[problem.pillar]} · {problem.status}
-              </span>
-              <span className="text-xs text-[#4B5552] tabular-nums">
-                Milestone budget: ${problem.milestoneBudgetUsd.toLocaleString()} · {problem.timelineWeeks} weeks
-              </span>
+  return (
+    <div className="bg-white">
+      <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8 space-y-12">
+        <header className="mx-auto max-w-2xl text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0F4477]">
+            Academic Collaboration
+          </p>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
+            University Project Board
+          </h1>
+          <p className="mt-3 text-base text-[#4E5D6C]">
+            Scoped engineering and operations challenges for student teams, backed by field mentors
+            and milestone-gated funding.
+          </p>
+        </header>
+
+        <section className="grid gap-6 border-y border-[#E2E8EE] py-8 sm:grid-cols-3">
+          {workflowSteps.map((step) => (
+            <div key={step.title}>
+              <h2 className="text-base font-bold text-[#111820]">{step.title}</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#4E5D6C]">{step.detail}</p>
             </div>
-            <h2 className="mt-2 text-xl font-bold text-[#141615]">{problem.title}</h2>
-            <p className="mt-2 text-sm text-[#4B5552]">{problem.summary}</p>
-            <div className="mt-4 grid gap-2 sm:grid-cols-3">
-              {problem.milestones.map((m) => (
-                <div key={m} className="rounded-md bg-[#F7F7F5] p-3 text-xs text-[#141615]">
-                  {m}
-                </div>
-              ))}
-            </div>
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#EFEFEA] pt-4">
-              <span className="text-xs text-[#4B5552]">Field Sponsor: {problem.sponsorLead}</span>
-              <Link
-                to={`/contact?type=university&problem=${encodeURIComponent(problem.id)}`}
-                className="rounded-md bg-[#0E5A58] px-4 py-2 text-sm font-medium text-white hover:bg-[#0A4341]"
-              >
-                Apply as a student team
-              </Link>
-            </div>
-          </article>
-        ))}
+          ))}
+        </section>
+
+        <div className="space-y-6">
+          {UNIVERSITY_PROBLEMS.map((problem) => (
+            <article
+              key={problem.id}
+              className="rounded-2xl border border-[#E2E8EE] bg-white p-7 space-y-5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F4477]">
+                  {PILLAR_LABELS[problem.pillar]} · {problem.status}
+                </span>
+                <span className="text-xs text-[#4E5D6C] tabular-nums">
+                  Milestone budget: ${problem.milestoneBudgetUsd.toLocaleString()} ·{" "}
+                  {problem.timelineWeeks} weeks
+                </span>
+              </div>
+
+              <div>
+                <h2 className="text-2xl font-bold text-[#111820]">{problem.title}</h2>
+                <p className="mt-2 text-sm leading-relaxed text-[#4E5D6C]">{problem.summary}</p>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                {problem.milestones.map((m) => (
+                  <div
+                    key={m}
+                    className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] p-3.5 text-xs leading-relaxed text-[#111820]"
+                  >
+                    {m}
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8EE] pt-4">
+                <span className="text-xs text-[#4E5D6C]">
+                  Field Sponsor: <strong className="text-[#111820]">{problem.sponsorLead}</strong>
+                </span>
+                <Link
+                  to={`/contact?type=university&problem=${encodeURIComponent(problem.id)}`}
+                  className="rounded-full bg-[#0F4477] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#0B335A] transition-colors"
+                >
+                  Apply as a student team
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
     </div>
   );

@@ -1,69 +1,130 @@
+import { Suspense, lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { PrototypeProvider } from "./context/PrototypeContext";
 import { PublicLayout } from "./layouts/PublicLayout";
-import { AdminLayout } from "./layouts/AdminLayout";
-import { FieldLayout } from "./layouts/FieldLayout";
 import { HomePage } from "./pages/public/HomePage";
-import { AboutPage } from "./pages/public/AboutPage";
-import { OurWorkPage } from "./pages/public/OurWorkPage";
-import { ImpactMapPage } from "./pages/public/ImpactMapPage";
-import { BusinessesPage } from "./pages/public/BusinessesPage";
-import { AccountabilityPage } from "./pages/public/AccountabilityPage";
-import { GetInvolvedPage } from "./pages/public/GetInvolvedPage";
-import { UniversityBoardPage } from "./pages/public/UniversityBoardPage";
-import { ContactPage } from "./pages/public/ContactPage";
-import { PrivacyPolicyPage } from "./pages/public/PrivacyPolicyPage";
-import { AdminDashboardPage } from "./pages/admin/AdminDashboardPage";
-import { AdminLoginPage } from "./pages/admin/AdminLoginPage";
-import { CrmPage } from "./pages/admin/CrmPage";
-import { FieldReviewPage } from "./pages/admin/FieldReviewPage";
-import { ConsentRegistryPage } from "./pages/admin/ConsentRegistryPage";
-import { CmsPage } from "./pages/admin/CmsPage";
-import { UniversityReviewPage } from "./pages/admin/UniversityReviewPage";
-import { AuditLogPage } from "./pages/admin/AuditLogPage";
-import { FieldHomePage } from "./pages/field/FieldHomePage";
-import { FieldEntryFormPage } from "./pages/field/FieldEntryFormPage";
-import { PrototypesIndexPage } from "./pages/prototypes/PrototypesIndexPage";
-import { DesignOptionScreen } from "./pages/prototypes/DesignOptionScreens";
+
+const AboutPage = lazy(() =>
+  import("./pages/public/AboutPage").then((m) => ({ default: m.AboutPage }))
+);
+const OurWorkPage = lazy(() =>
+  import("./pages/public/OurWorkPage").then((m) => ({ default: m.OurWorkPage }))
+);
+const ImpactMapPage = lazy(() =>
+  import("./pages/public/ImpactMapPage").then((m) => ({ default: m.ImpactMapPage }))
+);
+const BusinessesPage = lazy(() =>
+  import("./pages/public/BusinessesPage").then((m) => ({ default: m.BusinessesPage }))
+);
+const AccountabilityPage = lazy(() =>
+  import("./pages/public/AccountabilityPage").then((m) => ({ default: m.AccountabilityPage }))
+);
+const GetInvolvedPage = lazy(() =>
+  import("./pages/public/GetInvolvedPage").then((m) => ({ default: m.GetInvolvedPage }))
+);
+const UniversityBoardPage = lazy(() =>
+  import("./pages/public/UniversityBoardPage").then((m) => ({ default: m.UniversityBoardPage }))
+);
+const ContactPage = lazy(() =>
+  import("./pages/public/ContactPage").then((m) => ({ default: m.ContactPage }))
+);
+const PrivacyPolicyPage = lazy(() =>
+  import("./pages/public/PrivacyPolicyPage").then((m) => ({ default: m.PrivacyPolicyPage }))
+);
+
+const AdminLayout = lazy(() =>
+  import("./layouts/AdminLayout").then((m) => ({ default: m.AdminLayout }))
+);
+const AdminDashboardPage = lazy(() =>
+  import("./pages/admin/AdminDashboardPage").then((m) => ({ default: m.AdminDashboardPage }))
+);
+const AdminLoginPage = lazy(() =>
+  import("./pages/admin/AdminLoginPage").then((m) => ({ default: m.AdminLoginPage }))
+);
+const CrmPage = lazy(() =>
+  import("./pages/admin/CrmPage").then((m) => ({ default: m.CrmPage }))
+);
+const FieldReviewPage = lazy(() =>
+  import("./pages/admin/FieldReviewPage").then((m) => ({ default: m.FieldReviewPage }))
+);
+const ConsentRegistryPage = lazy(() =>
+  import("./pages/admin/ConsentRegistryPage").then((m) => ({ default: m.ConsentRegistryPage }))
+);
+const CmsPage = lazy(() =>
+  import("./pages/admin/CmsPage").then((m) => ({ default: m.CmsPage }))
+);
+const UniversityReviewPage = lazy(() =>
+  import("./pages/admin/UniversityReviewPage").then((m) => ({ default: m.UniversityReviewPage }))
+);
+const AuditLogPage = lazy(() =>
+  import("./pages/admin/AuditLogPage").then((m) => ({ default: m.AuditLogPage }))
+);
+
+const FieldLayout = lazy(() =>
+  import("./layouts/FieldLayout").then((m) => ({ default: m.FieldLayout }))
+);
+const FieldHomePage = lazy(() =>
+  import("./pages/field/FieldHomePage").then((m) => ({ default: m.FieldHomePage }))
+);
+const FieldEntryFormPage = lazy(() =>
+  import("./pages/field/FieldEntryFormPage").then((m) => ({ default: m.FieldEntryFormPage }))
+);
+
+const PrototypesIndexPage = lazy(() =>
+  import("./pages/prototypes/PrototypesIndexPage").then((m) => ({ default: m.PrototypesIndexPage }))
+);
+const DesignOptionScreen = lazy(() =>
+  import("./pages/prototypes/DesignOptionScreens").then((m) => ({ default: m.DesignOptionScreen }))
+);
+
+function RouteFallback() {
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#4E5D6C]" role="status">
+      Loading...
+    </div>
+  );
+}
 
 export function AppRoutes() {
   return (
-    <Routes>
-      <Route element={<PublicLayout />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/work" element={<OurWorkPage />} />
-        <Route path="/work/:pillar" element={<OurWorkPage />} />
-        <Route path="/impact-map" element={<ImpactMapPage />} />
-        <Route path="/businesses" element={<BusinessesPage />} />
-        <Route path="/accountability" element={<AccountabilityPage />} />
-        <Route path="/get-involved" element={<GetInvolvedPage />} />
-        <Route path="/university-board" element={<UniversityBoardPage />} />
-        <Route path="/contact" element={<ContactPage />} />
-        <Route path="/privacy" element={<PrivacyPolicyPage />} />
-      </Route>
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/work" element={<OurWorkPage />} />
+          <Route path="/work/:pillar" element={<OurWorkPage />} />
+          <Route path="/impact-map" element={<ImpactMapPage />} />
+          <Route path="/businesses" element={<BusinessesPage />} />
+          <Route path="/accountability" element={<AccountabilityPage />} />
+          <Route path="/get-involved" element={<GetInvolvedPage />} />
+          <Route path="/university-board" element={<UniversityBoardPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/privacy" element={<PrivacyPolicyPage />} />
+        </Route>
 
-      <Route path="/admin" element={<AdminLayout />}>
-        <Route index element={<AdminDashboardPage />} />
-        <Route path="login" element={<AdminLoginPage />} />
-        <Route path="crm" element={<CrmPage />} />
-        <Route path="field-review" element={<FieldReviewPage />} />
-        <Route path="consent" element={<ConsentRegistryPage />} />
-        <Route path="cms" element={<CmsPage />} />
-        <Route path="university" element={<UniversityReviewPage />} />
-        <Route path="audit" element={<AuditLogPage />} />
-      </Route>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<AdminDashboardPage />} />
+          <Route path="login" element={<AdminLoginPage />} />
+          <Route path="crm" element={<CrmPage />} />
+          <Route path="field-review" element={<FieldReviewPage />} />
+          <Route path="consent" element={<ConsentRegistryPage />} />
+          <Route path="cms" element={<CmsPage />} />
+          <Route path="university" element={<UniversityReviewPage />} />
+          <Route path="audit" element={<AuditLogPage />} />
+        </Route>
 
-      <Route path="/field" element={<FieldLayout />}>
-        <Route index element={<FieldHomePage />} />
-        <Route path="new" element={<FieldEntryFormPage />} />
-      </Route>
+        <Route path="/field" element={<FieldLayout />}>
+          <Route index element={<FieldHomePage />} />
+          <Route path="new" element={<FieldEntryFormPage />} />
+        </Route>
 
-      <Route path="/prototypes" element={<PrototypesIndexPage />} />
-      <Route path="/prototypes/:designId/:screenId" element={<DesignOptionScreen />} />
+        <Route path="/prototypes" element={<PrototypesIndexPage />} />
+        <Route path="/prototypes/:designId/:screenId" element={<DesignOptionScreen />} />
 
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   );
 }
 
