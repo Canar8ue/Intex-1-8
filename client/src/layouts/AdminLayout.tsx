@@ -5,6 +5,7 @@ import { StaffRole } from "../data/mockSrcaData";
 
 const ADMIN_NAV = [
   { to: "/admin", label: "Overview", end: true },
+  { to: "/admin/mail", label: "Mail & AI Assistant" },
   { to: "/admin/crm", label: "Lite CRM & AI Triage" },
   { to: "/admin/field-review", label: "Field Review & Conflicts" },
   { to: "/admin/consent", label: "Consent Registry" },
@@ -17,25 +18,25 @@ export function AdminLayout() {
   const { role, setRole, mfaVerified, setMfaVerified } = usePrototype();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F7F5] text-[#141615]">
-      <header className="border-b border-[#DCDFD9] bg-white px-4 py-3 sm:px-6">
+    <div className="min-h-screen flex flex-col bg-[#F7F9FB] text-[#111820]">
+      <header className="border-b border-[#E2E8EE] bg-white px-4 py-3 sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Link to="/" aria-label="Return to Public Site">
               <SrcaLogo variant="full" tone="color" className="h-8 w-auto" />
             </Link>
-            <span className="border-l border-[#DCDFD9] pl-4 text-sm font-semibold text-[#141615]">
+            <span className="border-l border-[#E2E8EE] pl-4 text-sm font-semibold text-[#111820]">
               Staff Admin Portal
             </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 text-xs">
             <label className="flex items-center gap-1.5">
-              <span className="text-[#4B5552]">Active role:</span>
+              <span className="text-[#4E5D6C]">Active role:</span>
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value as StaffRole)}
-                className="rounded-md border border-[#DCDFD9] bg-white px-2.5 py-1 font-medium"
+                className="rounded-lg border border-[#E2E8EE] bg-white px-2.5 py-1 font-medium text-[#111820]"
                 aria-label="Switch demo staff role"
               >
                 <option value="admin">admin</option>
@@ -47,19 +48,25 @@ export function AdminLayout() {
             <button
               type="button"
               onClick={() => setMfaVerified(!mfaVerified)}
-              className={`rounded-md border px-2.5 py-1 font-medium cursor-pointer ${
+              className={`rounded-full border px-3 py-1 font-medium cursor-pointer ${
                 mfaVerified
-                  ? "border-[#0E5A58] bg-[#E8F2F1] text-[#0E5A58]"
+                  ? "border-[#175C3E] bg-[#E8F4EE] text-[#175C3E]"
                   : "border-[#B42318] bg-[#FEF3F2] text-[#B42318]"
               }`}
             >
               {mfaVerified ? "MFA verified" : "MFA required"}
             </button>
 
-            <Link to="/field" className="rounded-md border border-[#DCDFD9] px-2.5 py-1 hover:bg-[#F7F7F5]">
+            <Link
+              to="/field"
+              className="rounded-full border border-[#E2E8EE] px-3 py-1 hover:bg-[#F7F9FB]"
+            >
               Field PWA
             </Link>
-            <Link to="/" className="rounded-md border border-[#DCDFD9] px-2.5 py-1 hover:bg-[#F7F7F5]">
+            <Link
+              to="/"
+              className="rounded-full border border-[#E2E8EE] px-3 py-1 hover:bg-[#F7F9FB]"
+            >
               Public Site
             </Link>
           </div>
@@ -74,10 +81,10 @@ export function AdminLayout() {
               to={item.to}
               end={item.end}
               className={({ isActive }) =>
-                `block rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                `block rounded-xl px-3.5 py-2 text-sm font-medium transition-colors ${
                   isActive
-                    ? "bg-[#0E5A58] text-white"
-                    : "text-[#4B5552] hover:bg-white hover:text-[#141615]"
+                    ? "bg-[#0F4477] text-white"
+                    : "text-[#4E5D6C] hover:bg-white hover:text-[#111820]"
                 }`
               }
             >
@@ -86,7 +93,7 @@ export function AdminLayout() {
           ))}
           <Link
             to="/admin/login"
-            className="mt-4 block rounded-md border border-[#DCDFD9] bg-white px-3 py-2 text-xs font-medium text-[#4B5552] hover:text-[#141615]"
+            className="mt-4 block rounded-xl border border-[#E2E8EE] bg-white px-3.5 py-2 text-xs font-medium text-[#4E5D6C] hover:text-[#111820]"
           >
             MFA &amp; Role Login Screen
           </Link>

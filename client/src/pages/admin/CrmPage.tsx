@@ -102,15 +102,15 @@ export function CrmPage() {
                     key={item.id}
                     onClick={() => selectInquiry(item.id)}
                     className={`cursor-pointer ${
-                      selected?.id === item.id ? "bg-[#E8F2F1]/55" : "hover:bg-[#F7F7F5]"
+                      selected?.id === item.id ? "bg-[#EBF2F9]" : "hover:bg-[#F7F9FB]"
                     }`}
                   >
                     <td className="px-4 py-3">
-                      <p className="font-medium text-[#141615]">{item.name}</p>
-                      <p className="text-xs text-[#4B5552]">{item.organizationAndRole ?? item.email}</p>
+                      <p className="font-medium text-[#111820]">{item.name}</p>
+                      <p className="text-xs text-[#4E5D6C]">{item.organizationAndRole ?? item.email}</p>
                     </td>
                     <td className="px-4 py-3 text-xs">
-                      <p className="font-medium capitalize text-[#0E5A58]">
+                      <p className="font-medium capitalize text-[#0F4477]">
                         {item.aiSuggestedType} ({Math.round(item.aiConfidence * 100)}%)
                       </p>
                       <p className="text-[#4B5552]">Owner: {item.owner}</p>
@@ -208,7 +208,7 @@ export function CrmPage() {
                 type="button"
                 disabled={role === "viewer"}
                 onClick={() => approveAndSendDraft(selected.id, draftText)}
-                className="w-full rounded-md bg-[#0E5A58] px-4 py-2 text-xs font-medium text-white hover:bg-[#0A4341] disabled:opacity-45 cursor-pointer"
+                className="w-full rounded-full bg-[#0F4477] px-4 py-2 text-xs font-medium text-white hover:bg-[#0B335A] disabled:opacity-45 cursor-pointer"
               >
                 {selected.replySentByHuman ? "Reply Approved & Sent" : "Approve & Send Reply"}
               </button>

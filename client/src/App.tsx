@@ -3,34 +3,15 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { PrototypeProvider } from "./context/PrototypeContext";
 import { PublicLayout } from "./layouts/PublicLayout";
 import { HomePage } from "./pages/public/HomePage";
-
-const AboutPage = lazy(() =>
-  import("./pages/public/AboutPage").then((m) => ({ default: m.AboutPage }))
-);
-const OurWorkPage = lazy(() =>
-  import("./pages/public/OurWorkPage").then((m) => ({ default: m.OurWorkPage }))
-);
-const ImpactMapPage = lazy(() =>
-  import("./pages/public/ImpactMapPage").then((m) => ({ default: m.ImpactMapPage }))
-);
-const BusinessesPage = lazy(() =>
-  import("./pages/public/BusinessesPage").then((m) => ({ default: m.BusinessesPage }))
-);
-const AccountabilityPage = lazy(() =>
-  import("./pages/public/AccountabilityPage").then((m) => ({ default: m.AccountabilityPage }))
-);
-const GetInvolvedPage = lazy(() =>
-  import("./pages/public/GetInvolvedPage").then((m) => ({ default: m.GetInvolvedPage }))
-);
-const UniversityBoardPage = lazy(() =>
-  import("./pages/public/UniversityBoardPage").then((m) => ({ default: m.UniversityBoardPage }))
-);
-const ContactPage = lazy(() =>
-  import("./pages/public/ContactPage").then((m) => ({ default: m.ContactPage }))
-);
-const PrivacyPolicyPage = lazy(() =>
-  import("./pages/public/PrivacyPolicyPage").then((m) => ({ default: m.PrivacyPolicyPage }))
-);
+import { AboutPage } from "./pages/public/AboutPage";
+import { OurWorkPage } from "./pages/public/OurWorkPage";
+import { ImpactMapPage } from "./pages/public/ImpactMapPage";
+import { BusinessesPage } from "./pages/public/BusinessesPage";
+import { AccountabilityPage } from "./pages/public/AccountabilityPage";
+import { GetInvolvedPage } from "./pages/public/GetInvolvedPage";
+import { UniversityBoardPage } from "./pages/public/UniversityBoardPage";
+import { ContactPage } from "./pages/public/ContactPage";
+import { PrivacyPolicyPage } from "./pages/public/PrivacyPolicyPage";
 
 const AdminLayout = lazy(() =>
   import("./layouts/AdminLayout").then((m) => ({ default: m.AdminLayout }))
@@ -40,6 +21,9 @@ const AdminDashboardPage = lazy(() =>
 );
 const AdminLoginPage = lazy(() =>
   import("./pages/admin/AdminLoginPage").then((m) => ({ default: m.AdminLoginPage }))
+);
+const AdminMailPage = lazy(() =>
+  import("./pages/admin/AdminMailPage").then((m) => ({ default: m.AdminMailPage }))
 );
 const CrmPage = lazy(() =>
   import("./pages/admin/CrmPage").then((m) => ({ default: m.CrmPage }))
@@ -68,6 +52,9 @@ const FieldHomePage = lazy(() =>
 );
 const FieldEntryFormPage = lazy(() =>
   import("./pages/field/FieldEntryFormPage").then((m) => ({ default: m.FieldEntryFormPage }))
+);
+const FieldInboxPage = lazy(() =>
+  import("./pages/field/FieldInboxPage").then((m) => ({ default: m.FieldInboxPage }))
 );
 
 const PrototypesIndexPage = lazy(() =>
@@ -106,6 +93,7 @@ export function AppRoutes() {
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminDashboardPage />} />
           <Route path="login" element={<AdminLoginPage />} />
+          <Route path="mail" element={<AdminMailPage />} />
           <Route path="crm" element={<CrmPage />} />
           <Route path="field-review" element={<FieldReviewPage />} />
           <Route path="consent" element={<ConsentRegistryPage />} />
@@ -117,6 +105,7 @@ export function AppRoutes() {
         <Route path="/field" element={<FieldLayout />}>
           <Route index element={<FieldHomePage />} />
           <Route path="new" element={<FieldEntryFormPage />} />
+          <Route path="inbox" element={<FieldInboxPage />} />
         </Route>
 
         <Route path="/prototypes" element={<PrototypesIndexPage />} />

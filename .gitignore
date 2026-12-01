@@ -12,9 +12,14 @@ server/dist/
 
 # Environment and secrets
 .env
-.env.local
-.env.*.local
+.env.*
 !.env.example
+
+# Local SQLite mail dev store
+server/data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
 
 # Testing and coverage
 coverage/

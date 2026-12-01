@@ -1,16 +1,9 @@
 import { Link } from "react-router-dom";
-import { CheckCircle2, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
 import { DIGITAL_GAP_SERIES, NATIONAL_CONTEXT } from "../../data/solomonStatsData";
 import { SolomonIslandsMap } from "../../components/public/SolomonIslandsMap";
 import { StoriesCarousel } from "../../components/public/StoriesCarousel";
-
-const TRUST_ITEMS = [
-  "Registered Charitable Association",
-  "Consent-First Privacy",
-  "Field-Verified Metrics",
-  "Open Financial Reports"
-];
 
 /**
  * Minimalist 10-figure silhouette graphic (7 Ocean Blue, 3 neutral gray)
@@ -190,7 +183,7 @@ export function HomePage() {
       </section>
 
       {/* Clean 4-Column Live SRCA KPI Strip */}
-      <section id="impact-summary" className="border-b border-[#E2E8EE] bg-white py-14">
+      <section id="impact-summary" className="scroll-mt-20 border-b border-[#E2E8EE] bg-white py-14">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 text-center">
             <div>
@@ -339,23 +332,6 @@ export function HomePage() {
       {/* Consented Stories Carousel */}
       <section className="border-y border-[#E2E8EE] bg-[#F7F9FB] py-20 sm:py-24">
         <StoriesCarousel entries={approvedStories} />
-      </section>
-
-      {/* Clean Horizontal Trust Strip */}
-      <section className="border-b border-[#E2E8EE] bg-white py-9">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-4 px-4 sm:px-6">
-          {TRUST_ITEMS.map((item, idx) => (
-            <div key={item} className="flex items-center gap-2.5">
-              {idx > 0 && (
-                <span className="hidden md:inline-block h-4 w-px bg-[#E2E8EE] mr-4" aria-hidden="true" />
-              )}
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#175C3E]" aria-hidden="true" />
-              <span className="text-xs font-medium uppercase tracking-[0.12em] text-[#4E5D6C]">
-                {item}
-              </span>
-            </div>
-          ))}
-        </div>
       </section>
 
       {/* Signature Tinted Bottom CTA Band */}

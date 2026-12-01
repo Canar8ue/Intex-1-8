@@ -71,7 +71,7 @@ export function ContactPage() {
     );
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !message.trim()) {
       setError("Please complete all required name, email, and message fields.");
@@ -87,7 +87,7 @@ export function ContactPage() {
     }
     setError(null);
 
-    const created = submitInquiry({
+    const payload = {
       inquiryType,
       name,
       email,
@@ -102,7 +102,23 @@ export function ContactPage() {
       newsletterOptIn,
       consentToContact,
       sourcePage: `${location.pathname}${location.search}`
-    });
+    };
+
+    const created = submitInquiry(payload);
+    try {
+      const resp = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (resp.ok) {
+        const data = (await resp.json()) as { id?: string };
+        setSubmittedId(data.id ?? created.id);
+        return;
+      }
+    } catch {
+      // Fallback to local prototype state when backend is unavailable (e.g. unit tests)
+    }
     setSubmittedId(created.id);
   };
 

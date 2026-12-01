@@ -7,9 +7,9 @@ export function FieldLayout() {
   const { isOfflineMode, setIsOfflineMode, offlineQueue, syncOfflineQueue } = usePrototype();
 
   return (
-    <div className="min-h-screen bg-[#EFEFEA] py-4 px-2 sm:py-8">
-      <div className="mx-auto flex min-h-[760px] max-w-md flex-col overflow-hidden rounded-2xl border border-[#DCDFD9] bg-white shadow-sm">
-        <header className="border-b border-[#DCDFD9] bg-[#141615] px-4 py-3 text-white">
+    <div className="min-h-screen bg-[#EDF2F7] py-4 px-2 sm:py-8">
+      <div className="mx-auto flex min-h-[760px] max-w-md flex-col overflow-hidden rounded-2xl border border-[#E2E8EE] bg-white shadow-sm">
+        <header className="border-b border-[#E2E8EE] bg-[#0F4477] px-4 py-3 text-white">
           <div className="flex items-center justify-between gap-2">
             <Link to="/" aria-label="SRCA Public Home">
               <SrcaLogo variant="icon" tone="white" className="h-7 w-7" />
@@ -20,8 +20,8 @@ export function FieldLayout() {
               onClick={() => setIsOfflineMode(!isOfflineMode)}
               className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium cursor-pointer ${
                 isOfflineMode
-                  ? "bg-[#9E5E16] text-white"
-                  : "bg-[#0E5A58] text-white"
+                  ? "bg-[#D49A22] text-[#111820]"
+                  : "bg-[#175C3E] text-white"
               }`}
             >
               {isOfflineMode ? <WifiOff className="h-3.5 w-3.5" /> : <Wifi className="h-3.5 w-3.5" />}
@@ -29,7 +29,7 @@ export function FieldLayout() {
             </button>
           </div>
 
-          <div className="mt-2 flex items-center justify-between text-[11px] text-[#D5E2E0]">
+          <div className="mt-2 flex items-center justify-between text-[11px] text-[#DCE8F5]">
             <span>Queued on device: {offlineQueue.length}</span>
             {!isOfflineMode && offlineQueue.length > 0 && (
               <button
@@ -40,8 +40,8 @@ export function FieldLayout() {
                 Sync {offlineQueue.length} now
               </button>
             )}
-            <Link to="/admin/field-review" className="underline">
-              Admin Queue
+            <Link to="/admin/mail" className="underline">
+              Admin Mail
             </Link>
           </div>
         </header>
@@ -52,13 +52,13 @@ export function FieldLayout() {
 
         <nav
           aria-label="Field PWA navigation"
-          className="grid grid-cols-2 border-t border-[#DCDFD9] bg-[#F7F7F5] text-center text-xs font-medium"
+          className="grid grid-cols-3 border-t border-[#E2E8EE] bg-[#F7F9FB] text-center text-xs font-medium"
         >
           <NavLink
             to="/field"
             end
             className={({ isActive }) =>
-              `py-3 ${isActive ? "bg-white text-[#0E5A58] font-semibold" : "text-[#4B5552]"}`
+              `py-3 ${isActive ? "bg-white text-[#0F4477] font-semibold" : "text-[#4E5D6C]"}`
             }
           >
             Queue &amp; Sync
@@ -66,12 +66,22 @@ export function FieldLayout() {
           <NavLink
             to="/field/new"
             className={({ isActive }) =>
-              `py-3 border-l border-[#DCDFD9] ${
-                isActive ? "bg-white text-[#0E5A58] font-semibold" : "text-[#4B5552]"
+              `py-3 border-l border-[#E2E8EE] ${
+                isActive ? "bg-white text-[#0F4477] font-semibold" : "text-[#4E5D6C]"
               }`
             }
           >
             Record Entry
+          </NavLink>
+          <NavLink
+            to="/field/inbox"
+            className={({ isActive }) =>
+              `py-3 border-l border-[#E2E8EE] ${
+                isActive ? "bg-white text-[#0F4477] font-semibold" : "text-[#4E5D6C]"
+              }`
+            }
+          >
+            Field Mail
           </NavLink>
         </nav>
       </div>

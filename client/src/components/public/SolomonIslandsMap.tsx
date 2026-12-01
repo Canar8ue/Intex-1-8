@@ -1,5 +1,10 @@
 import { useState } from "react";
 import { FieldEntry, PILLAR_LABELS, PillarId } from "../../data/mockSrcaData";
+import {
+  ISLAND_LABELS,
+  PROJECTED_SITE_COORDS,
+  SOLOMON_ISLAND_PATHS
+} from "../../data/solomonMapPaths";
 
 interface SiteMarker {
   id: string;
@@ -7,6 +12,8 @@ interface SiteMarker {
   province: FieldEntry["province"];
   x: number;
   y: number;
+  labelDx: number;
+  labelDy: number;
   summary: string;
 }
 
@@ -15,32 +22,40 @@ const SITE_MARKERS: SiteMarker[] = [
     id: "gizo",
     siteName: "Gizo",
     province: "Western Province",
-    x: 122,
-    y: 120,
+    x: PROJECTED_SITE_COORDS.Gizo.x,
+    y: PROJECTED_SITE_COORDS.Gizo.y,
+    labelDx: 10,
+    labelDy: -8,
     summary: "Clean rainwater catchments and solar coastal cold storage."
   },
   {
     id: "buala",
     siteName: "Buala",
     province: "Isabel",
-    x: 244,
-    y: 118,
+    x: PROJECTED_SITE_COORDS.Buala.x,
+    y: PROJECTED_SITE_COORDS.Buala.y,
+    labelDx: 10,
+    labelDy: -8,
     summary: "Community learning center and small-business bookkeeping."
   },
   {
     id: "honiara",
     siteName: "Honiara",
     province: "Guadalcanal",
-    x: 274,
-    y: 196,
+    x: PROJECTED_SITE_COORDS.Honiara.x,
+    y: PROJECTED_SITE_COORDS.Honiara.y,
+    labelDx: -56,
+    labelDy: -8,
     summary: "Digital literacy lab and community joinery workshop."
   },
   {
     id: "auki",
     siteName: "Auki",
     province: "Malaita",
-    x: 332,
-    y: 158,
+    x: PROJECTED_SITE_COORDS.Auki.x,
+    y: PROJECTED_SITE_COORDS.Auki.y,
+    labelDx: 11,
+    labelDy: 4,
     summary: "Solar and device repair hub and secondary computer annex."
   }
 ];
@@ -51,42 +66,44 @@ interface SolomonIslandsMapProps {
   variant?: "minimal" | "interactive";
 }
 
-/**
- * Recognizable vector outlines of the main Solomon Islands archipelago:
- * Shortland/Choiseul, New Georgia & Vella Lavella (Western Province),
- * Santa Isabel, Guadalcanal, Malaita, Makira (San Cristobal), and Rennell.
- */
-function ArchipelagoPaths({ minimal }: { minimal: boolean }) {
-  const fill = minimal ? "#F4F8F6" : "#DCE9E2";
-  const stroke = minimal ? "#1E293B" : "#6F9986";
-  const strokeWidth = minimal ? "1.15" : "1.2";
-
+function RealArchipelagoSvg({ minimal }: { minimal: boolean }) {
   return (
-    <g fill={fill} stroke={stroke} strokeWidth={strokeWidth} strokeLinejoin="round">
-      {/* Shortland Islands */}
-      <path d="M44 58 L58 52 L64 62 L52 68 Z" />
-      {/* Choiseul */}
-      <path d="M72 60 L108 48 L142 62 L134 74 L98 76 L76 70 Z" />
-      {/* Vella Lavella & Ranongga */}
-      <path d="M84 96 L98 92 L106 110 L92 114 Z" />
-      {/* Kolombangara & New Georgia Group (Gizo area) */}
-      <path d="M114 114 L126 108 L134 120 L122 126 Z" />
-      <path d="M132 104 L164 108 L184 126 L172 136 L142 128 Z" />
-      <path d="M170 138 L188 134 L196 146 L176 148 Z" />
-      {/* Santa Isabel (Buala) */}
-      <path d="M188 86 L222 92 L262 114 L254 128 L216 112 L182 98 Z" />
-      {/* Guadalcanal (Honiara) */}
-      <path d="M234 186 L268 182 L306 196 L312 214 L274 218 L240 202 Z" />
-      {/* Savo & Florida Islands */}
-      <circle cx="264" cy="172" r="3.5" />
-      <path d="M276 168 L294 166 L296 174 L278 176 Z" />
-      {/* Malaita (Auki) */}
-      <path d="M312 128 L334 138 L358 172 L368 198 L352 204 L334 176 L316 146 Z" />
-      {/* Makira (San Cristobal) */}
-      <path d="M362 216 L396 220 L424 238 L412 250 L376 236 Z" />
-      {/* Rennell & Bellona */}
-      <path d="M254 242 L288 248 L284 256 L250 250 Z" />
-    </g>
+    <>
+      {!minimal && (
+        <g stroke="#DCE5EE" strokeWidth="0.7" strokeDasharray="3 4" aria-hidden="true">
+          <line x1="20" y1="88" x2="580" y2="88" />
+          <line x1="20" y1="188" x2="580" y2="188" />
+          <line x1="20" y1="288" x2="580" y2="288" />
+          <line x1="165" y1="18" x2="165" y2="362" />
+          <line x1="335" y1="18" x2="335" y2="362" />
+          <line x1="505" y1="18" x2="505" y2="362" />
+        </g>
+      )}
+      <g
+        fill={minimal ? "#F1F6F3" : "#D8E7DF"}
+        stroke={minimal ? "#1E293B" : "#5F8A76"}
+        strokeWidth={minimal ? "1.05" : "1.15"}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      >
+        {SOLOMON_ISLAND_PATHS.map((d, idx) => (
+          <path key={idx} d={d} />
+        ))}
+      </g>
+      <g
+        fill={minimal ? "#64748B" : "#4E6E61"}
+        fontFamily="var(--font-sans)"
+        fontSize={minimal ? "8.5" : "9"}
+        fontWeight="500"
+        letterSpacing="0.06em"
+      >
+        {ISLAND_LABELS.map((lbl) => (
+          <text key={lbl.name} x={lbl.x} y={lbl.y} textAnchor="middle" className="select-none">
+            {lbl.name.toUpperCase()}
+          </text>
+        ))}
+      </g>
+    </>
   );
 }
 
@@ -114,12 +131,12 @@ export function SolomonIslandsMap({
     return (
       <div className="relative rounded-2xl bg-white p-2 sm:p-4">
         <svg
-          viewBox="0 0 460 275"
+          viewBox="0 0 600 380"
           className="w-full h-auto"
           role="img"
-          aria-label="Clean coastline map of Solomon Islands sites in Honiara, Auki, Buala, and Gizo"
+          aria-label="Detailed coastline map of Solomon Islands sites in Gizo, Buala, Honiara, and Auki"
         >
-          <ArchipelagoPaths minimal />
+          <RealArchipelagoSvg minimal />
 
           {SITE_MARKERS.map((marker) => {
             const count = approved.filter((e) => e.siteName === marker.siteName).length;
@@ -134,25 +151,25 @@ export function SolomonIslandsMap({
                   <circle
                     cx={marker.x}
                     cy={marker.y}
-                    r={12}
+                    r={11.5}
                     fill="none"
                     stroke="#E5B93C"
-                    strokeWidth="2.5"
+                    strokeWidth="2.4"
                   />
                 )}
                 <circle
                   cx={marker.x}
                   cy={marker.y}
-                  r={isSelected ? 7.5 : 6}
+                  r={isSelected ? 7 : 5.5}
                   fill={count > 0 ? "#0F4477" : "#94A3B8"}
                   stroke="#FFFFFF"
                   strokeWidth="2"
                 />
                 <text
-                  x={marker.x + 11}
-                  y={marker.y + 4}
+                  x={marker.x + marker.labelDx}
+                  y={marker.y + marker.labelDy}
                   fontSize="11.5"
-                  fontWeight={isSelected ? "700" : "500"}
+                  fontWeight={isSelected ? "700" : "600"}
                   fill="#111820"
                   className="select-none"
                 >
@@ -179,11 +196,11 @@ export function SolomonIslandsMap({
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr] items-start">
+    <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr] items-start">
       <div className="rounded-2xl border border-[#E2E8EE] bg-white p-5 sm:p-6 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#0F4477]">
-            Solomon Islands Provinces
+            Solomon Islands Archipelago (1:10m Coastline)
           </span>
           <span className="text-xs text-[#4E5D6C]">
             Select a pin on the map to explore verified field work
@@ -191,16 +208,16 @@ export function SolomonIslandsMap({
         </div>
 
         <svg
-          viewBox="0 0 460 275"
+          viewBox="0 0 600 380"
           className="w-full h-auto rounded-xl"
           role="img"
-          aria-label="Interactive map of SRCA active sites in the Solomon Islands"
+          aria-label="Interactive coastline map of SRCA active sites in the Solomon Islands"
         >
-          <rect x="0" y="0" width="460" height="275" rx="10" fill="#F2F6FA" />
-          <ArchipelagoPaths minimal={false} />
+          <rect x="0" y="0" width="600" height="380" rx="12" fill="#F2F6FA" />
+          <RealArchipelagoSvg minimal={false} />
 
-          <text x="18" y="256" fontSize="11" fill="#4E5D6C" fontFamily="var(--font-sans)">
-            South Pacific Ocean · Approved sites only
+          <text x="20" y="362" fontSize="10.5" fill="#4E5D6C" fontFamily="var(--font-sans)">
+            South Pacific Ocean · Verified GPS field locations
           </text>
 
           {SITE_MARKERS.map((marker) => {
@@ -216,23 +233,23 @@ export function SolomonIslandsMap({
                   <circle
                     cx={marker.x}
                     cy={marker.y}
-                    r={14}
+                    r={13}
                     fill="none"
                     stroke="#E5B93C"
-                    strokeWidth="2.5"
+                    strokeWidth="2.6"
                   />
                 )}
                 <circle
                   cx={marker.x}
                   cy={marker.y}
-                  r={isSelected ? 10 : 7.5}
+                  r={isSelected ? 8.5 : 6.5}
                   fill={count > 0 ? "#0F4477" : "#758494"}
                   stroke="#FFFFFF"
-                  strokeWidth="2.5"
+                  strokeWidth="2.2"
                 />
                 <text
-                  x={marker.x + 14}
-                  y={marker.y + 4}
+                  x={marker.x + marker.labelDx}
+                  y={marker.y + marker.labelDy}
                   fontSize="12"
                   fontWeight={isSelected ? "700" : "600"}
                   fill="#111820"
