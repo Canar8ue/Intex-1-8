@@ -94,5 +94,9 @@ export const PROJECTED_SITE_COORDS: Record<string, { x: number; y: number }> = {
   "Auki": {
     "x": 403.7,
     "y": 161.8
+  },
+  "Kirakira": {
+    "x": 477.7,
+    "y": 265.8
   }
 };

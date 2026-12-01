@@ -7,28 +7,28 @@ const SUPPORT_OPTIONS = ["funding", "student projects", "mentoring", "expertise"
 
 const LEADERSHIP_CONTACTS = [
   {
-    name: "Tanner Abbott",
-    role: "Donors & U.S. Board",
-    email: "tanner@solomonriseandcare.com",
-    photo: "/images/team-tanner.webp"
-  },
-  {
-    name: "Austin Pence",
-    role: "University Partnerships",
-    email: "austin@solomonriseandcare.com",
-    photo: "/images/team-austin.webp"
-  },
-  {
-    name: "Samuel Kere",
-    role: "Solomon Islands Field Operations",
-    email: "samuel.kere@solomonriseandcare.com",
+    name: "Corey Lindley",
+    role: "Orchard Charities · Client Sponsor",
+    email: "partnerships@solomonriseandcare.com",
     photo: "/images/team-samuel.webp"
   },
   {
-    name: "Doreen Lilo",
-    role: "Western Province Coordinator",
-    email: "doreen.lilo@solomonriseandcare.com",
+    name: "Devin Lindley",
+    role: "Advisory & Financial Strategy (CFO, Skill Struck)",
+    email: "contact@solomonriseandcare.com",
+    photo: "/images/team-tanner.webp"
+  },
+  {
+    name: "SR&C Honiara Office",
+    role: "110 Local Employees · Field & WASH Operations",
+    email: "field@solomonriseandcare.com",
     photo: "/images/team-doreen.webp"
+  },
+  {
+    name: "Austin Pence & Tanner Abbott",
+    role: "University Partnerships & Systems Desk",
+    email: "universities@solomonriseandcare.com",
+    photo: "/images/team-austin.webp"
   }
 ];
 

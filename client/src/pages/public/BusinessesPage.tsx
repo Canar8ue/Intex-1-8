@@ -1,22 +1,53 @@
 import { Link } from "react-router-dom";
 import { SRCA_BUSINESSES } from "../../data/mockSrcaData";
+import { NATIONAL_CONTEXT, SRCA_PROGRAM_BASELINE } from "../../data/solomonStatsData";
 
 export function BusinessesPage() {
   return (
     <div className="bg-white">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 space-y-12">
-        <header className="mx-auto max-w-2xl text-center">
+        <header className="mx-auto max-w-3xl text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#175C3E]">
-            Local Enterprise
+            A Job First, Then a Business
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
-            Our Businesses
+            SR&amp;C-Owned Business Pilots
           </h1>
           <p className="mt-3 text-base text-[#4E5D6C]">
-            SRCA launches local workshops to provide steady wages and practical management training
-            until each venture becomes self-sustaining.
+            After issuing {SRCA_PROGRAM_BASELINE.microloansIssuedMin}+ microloans, SR&amp;C learned
+            most borrowers had never held a formal job and business capital often went to household
+            needs. Today our {SRCA_PROGRAM_BASELINE.localEmployees} local employees gain steady work
+            habits inside SR&amp;C-owned pilots first.
           </p>
         </header>
+
+        <div className="rounded-2xl border border-[#D2E0EE] bg-[#F7F9FB] p-6 sm:p-8 grid gap-6 md:grid-cols-3 text-center">
+          <div>
+            <p className="text-3xl font-bold font-serif-display tabular-nums text-[#0F4477]">
+              {SRCA_PROGRAM_BASELINE.microloansIssuedMin}+
+            </p>
+            <p className="mt-1 text-xs font-medium uppercase tracking-wider text-[#4E5D6C]">
+              Past Microloans Studied
+            </p>
+          </div>
+          <div>
+            <p className="text-3xl font-bold font-serif-display tabular-nums text-[#111820]">
+              ~{NATIONAL_CONTEXT.annualYouthEnteringJobMarket.toLocaleString()} / ~
+              {NATIONAL_CONTEXT.annualFormalJobsCreated.toLocaleString()}
+            </p>
+            <p className="mt-1 text-xs font-medium uppercase tracking-wider text-[#4E5D6C]">
+              Annual Youth vs. Formal Jobs
+            </p>
+          </div>
+          <div>
+            <p className="text-3xl font-bold font-serif-display tabular-nums text-[#175C3E]">
+              {SRCA_PROGRAM_BASELINE.localEmployees}
+            </p>
+            <p className="mt-1 text-xs font-medium uppercase tracking-wider text-[#4E5D6C]">
+              Local Honiara Employees
+            </p>
+          </div>
+        </div>
 
         <div className="divide-y divide-[#E2E8EE] border-y border-[#E2E8EE]">
           {SRCA_BUSINESSES.map((biz, idx) => (
@@ -45,7 +76,7 @@ export function BusinessesPage() {
                     <span className="font-semibold uppercase tracking-wider text-[#0F4477]">
                       {biz.province}
                     </span>
-                    <span>Started {biz.startedDate}</span>
+                    <span>{biz.startedDate}</span>
                     <span className="tabular-nums">Source {biz.sourceEntryId}</span>
                   </div>
                   <h2 className="mt-2 text-3xl font-bold text-[#111820]">{biz.name}</h2>
@@ -55,31 +86,21 @@ export function BusinessesPage() {
                 <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <p className="text-xs text-[#4E5D6C]">People employed</p>
-                      <p className="mt-0.5 text-2xl font-bold font-serif-display tabular-nums text-[#111820]">
-                        {biz.employees}
+                      <p className="text-xs text-[#4E5D6C]">Pilot Status</p>
+                      <p className="mt-0.5 text-sm font-bold text-[#111820]">
+                        {biz.pilotStage ?? "Active 6-Month Pilot"}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-[#4E5D6C]">Monthly revenue</p>
-                      <p className="mt-0.5 text-2xl font-bold font-serif-display tabular-nums text-[#111820]">
-                        ${biz.monthlyRevenueUsd.toLocaleString()}
+                      <p className="text-xs text-[#4E5D6C]">Lead Team / Partner</p>
+                      <p className="mt-0.5 text-sm font-bold text-[#175C3E]">
+                        {biz.leadTeam ?? "SR&C Honiara Team"}
                       </p>
                     </div>
                   </div>
-                  <div>
-                    <div className="flex items-center justify-between text-xs text-[#4E5D6C]">
-                      <span>Progress toward self-sustaining</span>
-                      <span className="font-semibold tabular-nums text-[#175C3E]">
-                        {biz.selfSustainingPct}%
-                      </span>
-                    </div>
-                    <div className="mt-2 h-2 w-full rounded-full bg-[#DCE6EF]">
-                      <div
-                        className="h-2 rounded-full bg-[#175C3E]"
-                        style={{ width: `${biz.selfSustainingPct}%` }}
-                      />
-                    </div>
+                  <div className="border-t border-[#E2E8EE] pt-3 flex items-center justify-between text-xs text-[#4E5D6C]">
+                    <span>Source: {biz.sourceCitation ?? "SR&C Nov 2026 Client Brief"}</span>
+                    <span className="font-medium text-[#0F4477]">Pre-revenue pilot</span>
                   </div>
                 </div>
               </div>
@@ -90,10 +111,10 @@ export function BusinessesPage() {
         <div className="rounded-2xl border border-[#D2E0EE] bg-[#E8F0F8] p-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
             <h3 className="text-2xl font-bold text-[#111820]">
-              Interested in sourcing or mentoring a workshop?
+              Have a sustainable social-enterprise pitch for the Solomon Islands?
             </h3>
             <p className="mt-1 text-sm text-[#4E5D6C]">
-              Reach our Honiara enterprise coordinators directly.
+              Submit a concept under the Anyone, Anywhere challenge or mentor an SR&amp;C pilot crew.
             </p>
           </div>
           <Link

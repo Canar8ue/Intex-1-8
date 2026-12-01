@@ -46,7 +46,8 @@ const SITE_MARKERS: SiteMarker[] = [
     y: PROJECTED_SITE_COORDS.Honiara.y,
     labelDx: -56,
     labelDy: -8,
-    summary: "Digital literacy lab and community joinery workshop."
+    summary:
+      "SR&C headquarters: 110 local staff, 977 school-fee students, 105 home WASH stations, and 6-month business pilots."
   },
   {
     id: "auki",
@@ -56,7 +57,18 @@ const SITE_MARKERS: SiteMarker[] = [
     y: PROJECTED_SITE_COORDS.Auki.y,
     labelDx: 11,
     labelDy: 4,
-    summary: "Solar and device repair hub and secondary computer annex."
+    summary: "Outer-island WASH station and home-repair field coordination hub."
+  },
+  {
+    id: "kirakira",
+    siteName: "Kirakira",
+    province: "Makira",
+    x: PROJECTED_SITE_COORDS.Kirakira.x,
+    y: PROJECTED_SITE_COORDS.Kirakira.y,
+    labelDx: -54,
+    labelDy: -10,
+    summary:
+      "Possible World Vision HER Project pilot for reusable sanitary pads and girls' menstrual health education."
   }
 ];
 

@@ -167,7 +167,7 @@ export function HomePage() {
             </h1>
             <p className="mt-5 text-base leading-relaxed text-[#E2ECF5] sm:text-lg">
               {homeCms?.summary ??
-                "Your support provides computers, clean drinking water, and steady local jobs across the Solomon Islands."}
+                "Uplifting families in the Solomon Islands with school fees, clean water, cyclone-safe homes, and steady local jobs."}
             </p>
             <div className="mt-8 flex lg:justify-end">
               <Link
@@ -195,40 +195,41 @@ export function HomePage() {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 text-center">
             <div>
               <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl">
-                {metrics.peopleServed}
+                {metrics.childrenInSchool}
               </p>
               <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
-                People Served
+                Children Kept in School
               </p>
             </div>
             <div>
               <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl">
-                ~{metrics.totalStaffApprox}
+                {metrics.washStationsBuilt}
               </p>
               <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
-                Local Staff
+                WASH Stations Built
               </p>
             </div>
             <div>
               <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl">
-                {metrics.provincesReached}
+                {metrics.localEmployees}
               </p>
               <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
-                Provinces Reached
+                Local Employees
               </p>
             </div>
             <div>
               <p className="text-4xl font-bold font-serif-display tabular-nums text-[#0F4477] sm:text-5xl">
-                {metrics.businessJobs}
+                {metrics.widowsAndMothersFed}
               </p>
               <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
-                Enterprise Jobs
+                Widows &amp; Mothers Fed
               </p>
             </div>
           </div>
           <p className="mt-8 text-center text-xs text-[#4E5D6C] tabular-nums">
-            Calculated live from {metrics.approvedCount} staff-approved field reports as of{" "}
-            {metrics.asOfDate}.
+            Source: SR&amp;C program data (Nov 2026) · 450+ served with safe water ·{" "}
+            {metrics.microloansIssuedMin}+ microloans issued · Live from {metrics.approvedCount}{" "}
+            approved field records.
           </p>
         </div>
       </section>
@@ -248,10 +249,14 @@ export function HomePage() {
               </h2>
               <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
                 Nearly <strong className="font-semibold text-[#111820]">7 in 10 workers</strong>{" "}
-                ({NATIONAL_CONTEXT.vulnerableEmploymentPct}%) in the Solomon Islands rely on
-                informal or subsistence livelihoods without steady wages. Outside Honiara,{" "}
-                {NATIONAL_CONTEXT.ruralWithoutBasicWaterPct}% of rural residents still lack basic
-                drinking water.
+                ({NATIONAL_CONTEXT.vulnerableEmploymentPct}%) rely on informal or subsistence
+                livelihoods, <strong className="font-semibold text-[#111820]">{NATIONAL_CONTEXT.belowPovertyLinePct}%</strong>{" "}
+                live below $3.65/day, and{" "}
+                <strong className="font-semibold text-[#111820]">
+                  ~{NATIONAL_CONTEXT.annualYouthEnteringJobMarket.toLocaleString()} young Solomon Islanders
+                </strong>{" "}
+                enter the job market each year for only ~
+                {NATIONAL_CONTEXT.annualFormalJobsCreated.toLocaleString()} formal jobs.
               </p>
               <div className="mt-7">
                 <Link
@@ -274,9 +279,10 @@ export function HomePage() {
                 Falling Further Behind Online
               </h2>
               <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
-                While global internet access climbed past 71% after 2019, rural Solomon Islands
-                communities remained largely disconnected. Today {NATIONAL_CONTEXT.offlinePct2024}%
-                of the country is still offline.
+                While global internet access climbed past 71% after 2019, only{" "}
+                <strong className="font-semibold text-[#111820]">{NATIONAL_CONTEXT.gridConnectedPct}%</strong>{" "}
+                of Solomon Islands households are connected to the power grid and{" "}
+                {NATIONAL_CONTEXT.offlinePct2024}% of residents remain offline.
               </p>
               <div className="mt-6 flex items-baseline gap-3">
                 <span className="text-5xl sm:text-6xl font-bold font-serif-display tabular-nums text-[#0F4477]">
@@ -312,16 +318,17 @@ export function HomePage() {
                 Where We Work
               </p>
               <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl">
-                Four Provinces. One Local Team.
+                Honiara Hub &amp; Outer Islands.
               </h2>
               <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
-                Since 2025, our ~{metrics.totalStaffApprox} local staff have built offline computer
-                hubs, clean rainwater catchments, and local workshops across Guadalcanal, Malaita,
-                Western Province, and Isabel.
+                Based in Honiara with {metrics.localEmployees} local employees, SRCA works with
+                local Church leaders and Relief Society sisters to deliver school fees, 105
+                clean-water WASH stations, cyclone-safe home repairs, and new pilots expanding toward
+                Makira Province.
               </p>
               <p className="mt-4 text-sm font-medium text-[#111820] tabular-nums">
-                {metrics.computersPlaced} computers · {metrics.waterSystemsBuilt} water systems ·{" "}
-                {metrics.businessJobs} workshop jobs
+                {metrics.childrenInSchool} students · {metrics.washStationsBuilt} WASH stations ·{" "}
+                {metrics.localEmployees} local staff · {metrics.microloansIssuedMin}+ microloans
               </p>
               <div className="mt-7">
                 <Link

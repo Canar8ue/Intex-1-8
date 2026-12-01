@@ -15,21 +15,24 @@ function renderRoute(initialEntry: string) {
 }
 
 describe("SRCA Prototype Routes", () => {
-  it("renders Hero CTA, dynamic field metrics, and real Solomon Islands data on Home", async () => {
+  it("renders Hero CTA, real SRCA metrics, Orchard Charities 990-PF proof, and Solomon data on Home", async () => {
     renderRoute("/");
     expect(await screen.findByText(/Help Communities Rise/i)).toBeInTheDocument();
-    expect(screen.getByText("637")).toBeInTheDocument();
+    expect(screen.getByText("977")).toBeInTheDocument();
+    expect(screen.getByText("105")).toBeInTheDocument();
+    expect(screen.getByText("110")).toBeInTheDocument();
+    expect(screen.getByText("65")).toBeInTheDocument();
     expect(screen.getByText("Seven in Ten")).toBeInTheDocument();
     expect(screen.getByText("581k")).toBeInTheDocument();
     expect(screen.getByText("Where Your Support Goes")).toBeInTheDocument();
-    expect(screen.getByText(/88% of funding supports direct education/i)).toBeInTheDocument();
-    expect(screen.getByText(/Lydia Vave/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/96\.2%/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/SR&C Women's Enterprise Team/i).length).toBeGreaterThan(0);
   });
 
   it("renders static Verified Field Reports grid on Impact Map", async () => {
     renderRoute("/impact-map");
     expect(await screen.findByText("Verified Field Reports")).toBeInTheDocument();
-    expect(screen.getByText(/Mary Talo/i)).toBeInTheDocument();
+    expect(screen.getByText(/SR&C Education Program/i)).toBeInTheDocument();
     expect(screen.getByText(/Verified report FE-2026-041/i)).toBeInTheDocument();
   });
 
@@ -38,12 +41,15 @@ describe("SRCA Prototype Routes", () => {
     expect(await screen.findByLabelText(/University and program/i)).toBeInTheDocument();
   });
 
-  it("renders Businesses and Our Work pillar routes cleanly", async () => {
+  it("renders real SR&C business pilots, Our Work WASH data, and Accountability 990-PF cleanly", async () => {
     renderRoute("/businesses");
-    expect(await screen.findByText(/Honiara Community Joinery/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Honiara Café & Shave Ice Shop/i)).toBeInTheDocument();
 
     renderRoute("/work/basic-human-needs");
-    expect(await screen.findByText(/Gizo Clean Water Catchments/i)).toBeInTheDocument();
+    expect((await screen.findAllByText(/Home WASH Stations/i)).length).toBeGreaterThan(0);
+
+    renderRoute("/accountability");
+    expect((await screen.findAllByText(/87-1167341/i)).length).toBeGreaterThan(0);
   });
 
   it("renders all three AI UI design options cleanly", async () => {

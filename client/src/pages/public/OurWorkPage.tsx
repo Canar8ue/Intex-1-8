@@ -7,25 +7,25 @@ const PILLAR_DETAILS: Record<
   { goal: string; approach: string; image: string; alt: string }
 > = {
   "education": {
-    goal: "Equip provincial schools and community centers with durable computers and hands-on technical literacy.",
+    goal: "Keep 977 children and youth in school (Nursery through Form 7) where families would otherwise be unable to pay school fees.",
     approach:
-      "Offline-capable training laptops, local technician apprenticeships, and practical bookkeeping classes.",
+      "Authorized provider of Church P-13 education funds, supplying fees, uniforms, books, supplies, and academic/spiritual mentoring alongside BYU Pathway partnerships.",
     image: "/images/pillar-education.webp",
-    alt: "Solomon Islander teacher guiding students on laptops in a community learning center"
+    alt: "Community learning center supporting Solomon Islands students"
   },
   "basic-human-needs": {
-    goal: "Improve reliable access to clean drinking water and resilient community shelter outside Honiara.",
+    goal: "Deliver safe water, sanitation, cyclone-resilient home repairs, and food security for vulnerable families.",
     approach:
-      "Rainwater catchment systems, school sand-filtration tanks, and local caretaker maintenance training.",
-    image: "/images/pillar-water.webp",
-    alt: "Clean rainwater catchment tank and community tap stand beside a wooden school in Western Province"
+      "105 home WASH stations (water tank, toilet, shower, and sink) serving 450+ people, cyclone home repairs for widows and the elderly, and food support for 65 widows and single mothers.",
+    image: "/images/real-wash-station.webp",
+    alt: "SR&C local construction crew installing a blue rainwater tank WASH station and timber home frame"
   },
   "job-creation": {
-    goal: "Bridge the gap between subsistence farming and independent entrepreneurship through paid employment.",
+    goal: "Bridge the gap between ~9,000 youth entering the market and ~2,100 annual formal jobs with our model: a job first, then a business.",
     approach:
-      "SRCA-launched workshops hire community members first, building workplace habits before launching new ventures.",
-    image: "/images/pillar-jobs.webp",
-    alt: "Two skilled Solomon Islander carpenters building hardwood school desks in Honiara"
+      "Employs 110 local staff on building crews and launches SR&C-owned pilots (Café/Shave Ice, Farming & Gardens, Makira HER Project) applying lessons from 600+ past microloans.",
+    image: "/images/real-construction-crew.webp",
+    alt: "Local SR&C building crew laying concrete block foundations in Honiara"
   }
 };
 
@@ -47,14 +47,14 @@ export function OurWorkPage() {
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         <header className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0F4477]">
-            Programs
+            Programs · Nov 2026 Data
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
             Our Work
           </h1>
           <p className="mt-3 text-base text-[#4E5D6C]">
-            Select a focus area to inspect verified community projects, live totals, and consented
-            stories.
+            Select a focus area to inspect verified SR&amp;C programs, Nov 2026 counts, and
+            field-documented operations.
           </p>
 
           <div
@@ -118,7 +118,7 @@ export function OurWorkPage() {
               </div>
               <div>
                 <p className="text-xs font-medium uppercase tracking-wider text-[#4E5D6C]">
-                  People served
+                  People served / active
                 </p>
                 <p className="mt-1 text-3xl font-bold font-serif-display tabular-nums text-[#0F4477]">
                   {totalServed}
@@ -132,10 +132,10 @@ export function OurWorkPage() {
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
               <h2 className="text-2xl font-bold text-[#111820]">
-                Verified Projects &amp; Consented Stories
+                Verified Program &amp; Field Records
               </h2>
               <p className="mt-1 text-sm text-[#4E5D6C]">
-                All records trace back to staff-approved field entries with documented consent.
+                Grounded in SR&amp;C November 2026 program data and reviewed field records.
               </p>
             </div>
             <Link to="/contact" className="text-sm font-medium text-[#0F4477] hover:underline">
@@ -162,14 +162,7 @@ export function OurWorkPage() {
                       People served:{" "}
                       <strong className="text-[#111820]">{entry.peopleServed}</strong>
                     </span>
-                    {entry.consentPersonName && (
-                      <span>
-                        Consent: {entry.consentPersonName}
-                        {entry.isMinor && entry.guardianName
-                          ? ` (Guardian: ${entry.guardianName})`
-                          : ""}
-                      </span>
-                    )}
+                    {entry.consentPersonName && <span>Team: {entry.consentPersonName}</span>}
                     <span className="ml-auto text-[#0F4477]">{entry.id}</span>
                   </div>
                 </div>

@@ -1,17 +1,33 @@
 import { Link } from "react-router-dom";
+import { ExternalLink } from "lucide-react";
+import { ORCHARD_CHARITIES_990PF, SRCA_PROGRAM_BASELINE } from "../../data/solomonStatsData";
 
 export function AccountabilityPage() {
-  const allocations = [
-    { category: "Education & Digital Literacy Hubs", share: 34, amountUsd: "$64,600", color: "bg-[#0F4477]" },
-    { category: "Job Creation Seed Workshops", share: 31, amountUsd: "$58,900", color: "bg-[#175C3E]" },
-    { category: "Clean Water & Basic Human Needs", share: 23, amountUsd: "$43,700", color: "bg-[#4E84BA]" },
-    { category: "Field Operations, Governance & Audit", share: 12, amountUsd: "$22,800", color: "bg-[#C88A19]" }
-  ];
+  const latest = ORCHARD_CHARITIES_990PF.filings[0];
+  const latestAdminPct = Number((100 - latest.directGrantPct).toFixed(1));
 
   const documents = [
-    { title: "2025-2026 Annual Field & Financial Report", format: "PDF · 420 KB", updated: "Nov 2026" },
-    { title: "SRCA Board Governance & Conflict-of-Interest Policy", format: "PDF · 180 KB", updated: "Oct 2026" },
-    { title: "Photo, Story & Minor Guardian Consent Standard", format: "PDF · 145 KB", updated: "Nov 2026" }
+    {
+      title: "Orchard Charities IRS Form 990-PF Filings (FY 2022–2024)",
+      format: `Public IRS Record · EIN ${ORCHARD_CHARITIES_990PF.ein}`,
+      updated: "ProPublica Nonprofit Explorer",
+      href: ORCHARD_CHARITIES_990PF.propublicaUrl,
+      external: true
+    },
+    {
+      title: "SR&C November 2026 Program Briefing (Students, WASH & Pilots)",
+      format: `${SRCA_PROGRAM_BASELINE.childrenInSchool} students · ${SRCA_PROGRAM_BASELINE.washStationsBuilt} WASH · ${SRCA_PROGRAM_BASELINE.localEmployees} staff`,
+      updated: SRCA_PROGRAM_BASELINE.asOfLabel,
+      href: "/impact-map#field-reports",
+      external: false
+    },
+    {
+      title: "SRCA Guardian Consent, Privacy & Minor Protection Standard",
+      format: "Public Policy · Consent-First Architecture",
+      updated: "Nov 2026",
+      href: "/privacy",
+      external: false
+    }
   ];
 
   return (
@@ -19,58 +35,105 @@ export function AccountabilityPage() {
       <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8 space-y-14">
         <header className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0F4477]">
-            Stewardship
+            Stewardship &amp; Public Filings
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
-            Where every dollar goes.
+            Verified primary funder filings.
           </h1>
           <p className="mt-3 text-base text-[#4E5D6C]">
-            Transparent reporting for institutional funders and individual donors.
+            SRCA (est. {SRCA_PROGRAM_BASELINE.foundedYear} in Honiara) is funded primarily by{" "}
+            <strong className="font-semibold text-[#111820]">{ORCHARD_CHARITIES_990PF.name}</strong>{" "}
+            (501(c)(3), {ORCHARD_CHARITIES_990PF.cityState}). Below are their verified IRS Form
+            990-PF records while SRCA expands its donor base toward standalone audited reporting.
           </p>
         </header>
 
-        <section className="grid gap-10 lg:grid-cols-[1fr_1.15fr] items-start">
+        <section className="grid gap-10 lg:grid-cols-[0.95fr_1.25fr] items-start">
           <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 space-y-5">
-            <h2 className="text-xl font-bold text-[#111820]">2026 Program Allocation</h2>
-            <div className="space-y-4">
-              {allocations.map((row) => (
-                <div key={row.category}>
-                  <div className="flex items-center justify-between text-xs font-medium text-[#111820]">
-                    <span>{row.category}</span>
-                    <span className="tabular-nums font-semibold text-[#0F4477]">{row.share}%</span>
-                  </div>
-                  <div className="mt-1.5 h-2.5 w-full rounded-full bg-[#DCE6EF]">
-                    <div
-                      className={`h-2.5 rounded-full ${row.color}`}
-                      style={{ width: `${row.share}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F4477]">
+                EIN {ORCHARD_CHARITIES_990PF.ein} · {latest.taxYear} IRS Form 990-PF
+              </p>
+              <h2 className="mt-1 text-xl font-bold text-[#111820]">
+                {ORCHARD_CHARITIES_990PF.name} Disbursement Ratio
+              </h2>
             </div>
-            <p className="text-xs text-[#4E5D6C]">
-              88% of total funding supports direct education, clean water, and local jobs.
-            </p>
+
+            <div className="space-y-4">
+              <div>
+                <div className="flex items-center justify-between text-xs font-medium text-[#111820]">
+                  <span>Direct Charitable Grants Paid</span>
+                  <span className="tabular-nums font-semibold text-[#0F4477]">
+                    {latest.directGrantPct}% (${latest.grantsPaidUsd.toLocaleString()})
+                  </span>
+                </div>
+                <div className="mt-1.5 h-2.5 w-full rounded-full bg-[#DCE6EF]">
+                  <div
+                    className="h-2.5 rounded-full bg-[#0F4477]"
+                    style={{ width: `${latest.directGrantPct}%` }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between text-xs font-medium text-[#111820]">
+                  <span>Administrative &amp; Operating Expenses</span>
+                  <span className="tabular-nums font-semibold text-[#946208]">
+                    {latestAdminPct}% (${latest.adminOperatingUsd.toLocaleString()})
+                  </span>
+                </div>
+                <div className="mt-1.5 h-2.5 w-full rounded-full bg-[#DCE6EF]">
+                  <div
+                    className="h-2.5 rounded-full bg-[#C88A19]"
+                    style={{ width: `${latestAdminPct}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="border-t border-[#E2E8EE] pt-4 space-y-1.5 text-xs text-[#4E5D6C] leading-relaxed">
+              <p>
+                <strong className="text-[#111820]">3-Year Cumulative (2022–2024):</strong> $
+                {ORCHARD_CHARITIES_990PF.threeYearSummary.grantsPaidUsd.toLocaleString()} distributed
+                in grants out of $
+                {ORCHARD_CHARITIES_990PF.threeYearSummary.totalExpensesUsd.toLocaleString()} total
+                expenses ({ORCHARD_CHARITIES_990PF.threeYearSummary.directGrantPct}%).
+              </p>
+              <p>
+                Note: Orchard Charities is a multi-cause private foundation supporting SRCA alongside
+                regional education and maternal-health charities.
+              </p>
+            </div>
           </div>
 
           <div className="overflow-x-auto rounded-2xl border border-[#E2E8EE] bg-white">
             <table className="w-full text-left text-sm">
               <thead className="bg-[#F7F9FB] text-xs uppercase tracking-wider text-[#4E5D6C]">
                 <tr>
-                  <th className="px-5 py-3.5">Program or Category</th>
-                  <th className="px-5 py-3.5 text-right">Share</th>
-                  <th className="px-5 py-3.5 text-right">Allocated</th>
+                  <th className="px-4 py-3.5">Tax Year</th>
+                  <th className="px-4 py-3.5 text-right">Revenue</th>
+                  <th className="px-4 py-3.5 text-right">Total Expenses</th>
+                  <th className="px-4 py-3.5 text-right">Grants Paid</th>
+                  <th className="px-4 py-3.5 text-right">Direct %</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E8EE]">
-                {allocations.map((row) => (
-                  <tr key={row.category}>
-                    <td className="px-5 py-4 font-medium text-[#111820]">{row.category}</td>
-                    <td className="px-5 py-4 text-right tabular-nums font-semibold text-[#0F4477]">
-                      {row.share}%
+                {ORCHARD_CHARITIES_990PF.filings.map((row) => (
+                  <tr key={row.taxYear}>
+                    <td className="px-4 py-4 font-semibold text-[#111820] tabular-nums">
+                      FY {row.taxYear}
                     </td>
-                    <td className="px-5 py-4 text-right tabular-nums text-[#4E5D6C]">
-                      {row.amountUsd}
+                    <td className="px-4 py-4 text-right tabular-nums text-[#4E5D6C]">
+                      ${row.revenueUsd.toLocaleString()}
+                    </td>
+                    <td className="px-4 py-4 text-right tabular-nums text-[#4E5D6C]">
+                      ${row.totalExpensesUsd.toLocaleString()}
+                    </td>
+                    <td className="px-4 py-4 text-right tabular-nums font-medium text-[#111820]">
+                      ${row.grantsPaidUsd.toLocaleString()}
+                    </td>
+                    <td className="px-4 py-4 text-right tabular-nums font-semibold text-[#0F4477]">
+                      {row.directGrantPct}%
                     </td>
                   </tr>
                 ))}
@@ -80,7 +143,7 @@ export function AccountabilityPage() {
         </section>
 
         <section>
-          <h2 className="text-2xl font-bold text-[#111820]">Governance &amp; Annual Documents</h2>
+          <h2 className="text-2xl font-bold text-[#111820]">Public Filings &amp; Governance</h2>
           <div className="mt-4 divide-y divide-[#E2E8EE] border-y border-[#E2E8EE]">
             {documents.map((doc) => (
               <div
@@ -90,22 +153,35 @@ export function AccountabilityPage() {
                 <div>
                   <p className="font-semibold text-[#111820]">{doc.title}</p>
                   <p className="mt-0.5 text-xs text-[#4E5D6C]">
-                    {doc.format} · Updated {doc.updated}
+                    {doc.format} · {doc.updated}
                   </p>
                 </div>
-                <Link
-                  to="/contact?type=funder"
-                  className="text-sm font-medium text-[#0F4477] hover:underline"
-                >
-                  Request full audit packet
-                </Link>
+                {doc.external ? (
+                  <a
+                    href={doc.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0F4477] hover:underline"
+                  >
+                    <span>View ProPublica 990-PF</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <Link to={doc.href} className="text-sm font-medium text-[#0F4477] hover:underline">
+                    View details
+                  </Link>
+                )}
               </div>
             ))}
           </div>
         </section>
 
         <p className="text-sm text-[#4E5D6C]">
-          Review our data minimization and consent practices in the{" "}
+          Need grant documentation or SRCA standalone governance records?{" "}
+          <Link to="/contact?type=funder" className="font-medium text-[#0F4477] underline">
+            Request our institutional funder packet
+          </Link>{" "}
+          or review our{" "}
           <Link to="/privacy" className="font-medium text-[#0F4477] underline">
             Privacy Policy
           </Link>

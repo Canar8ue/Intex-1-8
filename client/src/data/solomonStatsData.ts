@@ -7,9 +7,9 @@ export interface DigitalGapPoint {
 }
 
 /**
- * Verified World Bank / ITU (IT.NET.USER.ZS) and UN Population Division (SP.POP.TOTL)
- * series for Solomon Islands (SLB) vs. World average (WLD), 2019-2024.
- * Documented in docs/DATA_SOURCES.md.
+ * Verified World Bank / ITU (IT.NET.USER.ZS), ILOSTAT, WHO/UNICEF JMP,
+ * UN DESA, and World Bank Country Diagnostic / Economic Update figures for
+ * Solomon Islands (SLB). Documented in docs/DATA_SOURCES.md.
  */
 export const DIGITAL_GAP_SERIES: DigitalGapPoint[] = [
   { year: "2019", slbPct: 22.49, worldPct: 53.9, gapPts: 31.4, offlineThousands: 564 },
@@ -25,9 +25,91 @@ export const NATIONAL_CONTEXT = {
   wageEmploymentPct: 30.1, // SL.EMP.WORK.ZS (2025: 30.06%)
   ruralPopulationPct: 68.7, // SP.RUR.TOTL.ZS (2025: 68.69%)
   ruralWithoutBasicWaterPct: 35.5, // 100 - SH.H2O.BASW.RU.ZS (2024: 64.53% covered)
-  ruralElectricityAccessPct: 81.1, // EG.ELC.ACCS.RU.ZS (2024)
+  ruralElectricityAccessPct: 81.1, // EG.ELC.ACCS.RU.ZS (2024 rural)
   offlinePct2024: 71.0, // 100 - 29.04% (2024)
   offlineCount2024Label: "581k", // 819,198 * 0.7096 = 581,303
   gapIncreasePts: "+10.8", // 42.16 - 31.41 pts from 2019 to 2024
-  sourceCitation: "World Bank WDI (ITU, ILOSTAT, WHO/UNICEF JMP), 2024-2025"
+  // Client brief & World Bank Country Diagnostic (2024) / Economic Update (June 2026)
+  populationApproxLabel: "~840k",
+  gdpPerCapitaUsd: 2300,
+  hdiRank: "156th of 193",
+  belowPovertyLinePct: 61, // % living below $3.65/day (last household survey)
+  gridConnectedPct: 17, // % connected to national power grid
+  annualYouthEnteringJobMarket: 9000,
+  annualFormalJobsCreated: 2100,
+  sourceCitation: "World Bank Country Diagnostic (2024), Economic Update (June 2026), ITU & ILOSTAT"
+} as const;
+
+/**
+ * Official Solomon Rise & Care Association (SRCA) program operational figures
+ * reported in the November 2026 BYU Information Systems client briefing.
+ */
+export const SRCA_PROGRAM_BASELINE = {
+  childrenInSchool: 977,
+  washStationsBuilt: 105,
+  washPeopleServedMin: 450,
+  localEmployees: 110,
+  widowsAndMothersFed: 65,
+  microloansIssuedMin: 600,
+  foundedYear: 2025,
+  asOfLabel: "November 2026",
+  sourceCitation: "SR&C program data, November 2026"
+} as const;
+
+export interface OrchardCharitiesFiling {
+  taxYear: number;
+  revenueUsd: number;
+  totalExpensesUsd: number;
+  grantsPaidUsd: number;
+  adminOperatingUsd: number;
+  endingAssetsUsd: number;
+  directGrantPct: number;
+}
+
+/**
+ * Public IRS Form 990-PF filings for Orchard Charities (501(c)(3) Private Foundation,
+ * EIN 87-1167341, Orem, UT), SRCA's primary funding foundation to date, retrieved
+ * via ProPublica Nonprofit Explorer API v2. Note: Orchard Charities is a multi-cause
+ * foundation supporting SRCA alongside regional education/health charities.
+ */
+export const ORCHARD_CHARITIES_990PF = {
+  ein: "87-1167341",
+  name: "Orchard Charities",
+  cityState: "Orem, Utah",
+  rulingDate: "February 2022",
+  propublicaUrl: "https://projects.propublica.org/nonprofits/organizations/871167341",
+  filings: [
+    {
+      taxYear: 2024,
+      revenueUsd: 950000,
+      totalExpensesUsd: 922778,
+      grantsPaidUsd: 887500,
+      adminOperatingUsd: 35278,
+      endingAssetsUsd: 42051,
+      directGrantPct: 96.2
+    },
+    {
+      taxYear: 2023,
+      revenueUsd: 435000,
+      totalExpensesUsd: 452755,
+      grantsPaidUsd: 451305,
+      adminOperatingUsd: 1450,
+      endingAssetsUsd: 14829,
+      directGrantPct: 99.7
+    },
+    {
+      taxYear: 2022,
+      revenueUsd: 360760,
+      totalExpensesUsd: 328176,
+      grantsPaidUsd: 325100,
+      adminOperatingUsd: 3076,
+      endingAssetsUsd: 32584,
+      directGrantPct: 99.1
+    }
+  ] as OrchardCharitiesFiling[],
+  threeYearSummary: {
+    grantsPaidUsd: 1663905,
+    totalExpensesUsd: 1703709,
+    directGrantPct: 97.7
+  }
 } as const;

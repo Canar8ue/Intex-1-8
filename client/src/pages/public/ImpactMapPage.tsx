@@ -19,39 +19,39 @@ export function ImpactMapPage() {
 
   return (
     <div className="bg-white">
-      {/* Top 4-column KPI strip */}
+      {/* Top 4-column Real SR&C KPI strip */}
       <section className="border-b border-[#E2E8EE] bg-white py-12">
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-4 sm:grid-cols-4 sm:px-6 lg:px-8 text-center">
           <div>
             <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl">
-              {metrics.peopleServed}
+              {metrics.childrenInSchool}
             </p>
             <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
-              People Served
+              Children in School
             </p>
           </div>
           <div>
             <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl">
-              {metrics.provincesReached}
+              {metrics.washStationsBuilt}
             </p>
             <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
-              Provinces Active
+              WASH Stations Built
             </p>
           </div>
           <div>
             <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl">
-              {metrics.computersPlaced}
+              {metrics.localEmployees}
             </p>
             <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
-              Computers Placed
+              Local Staff
             </p>
           </div>
           <div>
             <p className="text-4xl font-bold font-serif-display tabular-nums text-[#0F4477] sm:text-5xl">
-              {metrics.waterSystemsBuilt}
+              {metrics.widowsAndMothersFed}
             </p>
             <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
-              Water Systems
+              Widows &amp; Mothers Fed
             </p>
           </div>
         </div>
@@ -65,7 +65,8 @@ export function ImpactMapPage() {
               Impact Map
             </h1>
             <p className="mt-2 text-sm text-[#4E5D6C]">
-              Every site marker is populated directly from admin-approved field reports.
+              Grounded in SR&amp;C November 2026 program operations in Honiara and pilot scoping
+              across the archipelago.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -116,40 +117,41 @@ export function ImpactMapPage() {
               Numbers tied to real field visits.
             </h2>
             <p className="mt-4 text-base leading-relaxed text-[#4E5D6C]">
-              Field staff record attendance, installations, GPS coordinates, and participant consent
-              offline on Android phones. Nothing appears on this page until a reviewer approves the
-              entry in the admin portal.
+              Field staff record attendance, WASH station builds, home repairs, GPS coordinates, and
+              participant consent offline on Android phones. Nothing appears publicly until reviewed
+              in the admin portal.
             </p>
             <p className="mt-4 text-sm leading-relaxed text-[#4E5D6C]">
               National context ({NATIONAL_CONTEXT.sourceCitation}):{" "}
-              {NATIONAL_CONTEXT.ruralWithoutBasicWaterPct}% of rural Solomon Islanders lack basic
-              drinking water and {NATIONAL_CONTEXT.offlinePct2024}% remain offline.
+              {NATIONAL_CONTEXT.belowPovertyLinePct}% live below $3.65/day, only{" "}
+              {NATIONAL_CONTEXT.gridConnectedPct}% connect to the power grid, and{" "}
+              {NATIONAL_CONTEXT.offlinePct2024}% remain offline.
             </p>
           </div>
 
           <div className="rounded-2xl border border-[#E2E8EE] bg-white p-6 divide-y divide-[#E2E8EE]">
             <div className="pb-4">
               <p className="text-3xl font-bold font-serif-display tabular-nums text-[#111820]">
-                {metrics.computersPlaced}
+                {metrics.childrenInSchool}
               </p>
               <p className="mt-1 text-sm text-[#4E5D6C]">
-                Offline-ready computers placed in rural labs
+                Students kept in school (Nursery–Form 7, Church P-13 education partner)
               </p>
             </div>
             <div className="py-4">
               <p className="text-3xl font-bold font-serif-display tabular-nums text-[#111820]">
-                {metrics.waterSystemsBuilt}
+                {metrics.washStationsBuilt}
               </p>
               <p className="mt-1 text-sm text-[#4E5D6C]">
-                Community rainwater catchments and filters built
+                Home WASH stations built serving {metrics.washPeopleServed}+ people
               </p>
             </div>
             <div className="pt-4">
               <p className="text-3xl font-bold font-serif-display tabular-nums text-[#0F4477]">
-                {metrics.approvedCount}
+                {metrics.microloansIssuedMin}+
               </p>
               <p className="mt-1 text-sm text-[#4E5D6C]">
-                Approved field reports published as of {metrics.asOfDate}
+                Past microloans evaluated, shaping SR&amp;C&apos;s job-first enterprise model
               </p>
             </div>
           </div>

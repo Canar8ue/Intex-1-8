@@ -1,70 +1,84 @@
-# SRCA Data Sources & Statistical Methodology
+# SRCA Data Sources, Public Filings & Attribution
 
-This document records every external national statistic and internal operational figure displayed across the Solomon Rise & Care Association (SRCA) web platform, including original sources, indicator codes, query dates, derived calculations, and exact UI placement.
+This document records every external statistic, primary client briefing metric, public IRS filing, and photograph displayed across the **Solomon Rise & Care Association (SRCA)** platform, distinguishing verified source records from prototype workflow placeholders.
 
 ---
 
-## 1. External National Context Statistics (Solomon Islands)
+## 1. External Solomon Islands Context Statistics
 
-All national context metrics were retrieved directly from the **World Bank Open Data API v2** (`https://api.worldbank.org/v2/`) for country code `SLB` (`SB` on web portal) and global benchmark `WLD` (`1W`) on **November 30, 2026**. Underlying primary data producers are the **International Telecommunication Union (ITU)**, **International Labour Organization (ILOSTAT)**, **WHO/UNICEF Joint Monitoring Programme (JMP)**, and **UN Population Division**.
+Retrieved from the **World Bank Open Data API v2** (`SLB` vs. `WLD`, November 30, 2026) and the **November 2026 SR&C / BYU Information Systems Client Briefing** (`Solomon Rise & Care - BYU IS Students.pdf`, Page 2 & Page 6):
 
-### A. Livelihoods & Rural Infrastructure (`WHY IT MATTERS: Seven in Ten`)
-
-| Indicator | Source & Code | Latest Official Value | Derived Value Used in UI | Source Link |
+| Indicator | Primary Producer / Report | Exact Value Used | UI Usage | Source Link / Reference |
 |---|---|---|---|---|
-| **Vulnerable employment (% of total employment)** | World Bank / ILOSTAT (`SL.EMP.VULN.ZS`) | `68.65%` (2025) · `68.80%` (2024) | **`68.7%`** ("Seven in Ten" workers in informal or subsistence livelihoods) | [World Bank SL.EMP.VULN.ZS](https://data.worldbank.org/indicator/SL.EMP.VULN.ZS?locations=SB) |
-| **Wage and salaried workers (% of total employment)** | World Bank / ILOSTAT (`SL.EMP.WORK.ZS`) | `30.06%` (2025) · `29.91%` (2024) | `30.1%` formal wage employment (context supporting `68.7%` informal/vulnerable share) | [World Bank SL.EMP.WORK.ZS](https://data.worldbank.org/indicator/SL.EMP.WORK.ZS?locations=SB) |
-| **Rural population (% of total population)** | World Bank / UN Population Division (`SP.RUR.TOTL.ZS`) | `68.69%` (2025) · `69.34%` (2024) | `68.7%` rural share; used with `SP.POP.TOTL` (`819,198` in 2024) for rural population baseline | [World Bank SP.RUR.TOTL.ZS](https://data.worldbank.org/indicator/SP.RUR.TOTL.ZS?locations=SB) |
-| **People using at least basic drinking water services, rural (% of rural population)** | World Bank / WHO-UNICEF JMP (`SH.H2O.BASW.RU.ZS`) | `64.53%` (2024) | **`35.5%`** (`100 - 64.53 = 35.47%`) of rural residents lacking basic drinking water (~201.5k residents) | [World Bank SH.H2O.BASW.RU.ZS](https://data.worldbank.org/indicator/SH.H2O.BASW.RU.ZS?locations=SB) |
-| **Access to electricity, rural (% of rural population)** | World Bank Tracking SDG7 (`EG.ELC.ACCS.RU.ZS`) | `81.1%` (2024) · `81.3%` (2023) | Background context (`18.9%` of rural residents without grid/off-grid electricity access) | [World Bank EG.ELC.ACCS.RU.ZS](https://data.worldbank.org/indicator/EG.ELC.ACCS.RU.ZS?locations=SB) |
+| **Vulnerable employment (% of total employment)** | World Bank / ILOSTAT (`SL.EMP.VULN.ZS`) | `68.65%` (2025) · `68.80%` (2024) | **`68.7%`** ("Seven in Ten") | [World Bank SL.EMP.VULN.ZS](https://data.worldbank.org/indicator/SL.EMP.VULN.ZS?locations=SB) |
+| **Wage and salaried workers (% of total employment)** | World Bank / ILOSTAT (`SL.EMP.WORK.ZS`) | `30.06%` (2025) | `30.1%` formal wage share | [World Bank SL.EMP.WORK.ZS](https://data.worldbank.org/indicator/SL.EMP.WORK.ZS?locations=SB) |
+| **Population living below \$3.65/day** | World Bank Country Diagnostic (2024) | `61%` (last household survey) | `61%` poverty figure | Client Brief p. 2 (World Bank Diagnostic) |
+| **Annual youth labor inflow vs. formal job creation** | World Bank *Solomon Islands Economic Update* (June 2026) | `~9,000` entering vs. `~2,100` formal jobs created/yr | `~9,000` vs. `~2,100` jobs gap | Client Brief p. 6 (World Bank Economic Update) |
+| **Household grid electricity connection** | World Bank Country Diagnostic (2024) | `17%` connected to power grid | `17%` power grid access | Client Brief p. 2 & `/university-board` |
+| **Rural basic drinking water coverage** | World Bank / WHO-UNICEF JMP (`SH.H2O.BASW.RU.ZS`) | `64.53%` covered (`35.47%` lacking) | `35.5%` rural without basic water | [World Bank SH.H2O.BASW.RU.ZS](https://data.worldbank.org/indicator/SH.H2O.BASW.RU.ZS?locations=SB) |
+| **GDP per capita & Human Development Index** | IMF / UNDP HDR 2022 / UN DESA | `~$2,300` GDP/person · `156th of 193` HDI · `~840k` pop (~75% rural) | Country context | Client Brief p. 2 |
+| **Internet users (% of population) & residents offline** | World Bank / ITU (`IT.NET.USER.ZS`) & UN Pop (`SP.POP.TOTL`) | `29.04%` online in 2024 vs. `71.20%` World (`+10.8 pts` wider gap vs. 2019); `819,198` pop | **`581k`** (`71.0%`) offline + 2019–2024 chart | [World Bank IT.NET.USER.ZS](https://data.worldbank.org/indicator/IT.NET.USER.ZS?locations=SB-1W) |
 
-### B. Digital Connectivity Gap (`THE DIGITAL DIVIDE: Falling Further Behind Online`)
-
-Indicators queried:
-- **`IT.NET.USER.ZS`** — Individuals using the Internet (% of population), Solomon Islands (`SLB`) vs. World (`WLD`), 2019–2024 ([World Bank IT.NET.USER.ZS](https://data.worldbank.org/indicator/IT.NET.USER.ZS?locations=SB-1W))
-- **`SP.POP.TOTL`** — Population, total, Solomon Islands (`SLB`), 2019–2024 ([World Bank SP.POP.TOTL](https://data.worldbank.org/indicator/SP.POP.TOTL?locations=SB))
-
-| Year | SLB Internet Users (`IT.NET.USER.ZS`) | World Internet Users (`IT.NET.USER.ZS`) | Connectivity Gap (`World - SLB`) | Total SLB Population (`SP.POP.TOTL`) | Estimated Residents Offline (`Pop * (1 - SLB%/100)`) |
+### 2019–2024 Digital Divide Series (`client/src/data/solomonStatsData.ts`)
+| Year | SLB Online (`IT.NET.USER.ZS`) | World Online | Gap (`World - SLB`) | Total Pop (`SP.POP.TOTL`) | Offline Residents |
 |---|---:|---:|---:|---:|---:|
-| **2019** | `22.49%` | `53.90%` | **`31.4` pts** | `728,147` | `564,387` (`564k`) |
-| **2020** | `24.20%` | `60.10%` | **`35.9` pts** | `744,498` | `564,329` (`564k`) |
-| **2021** | `26.04%` | `63.80%` | **`37.8` pts** | `762,591` | `564,012` (`564k`) |
-| **2022** | `28.02%` | `67.00%` | **`39.0` pts** | `781,066` | `562,211` (`562k`) |
-| **2023** | `28.67%` | `69.20%` | **`40.5` pts** | `800,005` | `570,644` (`571k`) |
-| **2024** | `29.04%` | `71.20%` | **`42.2` pts** | `819,198` | **`581,303` (`581k`)** |
-
-**Derived Headline Figures:**
-- **2024 Residents Offline:** `819,198 * (1 - 0.2904) = 581,303` → displayed as **`581k`** (`71.0%` offline).
-- **Widening Global Gap (2019 to 2024):** `42.16 - 31.41 = +10.75` percentage points → displayed as **`+10.8 pts`** wider than in 2019.
+| 2019 | `22.49%` | `53.90%` | `31.4 pts` | `728,147` | `564k` |
+| 2020 | `24.20%` | `60.10%` | `35.9 pts` | `744,498` | `564k` |
+| 2021 | `26.04%` | `63.80%` | `37.8 pts` | `762,591` | `564k` |
+| 2022 | `28.02%` | `67.00%` | `39.0 pts` | `781,066` | `562k` |
+| 2023 | `28.67%` | `69.20%` | `40.5 pts` | `800,005` | `571k` |
+| 2024 | `29.04%` | `71.20%` | **`42.2 pts`** | `819,198` | **`581k`** |
 
 ---
 
-## 2. Internal SRCA Operational & Field-Verified Data
+## 2. Official SR&C Program Data & Field Brief (`November 2026`)
 
-All SRCA organizational figures come strictly from two internal sources and are **never blended or confused with World Bank national indicators**:
+Source files provided by the client & faculty:
+- `C:\Users\jarin\OneDrive\Desktop\VibeDev\Intex\Solomon Rise & Care - BYU IS Students.pdf` (9 pages, dated Week of November 30, 2026; cites *"Source: SR&C program data, November 2026"* and *"SI trip report, Nov 2026"*)
+- `C:\Users\jarin\OneDrive\Desktop\VibeDev\Intex\INTEX Kickoff Fall 2026.pptx` (29 slides, Fall 2026 INTEX kickoff)
 
-1. **Client Organization Baseline (SRCA Project Brief):**
-   - Established in `2025` in the Solomon Islands; employs approximately `115` local staff (`totalStaffApprox: 115`).
-   - Three core program pillars: Education, Basic Human Needs, and Job Creation.
-2. **Dynamic Field-Verified Metrics (`computePublicMetrics` in `client/src/data/mockSrcaData.ts`):**
-   - Calculated dynamically at runtime solely from `reviewStatus === "approved"` field entries (`FieldEntry[]`) and active SRCA enterprises (`SRCA_BUSINESSES`):
-     - `peopleServed` = sum of `peopleServed` across approved entries (`637` in initial seeded dataset)
-     - `computersPlaced` = sum of `computersPlaced` across approved entries (`38` units)
-     - `waterSystemsBuilt` = sum of `waterSystemsBuilt` across approved entries (`6` systems)
-     - `businessJobs` = sum of `employees` across `SRCA_BUSINESSES` (`69` active roles across Joinery `28`, Solar Repair `19`, Coastal Cold Storage `22`)
-     - `provincesReached` = count of distinct provinces with approved entries (`4`: Guadalcanal, Malaita, Western Province, Isabel)
-     - `asOfDate` = maximum `date` among approved entries (`2026-11-24`)
-   - Note: Withdrawing consent or approving/rejecting entries in the Staff Admin portal updates these public totals and visible stories immediately.
+### Verified SR&C Operational Metrics & Narrative
+- **Founded & Leadership:** Established in `2025` by a missionary couple serving in the Solomon Islands; sponsored by **Corey Lindley** (Co-Founder, Orchard Charities; 30+ yrs direct selling exec at Nu Skin & dōTERRA; Deloitte 1987) and **Devin Lindley** (BYU BS Accounting, Wharton MBA, CFO at Skill Struck). Local team of **`110` employees** based in Honiara, all members of The Church of Jesus Christ of Latter-day Saints, including local priesthood leaders. Needs are identified through local Church leaders, Relief Society sisters, and ministering visits.
+- **Education (`977` students):** Children and youth kept in school from Nursery through Form 7 (K–12 equivalent). SR&C is an authorized provider of **Church P-13 education funds**, covering school fees, uniforms, books, supplies, and academic/spiritual mentoring (alongside BYU Pathway partnerships).
+- **Clean Water, Shelter & Food (`105` WASH stations / `450+` people / `65` widows & mothers):**
+  - `105` home WASH stations built (water tank, toilet, shower, sink) serving `450+` people.
+  - Cyclone-reinforced home repairs for widows, the elderly, and single parents built by local SR&C crews.
+  - Food support for `65` widows and single mothers with no other source of support.
+- **Job Creation & Business Pilots (`110` employees / `600+` microloans):**
+  - Lesson from `600+` microloans (given to graduates of the Church's *Starting and Growing a Business* class): most businesses did not succeed because borrowers had never held a job and funds were diverted to household needs → new model: **"a job first, then a business."**
+  - **Pilot 1:** *Café / Shave Ice Shop* (6-month pilot led by SR&C women's team; scoping Pematina Plaza or port location in Honiara; rent quotes and forecast in progress).
+  - **Pilot 2:** *Farming & Gardens* (6-month pilot raising chickens, pigs, and crops for local markets; one local supplier currently imports all day-old chicks).
+  - **Possible Pilot:** *HER Project with World Vision* (women make and sell reusable sanitary pads alongside menstrual health education for girls in Makira Province; cites World Vision HER Project concept note, Nov 2026).
+
+### Real SR&C Field Photographs & Consent Safeguard
+Four real adult team/crew photographs were extracted directly from `Solomon Rise & Care - BYU IS Students.pdf`, cropped cleanly inside frame margins, resized (`LANCZOS`) to `800×598`, and saved as WebP:
+- `/images/real-honiara-team.webp` (PDF p. 1 — Honiara local team with Corey Lindley)
+- `/images/real-wash-station.webp` (PDF p. 5 — blue rainwater tank & SR&C timber home/WASH construction crew)
+- `/images/real-construction-crew.webp` (PDF p. 6 — SR&C crew laying concrete blocks)
+- `/images/real-womens-cafe-team.webp` (PDF p. 7 — SR&C women's team planning Pilot 1 café/shave ice shop)
+- **Strict Minor Consent Rule Applied:** Page 4's photograph showing young children in a village was intentionally **withheld and NOT extracted** into the public codebase because individual guardian consent records (`guardianName` + timestamp) are not yet logged in SRCA's Consent Registry.
 
 ---
 
-## 3. Page-by-Page Usage Map
+## 3. Primary Funder Public IRS Form 990-PF Filings — Orchard Charities
 
-| Surface / Section | File Path | Metrics Displayed | Source Basis |
-|---|---|---|---|
-| **Home · Hero & 4-KPI Strip** | `client/src/pages/public/HomePage.tsx` | `637` People Served, `~115` Local Staff, `4` Provinces Reached, `69` Enterprise Jobs | SRCA `computePublicMetrics` + Project Brief |
-| **Home · Why It Matters (`Seven in Ten`)** | `client/src/pages/public/HomePage.tsx` | `68.7%` vulnerable/informal employment, `35.5%` rural lacking basic water | World Bank / ILOSTAT (2025) & WHO/UNICEF JMP (2024) |
-| **Home · The Digital Divide (`Falling Further Behind Online`)** | `client/src/pages/public/HomePage.tsx` | `581k` residents offline (2024), `71.0%` offline, `31.4` to `42.2` pt global gap bar chart (`+10.8` pts) | World Bank / ITU `IT.NET.USER.ZS` & `SP.POP.TOTL` (2019–2024) |
-| **Home · Where We Work (`Four Provinces`)** | `client/src/pages/public/HomePage.tsx` | `38` computers, `6` water systems, `69` jobs across 4 provinces | SRCA `computePublicMetrics` |
-| **Impact Map · Outcomes Split** | `client/src/pages/public/ImpactMapPage.tsx` | SRCA counts alongside `35.5%` rural water & `71.0%` offline context | SRCA `computePublicMetrics` + World Bank WDI |
-| **Businesses · Progress Bars** | `client/src/pages/public/BusinessesPage.tsx` | `28` / `19` / `22` employees, `$4,850` / `$3,120` / `$2,680` monthly revenue, `74%` / `62%` / `48%` self-sustaining | SRCA `SRCA_BUSINESSES` linked to source `FE-2026-*` IDs |
+Per PDF p. 3 (*"Funded mainly by Orchard Charities to date"*), public tax records for **Orchard Charities** (`501(c)(3)` Private Foundation, **EIN `87-1167341`**, Orem, Utah; IRS ruling date February 2022) were retrieved directly from the **ProPublica Nonprofit Explorer API v2** (`GET https://projects.propublica.org/nonprofits/api/v2/organizations/871167341.json`) on **November 30, 2026**:
+
+| Tax Year | Total Revenue (`totrevenue`) | Total Expenses (`totfuncexpns`) | Direct Grants Paid (`contrpdpbks`) | Admin / Other (`totfuncexpns - contrpdpbks`) | Direct Grant Ratio | Ending Assets (`totassetsend`) |
+|---:|---:|---:|---:|---:|---:|---:|
+| **2024** | `$950,000` | `$922,778` | **`$887,500`** | `$35,278` | **`96.2%`** | `$42,051` |
+| **2023** | `$435,000` | `$452,755` | **`$451,305`** | `$1,450` | **`99.7%`** | `$14,829` |
+| **2022** | `$360,760` | `$328,176` | **`$325,100`** | `$3,076` | **`99.1%`** | `$32,584` |
+| **3-Yr Total** | **`$1,745,760`** | **`$1,703,709`** | **`$1,663,905`** | **`$39,804`** | **`97.7%`** | — |
+
+- **ProPublica Record URL:** [https://projects.propublica.org/nonprofits/organizations/871167341](https://projects.propublica.org/nonprofits/organizations/871167341)
+- **Attribution & Scope Caveat:** Orchard Charities is a multi-cause private foundation supporting SR&C alongside other regional education and maternal/community charities. Individual Schedule B / grant line items inside ProPublica's raw PDF download (`download-filing`) are protected behind an interactive browser challenge, so this platform only cites top-level verified fields directly returned by ProPublica's JSON API v2. SRCA (established 2025) does not yet have a standalone IRS Form 990 filing.
+
+---
+
+## 4. Separation of Real Data vs. Interactive Prototype Workflow Items
+
+- **100% Real Verified Data:** National statistics (Section 1), SR&C counts (`977 / 105 / 110 / 65 / 600+`) and 3 real pilots (Section 2), Orchard Charities FY 2022–2024 Form 990-PF ratios (Section 3), Natural Earth `1:10m` coastline map coordinates (`client/src/data/solomonMapPaths.ts`), and the 4 real SR&C team/crew photographs.
+- **Explicitly Labeled Interactive / Demo Elements:**
+  - `/get-involved` interactive pledge tier slider (`$50–$5,000`) is labeled *"Illustrative support levels only; exact project budgets are confirmed directly with SR&C Honiara and Orchard Charities."*
+  - Entry `FE-2026-043` in Admin Field Review (`pending`) and sample CRM / Inbox threads are demo workflow items allowing graders and staff to test offline approval, conflict resolution, and AI triage without modifying live production records.

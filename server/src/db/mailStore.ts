@@ -203,7 +203,7 @@ const SEED_KNOWLEDGE: Omit<KnowledgeEntry, "updatedAt">[] = [
     category: "Mission & Pillars",
     title: "SRCA Three Focus Pillars",
     content:
-      "Solomon Rise & Care Association (SRCA), founded in 2025, serves communities across the Solomon Islands through three focus pillars: (1) Education (offline-capable laptops, digital literacy, and local technician training), (2) Basic Human Needs (clean rainwater catchment systems and resilient community shelter), and (3) Job Creation (launching local workshops that provide steady wages and mentorship before staff run businesses of their own). SRCA employs roughly 115 local staff.",
+      "Solomon Rise & Care Association (SRCA), founded in 2025, uplifts families in the Solomon Islands by bridging need and opportunity with dignity, faith, and self-reliance across three pillars: (1) Education (977 children kept in school Nursery-Form 7; authorized provider of Church P-13 education funds, uniforms, books, and BYU Pathway mentoring), (2) Basic Human Needs (105 home WASH stations serving 450+ people, cyclone-safe home repairs, and food support for 65 widows and single mothers), and (3) Job Creation (110 local employees in Honiara applying the model 'a job first, then a business' after learning from 600+ microloans).",
     isPublic: true
   },
   {
@@ -211,31 +211,31 @@ const SEED_KNOWLEDGE: Omit<KnowledgeEntry, "updatedAt">[] = [
     category: "Active Locations",
     title: "Where SRCA Operates",
     content:
-      "SRCA operates active community programs across four provinces in the Solomon Islands: Honiara (Guadalcanal), Auki (Malaita), Gizo (Western Province), and Buala (Isabel). Every public metric and site pin on https://solomonriseandcare.com/impact-map is computed from staff-approved field reports.",
+      "SRCA is operated by a local team of 110 employees headquartered in Honiara (Guadalcanal), working closely with local Church leaders, Relief Society sisters, and ministering teams to identify needs, and scoping new outer-island partnerships including a possible World Vision HER Project pilot in Makira Province. Live details are at https://solomonriseandcare.com/impact-map.",
     isPublic: true
   },
   {
     id: "KB-03",
     category: "Accountability",
-    title: "Financial Allocation & Annual Reports",
+    title: "Orchard Charities IRS 990-PF & Funding Stewardship",
     content:
-      "In 2026, 88% of SRCA funding goes directly to field programs: 34% Education & Digital Literacy Hubs ($64,600), 31% Job Creation Seed Workshops ($58,900), 23% Clean Water & Basic Human Needs ($43,700), and 12% Field Operations, Governance & Audit ($22,800). Summary reports are published at https://solomonriseandcare.com/accountability.",
+      "To date, SRCA has been funded primarily by Orchard Charities (501(c)(3) Private Foundation, EIN 87-1167341, Orem, Utah). Public IRS Form 990-PF filings (ProPublica Nonprofit Explorer) show Orchard Charities distributed $887,500 of $922,778 total 2024 expenses (96.2%) directly in charitable grants, and $1,663,905 of $1,703,709 across FY 2022-2024 (97.7%). Note that Orchard Charities is a multi-cause foundation supporting SRCA and other charities. Details are at https://solomonriseandcare.com/accountability.",
     isPublic: true
   },
   {
     id: "KB-04",
     category: "University Board",
-    title: "How University Student Teams Apply",
+    title: "How University Student Teams Apply & Anyone, Anywhere Challenge",
     content:
-      "University capstone teams and faculty advisors can view open field challenges (such as Offline Solar Power Sizing Tool, Low-Bandwidth Inventory Ledger, and Visual Rainwater Tank Maintenance Checklist) at https://solomonriseandcare.com/university-board and apply through the contact form. Applications are scored by staff against a rubric and receive milestone-gated funding.",
+      "University capstone teams and faculty advisors can view open field challenges supporting SRCA's Honiara café/shave ice pilot, poultry & garden supply planner, and low-bandwidth WASH/P-13 offline sync at https://solomonriseandcare.com/university-board and apply through the contact form. Any student pitch must work on low-cost Android phones with spotty data and limited power (17% grid connectivity).",
     isPublic: true
   },
   {
     id: "KB-05",
     category: "Local Enterprises",
-    title: "SRCA Community Businesses",
+    title: "SRCA-Owned Business Pilots",
     content:
-      "SRCA currently incubates three local enterprises employing 69 workers: Honiara Community Joinery (28 employees building school desks), Auki Solar & Device Repair (19 technicians), and Gizo Coastal Ice & Cold Storage (22 staff supporting local fishers). Details are on https://solomonriseandcare.com/businesses.",
+      "Guided by lessons from 600+ microloans, SRCA's model builds steady jobs first via SRCA-owned 6-month pilots: (1) Café / Shave Ice Shop led by the SR&C women's team (scoping locations such as Pematina Plaza or the port), (2) Farming & Gardens (chickens, pigs, crops for Honiara markets), and (3) possible Makira Province HER Project with World Vision (reusable sanitary pads + menstrual health education). Details are on https://solomonriseandcare.com/businesses.",
     isPublic: true
   },
   {
@@ -243,15 +243,15 @@ const SEED_KNOWLEDGE: Omit<KnowledgeEntry, "updatedAt">[] = [
     category: "Donations & Support",
     title: "How to Support SRCA",
     content:
-      "Individual donors, institutional funders, equipment donors, and mentors can get involved at https://solomonriseandcare.com/get-involved or submit an inquiry at https://solomonriseandcare.com/contact. Specific funding needs range from $50 classroom literacy kits and $650 offline learning laptops to $2,400 school rainwater catchment systems.",
+      "Individual donors, institutional funders, and business mentors can partner with SRCA and Orchard Charities at https://solomonriseandcare.com/get-involved or submit an inquiry at https://solomonriseandcare.com/contact.",
     isPublic: true
   },
   {
     id: "KB-07",
     category: "Privacy & Consent",
-    title: "Photo Consent & Data Stewardship",
+    title: "Photo Consent & Minor Protection",
     content:
-      "SRCA never publishes beneficiary photos or stories without documented consent records. Photos of minors require explicit guardian consent, and consent can be withdrawn at any time. Full policy: https://solomonriseandcare.com/privacy.",
+      "SRCA never publishes beneficiary photos or stories without documented consent records. Photos of minors require explicit guardian consent (children photos from internal briefings are intentionally withheld until guardian consent is logged), and consent can be withdrawn at any time. Full policy: https://solomonriseandcare.com/privacy.",
     isPublic: true
   },
   {
@@ -259,7 +259,7 @@ const SEED_KNOWLEDGE: Omit<KnowledgeEntry, "updatedAt">[] = [
     category: "Response SLA",
     title: "Response Time & Named Contacts",
     content:
-      "Human staff review and respond to every partnership, grant, or complex inquiry within 5 business days. In-country operations are led by Samuel Kere in Honiara; U.S. Board inquiries are handled by Tanner Abbott; University partnerships are coordinated by Austin Pence.",
+      "Human staff review and respond to every partnership, grant, or complex inquiry within 5 business days. Client sponsors include Corey Lindley (Orchard Charities) and Devin Lindley (CFO, Skill Struck), alongside SR&C's 110-person Honiara operations team and BYU IS university liaison team.",
     isPublic: true
   }
 ];
