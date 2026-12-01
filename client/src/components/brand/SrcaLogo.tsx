@@ -1,6 +1,6 @@
 export type SrcaLogoMark = "island" | "kapkap";
 
-export const DEFAULT_MARK: SrcaLogoMark = "island";
+export const DEFAULT_MARK: SrcaLogoMark = "kapkap";
 
 interface SrcaLogoProps {
   variant?: "full" | "icon";

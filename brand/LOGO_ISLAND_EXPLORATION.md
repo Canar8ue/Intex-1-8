@@ -53,6 +53,6 @@ Every vector shape in `viewBox="0 0 48 48"` carries both symbolic intention and 
 - **1-line permanent code switch:**
   Change `DEFAULT_MARK` near the top of [`SrcaLogo.tsx`](../client/src/components/brand/SrcaLogo.tsx):
   ```ts
-  export const DEFAULT_MARK: SrcaLogoMark = "island"; // change back to "kapkap" anytime
+  export const DEFAULT_MARK: SrcaLogoMark = "kapkap"; // currently active default; switch to "island" anytime
   ```
-  If switching back permanently to `"kapkap"`, copy [`brand/svg/srca-icon-color.svg`](./svg/srca-icon-color.svg) back over `client/public/favicon.svg`.
+  `DEFAULT_MARK = "kapkap"` uses [`brand/svg/srca-icon-color.svg`](./svg/srca-icon-color.svg) as `client/public/favicon.svg`. If switching to `"island"`, copy [`brand/island-v3/svg/srca-island-icon-color.svg`](./island-v3/svg/srca-island-icon-color.svg) over `client/public/favicon.svg`.

@@ -10,7 +10,7 @@ SRCA serves **four distinct external audiences** alongside **two internal operat
 
 | Audience | Primary Goal on Site | Design Response |
 |---|---|---|
-| **Individual Donors** | Understand the mission quickly, feel emotionally connected to real people, and see what a specific gift accomplishes | Full-bleed community hero with one clear CTA, `88%` direct-program transparency bar, `$250 / $650 / $2,400` outcome cards, and one dedicated Field Spotlight story |
+| **Individual Donors** | Understand the mission quickly, feel emotionally connected to real people, and see what a specific gift accomplishes | Full-bleed community hero with one clear CTA, `96.2%` Orchard Charities 990-PF direct-grant transparency, verified SRCA program avenues (`977` students / `105` WASH stations / `110` staff), and one dedicated Field Spotlight story |
 | **Institutional Funders & Boards** | Verify fiduciary stewardship, primary data rigor, program-vs-admin split, and field auditability | World Bank / ILOSTAT / ITU / JMP indicators ([`DATA_SOURCES.md`](./DATA_SOURCES.md)), Natural Earth province map, traceable `FE-2026-*` report IDs, and `/accountability` breakdown |
 | **University & Enterprise Partners** | Evaluate real engineering/business problems, local workshop capacity, and direct leadership contacts | Dedicated `/university-board`, `/businesses` self-sustainability progress metrics, and role-routed `/contact` intake |
 | **Solomon Islands Field Staff & Admin** | Capture attendance, photos, and consent on budget Android phones over intermittent links; triage email securely | Lazy-loaded `/field` PWA and `/admin` routes keeping core public payload light, explicit responsive image sizing, gzip + immutable asset caching |
