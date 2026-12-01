@@ -126,7 +126,7 @@ const localClientDistDir = path.resolve(__dirname, "../../client/dist");
 const publicDir = fs.existsSync(bundledPublicDir) ? bundledPublicDir : localClientDistDir;
 
 if (fs.existsSync(publicDir)) {
-  app.use(express.static(publicDir, { maxAge: isProduction ? "1h" : 0 }));
+  app.use(express.static(publicDir, { index: false, maxAge: isProduction ? "1h" : 0 }));
 }
 
 // Express 5 safe SPA history fallback (avoids unsupported "*" path syntax).
@@ -136,6 +136,7 @@ app.use((req, res, next) => {
   }
   const indexPath = path.join(publicDir, "index.html");
   if (fs.existsSync(indexPath)) {
+    res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
     return res.sendFile(indexPath);
   }
   return res.status(404).json({ error: "Frontend bundle not found" });
