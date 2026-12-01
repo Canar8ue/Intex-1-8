@@ -1,373 +1,368 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
 import {
   AlertTriangle,
+  BookOpen,
   Briefcase,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  CloudUpload,
   Droplets,
-  GraduationCap,
-  Home,
+  Mic,
   RefreshCw,
-  Trash2,
-  Upload,
-  WifiOff
+  Wrench,
 } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import { usePrototype } from "../../context/PrototypeContext";
-import { PILLAR_LABELS } from "../../data/mockSrcaData";
-
-const QUICK_CAPTURES = [
-  {
-    template: "wash_build",
-    title: "WASH Build",
-    subtitle: "Tank, toilet, shower, sink",
-    tone: "bg-[#E8F0F8] text-[#0F4477] border-[#D2E0EE]",
-    icon: Droplets
-  },
-  {
-    template: "home_repair",
-    title: "Home Repair",
-    subtitle: "Before/after cyclone fix",
-    tone: "bg-[#E8F4EE] text-[#175C3E] border-[#CBE2D6]",
-    icon: Home
-  },
-  {
-    template: "p13_education",
-    title: "P-13 School Aid",
-    subtitle: "Fees, uniforms & guardian lock",
-    tone: "bg-[#FBF5E6] text-[#946208] border-[#EFE0BC]",
-    icon: GraduationCap
-  },
-  {
-    template: "business_log",
-    title: "Business Log",
-    subtitle: "Staff, hours & SBD revenue",
-    tone: "bg-[#F7F9FB] text-[#111820] border-[#DCE6EF]",
-    icon: Briefcase
-  }
-];
+import { FIELD_STRINGS } from "../../lib/fieldI18n";
 
 export function FieldHomePage() {
   const {
     isOfflineMode,
-    wifiOnlyPhotos,
-    offlineQueue,
-    fieldEntries,
     isSyncing,
-    lastSyncedAt,
+    fieldEntries,
+    offlineQueue,
+    conflicts,
+    fieldLang,
     syncOfflineQueue,
     uploadPendingWifiPhotos,
-    removeOfflineQueueItem,
     runTenEntryOfflineTest,
-    triggerOfflineConflictDemo
+    triggerOfflineConflictDemo,
+    resolveConflict,
   } = usePrototype();
 
-  const [syncNotice, setSyncNotice] = useState<string | null>(null);
+  const t = FIELD_STRINGS[fieldLang];
+  const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [showQaTools, setShowQaTools] = useState(false);
 
-  const pendingSyncItems = offlineQueue.filter((item) => !item.textSyncedAwaitingPhoto);
-  const awaitingPhotoItems = offlineQueue.filter((item) => item.textSyncedAwaitingPhoto);
+  const pendingToSync = offlineQueue.filter((item) => !item.textSyncedAwaitingPhoto);
+  const deferredPhotos = offlineQueue.filter((item) => item.textSyncedAwaitingPhoto);
   const returnedEntries = fieldEntries.filter((e) => e.reviewStatus === "rejected");
+  const openConflicts = conflicts.filter((c) => !c.resolvedChoice);
 
-  const handleSyncNow = async () => {
-    const res = await syncOfflineQueue();
-    if (res.error) {
-      setSyncNotice(`Sync failed: ${res.error}`);
-      return;
+  const handleSyncAll = async () => {
+    const outcome = await syncOfflineQueue();
+    if (outcome.error) {
+      setSyncMessage(outcome.error);
+    } else if (outcome.synced > 0) {
+      setSyncMessage(
+        fieldLang === "pis"
+          ? `${outcome.synced} ripot go lo ofis finis (${outcome.kbUsed} KB).`
+          : outcome.synced === 1
+            ? `Sent 1 report to the office (${outcome.kbUsed} KB).`
+            : `Sent ${outcome.synced} reports to the office (${outcome.kbUsed} KB).`
+      );
+    } else if (outcome.deduplicated > 0) {
+      setSyncMessage(
+        fieldLang === "pis" ? "Evri ripot i stap finis lo ofis." : "Already sent — no duplicates."
+      );
     }
-    const parts: string[] = [];
-    if (res.synced > 0) parts.push(`${res.synced} synced`);
-    if (res.deduplicated > 0) parts.push(`${res.deduplicated} deduplicated`);
-    if (res.conflicts > 0) parts.push(`${res.conflicts} conflict(s) flagged in Admin`);
-    if (res.deferredPhotos > 0) parts.push(`${res.deferredPhotos} photo(s) waiting for Wi-Fi`);
-    setSyncNotice(
-      parts.length > 0
-        ? `${parts.join(" · ")} (${res.kbUsed} KB transferred).`
-        : "Switch to Online mode to sync queued entries."
-    );
   };
 
-  const handleUploadDeferred = async () => {
-    const count = await uploadPendingWifiPhotos();
-    setSyncNotice(
-      count > 0
-        ? `Uploaded ${count} deferred WebP photo(s) to Admin Review.`
-        : "No deferred photos pending."
-    );
+  const handleUploadWifiPhotos = async () => {
+    const uploaded = await uploadPendingWifiPhotos();
+    if (uploaded > 0) {
+      setSyncMessage(
+        fieldLang === "pis"
+          ? `${uploaded} piksa go finis lo Wi-Fi.`
+          : `${uploaded} waiting photo(s) sent on Wi-Fi.`
+      );
+    }
   };
 
-  const handleTenEntryQa = () => {
-    const added = runTenEntryOfflineTest();
-    setSyncNotice(
-      `Queued ${added} offline entries with compressed WebP photos in IndexedDB. Try refreshing the page while Offline, then switch Online and Sync!`
-    );
-  };
+  const categoryCards = [
+    {
+      template: "wash_build",
+      title: t.catWashTitle,
+      sub: t.catWashSub,
+      icon: Droplets,
+      cardClass: "border-[#9CD2EC] bg-[#EEF8FD] text-[#0A4E75]",
+      iconBg: "bg-[#0A5C8A] text-white",
+    },
+    {
+      template: "home_repair",
+      title: t.catHomeTitle,
+      sub: t.catHomeSub,
+      icon: Wrench,
+      cardClass: "border-[#F0CFA0] bg-[#FFF8EC] text-[#78460A]",
+      iconBg: "bg-[#C26D10] text-white",
+    },
+    {
+      template: "p13_education",
+      title: t.catSchoolTitle,
+      sub: t.catSchoolSub,
+      icon: BookOpen,
+      cardClass: "border-[#9ADAC2] bg-[#EDFAF4] text-[#0B5A42]",
+      iconBg: "bg-[#0E7C5B] text-white",
+    },
+    {
+      template: "business_log",
+      title: t.catBizTitle,
+      sub: t.catBizSub,
+      icon: Briefcase,
+      cardClass: "border-[#BFCFE0] bg-[#F2F6FA] text-[#173A54]",
+      iconBg: "bg-[#2C5678] text-white",
+    },
+  ] as const;
 
-  const handleConflictQa = async () => {
-    await triggerOfflineConflictDemo();
-    setSyncNotice(
-      "Queued a stale-revision offline edit (in Offline mode). Switch Online and click Sync Now to inspect the conflict in Admin Review."
-    );
-  };
+  const recentItems = [
+    ...pendingToSync.map((item) => ({
+      id: item.clientUuid,
+      title: item.siteName || item.province,
+      subtitle: `${item.projectOrBusiness} · ${item.peopleServed} ${fieldLang === "pis" ? "pipol" : "helped"}`,
+      status: "phone" as const,
+      reviewNote: undefined as string | undefined,
+    })),
+    ...fieldEntries.slice(0, 5).map((e) => ({
+      id: e.id,
+      title: e.siteName || e.province,
+      subtitle: `${e.projectOrBusiness} · ${e.peopleServed} ${fieldLang === "pis" ? "pipol" : "helped"}`,
+      status: e.reviewStatus,
+      reviewNote: e.reviewNote,
+    })),
+  ].slice(0, 6);
 
   return (
-    <div className="space-y-5">
-      {/* 4 One-Tap SRCA Quick-Capture Cards */}
-      <section aria-labelledby="quick-capture-heading">
-        <div className="flex items-center justify-between">
-          <h1 id="quick-capture-heading" className="text-sm font-bold text-[#111820]">
-            Quick Field Capture
-          </h1>
-          <span className="text-[11px] font-medium text-[#4E5D6C]">Saved to IndexedDB</span>
-        </div>
-
-        <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-          {QUICK_CAPTURES.map((card) => {
-            const Icon = card.icon;
-            return (
-              <Link
-                key={card.template}
-                to={`/field/new?template=${card.template}`}
-                className={`flex flex-col justify-between rounded-xl border p-3 transition-transform active:scale-[0.99] ${card.tone}`}
-              >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <div className="mt-2.5">
-                  <p className="text-xs font-bold leading-tight">{card.title}</p>
-                  <p className="mt-0.5 text-[11px] opacity-85 leading-snug">{card.subtitle}</p>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+    <div className="space-y-4">
+      {/* Greeting */}
+      <section>
+        <h1 className="text-2xl font-extrabold tracking-tight text-[#0F2C3F]">
+          {t.greetingTitle}
+        </h1>
+        <p className="mt-1 text-sm text-[#42586A]">{t.greetingSub}</p>
       </section>
 
-      {/* Sync Controls & Status Banner */}
-      <section className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] p-3.5 space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <p className="text-xs font-bold text-[#111820]">
-              Device Offline Queue ({offlineQueue.length})
-            </p>
-            <p className="text-[11px] text-[#4E5D6C]">
-              {isOfflineMode
-                ? "Offline — entries stay safe on device across reloads."
-                : wifiOnlyPhotos
-                  ? "Wi-Fi saver on — text syncs first, photos wait for Wi-Fi."
-                  : lastSyncedAt
-                    ? `Last synced ${lastSyncedAt.slice(11, 16)} UTC`
-                    : "Ready to sync with SRCA server."}
-            </p>
-          </div>
-          {isOfflineMode && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#FBF5E6] px-2 py-0.5 text-[10px] font-semibold text-[#946208]">
-              <WifiOff className="h-3 w-3" /> Airplane Mode
-            </span>
-          )}
+      {/* Prominent Voice Shortcut */}
+      <Link
+        to="/field/new?voice=1"
+        className="flex min-h-[68px] items-center gap-3.5 rounded-2xl border-2 border-[#0E7C5B] bg-[#0E7C5B] p-4 text-white shadow-sm transition active:scale-[0.99] hover:bg-[#0B674B]"
+      >
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/20">
+          <Mic className="h-6 w-6 text-white" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="text-base font-extrabold">{t.speakShortcut}</div>
+          <div className="text-xs text-white/90">{t.speakShortcutSub}</div>
         </div>
+      </Link>
 
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            disabled={isOfflineMode || pendingSyncItems.length === 0 || isSyncing}
-            onClick={handleSyncNow}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0F4477] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0B335A] disabled:opacity-45 cursor-pointer"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? "animate-spin" : ""}`} />
-            <span>
-              {isSyncing
-                ? "Syncing..."
-                : `Sync Now (${pendingSyncItems.length})`}
-            </span>
-          </button>
-
-          {awaitingPhotoItems.length > 0 && (
-            <button
-              type="button"
-              disabled={isOfflineMode || isSyncing}
-              onClick={handleUploadDeferred}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#175C3E] bg-[#E8F4EE] px-3.5 py-2 text-xs font-semibold text-[#175C3E] disabled:opacity-45 cursor-pointer"
+      {/* 2x2 Picture Category Cards */}
+      <section aria-label="Work categories" className="grid grid-cols-2 gap-3">
+        {categoryCards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <Link
+              key={card.template}
+              to={`/field/new?template=${card.template}`}
+              className={`flex min-h-[126px] flex-col justify-between rounded-2xl border-2 p-3.5 shadow-xs transition active:scale-[0.98] ${card.cardClass}`}
             >
-              <Upload className="h-3.5 w-3.5" />
-              <span>Upload Photos ({awaitingPhotoItems.length})</span>
-            </button>
-          )}
-        </div>
+              <span
+                className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${card.iconBg}`}
+              >
+                <Icon className="h-6 w-6" />
+              </span>
+              <div className="mt-3">
+                <div className="text-base font-extrabold leading-tight">{card.title}</div>
+                <div className="mt-1 text-xs leading-snug opacity-85">{card.sub}</div>
+              </div>
+            </Link>
+          );
+        })}
+      </section>
 
-        {syncNotice && (
-          <div
-            role="status"
-            className="rounded-lg border border-[#CBE2D6] bg-[#E8F4EE] px-3 py-2 text-xs font-medium text-[#175C3E]"
-          >
-            {syncNotice}
+      {/* Calm Sync Card */}
+      <section className="rounded-2xl border border-[#D3E0EB] bg-white p-4 shadow-xs">
+        {pendingToSync.length === 0 && deferredPhotos.length === 0 ? (
+          <div className="flex items-center gap-3 text-[#0B6649]">
+            <CheckCircle2 className="h-7 w-7 shrink-0" />
+            <div>
+              <div className="text-base font-bold">{t.allSentTitle}</div>
+              <div className="text-xs text-[#3F5F55]">{t.allSentSub}</div>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {pendingToSync.length > 0 && (
+              <div className="space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-base font-bold text-[#8A4B08]">
+                      {t.unsentTitle} ({pendingToSync.length})
+                    </div>
+                    <p className="text-xs text-[#5B4930]">{t.unsentSub}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={isOfflineMode || isSyncing}
+                  onClick={handleSyncAll}
+                  className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#0E7C5B] px-4 text-sm font-extrabold text-white shadow-xs transition disabled:cursor-not-allowed disabled:bg-[#9FB5AD] hover:bg-[#0B674B]"
+                >
+                  <RefreshCw className={`h-4 w-4 ${isSyncing ? "animate-spin" : ""}`} />
+                  <span>
+                    {isSyncing
+                      ? t.sendingNow
+                      : `${t.sendAllNow} (${pendingToSync.length})`}
+                  </span>
+                </button>
+              </div>
+            )}
+
+            {deferredPhotos.length > 0 && (
+              <div className="space-y-2 rounded-xl border border-[#C6E0EE] bg-[#F2F9FD] p-3">
+                <div className="text-sm font-bold text-[#0A5C8A]">
+                  {t.photosWaitingTitle} ({deferredPhotos.length})
+                </div>
+                <p className="text-xs text-[#395970]">{t.photosWaitingSub}</p>
+                <button
+                  type="button"
+                  disabled={isOfflineMode || isSyncing}
+                  onClick={handleUploadWifiPhotos}
+                  className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#0A5C8A] px-4 text-xs font-extrabold text-white disabled:bg-[#9EB4C4]"
+                >
+                  <CloudUpload className="h-4 w-4" />
+                  <span>
+                    {t.uploadPhotosNow} ({deferredPhotos.length})
+                  </span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {syncMessage && (
+          <div className="mt-3 rounded-xl bg-[#E8F6EF] px-3 py-2 text-xs font-semibold text-[#0B6649]">
+            {syncMessage}
           </div>
         )}
       </section>
 
-      {/* Returned / Action Needed by Admin */}
+      {/* Returned by Office Alert */}
       {returnedEntries.length > 0 && (
-        <section className="rounded-xl border border-[#F3C6C2] bg-[#FEF3F2] p-3.5 space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-[#B42318]">
-            <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span>Returned by Admin ({returnedEntries.length})</span>
+        <section className="rounded-2xl border-2 border-[#E3B26B] bg-[#FFF8EB] p-4">
+          <div className="flex items-center gap-2 text-sm font-extrabold text-[#8A4B08]">
+            <AlertTriangle className="h-5 w-5 shrink-0" />
+            <span>
+              {t.returnedAlertTitle} ({returnedEntries.length})
+            </span>
           </div>
-          {returnedEntries.map((entry) => (
-            <div key={entry.id} className="rounded-lg bg-white p-2.5 text-xs border border-[#F3C6C2]">
-              <p className="font-semibold text-[#111820]">{entry.projectOrBusiness}</p>
-              <p className="mt-0.5 text-[#B42318]">
-                {entry.reviewNote || "Needs updated count, photo, or consent check before publishing."}
-              </p>
+          <div className="mt-2.5 space-y-2">
+            {returnedEntries.slice(0, 3).map((entry) => (
+              <div key={entry.id} className="rounded-xl bg-white p-3 shadow-xs">
+                <div className="text-sm font-bold text-[#0F2C3F]">
+                  {entry.siteName} — {entry.projectOrBusiness}
+                </div>
+                {entry.reviewNote && (
+                  <p className="mt-1 text-xs font-medium text-[#7D440B]">{entry.reviewNote}</p>
+                )}
+                <Link
+                  to={`/field/new?template=${entry.templateType || "general"}&fix=${encodeURIComponent(entry.id)}`}
+                  className="mt-2 inline-flex min-h-[42px] items-center justify-center rounded-lg bg-[#C26D10] px-3.5 text-xs font-bold text-white"
+                >
+                  {t.returnedAlertBtn}
+                </Link>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Simple Open Conflict Prompt (only visible if there's an actual conflict) */}
+      {openConflicts.length > 0 && (
+        <section className="rounded-2xl border-2 border-[#D9822B] bg-[#FFF4E5] p-4">
+          <div className="text-sm font-extrabold text-[#7A3F06]">{t.conflictTitle}</div>
+          <p className="mt-0.5 text-xs text-[#5B4125]">{t.conflictExplain}</p>
+          {openConflicts.slice(0, 1).map((c) => (
+            <div key={c.id} className="mt-2 space-y-2 text-xs text-[#4A3219]">
+              <p className="font-semibold">{c.projectOrBusiness} — {c.fieldLabel}</p>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => resolveConflict(c.id, "A")}
+                  className="min-h-[46px] rounded-xl border border-[#CBD8E3] bg-white p-2 text-left font-bold"
+                >
+                  {t.conflictKeepOffice} ({c.versionA.peopleServed})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => resolveConflict(c.id, "B")}
+                  className="min-h-[46px] rounded-xl border border-[#0E7C5B] bg-[#E8F6EF] p-2 text-left font-bold text-[#0B6649]"
+                >
+                  {t.conflictKeepYours} ({c.versionB.peopleServed})
+                </button>
+              </div>
             </div>
           ))}
         </section>
       )}
 
-      {/* Local IndexedDB Queue Cards */}
-      <section className="space-y-2">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-[#4E5D6C]">
-            Queued on This Phone
-          </h2>
-          <Link to="/field/new" className="text-xs font-semibold text-[#0F4477] hover:underline">
-            + New entry
-          </Link>
-        </div>
-
-        {offlineQueue.length === 0 ? (
-          <div className="flex items-center gap-2 rounded-xl border border-[#E2E8EE] bg-white p-3 text-xs text-[#4E5D6C]">
-            <CheckCircle2 className="h-4 w-4 text-[#175C3E] shrink-0" />
-            <span>All captured entries are synced to the server.</span>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {offlineQueue.map((item) => (
-              <div
-                key={item.clientUuid}
-                className="flex items-start gap-3 rounded-xl border border-[#EFE0BC] bg-[#FBF5E6]/65 p-3 text-xs"
-              >
-                {item.photoDataUrl && (
-                  <img
-                    src={item.photoDataUrl}
-                    alt={item.photoLabel || "Queued WebP capture"}
-                    className="h-12 w-12 shrink-0 rounded-lg object-cover border border-[#E2E8EE]"
-                  />
-                )}
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="font-bold text-[#111820] truncate">{item.projectOrBusiness}</p>
-                    <button
-                      type="button"
-                      onClick={() => removeOfflineQueueItem(item.clientUuid)}
-                      aria-label={`Remove queued item ${item.projectOrBusiness}`}
-                      className="text-[#4E5D6C] hover:text-[#B42318] cursor-pointer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                  <p className="mt-0.5 text-[#4E5D6C] tabular-nums">
-                    {PILLAR_LABELS[item.pillar]} · {item.siteName} · {item.peopleServed} served
-                    {item.photoCompressedKb ? ` · ${item.photoCompressedKb} KB WebP` : ""}
-                  </p>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                        item.textSyncedAwaitingPhoto
-                          ? "bg-[#E8F0F8] text-[#0F4477]"
-                          : "bg-[#EFE0BC] text-[#946208]"
-                      }`}
-                    >
-                      {item.textSyncedAwaitingPhoto
-                        ? "Text synced · awaiting Wi-Fi photo"
-                        : item.targetEntryId
-                          ? "Offline edit queued"
-                          : "Queued offline (IndexedDB)"}
-                    </span>
-                  </div>
+      {/* Recent Reports */}
+      <section className="rounded-2xl border border-[#D3E0EB] bg-white p-4 shadow-xs">
+        <h2 className="text-base font-extrabold text-[#0F2C3F]">{t.recentReportsTitle}</h2>
+        <div className="mt-2.5 divide-y divide-[#EEF3F7]">
+          {recentItems.map((item) => {
+            const badge =
+              item.status === "phone"
+                ? { label: t.statusOnPhone, cls: "bg-[#FFF3DC] text-[#8A4B08]" }
+                : item.status === "approved"
+                  ? { label: t.statusApproved, cls: "bg-[#E6F7F0] text-[#0B6649]" }
+                  : item.status === "rejected"
+                    ? { label: t.statusNeedsFix, cls: "bg-[#FDECEC] text-[#9B1C1C]" }
+                    : { label: t.statusWaiting, cls: "bg-[#EAF3FA] text-[#0A5C8A]" };
+            return (
+              <div key={item.id} className="flex items-center justify-between gap-2 py-2.5">
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-bold text-[#0F2C3F]">{item.title}</div>
+                  <div className="truncate text-xs text-[#4E5D6C]">{item.subtitle}</div>
                 </div>
+                <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${badge.cls}`}>
+                  {badge.label}
+                </span>
               </div>
-            ))}
-          </div>
-        )}
+            );
+          })}
+        </div>
       </section>
 
-      {/* QA & Acceptance Test Tools */}
-      <section className="rounded-xl border border-[#DCE6EF] bg-white p-3">
+      {/* Discreet Demo & QA Tools (collapsed for normal field staff) */}
+      <div className="pt-2">
         <button
           type="button"
           onClick={() => setShowQaTools((v) => !v)}
-          className="flex w-full items-center justify-between text-left text-xs font-semibold text-[#0F4477] cursor-pointer"
+          className="flex min-h-[44px] w-full items-center justify-between rounded-xl px-2 text-xs font-semibold text-[#5A6E7F] hover:text-[#0F2C3F]"
         >
-          <span>QA &amp; Acceptance Test Tools (10-Entry &amp; Conflict)</span>
-          <span>{showQaTools ? "Hide" : "Show"}</span>
+          <span>{t.qaToggle}</span>
+          {showQaTools ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         </button>
 
         {showQaTools && (
-          <div className="mt-3 space-y-2 border-t border-[#E2E8EE] pt-3 text-xs">
-            <p className="text-[#4E5D6C] leading-relaxed">
-              Verify the INTEX airplane-mode test or generate a stale-revision edit conflict without leaving this phone view.
-            </p>
+          <div className="mt-1 space-y-2 rounded-2xl border border-[#D5E1EB] bg-white p-3.5">
+            <p className="text-xs text-[#4E5D6C]">{t.qaHint}</p>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={handleTenEntryQa}
-                className="rounded-lg border border-[#0F4477] bg-[#E8F0F8] px-2.5 py-2 font-semibold text-[#0F4477] hover:bg-[#DCE8F5] cursor-pointer"
+                onClick={() => {
+                  const count = runTenEntryOfflineTest();
+                  setSyncMessage(`Queued ${count} test reports on phone.`);
+                }}
+                className="min-h-[44px] rounded-xl border border-[#BBD0E0] bg-[#F4F8FB] px-3 text-xs font-bold text-[#0A5C8A]"
               >
-                Queue 10 Offline Entries
+                {t.qaSimulate10}
               </button>
               <button
                 type="button"
-                onClick={handleConflictQa}
-                className="rounded-lg border border-[#946208] bg-[#FBF5E6] px-2.5 py-2 font-semibold text-[#946208] hover:bg-[#F5E9C9] cursor-pointer"
+                onClick={async () => {
+                  await triggerOfflineConflictDemo();
+                  setSyncMessage("Simulated an offline edit conflict on phone.");
+                }}
+                className="min-h-[44px] rounded-xl border border-[#E6C79A] bg-[#FFF8EB] px-3 text-xs font-bold text-[#8A4B08]"
               >
-                Simulate Conflict Edit
+                {t.qaSimulateConflict}
               </button>
             </div>
           </div>
         )}
-      </section>
-
-      {/* Recently Synced Entries from Server */}
-      <section className="space-y-2 pb-2">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-[#4E5D6C]">
-          Server Records ({fieldEntries.length})
-        </h2>
-        <div className="space-y-2">
-          {fieldEntries.slice(0, 6).map((e) => (
-            <div
-              key={e.id}
-              className="flex items-center gap-3 rounded-xl border border-[#E2E8EE] bg-white p-2.5 text-xs"
-            >
-              {e.photoUrl && !e.consentWithdrawn && (
-                <img
-                  src={e.photoUrl}
-                  alt={e.photoAlt ?? e.projectOrBusiness}
-                  className="h-10 w-10 shrink-0 rounded-lg object-cover border border-[#E2E8EE]"
-                />
-              )}
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-[#111820] truncate">
-                    {e.projectOrBusiness}
-                  </span>
-                  <span
-                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize ${
-                      e.reviewStatus === "approved"
-                        ? "bg-[#E8F4EE] text-[#175C3E]"
-                        : e.reviewStatus === "rejected"
-                          ? "bg-[#FEF3F2] text-[#B42318]"
-                          : "bg-[#FBF5E6] text-[#946208]"
-                    }`}
-                  >
-                    {e.reviewStatus}
-                  </span>
-                </div>
-                <p className="mt-0.5 text-[11px] text-[#4E5D6C] tabular-nums truncate">
-                  {e.id} · {e.siteName} · {e.date}
-                  {e.photoPendingWifi ? " · Photo awaiting Wi-Fi" : ""}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      </div>
     </div>
   );
 }

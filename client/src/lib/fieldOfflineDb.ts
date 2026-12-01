@@ -1,4 +1,5 @@
 import type { FieldEntry, FieldTemplateType, OfflineConflict } from "../data/mockSrcaData";
+import type { FieldLang } from "./fieldI18n";
 
 export interface OfflineQueueItem extends FieldEntry {
   clientUuid: string;
@@ -11,6 +12,8 @@ export interface OfflineQueueItem extends FieldEntry {
   photoPendingWifi?: boolean;
   textSyncedAwaitingPhoto?: boolean;
   voiceNoteTranscript?: string;
+  voiceAudioDataUrl?: string;
+  voiceMimeType?: string;
   targetEntryId?: string;
   baseRevision?: number;
   forceConflictDemo?: boolean;
@@ -19,6 +22,8 @@ export interface OfflineQueueItem extends FieldEntry {
 export interface FieldOfflineMeta {
   wifiOnlyPhotos: boolean;
   isOfflineMode?: boolean;
+  fieldLang?: FieldLang;
+  lastRecordedBy?: string;
   totalKbSynced: number;
   lastSyncedAt: string | null;
   cachedEntries?: FieldEntry[];

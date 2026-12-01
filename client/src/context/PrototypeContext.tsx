@@ -21,6 +21,7 @@ import {
   saveOfflineQueue,
   type OfflineQueueItem
 } from "../lib/fieldOfflineDb";
+import type { FieldLang } from "../lib/fieldI18n";
 import { createSampleTestWebp } from "../lib/imageCompress";
 
 export type { OfflineQueueItem };
@@ -43,6 +44,10 @@ interface PrototypeContextValue {
   setIsOfflineMode: (offline: boolean) => void;
   wifiOnlyPhotos: boolean;
   setWifiOnlyPhotos: (enabled: boolean) => void;
+  fieldLang: FieldLang;
+  setFieldLang: (lang: FieldLang) => void;
+  lastRecordedBy: string;
+  setLastRecordedBy: (name: string) => void;
   totalKbSynced: number;
   lastSyncedAt: string | null;
   isSyncing: boolean;
@@ -105,6 +110,8 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
     typeof navigator !== "undefined" && navigator.onLine === false
   );
   const [wifiOnlyPhotos, setWifiOnlyPhotosState] = useState<boolean>(false);
+  const [fieldLang, setFieldLangState] = useState<FieldLang>("en");
+  const [lastRecordedBy, setLastRecordedByState] = useState<string>("");
   const [totalKbSynced, setTotalKbSynced] = useState<number>(0);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
@@ -167,6 +174,12 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
         hydratedRef.current = true;
         setOfflineQueue(savedQueue);
         setWifiOnlyPhotosState(Boolean(meta.wifiOnlyPhotos));
+        if (meta.fieldLang === "en" || meta.fieldLang === "pis") {
+          setFieldLangState(meta.fieldLang);
+        }
+        if (typeof meta.lastRecordedBy === "string") {
+          setLastRecordedByState(meta.lastRecordedBy);
+        }
         if (typeof meta.isOfflineMode === "boolean") {
           setIsOfflineMode(meta.isOfflineMode);
         }
@@ -213,12 +226,14 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
     saveOfflineMeta({
       wifiOnlyPhotos,
       isOfflineMode,
+      fieldLang,
+      lastRecordedBy,
       totalKbSynced,
       lastSyncedAt,
       cachedEntries: fieldEntries,
       cachedConflicts: conflicts
     });
-  }, [wifiOnlyPhotos, isOfflineMode, totalKbSynced, lastSyncedAt, fieldEntries, conflicts]);
+  }, [wifiOnlyPhotos, isOfflineMode, fieldLang, lastRecordedBy, totalKbSynced, lastSyncedAt, fieldEntries, conflicts]);
 
   // Follow real browser online / offline events
   useEffect(() => {
@@ -235,6 +250,14 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
 
   const setWifiOnlyPhotos = (enabled: boolean) => {
     setWifiOnlyPhotosState(enabled);
+  };
+
+  const setFieldLang = (lang: FieldLang) => {
+    setFieldLangState(lang);
+  };
+
+  const setLastRecordedBy = (name: string) => {
+    setLastRecordedByState(name);
   };
 
   const approveFieldEntry = async (id: string) => {
@@ -517,6 +540,9 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
 
   const addFieldEntryFromPwa: PrototypeContextValue["addFieldEntryFromPwa"] = async (entry) => {
     const clientUuid = makeUuid("fld");
+    if (entry.recordedBy && entry.recordedBy.trim()) {
+      setLastRecordedByState(entry.recordedBy.trim());
+    }
     const newItem: OfflineQueueItem = {
       ...entry,
       id: `LOCAL-${clientUuid.slice(-6).toUpperCase()}`,
@@ -561,7 +587,40 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
 
     setIsSyncing(true);
     try {
-      const outcome = await sendSyncBatchToApi(pendingToSync, wifiOnlyPhotos);
+      // Auto-transcribe any queued offline audio notes before syncing entries
+      const enrichedBatch = await Promise.all(
+        pendingToSync.map(async (item) => {
+          if (!item.voiceAudioDataUrl || item.voiceNoteTranscript) return item;
+          try {
+            const voiceResp = await fetch("/api/field/voice-transcribe", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "x-srca-role": role },
+              body: JSON.stringify({
+                audioDataUrl: item.voiceAudioDataUrl,
+                language: fieldLang,
+                templateHint: item.templateType
+              })
+            });
+            if (!voiceResp.ok) return item;
+            const voiceData = (await voiceResp.json()) as {
+              transcript?: string;
+              draft?: { summaryNotes?: string };
+            };
+            const transcript = voiceData.transcript || voiceData.draft?.summaryNotes || "";
+            if (!transcript) return item;
+            const mergedNote = item.note ? `${item.note} (${transcript})` : transcript;
+            return {
+              ...item,
+              voiceNoteTranscript: transcript,
+              note: mergedNote
+            };
+          } catch {
+            return item;
+          }
+        })
+      );
+
+      const outcome = await sendSyncBatchToApi(enrichedBatch, wifiOnlyPhotos);
       setTotalKbSynced((prev) => prev + outcome.kbUsed);
       setLastSyncedAt(new Date().toISOString());
 
@@ -745,6 +804,10 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
         setIsOfflineMode,
         wifiOnlyPhotos,
         setWifiOnlyPhotos,
+        fieldLang,
+        setFieldLang,
+        lastRecordedBy,
+        setLastRecordedBy,
         totalKbSynced,
         lastSyncedAt,
         isSyncing,

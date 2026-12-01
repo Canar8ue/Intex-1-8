@@ -295,4 +295,77 @@ describe("SRCA Field Operations & Offline Sync API", () => {
     expect(withdrawRes.status).toBe(200);
     expect((await fetch(`${baseUrl}${created.photoUrl}`)).status).toBe(403);
   });
+
+  it("scrubs beneficiary PII and extracts structured drafts from English & Pijin voice notes", async () => {
+    const { baseUrl } = await makeTempEnv();
+
+    const statusRes = await fetch(`${baseUrl}/api/field/voice-status`);
+    expect(statusRes.status).toBe(200);
+    const statusBody = (await statusRes.json()) as {
+      zaiConfigured: boolean;
+      deepseekConfigured: boolean;
+    };
+    expect(typeof statusBody.zaiConfigured).toBe("boolean");
+    expect(typeof statusBody.deepseekConfigured).toBe("boolean");
+
+    // 1. Pijin WASH voice note containing email, phone, and child name -> PII scrubbed
+    const washRes = await fetch(`${baseUrl}/api/field/voice-transcribe`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-srca-role": "editor" },
+      body: JSON.stringify({
+        language: "pis",
+        transcriptText:
+          "Mifala fixim wara borehole lo Auki fo 24 households. Flow hem gud tumas. Child: John Keni, phone +677 7491234, email john@example.com."
+      })
+    });
+    expect(washRes.status).toBe(200);
+    const washBody = (await washRes.json()) as {
+      transcript: string;
+      draft: {
+        templateType: string;
+        province: string;
+        beneficiaries: number;
+        minorPresent: boolean;
+      };
+    };
+    expect(washBody.transcript).not.toContain("John Keni");
+    expect(washBody.transcript).not.toContain("7491234");
+    expect(washBody.transcript).not.toContain("john@example.com");
+    expect(washBody.draft.templateType).toBe("wash_build");
+    expect(washBody.draft.province).toBe("Malaita");
+    expect(washBody.draft.beneficiaries).toBe(24);
+    expect(washBody.draft.minorPresent).toBe(true);
+
+    // 2. Business SBD log in Honiara -> extracts monthlyRevenueSbd and Guadalcanal
+    const bizRes = await fetch(`${baseUrl}/api/field/voice-transcribe`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-srca-role": "editor" },
+      body: JSON.stringify({
+        language: "en",
+        transcriptText:
+          "Visited our community solar shop in Honiara. 6 people trained today and weekly sales reached SBD 4200."
+      })
+    });
+    expect(bizRes.status).toBe(200);
+    const bizBody = (await bizRes.json()) as {
+      draft: {
+        templateType: string;
+        province: string;
+        monthlyRevenueSbd?: number;
+        beneficiaries: number;
+      };
+    };
+    expect(bizBody.draft.templateType).toBe("business_log");
+    expect(bizBody.draft.province).toBe("Guadalcanal");
+    expect(bizBody.draft.monthlyRevenueSbd).toBe(4200);
+    expect(bizBody.draft.beneficiaries).toBe(6);
+
+    // 3. Viewer role blocked from voice endpoint
+    const viewerVoice = await fetch(`${baseUrl}/api/field/voice-transcribe`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-srca-role": "viewer" },
+      body: JSON.stringify({ transcriptText: "Helped 8 students in Kirakira school." })
+    });
+    expect(viewerVoice.status).toBe(403);
+  });
 });

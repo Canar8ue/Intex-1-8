@@ -1,6 +1,12 @@
 import express, { Router, type NextFunction, type Request, type Response } from "express";
 import { z } from "zod";
 import { FieldValidationError, type FieldStore, type SyncFieldEntryInput } from "../db/fieldStore.js";
+import { aiConfigured, AiError } from "../services/deepseekClient.js";
+import {
+  extractFieldDraftFromTranscript,
+  transcribeAudioWithZai,
+  zaiAsrConfigured,
+} from "../services/fieldVoiceService.js";
 
 function requireStaffWrite(req: Request, res: Response, next: NextFunction) {
   const role = String(req.header("x-srca-role") || "admin").toLowerCase();
@@ -214,6 +220,71 @@ export function createFieldRouter(getStore: () => Promise<FieldStore>): Router {
     const entries = await store.listEntries();
     return res.json({ conflict, entries });
   });
+
+  router.get("/api/field/voice-status", (_req, res) => {
+    res.json({
+      zaiConfigured: zaiAsrConfigured(),
+      deepseekConfigured: aiConfigured(),
+    });
+  });
+
+  const VoiceTranscribeSchema = z
+    .object({
+      audioDataUrl: z.string().min(20).max(18_000_000).optional(),
+      transcriptText: z.string().min(2).max(4000).optional(),
+      language: z.enum(["en", "pis"]).optional(),
+      templateHint: z
+        .enum(["wash_build", "home_repair", "p13_education", "business_log", "general"])
+        .optional(),
+    })
+    .refine((val) => Boolean(val.audioDataUrl || val.transcriptText), {
+      message: "Provide either audioDataUrl or transcriptText",
+    });
+
+  router.post(
+    "/api/field/voice-transcribe",
+    express.json({ limit: "18mb" }),
+    requireStaffWrite,
+    async (req, res) => {
+      const parsed = VoiceTranscribeSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Provide an audio recording or short voice note." });
+      }
+      const { audioDataUrl, transcriptText, language, templateHint } = parsed.data;
+      try {
+        let rawTranscript = (transcriptText || "").trim();
+        let asrProvider: "z.ai" | "client-text" = "client-text";
+        let asrModel: string | null = null;
+
+        if (audioDataUrl && !rawTranscript) {
+          const asr = await transcribeAudioWithZai({ audioDataUrl, language });
+          rawTranscript = asr.transcript;
+          asrProvider = asr.asrProvider;
+          asrModel = asr.asrModel;
+        }
+
+        const extracted = await extractFieldDraftFromTranscript({
+          transcript: rawTranscript,
+          templateHint,
+          language,
+        });
+
+        return res.json({
+          transcript: extracted.cleanedTranscript,
+          asrProvider,
+          asrModel,
+          aiUsed: extracted.aiUsed,
+          aiModel: extracted.aiModel,
+          draft: extracted.draft,
+        });
+      } catch (err) {
+        if (err instanceof AiError) {
+          return res.status(err.status).json({ error: err.message });
+        }
+        return res.status(502).json({ error: "Could not process voice note right now." });
+      }
+    }
+  );
 
   return router;
 }

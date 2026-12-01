@@ -1,673 +1,1497 @@
-import { ChangeEvent, FormEvent, useState } from "react";
+import {
+  Camera,
+  Check,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  MapPin,
+  Mic,
+  Minus,
+  Plus,
+  Send,
+  ShieldAlert,
+  Square,
+  Trash2,
+} from "lucide-react";
+import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Camera, MapPin, Mic, ShieldAlert } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
 import {
   FieldEntry,
   FieldTemplateType,
   PillarId,
-  SRCA_FIELD_PROJECTS
+  SRCA_FIELD_PROJECTS,
 } from "../../data/mockSrcaData";
-import { compressImageFileToWebp } from "../../lib/imageCompress";
+import { FIELD_STRINGS } from "../../lib/fieldI18n";
+import { compressImageFileToWebp, createSampleTestWebp } from "../../lib/imageCompress";
 
-const TEMPLATES: {
-  id: FieldTemplateType;
-  label: string;
-  defaultProject: string;
-  pillar: PillarId;
-  entryType: FieldEntry["entryType"];
-}[] = [
-  {
-    id: "wash_build",
-    label: "WASH Build",
-    defaultProject: "Home WASH Stations (Honiara & Guadalcanal)",
-    pillar: "basic-human-needs",
-    entryType: "people served"
-  },
-  {
-    id: "home_repair",
-    label: "Home Repair",
-    defaultProject: "Cyclone-Safe Home Repairs & Widow Support",
-    pillar: "basic-human-needs",
-    entryType: "visit"
-  },
-  {
-    id: "p13_education",
-    label: "P-13 School",
-    defaultProject: "Church P-13 School Fees & Supplies",
-    pillar: "education",
-    entryType: "people served"
-  },
-  {
-    id: "business_log",
-    label: "Business Log",
-    defaultProject: "Pilot 1: Café & Shave Ice Shop",
-    pillar: "job-creation",
-    entryType: "business metrics"
-  }
+type WizardStep = 1 | 2 | 3;
+type FieldProvince = FieldEntry["province"];
+
+interface VoiceExtractedDraft {
+  templateType: FieldTemplateType;
+  province: FieldProvince;
+  location: string;
+  beneficiaries: number;
+  monthlyRevenueSbd?: number;
+  templateData: Record<string, string | number | boolean>;
+  minorPresent: boolean;
+  summaryNotes: string;
+}
+
+const ISLAND_CHIPS: Array<{ label: string; province: FieldProvince; siteName: string }> = [
+  { label: "Honiara", province: "Guadalcanal", siteName: "Honiara" },
+  { label: "Auki", province: "Malaita", siteName: "Auki" },
+  { label: "Kirakira", province: "Makira", siteName: "Kirakira" },
+  { label: "Ulawa", province: "Makira", siteName: "Ulawa" },
+  { label: "Gizo", province: "Western Province", siteName: "Gizo" },
 ];
 
-const SITE_BY_PROVINCE: Record<FieldEntry["province"], string> = {
-  Guadalcanal: "Honiara",
-  Malaita: "Auki",
-  Makira: "Kirakira",
-  "Western Province": "Munda",
-  Isabel: "Buala"
-};
+const WATER_SOURCES = ["Borehole", "Rainwater tank", "Gravity tap", "Sanitation block"];
+const REPAIR_TYPES = ["Roof & structural", "Sanitation & drainage", "Full rebuild"];
+const SCHOOL_TOPICS = [
+  "Literacy & reading",
+  "Mathematics tutoring",
+  "Uniform & supply support",
+  "Parent workshop",
+];
+
+function defaultProjectForTemplate(tpl: FieldTemplateType, province?: FieldProvince): string {
+  if (province) {
+    const exactMatch = SRCA_FIELD_PROJECTS.find(
+      (p) => p.template === tpl && p.defaultProvince === province
+    );
+    if (exactMatch) return exactMatch.name;
+    if (tpl === "wash_build" && province !== "Guadalcanal") {
+      const outer = SRCA_FIELD_PROJECTS.find((p) => p.name.includes("Outer-Island"));
+      if (outer) return outer.name;
+    }
+  }
+  const found = SRCA_FIELD_PROJECTS.find((p) => p.template === tpl);
+  return found ? found.name : SRCA_FIELD_PROJECTS[0].name;
+}
+
+function pillarForTemplate(tpl: FieldTemplateType): PillarId {
+  if (tpl === "p13_education") return "education";
+  if (tpl === "business_log") return "job-creation";
+  return "basic-human-needs";
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Could not read recording"));
+    reader.readAsDataURL(blob);
+  });
+}
+
+function offlineFallbackExtract(
+  text: string,
+  hint: FieldTemplateType
+): VoiceExtractedDraft {
+  const lower = text.toLowerCase();
+  const tpl: FieldTemplateType = /\b(water|wara|wash|borehole|baehol|tank|tap|toilet)\b/.test(lower)
+    ? "wash_build"
+    : /\b(roof|rufu|haus|repair|fiksim|storm)\b/.test(lower)
+      ? "home_repair"
+      : /\b(school|skul|student|pikinini|book|uniform)\b/.test(lower)
+        ? "p13_education"
+        : /\b(business|bisnis|shop|sop|solar|sbd|selen|money|sales)\b/.test(lower)
+          ? "business_log"
+          : hint;
+  const chip =
+    ISLAND_CHIPS.find((c) => lower.includes(c.label.toLowerCase())) || ISLAND_CHIPS[0];
+  const benMatch = text.match(/\b(\d{1,4})\b/);
+  const sbdMatch = text.match(/\bsbd\s*(\d{2,6})|(\d{2,6})\s*sbd/i);
+  const beneficiaries = benMatch ? Math.max(1, Math.min(2000, Number(benMatch[1]))) : 10;
+  const sbdRaw = sbdMatch ? Number(sbdMatch[1] || sbdMatch[2]) : undefined;
+  return {
+    templateType: tpl,
+    province: chip.province,
+    location: chip.siteName,
+    beneficiaries,
+    ...(sbdRaw ? { monthlyRevenueSbd: sbdRaw } : {}),
+    templateData: {},
+    minorPresent: /\b(child|children|student|pikinini|school|skul)\b/.test(lower),
+    summaryNotes: text.trim(),
+  };
+}
 
 export function FieldEntryFormPage() {
-  const { isOfflineMode, addFieldEntryFromPwa } = usePrototype();
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const {
+    isOfflineMode,
+    role,
+    fieldLang,
+    lastRecordedBy,
+    fieldEntries,
+    addFieldEntryFromPwa,
+  } = usePrototype();
 
-  const paramTemplate = searchParams.get("template") as FieldTemplateType | null;
-  const initialTpl = TEMPLATES.find((t) => t.id === paramTemplate) ?? TEMPLATES[0];
+  const t = FIELD_STRINGS[fieldLang];
+  const initialTemplate = (searchParams.get("template") as FieldTemplateType) || "wash_build";
+  const startedFromVoice = searchParams.get("voice") === "1";
+  const fixEntryId = searchParams.get("fix");
+  const fixEntry = fixEntryId ? fieldEntries.find((e) => e.id === fixEntryId) : undefined;
 
-  const [templateType, setTemplateType] = useState<FieldTemplateType>(initialTpl.id);
-  const [projectOrBusiness, setProjectOrBusiness] = useState(initialTpl.defaultProject);
-  const [province, setProvince] = useState<FieldEntry["province"]>("Guadalcanal");
-  const [pillar, setPillar] = useState<PillarId>(initialTpl.pillar);
-  const [entryType, setEntryType] = useState<FieldEntry["entryType"]>(initialTpl.entryType);
+  const [step, setStep] = useState<WizardStep>(startedFromVoice ? 2 : 1);
+  const [templateType, setTemplateType] = useState<FieldTemplateType>(
+    fixEntry?.templateType || initialTemplate
+  );
+  const [projectOrBusiness, setProjectOrBusiness] = useState<string>(
+    fixEntry?.projectOrBusiness || defaultProjectForTemplate(fixEntry?.templateType || initialTemplate)
+  );
+  const [projectManuallyChosen, setProjectManuallyChosen] = useState(Boolean(fixEntry?.projectOrBusiness));
+  const [showProjectPicker, setShowProjectPicker] = useState(false);
 
-  // Core numeric counts
-  const [peopleServed, setPeopleServed] = useState(5);
-  const [waterSystemsBuilt, setWaterSystemsBuilt] = useState(1);
-  const [employeesCount, setEmployeesCount] = useState(4);
-  const [hoursWorked, setHoursWorked] = useState(32);
-  const [monthlyRevenueSbd, setMonthlyRevenueSbd] = useState(1620);
-
-  // Template-specific details
-  const [washChecklist, setWashChecklist] = useState({
-    tank: true,
-    toilet: true,
-    shower: true,
-    sink: true
+  const [selectedChip, setSelectedChip] = useState<string>(() => {
+    const target = fixEntry?.siteName?.toLowerCase() || "";
+    const match = ISLAND_CHIPS.find((c) => target.includes(c.label.toLowerCase()));
+    return match ? match.label : fixEntry ? "Other" : "Honiara";
   });
-  const [beneficiaryGroup, setBeneficiaryGroup] = useState("Widow household");
-  const [cycloneBraced, setCycloneBraced] = useState(true);
-  const [gradeBand, setGradeBand] = useState("Primary (Nursery–Standard 6)");
-  const [p13Items, setP13Items] = useState({ fees: true, uniforms: true, books: true });
+  const [province, setProvince] = useState<FieldProvince>(fixEntry?.province || "Guadalcanal");
+  const [siteName, setSiteName] = useState<string>(fixEntry?.siteName || "Honiara");
+
+  const [peopleServed, setPeopleServed] = useState<number>(fixEntry?.peopleServed ?? 12);
+  const [waterSystemsBuilt, setWaterSystemsBuilt] = useState<number>(
+    fixEntry?.waterSystemsBuilt ?? 1
+  );
+  const [employeesCount, setEmployeesCount] = useState<number>(fixEntry?.employeesCount ?? 3);
+  const [monthlyRevenueSbd, setMonthlyRevenueSbd] = useState<number>(
+    fixEntry?.monthlyRevenueUsd ? Math.round(fixEntry.monthlyRevenueUsd * 8.1) : 1500
+  );
+
+  // Template specifics
+  const [waterSource, setWaterSource] = useState<string>("Borehole");
+  const [pumpFlowTested, setPumpFlowTested] = useState<boolean>(true);
+  const [repairWorkType, setRepairWorkType] = useState<string>("Roof & structural");
+  const [childrenInHousehold, setChildrenInHousehold] = useState<boolean>(false);
+  const [schoolTopic, setSchoolTopic] = useState<string>("Literacy & reading");
+  const [suppliesGiven, setSuppliesGiven] = useState<boolean>(true);
+  const [enterpriseName, setEnterpriseName] = useState<string>("Community solar enterprise");
 
   // GPS
-  const [gps, setGps] = useState("-9.4412, 159.9618");
-  const [gpsStatus, setGpsStatus] = useState("Auto-defaulted to Honiara (-9.4412, 159.9618)");
+  const [gps, setGps] = useState<string>("Auto-saved on device");
+  const [gpsLocked, setGpsLocked] = useState<boolean>(false);
 
-  // Photos & Compression
-  const [photoDataUrl, setPhotoDataUrl] = useState<string | undefined>();
-  const [photoLabel, setPhotoLabel] = useState<string | undefined>();
-  const [photoOriginalKb, setPhotoOriginalKb] = useState<number | undefined>();
-  const [photoCompressedKb, setPhotoCompressedKb] = useState<number | undefined>();
-  const [beforePhotoDataUrl, setBeforePhotoDataUrl] = useState<string | undefined>();
-  const [beforePhotoKb, setBeforePhotoKb] = useState<number | undefined>();
-  const [compressing, setCompressing] = useState(false);
+  // Step 2: Voice + Photo
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordSeconds, setRecordSeconds] = useState(0);
+  const [isProcessingVoice, setIsProcessingVoice] = useState(false);
+  const [voiceTranscript, setVoiceTranscript] = useState<string>("");
+  const [voiceDraft, setVoiceDraft] = useState<VoiceExtractedDraft | null>(null);
+  const [voiceAppliedBanner, setVoiceAppliedBanner] = useState(false);
+  const [offlineVoiceAudio, setOfflineVoiceAudio] = useState<{
+    dataUrl: string;
+    mimeType: string;
+  } | null>(null);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [showTextVoiceHelper, setShowTextVoiceHelper] = useState(false);
+  const [manualVoiceText, setManualVoiceText] = useState("");
+  const [note, setNote] = useState<string>(fixEntry?.note || "");
 
-  // Consent & Staff Attribution
-  const [recordedBy, setRecordedBy] = useState("Honiara Field Officer");
-  const [consentPersonName, setConsentPersonName] = useState("");
-  const [consentConfirmed, setConsentConfirmed] = useState(false);
-  const [isMinor, setIsMinor] = useState(false);
-  const [guardianName, setGuardianName] = useState("");
-  const [note, setNote] = useState("");
-  const [voiceActive, setVoiceActive] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [photoDataUrl, setPhotoDataUrl] = useState<string | undefined>(undefined);
+  const [photoKb, setPhotoKb] = useState<number>(0);
+  const [beforePhotoDataUrl, setBeforePhotoDataUrl] = useState<string | undefined>(undefined);
+  const [beforePhotoKb, setBeforePhotoKb] = useState<number>(0);
+  const [compressingPhoto, setCompressingPhoto] = useState(false);
+
+  // Step 3: Name & Photo Permission
+  const [recordedBy, setRecordedBy] = useState<string>(lastRecordedBy || "");
+  const [personInPhoto, setPersonInPhoto] = useState<boolean>(
+    (fixEntry?.templateType || initialTemplate) === "p13_education"
+  );
+  const [consentGiven, setConsentGiven] = useState<boolean>(true);
+  const [isMinor, setIsMinor] = useState<boolean>(
+    (fixEntry?.templateType || initialTemplate) === "p13_education"
+  );
+  const [guardianName, setGuardianName] = useState<string>("");
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submittedResult, setSubmittedResult] = useState<{
+    savedOffline: boolean;
+    syncedImmediate: boolean;
+  } | null>(null);
 
-  const selectTemplate = (nextId: FieldTemplateType) => {
-    const found = TEMPLATES.find((t) => t.id === nextId);
-    if (!found) return;
-    setTemplateType(found.id);
-    setProjectOrBusiness(found.defaultProject);
-    setPillar(found.pillar);
-    setEntryType(found.entryType);
-    setError(null);
-  };
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const recordTimerRef = useRef<number | null>(null);
 
-  const handleCaptureGps = () => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setGpsStatus("Device GPS unavailable — using site coordinates.");
-      return;
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [step]);
+
+  useEffect(() => {
+    if (lastRecordedBy && !recordedBy.trim()) {
+      setRecordedBy(lastRecordedBy);
     }
-    setGpsStatus("Reading device GPS...");
+  }, [lastRecordedBy]);
+
+  // Automatic gentle GPS capture in background
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !("geolocation" in navigator)) return;
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        const coords = `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
-        setGps(coords);
-        setGpsStatus(`Captured live GPS (${Math.round(pos.coords.accuracy)}m accuracy)`);
+        setGps(`${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`);
+        setGpsLocked(true);
       },
       () => {
-        setGpsStatus("GPS signal unavailable indoors — retained regional coordinates.");
+        setGps(`${province} site`);
       },
-      { timeout: 6000, maximumAge: 60000 }
+      { enableHighAccuracy: false, timeout: 4000, maximumAge: 60_000 }
     );
+  }, []);
+
+  const handleTemplateSwitch = (tpl: FieldTemplateType) => {
+    setTemplateType(tpl);
+    if (!projectManuallyChosen) {
+      setProjectOrBusiness(defaultProjectForTemplate(tpl, province));
+    }
+    if (tpl === "p13_education") {
+      setIsMinor(true);
+      setPersonInPhoto(true);
+    }
   };
 
-  const handlePhotoChange = async (
-    e: ChangeEvent<HTMLInputElement>,
+  const handleIslandSelect = (chip: (typeof ISLAND_CHIPS)[number]) => {
+    setSelectedChip(chip.label);
+    setProvince(chip.province);
+    setSiteName(chip.siteName);
+    if (!projectManuallyChosen) {
+      setProjectOrBusiness(defaultProjectForTemplate(templateType, chip.province));
+    }
+  };
+
+  const runVoiceExtract = async (payload: { audioDataUrl?: string; transcriptText?: string }) => {
+    setIsProcessingVoice(true);
+    setVoiceError(null);
+    setVoiceAppliedBanner(false);
+    try {
+      if (isOfflineMode && payload.transcriptText) {
+        const local = offlineFallbackExtract(payload.transcriptText, templateType);
+        setVoiceTranscript(local.summaryNotes);
+        setVoiceDraft(local);
+        return;
+      }
+      const res = await fetch("/api/field/voice-transcribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-srca-role": role },
+        body: JSON.stringify({
+          ...payload,
+          language: fieldLang,
+          templateHint: templateType,
+        }),
+      });
+      const data = (await res.json()) as {
+        transcript?: string;
+        draft?: VoiceExtractedDraft;
+        error?: string;
+      };
+      if (!res.ok || !data.draft) {
+        if (payload.transcriptText) {
+          const local = offlineFallbackExtract(payload.transcriptText, templateType);
+          setVoiceTranscript(local.summaryNotes);
+          setVoiceDraft(local);
+          return;
+        }
+        setVoiceError(data.error || "Could not read voice note. Try typing below.");
+        setShowTextVoiceHelper(true);
+        return;
+      }
+      setVoiceTranscript(data.transcript || "");
+      setVoiceDraft(data.draft);
+    } catch {
+      if (payload.transcriptText) {
+        const local = offlineFallbackExtract(payload.transcriptText, templateType);
+        setVoiceTranscript(local.summaryNotes);
+        setVoiceDraft(local);
+      } else {
+        setVoiceError("Voice service unreachable right now. Try typing below.");
+        setShowTextVoiceHelper(true);
+      }
+    } finally {
+      setIsProcessingVoice(false);
+    }
+  };
+
+  const startRecording = async () => {
+    setVoiceError(null);
+    setVoiceAppliedBanner(false);
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.mediaDevices?.getUserMedia ||
+      typeof MediaRecorder === "undefined"
+    ) {
+      setShowTextVoiceHelper(true);
+      setVoiceError(
+        fieldLang === "pis"
+          ? "No gat maikrofon lo braosa ia. Taepem o yusim eksampol daon ia."
+          : "Microphone is unavailable here. Type or try an example below."
+      );
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const preferredMime = MediaRecorder.isTypeSupported("audio/webm")
+        ? "audio/webm"
+        : "audio/mp4";
+      const recorder = new MediaRecorder(stream, { mimeType: preferredMime });
+      mediaRecorderRef.current = recorder;
+      audioChunksRef.current = [];
+      setRecordSeconds(0);
+
+      recorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) audioChunksRef.current.push(ev.data);
+      };
+
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((tr) => tr.stop());
+        if (recordTimerRef.current) {
+          window.clearInterval(recordTimerRef.current);
+          recordTimerRef.current = null;
+        }
+        setIsRecording(false);
+        const blob = new Blob(audioChunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        const dataUrl = await blobToDataUrl(blob);
+        if (isOfflineMode) {
+          setOfflineVoiceAudio({ dataUrl, mimeType: blob.type || "audio/webm" });
+        } else {
+          await runVoiceExtract({ audioDataUrl: dataUrl });
+        }
+      };
+
+      recorder.start();
+      setIsRecording(true);
+      recordTimerRef.current = window.setInterval(() => {
+        setRecordSeconds((s) => s + 1);
+      }, 1000);
+    } catch {
+      setShowTextVoiceHelper(true);
+      setVoiceError(
+        fieldLang === "pis"
+          ? "Maikrofon i block. Taepem o traem wan eksampol daon ia."
+          : "Microphone blocked or missing. Type or try a voice example below."
+      );
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+      mediaRecorderRef.current.stop();
+    }
+  };
+
+  const applyVoiceDraft = () => {
+    if (!voiceDraft) return;
+    setTemplateType(voiceDraft.templateType);
+    setProvince(voiceDraft.province);
+    setSiteName(voiceDraft.location);
+    if (!projectManuallyChosen) {
+      setProjectOrBusiness(defaultProjectForTemplate(voiceDraft.templateType, voiceDraft.province));
+    }
+    const chip = ISLAND_CHIPS.find((c) =>
+      voiceDraft.location.toLowerCase().includes(c.label.toLowerCase())
+    );
+    setSelectedChip(chip ? chip.label : "Other");
+    setPeopleServed(voiceDraft.beneficiaries);
+    if (typeof voiceDraft.monthlyRevenueSbd === "number") {
+      setMonthlyRevenueSbd(voiceDraft.monthlyRevenueSbd);
+    }
+    if (voiceDraft.templateData.waterSource) {
+      setWaterSource(String(voiceDraft.templateData.waterSource));
+    }
+    if (typeof voiceDraft.templateData.pumpFlowTested === "boolean") {
+      setPumpFlowTested(voiceDraft.templateData.pumpFlowTested);
+    }
+    if (voiceDraft.templateData.workType) {
+      setRepairWorkType(String(voiceDraft.templateData.workType));
+    }
+    if (voiceDraft.templateData.sessionTopic) {
+      setSchoolTopic(String(voiceDraft.templateData.sessionTopic));
+    }
+    if (voiceDraft.templateData.enterpriseName) {
+      setEnterpriseName(String(voiceDraft.templateData.enterpriseName));
+    }
+    if (voiceDraft.minorPresent) {
+      setIsMinor(true);
+      setChildrenInHousehold(true);
+    }
+    if (voiceDraft.summaryNotes) {
+      setNote(voiceDraft.summaryNotes);
+    }
+    setVoiceAppliedBanner(true);
+  };
+
+  const handlePhotoUpload = async (
+    ev: ChangeEvent<HTMLInputElement>,
     slot: "primary" | "before"
   ) => {
-    const file = e.target.files?.[0];
+    const file = ev.target.files?.[0];
     if (!file) return;
-    setCompressing(true);
-    setError(null);
+    setCompressingPhoto(true);
     try {
-      const compressed = await compressImageFileToWebp(file, 960, 145);
-      if (slot === "before") {
-        setBeforePhotoDataUrl(compressed.dataUrl);
-        setBeforePhotoKb(compressed.compressedKb);
+      const result = await compressImageFileToWebp(file, 1024, 150);
+      if (slot === "primary") {
+        setPhotoDataUrl(result.dataUrl);
+        setPhotoKb(result.compressedKb);
       } else {
-        setPhotoDataUrl(compressed.dataUrl);
-        setPhotoLabel(compressed.fileName);
-        setPhotoOriginalKb(compressed.originalKb);
-        setPhotoCompressedKb(compressed.compressedKb);
+        setBeforePhotoDataUrl(result.dataUrl);
+        setBeforePhotoKb(result.compressedKb);
       }
-    } catch {
-      setError("Could not compress selected image. Please try a JPG or PNG photo.");
     } finally {
-      setCompressing(false);
+      setCompressingPhoto(false);
     }
   };
 
-  const handleVoiceNote = () => {
-    setVoiceActive(true);
-    const presetByTpl: Record<FieldTemplateType, string> = {
-      wash_build:
-        "Installed 5,000L rainwater tank and concrete wash sink on elevated slab; family verified plumbing flow.",
-      home_repair:
-        "Completed cyclone tie-downs, new timber framing, and elevated porch steps for widow household.",
-      p13_education:
-        "Verified Church P-13 fee receipt, uniforms, and exercise books for enrolled students this term.",
-      business_log:
-        "Logged crew shift hours and daily SBD cash register totals; inventory restocked from local suppliers.",
-      general: "Routine SRCA community visit completed and verified with local Relief Society liaison."
-    };
-    setNote(presetByTpl[templateType]);
-  };
-
-  const hasMediaOrStory =
-    Boolean(photoDataUrl) || Boolean(beforePhotoDataUrl) || entryType === "story";
-
-  const handleSave = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!recordedBy.trim()) {
-      setError("Enter the field officer or crew lead name.");
-      return;
-    }
-    if (hasMediaOrStory && (!consentPersonName.trim() || !consentConfirmed)) {
-      setError("Record the consented person's name and confirm permission before saving photos or stories.");
-      return;
-    }
-    if (isMinor && hasMediaOrStory && !guardianName.trim()) {
-      setError("Guardian full name is mandatory for any photo or story involving a minor.");
-      return;
-    }
-
-    setError(null);
-    setSubmitting(true);
-
-    const templateData: Record<string, unknown> =
-      templateType === "wash_build"
-        ? washChecklist
-        : templateType === "home_repair"
-          ? { beneficiaryGroup, cycloneBraced }
-          : templateType === "p13_education"
-            ? { gradeBand, ...p13Items }
-            : { exchangeRateSbdPerUsd: 8.1 };
-
+  const attachTestPhoto = async () => {
+    setCompressingPhoto(true);
     try {
-      await addFieldEntryFromPwa({
+      const sample = await createSampleTestWebp(siteName || province);
+      setPhotoDataUrl(sample.dataUrl);
+      setPhotoKb(sample.compressedKb);
+    } finally {
+      setCompressingPhoto(false);
+    }
+  };
+
+  const hasAnyPhoto = Boolean(photoDataUrl || beforePhotoDataUrl);
+  const needsGuardian = hasAnyPhoto && isMinor && guardianName.trim().length < 2;
+  const blockedByNoConsent = hasAnyPhoto && personInPhoto && !consentGiven;
+
+  const handleSubmit = async () => {
+    setSubmitError(null);
+    if (blockedByNoConsent) {
+      setSubmitError(t.permissionBlockedMsg);
+      return;
+    }
+    if (needsGuardian) {
+      setSubmitError(t.guardianWarning);
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const pillar = pillarForTemplate(templateType);
+      const cleanName = recordedBy.trim() || "Field Staff";
+      const result = await addFieldEntryFromPwa({
         templateType,
         projectOrBusiness,
         province,
-        siteName: SITE_BY_PROVINCE[province],
+        siteName: siteName.trim() || province,
         pillar,
-        entryType,
+        entryType:
+          templateType === "business_log"
+            ? "business metrics"
+            : templateType === "p13_education"
+              ? "people served"
+              : "visit",
         date: new Date().toISOString().slice(0, 10),
         gps,
-        peopleServed: templateType === "business_log" ? employeesCount : peopleServed,
+        peopleServed,
         waterSystemsBuilt: templateType === "wash_build" ? waterSystemsBuilt : 0,
         employeesCount: templateType === "business_log" ? employeesCount : 0,
-        hoursWorked: templateType === "business_log" ? hoursWorked : 0,
+        hoursWorked: 4,
         monthlyRevenueSbd: templateType === "business_log" ? monthlyRevenueSbd : 0,
         monthlyRevenueUsd:
-          templateType === "business_log" ? Number((monthlyRevenueSbd / 8.1).toFixed(2)) : 0,
-        templateData,
-        photoLabel,
-        photoCompressedKb,
+          templateType === "business_log" ? Math.round((monthlyRevenueSbd / 8.1) * 100) / 100 : 0,
+        templateData:
+          templateType === "wash_build"
+            ? { waterSource, pumpFlowTested }
+            : templateType === "home_repair"
+              ? { workType: repairWorkType, minorInHousehold: childrenInHousehold }
+              : templateType === "p13_education"
+                ? { sessionTopic: schoolTopic, schoolSuppliesDistributed: suppliesGiven }
+                : templateType === "business_log"
+                  ? { enterpriseName }
+                  : {},
+        photoUrl: undefined,
+        photoAlt: hasAnyPhoto ? `${siteName} ${templateType} photo` : undefined,
         photoDataUrl,
+        photoLabel: photoDataUrl ? `${siteName.toLowerCase().replace(/\s+/g, "-")}.webp` : undefined,
+        photoCompressedKb: photoKb || undefined,
         beforePhotoDataUrl,
-        consentPersonName: consentPersonName.trim() || undefined,
-        isMinor,
-        guardianName: isMinor ? guardianName.trim() : undefined,
-        note: note.trim() || `${projectOrBusiness} check-in logged via SRCA Field App.`,
-        recordedBy: recordedBy.trim(),
-        queuedLocally: isOfflineMode,
-        voiceNoteTranscript: voiceActive ? "Drafted with Field Voice Assist" : undefined
+        consentWithdrawn: false,
+        consentPersonName:
+          hasAnyPhoto && isMinor
+            ? `${guardianName.trim()} (Parent/Guardian)`
+            : hasAnyPhoto && personInPhoto
+              ? "Community Member (Consent Confirmed)"
+              : "Site / No Face Shown",
+        isMinor: hasAnyPhoto ? isMinor : false,
+        guardianName: hasAnyPhoto && isMinor ? guardianName.trim() : undefined,
+        note:
+          note.trim() ||
+          `${projectOrBusiness} in ${siteName} (${peopleServed} helped).`,
+        recordedBy: cleanName,
+        queuedLocally: true,
+        voiceNoteTranscript: voiceTranscript || undefined,
+        voiceAudioDataUrl: offlineVoiceAudio?.dataUrl,
+        voiceMimeType: offlineVoiceAudio?.mimeType,
+        targetEntryId: fixEntry?.id,
       });
-      navigate("/field");
+      setSubmittedResult(result);
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "Could not save report.");
     } finally {
       setSubmitting(false);
     }
   };
 
-  return (
-    <form onSubmit={handleSave} className="space-y-4 text-sm pb-4 min-w-0 max-w-full" noValidate>
-      <div>
-        <h1 className="text-lg font-bold text-[#111820]">Record Field Entry</h1>
-        <p className="text-xs text-[#4E5D6C]">
-          Compresses photos on device and queues cleanly offline in IndexedDB.
+  const resetForAnother = () => {
+    setSubmittedResult(null);
+    setStep(startedFromVoice ? 2 : 1);
+    setPeopleServed(12);
+    setNote("");
+    setVoiceTranscript("");
+    setVoiceDraft(null);
+    setVoiceAppliedBanner(false);
+    setOfflineVoiceAudio(null);
+    setPhotoDataUrl(undefined);
+    setPhotoKb(0);
+    setBeforePhotoDataUrl(undefined);
+    setBeforePhotoKb(0);
+    setGuardianName("");
+  };
+
+  if (submittedResult) {
+    return (
+      <div className="rounded-3xl border-2 border-[#0E7C5B] bg-white p-6 text-center shadow-sm">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#E6F7F0] text-[#0E7C5B]">
+          <CheckCircle2 className="h-10 w-10" />
+        </div>
+        <h1 className="mt-4 text-2xl font-extrabold text-[#0F2C3F]">
+          {submittedResult.savedOffline ? t.successSavedTitle : t.successSentTitle}
+        </h1>
+        <p className="mt-2 text-sm text-[#42586A]">
+          {submittedResult.savedOffline ? t.successSavedSub : t.successSentSub}
         </p>
-      </div>
 
-      {/* Template Pills */}
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Capture template">
-        {TEMPLATES.map((t) => (
+        <div className="mt-6 space-y-3">
           <button
-            key={t.id}
             type="button"
-            onClick={() => selectTemplate(t.id)}
-            className={`rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer transition-colors ${
-              templateType === t.id
-                ? "border-[#0F4477] bg-[#0F4477] text-white"
-                : "border-[#DCE6EF] bg-white text-[#4E5D6C] hover:bg-[#F7F9FB]"
-            }`}
+            onClick={resetForAnother}
+            className="flex min-h-[54px] w-full items-center justify-center rounded-2xl bg-[#0E7C5B] px-5 text-base font-extrabold text-white shadow-xs"
           >
-            {t.label}
+            {t.recordAnotherBtn}
           </button>
-        ))}
-      </div>
-
-      {error && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-xl border border-[#B42318] bg-[#FEF3F2] p-3 text-xs text-[#B42318]"
-        >
-          <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
-          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => navigate("/field")}
+            className="flex min-h-[52px] w-full items-center justify-center rounded-2xl border-2 border-[#CBD8E3] bg-white px-5 text-base font-bold text-[#0F2C3F]"
+          >
+            {t.backHomeBtn}
+          </button>
         </div>
-      )}
+      </div>
+    );
+  }
 
-      <label className="block">
-        <span className="text-xs font-semibold text-[#111820]">SRCA Project / Business *</span>
-        <select
-          value={projectOrBusiness}
-          onChange={(e) => {
-            const name = e.target.value;
-            setProjectOrBusiness(name);
-            const match = SRCA_FIELD_PROJECTS.find((p) => p.name === name);
-            if (match) {
-              setPillar(match.pillar);
-              setProvince(match.defaultProvince);
-            }
-          }}
-          className="mt-1 w-full rounded-lg border border-[#DCE6EF] bg-white px-3 py-2 text-xs font-medium text-[#111820]"
+  return (
+    <div className="space-y-4">
+      {/* Top Back + 3-Step Indicator */}
+      <div className="space-y-2.5">
+        <button
+          type="button"
+          onClick={() => (step === 1 ? navigate("/field") : setStep((step - 1) as WizardStep))}
+          className="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-2 text-sm font-bold text-[#0A5C8A]"
         >
-          {SRCA_FIELD_PROJECTS.map((p) => (
-            <option key={p.name} value={p.name}>
-              {p.name}
-            </option>
+          <ChevronLeft className="h-5 w-5" />
+          <span>{t.back}</span>
+        </button>
+
+        <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-[#E7EFF5] p-1">
+          {([
+            { num: 1, label: t.step1Label },
+            { num: 2, label: t.step2Label },
+            { num: 3, label: t.step3Label },
+          ] as const).map((s) => (
+            <button
+              key={s.num}
+              type="button"
+              onClick={() => setStep(s.num)}
+              className={`min-h-[42px] rounded-xl px-2 text-xs font-extrabold transition ${
+                step === s.num
+                  ? "bg-white text-[#0A5C8A] shadow-xs"
+                  : step > s.num
+                    ? "bg-[#E6F7F0] text-[#0B6649]"
+                    : "text-[#4E5D6C]"
+              }`}
+            >
+              {s.label}
+            </button>
           ))}
-        </select>
-      </label>
-
-      <div className="grid grid-cols-2 gap-3 min-w-0">
-        <label className="block min-w-0">
-          <span className="text-xs font-semibold text-[#111820]">Province *</span>
-          <select
-            value={province}
-            onChange={(e) => setProvince(e.target.value as FieldEntry["province"])}
-            className="mt-1 w-full min-w-0 rounded-lg border border-[#DCE6EF] bg-white px-2 py-2 text-xs"
-          >
-            <option value="Guadalcanal">Guadalcanal (Honiara)</option>
-            <option value="Malaita">Malaita (Auki)</option>
-            <option value="Makira">Makira / Ulawa</option>
-            <option value="Western Province">Western Province</option>
-            <option value="Isabel">Isabel</option>
-          </select>
-        </label>
-
-        <label className="block min-w-0">
-          <span className="text-xs font-semibold text-[#111820]">Entry Type *</span>
-          <select
-            value={entryType}
-            onChange={(e) => setEntryType(e.target.value as FieldEntry["entryType"])}
-            className="mt-1 w-full min-w-0 rounded-lg border border-[#DCE6EF] bg-white px-2 py-2 text-xs"
-          >
-            <option value="people served">People served</option>
-            <option value="visit">Site visit</option>
-            <option value="business metrics">Business metrics</option>
-            <option value="story">Consented story</option>
-          </select>
-        </label>
+        </div>
       </div>
 
-      {/* Adaptive Fields per Template */}
-      {templateType === "wash_build" && (
-        <div className="rounded-xl border border-[#D2E0EE] bg-[#F7F9FB] p-3 space-y-3">
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block">
-              <span className="text-xs font-semibold text-[#111820]">WASH Stations</span>
-              <input
-                type="number"
-                min={0}
-                value={waterSystemsBuilt}
-                onChange={(e) => setWaterSystemsBuilt(Number(e.target.value))}
-                className="mt-1 w-full rounded-lg border border-[#DCE6EF] bg-white px-2.5 py-1.5 text-sm tabular-nums"
-              />
-            </label>
-            <label className="block">
-              <span className="text-xs font-semibold text-[#111820]">People Served *</span>
-              <input
-                type="number"
-                min={0}
-                value={peopleServed}
-                onChange={(e) => setPeopleServed(Number(e.target.value))}
-                className="mt-1 w-full rounded-lg border border-[#DCE6EF] bg-white px-2.5 py-1.5 text-sm tabular-nums"
-              />
-            </label>
-          </div>
-          <div className="flex flex-wrap gap-3 text-xs">
-            {(["tank", "toilet", "shower", "sink"] as const).map((k) => (
-              <label key={k} className="inline-flex items-center gap-1.5 capitalize cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={washChecklist[k]}
-                  onChange={(e) => setWashChecklist((p) => ({ ...p, [k]: e.target.checked }))}
-                  className="accent-[#0F4477]"
-                />
-                <span>{k}</span>
-              </label>
+      {/* STEP 1: WORK */}
+      {step === 1 && (
+        <section className="space-y-4 rounded-3xl border border-[#D3E0EB] bg-white p-4 shadow-xs">
+          <h1 className="text-xl font-extrabold text-[#0F2C3F]">{t.step1Question}</h1>
+
+          {/* Category Switcher Pills */}
+          <div className="grid grid-cols-2 gap-2">
+            {(
+              [
+                { id: "wash_build", label: t.catWashTitle },
+                { id: "home_repair", label: t.catHomeTitle },
+                { id: "p13_education", label: t.catSchoolTitle },
+                { id: "business_log", label: t.catBizTitle },
+              ] as const
+            ).map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => handleTemplateSwitch(cat.id)}
+                className={`min-h-[46px] rounded-xl border-2 px-3 text-xs font-extrabold transition ${
+                  templateType === cat.id
+                    ? "border-[#0A5C8A] bg-[#E8F4FA] text-[#0A5C8A]"
+                    : "border-[#DCE6EE] bg-[#F8FAFC] text-[#42586A]"
+                }`}
+              >
+                {cat.label}
+              </button>
             ))}
           </div>
-        </div>
-      )}
 
-      {templateType === "home_repair" && (
-        <div className="rounded-xl border border-[#CBE2D6] bg-[#E8F4EE]/55 p-3 space-y-3">
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block">
-              <span className="text-xs font-semibold text-[#111820]">Household Type</span>
-              <select
-                value={beneficiaryGroup}
-                onChange={(e) => setBeneficiaryGroup(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-[#CBE2D6] bg-white px-2 py-1.5 text-xs"
+          {/* Island / Town Tap Chips */}
+          <div>
+            <div className="mb-2 text-sm font-bold text-[#0F2C3F]">{t.whereWorked}</div>
+            <div className="flex flex-wrap gap-2">
+              {ISLAND_CHIPS.map((chip) => (
+                <button
+                  key={chip.label}
+                  type="button"
+                  onClick={() => handleIslandSelect(chip)}
+                  className={`min-h-[46px] rounded-full border-2 px-4 text-sm font-bold transition ${
+                    selectedChip === chip.label
+                      ? "border-[#0A5C8A] bg-[#0A5C8A] text-white"
+                      : "border-[#CBD8E3] bg-white text-[#1E3B52]"
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedChip("Other");
+                  setSiteName("");
+                }}
+                className={`min-h-[46px] rounded-full border-2 px-4 text-sm font-bold transition ${
+                  selectedChip === "Other"
+                    ? "border-[#0A5C8A] bg-[#0A5C8A] text-white"
+                    : "border-[#CBD8E3] bg-white text-[#1E3B52]"
+                }`}
               >
-                <option>Widow household</option>
-                <option>Elderly resident</option>
-                <option>Single parent</option>
-                <option>Family with disability</option>
-              </select>
-            </label>
-            <label className="block">
-              <span className="text-xs font-semibold text-[#111820]">Family Members</span>
-              <input
-                type="number"
-                min={0}
-                value={peopleServed}
-                onChange={(e) => setPeopleServed(Number(e.target.value))}
-                className="mt-1 w-full rounded-lg border border-[#CBE2D6] bg-white px-2.5 py-1.5 text-sm tabular-nums"
-              />
-            </label>
-          </div>
-          <label className="flex items-center gap-2 text-xs cursor-pointer">
-            <input
-              type="checkbox"
-              checked={cycloneBraced}
-              onChange={(e) => setCycloneBraced(e.target.checked)}
-              className="accent-[#175C3E]"
-            />
-            <span>Cyclone-braced roof &amp; elevated timber piers completed</span>
-          </label>
-        </div>
-      )}
+                {fieldLang === "pis" ? "Naraples" : "Other"}
+              </button>
+            </div>
 
-      {templateType === "p13_education" && (
-        <div className="rounded-xl border border-[#EFE0BC] bg-[#FBF5E6]/70 p-3 space-y-3">
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block">
-              <span className="text-xs font-semibold text-[#111820]">School Level</span>
-              <select
-                value={gradeBand}
-                onChange={(e) => setGradeBand(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-[#EFE0BC] bg-white px-2 py-1.5 text-xs"
-              >
-                <option>Primary (Nursery–Standard 6)</option>
-                <option>Junior Secondary (Form 1–3)</option>
-                <option>Senior Secondary (Form 4–7)</option>
-                <option>BYU Pathway / Vocational</option>
-              </select>
-            </label>
-            <label className="block">
-              <span className="text-xs font-semibold text-[#111820]">Students Helped</span>
-              <input
-                type="number"
-                min={0}
-                value={peopleServed}
-                onChange={(e) => setPeopleServed(Number(e.target.value))}
-                className="mt-1 w-full rounded-lg border border-[#EFE0BC] bg-white px-2.5 py-1.5 text-sm tabular-nums"
-              />
-            </label>
-          </div>
-          <div className="flex flex-wrap gap-3 text-xs">
-            {(["fees", "uniforms", "books"] as const).map((k) => (
-              <label key={k} className="inline-flex items-center gap-1.5 capitalize cursor-pointer">
+            {selectedChip === "Other" && (
+              <div className="mt-2.5 space-y-2">
                 <input
-                  type="checkbox"
-                  checked={p13Items[k]}
-                  onChange={(e) => setP13Items((p) => ({ ...p, [k]: e.target.checked }))}
-                  className="accent-[#946208]"
+                  type="text"
+                  value={siteName}
+                  onChange={(e) => setSiteName(e.target.value)}
+                  placeholder={t.otherVillagePlaceholder}
+                  className="min-h-[48px] w-full rounded-xl border-2 border-[#B9CBD9] px-3.5 text-base font-medium text-[#0F2C3F]"
                 />
-                <span>P-13 {k}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {templateType === "business_log" && (
-        <div className="rounded-xl border border-[#DCE6EF] bg-[#F7F9FB] p-3 space-y-3">
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block">
-              <span className="text-xs font-semibold text-[#111820]">Employees Working</span>
-              <input
-                type="number"
-                min={0}
-                value={employeesCount}
-                onChange={(e) => setEmployeesCount(Number(e.target.value))}
-                className="mt-1 w-full rounded-lg border border-[#DCE6EF] bg-white px-2.5 py-1.5 text-sm tabular-nums"
-              />
-            </label>
-            <label className="block">
-              <span className="text-xs font-semibold text-[#111820]">Hours Worked</span>
-              <input
-                type="number"
-                min={0}
-                value={hoursWorked}
-                onChange={(e) => setHoursWorked(Number(e.target.value))}
-                className="mt-1 w-full rounded-lg border border-[#DCE6EF] bg-white px-2.5 py-1.5 text-sm tabular-nums"
-              />
-            </label>
-          </div>
-          <label className="block">
-            <div className="flex justify-between text-xs">
-              <span className="font-semibold text-[#111820]">Revenue (SBD)</span>
-              <span className="text-[#0F4477] font-semibold tabular-nums">
-                ≈ ${(monthlyRevenueSbd / 8.1).toFixed(0)} USD (8.1 CBSI)
-              </span>
-            </div>
-            <input
-              type="number"
-              min={0}
-              value={monthlyRevenueSbd}
-              onChange={(e) => setMonthlyRevenueSbd(Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-[#DCE6EF] bg-white px-2.5 py-1.5 text-sm tabular-nums"
-            />
-          </label>
-        </div>
-      )}
-
-      {/* Real GPS Capture */}
-      <div className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] p-3 text-xs space-y-1.5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-semibold text-[#111820] tabular-nums">GPS: {gps}</span>
-          <button
-            type="button"
-            onClick={handleCaptureGps}
-            className="inline-flex items-center gap-1 rounded-full border border-[#0F4477] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0F4477] cursor-pointer"
-          >
-            <MapPin className="h-3 w-3" /> Update GPS
-          </button>
-        </div>
-        <p className="text-[11px] text-[#4E5D6C]">{gpsStatus}</p>
-      </div>
-
-      {/* Real Photo Upload & Client-Side WebP Compression */}
-      <div className="rounded-xl border border-[#E2E8EE] p-3 space-y-3 text-xs">
-        <div className="flex items-center justify-between">
-          <span className="font-semibold text-[#111820]">
-            {templateType === "home_repair" ? "Photos (After & Optional Before)" : "Field Photo (WebP ≤ 145 KB)"}
-          </span>
-          {compressing && <span className="text-[#0F4477] font-medium">Compressing...</span>}
-        </div>
-
-        <label className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-[#0F4477]/50 bg-[#E8F0F8]/40 px-3 py-2.5 font-semibold text-[#0F4477] cursor-pointer hover:bg-[#E8F0F8]/70">
-          <Camera className="h-4 w-4" />
-          <span>{photoDataUrl ? "Replace Primary Photo" : "Take / Choose Photo"}</span>
-          <input
-            type="file"
-            accept="image/*"
-            capture="environment"
-            onChange={(e) => handlePhotoChange(e, "primary")}
-            className="sr-only"
-          />
-        </label>
-
-        {photoDataUrl && (
-          <div className="flex items-center gap-3 rounded-lg bg-[#F7F9FB] p-2 border border-[#E2E8EE]">
-            <img src={photoDataUrl} alt="Compressed preview" className="h-12 w-12 rounded object-cover" />
-            <div className="min-w-0 text-[11px]">
-              <p className="font-semibold text-[#111820] truncate">{photoLabel}</p>
-              <p className="text-[#175C3E] font-medium tabular-nums">
-                Compressed {photoOriginalKb} KB → {photoCompressedKb} KB WebP
-              </p>
-            </div>
-          </div>
-        )}
-
-        {templateType === "home_repair" && (
-          <div className="space-y-2 pt-1 border-t border-[#E2E8EE]">
-            <label className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-[#4E5D6C]/45 bg-[#F7F9FB] px-3 py-2 font-medium text-[#4E5D6C] cursor-pointer">
-              <Camera className="h-3.5 w-3.5" />
-              <span>{beforePhotoDataUrl ? "Replace Before Photo" : "Add Before Photo (Optional)"}</span>
-              <input
-                type="file"
-                accept="image/*"
-                capture="environment"
-                onChange={(e) => handlePhotoChange(e, "before")}
-                className="sr-only"
-              />
-            </label>
-            {beforePhotoDataUrl && (
-              <div className="flex items-center gap-2 text-[11px] text-[#175C3E]">
-                <img src={beforePhotoDataUrl} alt="Before preview" className="h-10 w-10 rounded object-cover" />
-                <span>Before photo compressed to {beforePhotoKb} KB WebP</span>
+                <select
+                  aria-label="Province"
+                  value={province}
+                  onChange={(e) => setProvince(e.target.value as FieldProvince)}
+                  className="min-h-[48px] w-full rounded-xl border-2 border-[#B9CBD9] bg-white px-3 text-sm font-semibold text-[#0F2C3F]"
+                >
+                  <option value="Guadalcanal">Guadalcanal</option>
+                  <option value="Malaita">Malaita</option>
+                  <option value="Makira">Makira</option>
+                  <option value="Western Province">Western Province</option>
+                  <option value="Isabel">Isabel</option>
+                </select>
               </div>
             )}
+
+            <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#EDF5FB] px-3 py-1 text-xs font-semibold text-[#0A5C8A]">
+              <MapPin className="h-3.5 w-3.5" />
+              <span>{gpsLocked ? t.gpsSavedChip : t.gpsFallbackChip}</span>
+            </div>
           </div>
-        )}
-      </div>
 
-      {/* Consent & Attribution */}
-      <div className="space-y-2.5 rounded-xl border border-[#E2E8EE] p-3 text-xs">
-        <label className="block">
-          <span className="font-semibold text-[#111820]">Recorded By (Staff / Crew Lead) *</span>
-          <input
-            type="text"
-            value={recordedBy}
-            onChange={(e) => setRecordedBy(e.target.value)}
-            required
-            className="mt-1 w-full rounded-lg border border-[#DCE6EF] px-3 py-1.5 text-xs"
-          />
-        </label>
+          {/* Big +/- People Stepper */}
+          <div className="rounded-2xl border border-[#DCE6EE] bg-[#F8FAFC] p-3.5">
+            <label htmlFor="people-count" className="block text-sm font-bold text-[#0F2C3F]">
+              {t.howManyPeople}
+            </label>
+            <div className="mt-2 flex items-center gap-3">
+              <button
+                type="button"
+                aria-label="Decrease people count"
+                onClick={() => setPeopleServed((n) => Math.max(1, n - 1))}
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-[#B9CBD9] bg-white text-[#0F2C3F]"
+              >
+                <Minus className="h-5 w-5" />
+              </button>
+              <input
+                id="people-count"
+                type="number"
+                min={1}
+                max={5000}
+                value={peopleServed}
+                onChange={(e) => setPeopleServed(Math.max(1, Number(e.target.value) || 1))}
+                className="h-12 min-w-0 flex-1 rounded-xl border-2 border-[#B9CBD9] bg-white text-center text-xl font-extrabold text-[#0F2C3F]"
+              />
+              <button
+                type="button"
+                aria-label="Increase people count"
+                onClick={() => setPeopleServed((n) => n + 1)}
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-[#0A5C8A] bg-[#E8F4FA] text-[#0A5C8A]"
+              >
+                <Plus className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
 
-        <label className="block">
-          <span className="font-semibold text-[#111820]">
-            Consented Person / Household Name {hasMediaOrStory ? "*" : "(optional)"}
-          </span>
-          <input
-            type="text"
-            value={consentPersonName}
-            onChange={(e) => setConsentPersonName(e.target.value)}
-            placeholder="e.g. Mary K. or Honiara WASH Crew"
-            className="mt-1 w-full rounded-lg border border-[#DCE6EF] px-3 py-1.5 text-xs"
-          />
-        </label>
+          {/* Template-specific ultra-simple taps */}
+          {templateType === "wash_build" && (
+            <div className="space-y-3 rounded-2xl border border-[#C6E0EE] bg-[#F4FAFD] p-3.5">
+              <div>
+                <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">{t.waterKindLabel}</div>
+                <div className="flex flex-wrap gap-2">
+                  {WATER_SOURCES.map((src) => (
+                    <button
+                      key={src}
+                      type="button"
+                      onClick={() => setWaterSource(src)}
+                      className={`min-h-[42px] rounded-xl border px-3 text-xs font-bold ${
+                        waterSource === src
+                          ? "border-[#0A5C8A] bg-[#0A5C8A] text-white"
+                          : "border-[#C4D6E5] bg-white text-[#244056]"
+                      }`}
+                    >
+                      {src}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-        {hasMediaOrStory && (
-          <label className="flex items-start gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={consentConfirmed}
-              onChange={(e) => setConsentConfirmed(e.target.checked)}
-              className="mt-0.5 accent-[#0F4477]"
-            />
-            <span className="text-[#111820]">
-              I confirm this person consented to share this photo/story on SRCA reports. *
-            </span>
-          </label>
-        )}
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-bold text-[#0F2C3F]">{t.howManyTaps}</span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label="Decrease water systems"
+                    onClick={() => setWaterSystemsBuilt((n) => Math.max(0, n - 1))}
+                    className="flex h-11 w-11 items-center justify-center rounded-xl border bg-white"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <span className="w-8 text-center text-lg font-extrabold">{waterSystemsBuilt}</span>
+                  <button
+                    type="button"
+                    aria-label="Increase water systems"
+                    onClick={() => setWaterSystemsBuilt((n) => n + 1)}
+                    className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#0A5C8A] bg-white text-[#0A5C8A]"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
 
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={isMinor}
-            onChange={(e) => setIsMinor(e.target.checked)}
-            className="accent-[#946208]"
-          />
-          <span>Photo or story includes a minor (requires guardian consent)</span>
-        </label>
+              <div>
+                <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">{t.waterTestLabel}</div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPumpFlowTested(true)}
+                    className={`min-h-[46px] rounded-xl border-2 text-sm font-bold ${
+                      pumpFlowTested
+                        ? "border-[#0E7C5B] bg-[#E6F7F0] text-[#0B6649]"
+                        : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                    }`}
+                  >
+                    {t.yesLabel}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPumpFlowTested(false)}
+                    className={`min-h-[46px] rounded-xl border-2 text-sm font-bold ${
+                      !pumpFlowTested
+                        ? "border-[#D97706] bg-[#FFF4E5] text-[#8A4B08]"
+                        : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                    }`}
+                  >
+                    {t.noLabel}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
-        {isMinor && (
-          <input
-            type="text"
-            placeholder="Guardian full name *"
-            value={guardianName}
-            onChange={(e) => setGuardianName(e.target.value)}
-            className="w-full rounded-lg border border-[#946208] bg-[#FBF5E6]/50 px-3 py-1.5 text-xs"
-          />
-        )}
-      </div>
+          {templateType === "home_repair" && (
+            <div className="space-y-3 rounded-2xl border border-[#EFD6AF] bg-[#FFFBF3] p-3.5">
+              <div>
+                <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">{t.repairKindLabel}</div>
+                <div className="flex flex-wrap gap-2">
+                  {REPAIR_TYPES.map((rt) => (
+                    <button
+                      key={rt}
+                      type="button"
+                      onClick={() => setRepairWorkType(rt)}
+                      className={`min-h-[42px] rounded-xl border px-3 text-xs font-bold ${
+                        repairWorkType === rt
+                          ? "border-[#C26D10] bg-[#C26D10] text-white"
+                          : "border-[#DFCAA7] bg-white text-[#523815]"
+                      }`}
+                    >
+                      {rt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">
+                  {t.childrenLiveLabel}
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setChildrenInHousehold(true);
+                      setIsMinor(true);
+                    }}
+                    className={`min-h-[46px] rounded-xl border-2 text-sm font-bold ${
+                      childrenInHousehold
+                        ? "border-[#C26D10] bg-[#FFF1DC] text-[#7D440B]"
+                        : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                    }`}
+                  >
+                    {t.yesLabel}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setChildrenInHousehold(false);
+                      setIsMinor(false);
+                    }}
+                    className={`min-h-[46px] rounded-xl border-2 text-sm font-bold ${
+                      !childrenInHousehold
+                        ? "border-[#0A5C8A] bg-[#EAF3FA] text-[#0A5C8A]"
+                        : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                    }`}
+                  >
+                    {t.noLabel}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
-      {/* Visit Note + Voice Assist */}
-      <div>
-        <div className="flex items-center justify-between text-xs">
-          <span className="font-semibold text-[#111820]">Short Visit Note</span>
+          {templateType === "p13_education" && (
+            <div className="space-y-3 rounded-2xl border border-[#B5E2CF] bg-[#F2FBF7] p-3.5">
+              <div>
+                <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">{t.schoolTopicLabel}</div>
+                <div className="flex flex-wrap gap-2">
+                  {SCHOOL_TOPICS.map((topic) => (
+                    <button
+                      key={topic}
+                      type="button"
+                      onClick={() => setSchoolTopic(topic)}
+                      className={`min-h-[42px] rounded-xl border px-3 text-xs font-bold ${
+                        schoolTopic === topic
+                          ? "border-[#0E7C5B] bg-[#0E7C5B] text-white"
+                          : "border-[#B9DBD0] bg-white text-[#184B3C]"
+                      }`}
+                    >
+                      {topic}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">{t.suppliesLabel}</div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSuppliesGiven(true)}
+                    className={`min-h-[46px] rounded-xl border-2 text-sm font-bold ${
+                      suppliesGiven
+                        ? "border-[#0E7C5B] bg-[#E6F7F0] text-[#0B6649]"
+                        : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                    }`}
+                  >
+                    {t.yesLabel}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSuppliesGiven(false)}
+                    className={`min-h-[46px] rounded-xl border-2 text-sm font-bold ${
+                      !suppliesGiven
+                        ? "border-[#D97706] bg-[#FFF4E5] text-[#8A4B08]"
+                        : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                    }`}
+                  >
+                    {t.noLabel}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {templateType === "business_log" && (
+            <div className="space-y-3 rounded-2xl border border-[#C6D5E4] bg-[#F4F8FB] p-3.5">
+              <div>
+                <label className="mb-1 block text-sm font-bold text-[#0F2C3F]">
+                  {t.businessNameLabel}
+                </label>
+                <input
+                  type="text"
+                  value={enterpriseName}
+                  onChange={(e) => setEnterpriseName(e.target.value)}
+                  className="min-h-[46px] w-full rounded-xl border-2 border-[#B9CBD9] bg-white px-3 text-sm font-semibold"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-bold text-[#0F2C3F]">
+                  {t.howMuchMoneySbd}
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  step={50}
+                  value={monthlyRevenueSbd}
+                  onChange={(e) => setMonthlyRevenueSbd(Math.max(0, Number(e.target.value) || 0))}
+                  className="min-h-[48px] w-full rounded-xl border-2 border-[#B9CBD9] bg-white px-3 text-lg font-extrabold"
+                />
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-bold text-[#0F2C3F]">{t.howManyWorkers}</span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEmployeesCount((n) => Math.max(0, n - 1))}
+                    className="flex h-11 w-11 items-center justify-center rounded-xl border bg-white"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <span className="w-8 text-center text-lg font-extrabold">{employeesCount}</span>
+                  <button
+                    type="button"
+                    onClick={() => setEmployeesCount((n) => n + 1)}
+                    className="flex h-11 w-11 items-center justify-center rounded-xl border bg-white text-[#0A5C8A]"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Optional collapsed project override */}
+          <div>
+            <button
+              type="button"
+              onClick={() => setShowProjectPicker((v) => !v)}
+              className="text-xs font-bold text-[#0A5C8A] underline"
+            >
+              {t.changeProjectBtn}: {projectOrBusiness}
+            </button>
+            {showProjectPicker && (
+              <select
+                value={projectOrBusiness}
+                onChange={(e) => {
+                  setProjectManuallyChosen(true);
+                  setProjectOrBusiness(e.target.value);
+                }}
+                className="mt-2 min-h-[46px] w-full rounded-xl border-2 border-[#B9CBD9] bg-white px-3 text-sm font-medium"
+              >
+                {SRCA_FIELD_PROJECTS.map((p) => (
+                  <option key={p.name} value={p.name}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+
           <button
             type="button"
-            onClick={handleVoiceNote}
-            className="inline-flex items-center gap-1 font-semibold text-[#0F4477] hover:underline cursor-pointer"
+            onClick={() => setStep(2)}
+            className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0A5C8A] px-5 text-base font-extrabold text-white shadow-xs"
           >
-            <Mic className="h-3.5 w-3.5" />
-            <span>Insert Field Voice Note</span>
+            <span>{t.nextStep}: {t.step2Label}</span>
+            <ChevronRight className="h-5 w-5" />
           </button>
-        </div>
-        <textarea
-          rows={3}
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder="Condition observed, progress, or next crew step..."
-          className="mt-1 w-full rounded-lg border border-[#DCE6EF] px-3 py-2 text-xs"
-        />
-      </div>
+        </section>
+      )}
 
-      <button
-        type="submit"
-        disabled={submitting || compressing}
-        className="w-full rounded-full bg-[#0F4477] px-4 py-3 text-sm font-semibold text-white hover:bg-[#0B335A] disabled:opacity-50 cursor-pointer transition-colors"
-      >
-        {isOfflineMode
-          ? "Save Offline to Device (IndexedDB)"
-          : "Sync to Admin Review Queue"}
-      </button>
-    </form>
+      {/* STEP 2: TALK & PHOTO (OPTIONAL) */}
+      {step === 2 && (
+        <section className="space-y-4">
+          <div className="rounded-3xl border border-[#D3E0EB] bg-white p-4 shadow-xs">
+            <h1 className="text-xl font-extrabold text-[#0F2C3F]">{t.step2Heading}</h1>
+            <p className="mt-1 text-xs text-[#42586A]">{t.step2Sub}</p>
+
+            {/* Voice Note Helper */}
+            <div className="mt-4 space-y-3 rounded-2xl border-2 border-[#B8DEC9] bg-[#F2FBF6] p-4">
+              <div className="text-base font-extrabold text-[#0B5A42]">{t.voiceTitle}</div>
+              <p className="text-xs text-[#2D5748]">
+                {isOfflineMode ? t.voiceOfflineHint : t.voiceOnlineHint}
+              </p>
+
+              {!isRecording ? (
+                <button
+                  type="button"
+                  disabled={isProcessingVoice}
+                  onClick={startRecording}
+                  className="flex min-h-[60px] w-full items-center justify-center gap-3 rounded-2xl bg-[#C93B32] px-4 text-base font-extrabold text-white shadow-sm active:scale-[0.99] disabled:opacity-60"
+                >
+                  <Mic className="h-6 w-6" />
+                  <span>{isProcessingVoice ? t.readingVoice : t.tapToTalk}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={stopRecording}
+                  className="flex min-h-[60px] w-full animate-pulse items-center justify-center gap-3 rounded-2xl bg-[#8F1D18] px-4 text-base font-extrabold text-white shadow-sm"
+                >
+                  <Square className="h-5 w-5 fill-white" />
+                  <span>
+                    {t.listeningTapStop} ({recordSeconds}s)
+                  </span>
+                </button>
+              )}
+
+              {offlineVoiceAudio && (
+                <div className="rounded-xl bg-[#E6F7F0] p-3 text-xs font-bold text-[#0B6649]">
+                  {t.voiceSavedOfflineMsg}
+                </div>
+              )}
+
+              {voiceDraft && (
+                <div className="space-y-2.5 rounded-xl border border-[#8FD3B4] bg-white p-3.5">
+                  <div className="text-sm font-extrabold text-[#0E7C5B]">{t.weHeardYou}</div>
+                  <p className="rounded-lg bg-[#F5F8FA] p-2.5 text-xs font-medium text-[#1F374A]">
+                    "{voiceTranscript}"
+                  </p>
+                  <div className="flex flex-wrap gap-1.5 text-[11px] font-bold text-[#0A5C8A]">
+                    <span className="rounded-full bg-[#EAF3FA] px-2.5 py-1">
+                      {voiceDraft.location}
+                    </span>
+                    <span className="rounded-full bg-[#EAF3FA] px-2.5 py-1">
+                      {voiceDraft.beneficiaries} helped
+                    </span>
+                    {voiceDraft.monthlyRevenueSbd ? (
+                      <span className="rounded-full bg-[#EAF3FA] px-2.5 py-1">
+                        SBD {voiceDraft.monthlyRevenueSbd}
+                      </span>
+                    ) : null}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={applyVoiceDraft}
+                    className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#0E7C5B] px-4 text-sm font-extrabold text-white"
+                  >
+                    <Check className="h-4 w-4" />
+                    <span>{t.fillMyForm}</span>
+                  </button>
+                  {voiceAppliedBanner && (
+                    <div className="rounded-lg bg-[#E6F7F0] px-3 py-2 text-xs font-bold text-[#0B6649]">
+                      {t.formUpdatedToast} ({voiceDraft.location} · {voiceDraft.beneficiaries}{" "}
+                      {fieldLang === "pis" ? "pipol" : "helped"})
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {voiceError && (
+                <div className="rounded-xl bg-[#FFF4E5] px-3 py-2 text-xs font-semibold text-[#8A4B08]">
+                  {voiceError}
+                </div>
+              )}
+
+              {/* No-microphone / Text fallback & 1-tap sample voice examples */}
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setShowTextVoiceHelper((v) => !v)}
+                  className="text-xs font-bold text-[#0B6649] underline"
+                >
+                  {t.noMicFallbackBtn}
+                </button>
+
+                {showTextVoiceHelper && (
+                  <div className="mt-2.5 space-y-2 rounded-xl border border-[#CBD8E3] bg-white p-3">
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const sample =
+                            "Mifala fixim wara borehole lo Auki fo 24 households. Flow hem gud tumas.";
+                          setManualVoiceText(sample);
+                          runVoiceExtract({ transcriptText: sample });
+                        }}
+                        className="min-h-[42px] rounded-lg border border-[#0E7C5B] bg-[#EDFAF4] px-2 text-xs font-bold text-[#0B6649]"
+                      >
+                        {t.tryPijinExample}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const sample =
+                            "Helped 18 students with books and uniforms in Kirakira school today.";
+                          setManualVoiceText(sample);
+                          runVoiceExtract({ transcriptText: sample });
+                        }}
+                        className="min-h-[42px] rounded-lg border border-[#0A5C8A] bg-[#EEF8FD] px-2 text-xs font-bold text-[#0A5C8A]"
+                      >
+                        {t.tryEnglishExample}
+                      </button>
+                    </div>
+                    <textarea
+                      rows={2}
+                      value={manualVoiceText}
+                      onChange={(e) => setManualVoiceText(e.target.value)}
+                      placeholder={
+                        fieldLang === "pis"
+                          ? "Eksampol: Mifala fiksim 1 baehol lo Auki fo 24 famelis..."
+                          : "e.g. Fixed 1 borehole in Auki for 24 families..."
+                      }
+                      className="w-full rounded-lg border border-[#CBD8E3] p-2.5 text-sm"
+                    />
+                    <button
+                      type="button"
+                      disabled={manualVoiceText.trim().length < 3 || isProcessingVoice}
+                      onClick={() => runVoiceExtract({ transcriptText: manualVoiceText })}
+                      className="min-h-[44px] w-full rounded-xl bg-[#0A5C8A] px-3 text-xs font-bold text-white disabled:bg-[#B2C5D4]"
+                    >
+                      {t.readThisNoteBtn}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Written Note Box */}
+            <div className="mt-4">
+              <label htmlFor="field-note" className="mb-1 block text-sm font-bold text-[#0F2C3F]">
+                {t.notesBoxLabel}
+              </label>
+              <textarea
+                id="field-note"
+                rows={3}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder={t.notesBoxPlaceholder}
+                className="w-full rounded-2xl border-2 border-[#CBD8E3] p-3 text-sm text-[#0F2C3F]"
+              />
+            </div>
+          </div>
+
+          {/* Photo Capture Card */}
+          <div className="rounded-3xl border border-[#D3E0EB] bg-white p-4 shadow-xs">
+            <div className="text-base font-extrabold text-[#0F2C3F]">{t.photoTitle}</div>
+            <p className="mt-0.5 text-xs text-[#4E5D6C]">{t.photoShrinkHint}</p>
+
+            {templateType === "home_repair" && (
+              <div className="mt-3">
+                <label className="flex min-h-[52px] cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#D39E5A] bg-[#FFF8EB] px-4 text-sm font-extrabold text-[#8A4B08]">
+                  <Camera className="h-5 w-5" />
+                  <span>{beforePhotoDataUrl ? `Before Photo (${beforePhotoKb} KB)` : t.takeBeforeBtn}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    className="sr-only"
+                    onChange={(e) => handlePhotoUpload(e, "before")}
+                  />
+                </label>
+              </div>
+            )}
+
+            <div className="mt-3">
+              {!photoDataUrl ? (
+                <label className="flex min-h-[56px] cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#0A5C8A] bg-[#F0F7FC] px-4 text-sm font-extrabold text-[#0A5C8A]">
+                  <Camera className="h-5 w-5" />
+                  <span>
+                    {compressingPhoto
+                      ? "..."
+                      : templateType === "home_repair"
+                        ? t.takeAfterBtn
+                        : t.takePhotoBtn}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    className="sr-only"
+                    onChange={(e) => handlePhotoUpload(e, "primary")}
+                  />
+                </label>
+              ) : (
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#B5DEC8] bg-[#F2FBF6] p-3">
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={photoDataUrl}
+                      alt="Preview"
+                      className="h-14 w-14 rounded-xl object-cover"
+                    />
+                    <div>
+                      <div className="text-sm font-bold text-[#0B6649]">{t.photoReadyLabel}</div>
+                      <div className="text-xs text-[#3C6657]">{photoKb} KB</div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPhotoDataUrl(undefined);
+                      setPhotoKb(0);
+                    }}
+                    className="inline-flex min-h-[44px] items-center gap-1 rounded-xl bg-white px-3 text-xs font-bold text-[#9B1C1C]"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    <span>{t.removePhoto}</span>
+                  </button>
+                </div>
+              )}
+
+              {!photoDataUrl && (
+                <button
+                  type="button"
+                  onClick={attachTestPhoto}
+                  className="mt-2 text-xs font-semibold text-[#4E5D6C] underline"
+                >
+                  {t.noCameraSampleBtn}
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => setStep(1)}
+              className="min-h-[52px] rounded-2xl border-2 border-[#CBD8E3] bg-white text-sm font-extrabold text-[#0F2C3F]"
+            >
+              {t.step1Label}
+            </button>
+            <button
+              type="button"
+              onClick={() => setStep(3)}
+              className="flex min-h-[52px] items-center justify-center gap-1.5 rounded-2xl bg-[#0A5C8A] text-sm font-extrabold text-white"
+            >
+              <span>{t.nextStep}</span>
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* STEP 3: PERMISSION & SEND */}
+      {step === 3 && (
+        <section className="space-y-4">
+          <div className="rounded-3xl border border-[#D3E0EB] bg-white p-4 shadow-xs">
+            <h1 className="text-xl font-extrabold text-[#0F2C3F]">{t.step3Heading}</h1>
+
+            {/* Remembered Name */}
+            <div className="mt-3">
+              <label htmlFor="recorded-by" className="mb-1 block text-sm font-bold text-[#0F2C3F]">
+                {t.yourNameLabel}
+              </label>
+              <input
+                id="recorded-by"
+                type="text"
+                value={recordedBy}
+                onChange={(e) => setRecordedBy(e.target.value)}
+                placeholder={t.yourNamePlaceholder}
+                className="min-h-[48px] w-full rounded-xl border-2 border-[#CBD8E3] px-3.5 text-base font-semibold text-[#0F2C3F]"
+              />
+            </div>
+
+            {/* Adaptive Photo Permission */}
+            <div className="mt-4">
+              {!hasAnyPhoto ? (
+                <div className="rounded-2xl border border-[#A6DFC5] bg-[#EDFAF4] p-3.5">
+                  <div className="text-sm font-extrabold text-[#0B6649]">{t.noPhotoPermissionOk}</div>
+                  <p className="mt-0.5 text-xs text-[#2B5D4B]">{t.noPhotoPermissionSub}</p>
+                </div>
+              ) : (
+                <div className="space-y-3 rounded-2xl border-2 border-[#DCE6EE] bg-[#F8FAFC] p-3.5">
+                  <div>
+                    <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">
+                      {t.photoPersonQuestion}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setPersonInPhoto(true)}
+                        className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
+                          personInPhoto
+                            ? "border-[#0A5C8A] bg-[#EAF3FA] text-[#0A5C8A]"
+                            : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                        }`}
+                      >
+                        {t.yesLabel}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPersonInPhoto(false)}
+                        className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
+                          !personInPhoto
+                            ? "border-[#0E7C5B] bg-[#E6F7F0] text-[#0B6649]"
+                            : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                        }`}
+                      >
+                        {t.noLabel}
+                      </button>
+                    </div>
+                  </div>
+
+                  {personInPhoto && (
+                    <div>
+                      <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">
+                        {t.photoPermissionQuestion}
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setConsentGiven(true)}
+                          className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
+                            consentGiven
+                              ? "border-[#0E7C5B] bg-[#E6F7F0] text-[#0B6649]"
+                              : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                          }`}
+                        >
+                          {t.yesLabel}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConsentGiven(false)}
+                          className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
+                            !consentGiven
+                              ? "border-[#C93B32] bg-[#FDECEC] text-[#9B1C1C]"
+                              : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                          }`}
+                        >
+                          {t.noLabel}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <div>
+                    <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">{t.minorQuestion}</div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsMinor(true);
+                          setPersonInPhoto(true);
+                        }}
+                        className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
+                          isMinor
+                            ? "border-[#C26D10] bg-[#FFF4E5] text-[#8A4B08]"
+                            : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                        }`}
+                      >
+                        {t.yesLabel}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsMinor(false)}
+                        className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
+                          !isMinor
+                            ? "border-[#0A5C8A] bg-[#EAF3FA] text-[#0A5C8A]"
+                            : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                        }`}
+                      >
+                        {t.noLabel}
+                      </button>
+                    </div>
+                  </div>
+
+                  {isMinor && (
+                    <div className="rounded-xl border-2 border-[#E3B26B] bg-[#FFF8EB] p-3">
+                      <label
+                        htmlFor="guardian-name"
+                        className="flex items-center gap-1.5 text-xs font-extrabold text-[#7A4109]"
+                      >
+                        <ShieldAlert className="h-4 w-4 shrink-0" />
+                        <span>{t.guardianLabel}</span>
+                      </label>
+                      <input
+                        id="guardian-name"
+                        type="text"
+                        value={guardianName}
+                        onChange={(e) => setGuardianName(e.target.value)}
+                        placeholder={t.guardianPlaceholder}
+                        className="mt-1.5 min-h-[46px] w-full rounded-xl border-2 border-[#D99B43] bg-white px-3 text-sm font-semibold text-[#0F2C3F]"
+                      />
+                      {needsGuardian && (
+                        <p className="mt-1 text-xs font-bold text-[#9B1C1C]">{t.guardianWarning}</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Clean Summary */}
+            <div className="mt-4 rounded-2xl border border-[#DCE6EE] bg-[#F7FAFC] p-3.5 text-xs">
+              <div className="font-extrabold text-[#0F2C3F]">{t.summaryHeading}</div>
+              <dl className="mt-2 space-y-1">
+                <div className="flex justify-between">
+                  <dt className="text-[#4E5D6C]">{t.summaryPlace}:</dt>
+                  <dd className="font-bold text-[#0F2C3F]">
+                    {(siteName || province).toLowerCase().includes(province.toLowerCase())
+                      ? siteName || province
+                      : `${siteName} (${province})`}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-[#4E5D6C]">{t.summaryHelped}:</dt>
+                  <dd className="font-bold text-[#0F2C3F]">{peopleServed}</dd>
+                </div>
+                {templateType === "business_log" && (
+                  <div className="flex justify-between">
+                    <dt className="text-[#4E5D6C]">{t.summaryMoney}:</dt>
+                    <dd className="font-bold text-[#0F2C3F]">SBD {monthlyRevenueSbd}</dd>
+                  </div>
+                )}
+                <div className="flex justify-between">
+                  <dt className="text-[#4E5D6C]">{t.summaryPhoto}:</dt>
+                  <dd className="font-bold text-[#0F2C3F]">
+                    {hasAnyPhoto ? `${photoKb || beforePhotoKb} KB` : t.noLabel}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            {submitError && (
+              <div className="mt-3 rounded-xl bg-[#FDECEC] px-3 py-2 text-xs font-bold text-[#9B1C1C]">
+                {submitError}
+              </div>
+            )}
+
+            <button
+              type="button"
+              disabled={submitting || blockedByNoConsent || needsGuardian}
+              onClick={handleSubmit}
+              className="mt-4 flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0E7C5B] px-5 text-base font-extrabold text-white shadow-sm transition disabled:cursor-not-allowed disabled:bg-[#9FB5AD] hover:bg-[#0B674B]"
+            >
+              <Send className="h-5 w-5" />
+              <span>
+                {submitting
+                  ? t.sendingReport
+                  : isOfflineMode
+                    ? t.saveOnPhoneBtn
+                    : t.sendReportNow}
+              </span>
+            </button>
+          </div>
+        </section>
+      )}
+    </div>
   );
 }
