@@ -1,24 +1,19 @@
 :root {
-  --bg: #FAF7F0;
-  --paper: #FFFFFF;
-  --surface: #F2ECE0;
-  --surface-subtle: #EAE3D5;
-  --workspace-bg: #F6F4EF;
-  --sage-soft: #EEF4F0;
-  --navy-deep: #0B2844;
-  --cta-band: #E9F0F6;
-  --cta-band-border: #CDDCEB;
+  --bg: #FFFFFF;
+  --surface: #F7F9FB;
+  --surface-subtle: #EDF2F7;
+  --cta-band: #E8F0F8;
+  --cta-band-border: #D2E0EE;
   --ink: #111820;
   --ink-muted: #4E5D6C;
-  --border: #E4DDD0;
-  --border-strong: #D8CFC0;
+  --border: #E2E8EE;
   --accent: #0F4477;
   --accent-hover: #0B335A;
   --accent-soft: #EBF2F9;
   --emerald: #175C3E;
   --emerald-hover: #11462F;
   --emerald-soft: #E8F4EE;
-  --gold: #D49A22;
+  --gold: #C88A19;
   --gold-text: #946208;
   --gold-bright: #E5B93C;
   --gold-soft: #FBF5E6;
@@ -32,9 +27,6 @@
   --chart-3: #4E84BA;
   --chart-4: #8EB2D6;
   --chart-5: #C8DBED;
-
-  --shadow-card: 0 1px 2px rgba(11, 40, 68, 0.05), 0 12px 28px -16px rgba(11, 40, 68, 0.22);
-  --shadow-card-hover: 0 4px 10px rgba(11, 40, 68, 0.08), 0 20px 36px -18px rgba(11, 40, 68, 0.28);
 
   --font-serif: "Source Serif 4", Georgia, Cambria, "Times New Roman", serif;
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;

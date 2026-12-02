@@ -79,7 +79,7 @@ export function AdminLayout() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F6F4EF] text-sm text-[#4E5D6C]">
+      <div className="min-h-screen flex items-center justify-center bg-[#F5F7FA] text-sm text-[#4E5D6C]">
         Checking staff session...
       </div>
     );
@@ -87,18 +87,18 @@ export function AdminLayout() {
 
   if (!staffSession || !mfaVerified) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#FAF7F0] text-[#111820]">
-        <header className="border-b border-white/12 bg-[#0B2844]">
+      <div className="min-h-screen flex flex-col bg-[#F5F7FA] text-[#111820]">
+        <header className="border-b border-[#E2E8EE] bg-white">
           <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
             <Link to="/" aria-label="SRCA Public Home">
-              <SrcaLogo variant="full" tone="white" className="h-8 w-auto" />
+              <SrcaLogo variant="full" tone="color" className="h-8 w-auto" />
             </Link>
             <Link
               to="/"
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-white/20 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8EE] bg-white px-3.5 py-1.5 text-xs font-medium text-[#111820] hover:bg-[#F7F9FB]"
             >
               <span>Public Site</span>
-              <ExternalLink className="h-3 w-3 text-white/80" aria-hidden="true" />
+              <ExternalLink className="h-3 w-3 text-[#4E5D6C]" aria-hidden="true" />
             </Link>
           </div>
         </header>
@@ -171,63 +171,63 @@ export function AdminLayout() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F4EF] text-[#111820]">
-      <header className="sticky top-0 z-30 border-b border-white/12 bg-[#0B2844] text-white shadow-xs">
+    <div className="min-h-screen flex flex-col bg-[#F5F7FA] text-[#111820]">
+      <header className="sticky top-0 z-30 border-b border-[#E2E8EE] bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex h-14 sm:h-16 max-w-[96rem] items-center justify-between gap-3 px-3.5 sm:px-6 lg:px-8 xl:px-10">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <Link to="/admin" aria-label="SRCA Admin Overview" className="shrink-0">
-              <SrcaLogo variant="icon" tone="white" className="h-7 w-7 sm:hidden" />
-              <SrcaLogo variant="full" tone="white" className="hidden sm:block h-8 w-auto" />
+              <SrcaLogo variant="icon" tone="color" className="h-7 w-7 sm:hidden" />
+              <SrcaLogo variant="full" tone="color" className="hidden sm:block h-8 w-auto" />
             </Link>
 
-            <span className="sm:hidden text-sm font-bold text-white truncate">
+            <span className="sm:hidden text-sm font-bold text-[#111820] truncate">
               {currentTitle}
             </span>
 
-            <span className="hidden sm:inline-block h-5 w-px bg-white/20" aria-hidden="true" />
+            <span className="hidden sm:inline-block h-5 w-px bg-[#E2E8EE]" aria-hidden="true" />
 
             <nav aria-label="Breadcrumb" className="hidden sm:flex items-center gap-1.5 text-sm min-w-0">
               <Link
                 to="/admin"
-                className="font-medium text-white/75 hover:text-white transition-colors shrink-0"
+                className="font-medium text-[#4E5D6C] hover:text-[#111820] transition-colors shrink-0"
               >
                 Admin
               </Link>
-              <ChevronRight className="h-3.5 w-3.5 text-white/60 shrink-0" aria-hidden="true" />
-              <span className="font-semibold text-white truncate">{currentTitle}</span>
+              <ChevronRight className="h-3.5 w-3.5 text-[#4E5D6C] shrink-0" aria-hidden="true" />
+              <span className="font-semibold text-[#111820] truncate">{currentTitle}</span>
             </nav>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5 text-xs shrink-0">
             <Link
               to="/field"
-              className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 font-medium text-white hover:bg-white/20 transition-colors"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-[#E2E8EE] bg-white px-3 py-1.5 font-medium text-[#111820] hover:bg-[#F7F9FB] transition-colors"
             >
-              <Smartphone className="h-3.5 w-3.5 text-[#E5B93C]" aria-hidden="true" />
+              <Smartphone className="h-3.5 w-3.5 text-[#0F4477]" aria-hidden="true" />
               <span>Field App</span>
             </Link>
 
             <Link
               to="/"
-              className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 font-medium text-white hover:bg-white/20 transition-colors"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-[#E2E8EE] bg-white px-3 py-1.5 font-medium text-[#111820] hover:bg-[#F7F9FB] transition-colors"
             >
               <span>Public Site</span>
-              <ExternalLink className="h-3 w-3 text-white/80" aria-hidden="true" />
+              <ExternalLink className="h-3 w-3 text-[#4E5D6C]" aria-hidden="true" />
             </Link>
 
-            <span className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#6DD5AC]/40 bg-[#175C3E] px-2.5 sm:px-3 py-1.5 font-semibold text-white">
+            <span className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#175C3E]/30 bg-[#E8F4EE] px-2.5 sm:px-3 py-1.5 font-semibold text-[#175C3E]">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="sm:hidden">MFA</span>
               <span className="hidden sm:inline">MFA verified</span>
             </span>
 
             {staffSession.originalRole === "admin" ? (
-              <label className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-2.5 sm:px-3 py-1">
-                <span className="hidden sm:inline text-white/75">Role</span>
+              <label className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-2.5 sm:px-3 py-1">
+                <span className="hidden sm:inline text-[#4E5D6C]">Role</span>
                 <select
                   value={role}
                   onChange={(e) => switchDemoRole(e.target.value as StaffRole)}
-                  className="bg-transparent font-semibold text-white focus:outline-none cursor-pointer [&>option]:text-[#111820]"
+                  className="bg-transparent font-semibold text-[#111820] focus:outline-none cursor-pointer"
                   aria-label="Preview staff role"
                 >
                   <option value="admin">admin</option>
@@ -236,7 +236,7 @@ export function AdminLayout() {
                 </select>
               </label>
             ) : (
-              <span className="inline-flex min-h-[36px] items-center rounded-full border border-white/25 bg-white/12 px-3 py-1 font-semibold capitalize text-white">
+              <span className="inline-flex min-h-[36px] items-center rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-3 py-1 font-semibold capitalize text-[#111820]">
                 {role}
               </span>
             )}
@@ -246,7 +246,7 @@ export function AdminLayout() {
               onClick={logoutStaff}
               aria-label="Sign out of Admin"
               title="Sign Out"
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 sm:px-3 py-1.5 font-medium text-white/90 hover:bg-white/20 hover:text-white cursor-pointer transition-colors"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#E2E8EE] bg-white px-2.5 sm:px-3 py-1.5 font-medium text-[#4E5D6C] hover:bg-[#F7F9FB] hover:text-[#111820] cursor-pointer transition-colors"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Sign Out</span>
@@ -257,10 +257,7 @@ export function AdminLayout() {
 
       <div className="mx-auto grid w-full max-w-[96rem] flex-1 gap-6 px-3.5 py-4 pb-24 sm:px-6 sm:py-6 lg:px-8 lg:pb-8 xl:px-10 lg:grid-cols-[224px_1fr] xl:grid-cols-[240px_1fr]">
         <aside className="hidden lg:block lg:sticky lg:top-22 lg:self-start">
-          <nav
-            aria-label="Admin navigation"
-            className="space-y-1 rounded-2xl border border-[#E4DDD0] bg-white p-2 shadow-2xs"
-          >
+          <nav aria-label="Admin navigation" className="space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -272,8 +269,8 @@ export function AdminLayout() {
                     const active = isItemActive(item, isActive);
                     return `flex min-h-[44px] items-center justify-between gap-2.5 rounded-xl px-3.5 py-2 text-sm transition-colors ${
                       active
-                        ? "bg-[#0B2844] text-white font-semibold shadow-2xs"
-                        : "font-medium text-[#4E5D6C] hover:bg-[#F6F4EF] hover:text-[#111820]"
+                        ? "bg-[#EBF2F9] text-[#0F4477] font-semibold ring-1 ring-[#D2E0EE]"
+                        : "font-medium text-[#4E5D6C] hover:bg-white hover:text-[#111820]"
                     }`;
                   }}
                 >
@@ -302,7 +299,7 @@ export function AdminLayout() {
           {role === "viewer" && (
             <div
               role="status"
-              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#CDDCEB] bg-[#E9F0F6] px-4 py-2.5 text-xs text-[#0F4477]"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#D2E0EE] bg-[#EBF2F9] px-4 py-2.5 text-xs text-[#0F4477]"
             >
               <span>
                 <strong>Read-only viewer mode:</strong>{" "}
@@ -319,7 +316,7 @@ export function AdminLayout() {
       {/* Mobile Bottom Tab Bar (Jakob's Law: exact 5 primary sections) */}
       <nav
         aria-label="Mobile admin tabs"
-        className="lg:hidden fixed inset-x-0 bottom-0 z-50 border-t border-[#E4DDD0] bg-white/96 backdrop-blur-sm pb-safe"
+        className="lg:hidden fixed inset-x-0 bottom-0 z-50 border-t border-[#E2E8EE] bg-white/95 backdrop-blur-sm pb-safe"
       >
         <div className="grid grid-cols-5">
           {navItems.map((tab) => {
@@ -333,7 +330,7 @@ export function AdminLayout() {
                   const active = isItemActive(tab, isActive);
                   return `relative flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] transition-colors ${
                     active
-                      ? "font-semibold text-[#0B2844]"
+                      ? "font-semibold text-[#0F4477]"
                       : "font-medium text-[#4E5D6C] hover:text-[#111820]"
                   }`;
                 }}

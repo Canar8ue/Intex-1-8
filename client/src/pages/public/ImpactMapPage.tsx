@@ -4,7 +4,6 @@ import { PILLAR_LABELS, PillarId } from "../../data/mockSrcaData";
 import { NATIONAL_CONTEXT } from "../../data/solomonStatsData";
 import { SolomonIslandsMap } from "../../components/public/SolomonIslandsMap";
 import { VerifiedFieldReportsGrid } from "../../components/public/VerifiedFieldReportsGrid";
-import { CountUpNumber, Reveal } from "../../components/ui/MotionPrimitives";
 
 export function ImpactMapPage() {
   const { fieldEntries, metrics } = usePrototype();
@@ -19,13 +18,13 @@ export function ImpactMapPage() {
   );
 
   return (
-    <div className="bg-[#FAF7F0]">
+    <div className="bg-white">
       {/* Top 4-column Real SR&C KPI strip */}
-      <section className="border-b border-[#E4DDD0] bg-white py-12">
+      <section className="border-b border-[#E2E8EE] bg-white py-12">
         <div className="mx-auto grid max-w-7xl 2xl:max-w-[90rem] grid-cols-2 gap-8 xl:gap-12 px-4 sm:grid-cols-4 sm:px-6 lg:px-8 xl:px-12 text-center">
           <div>
             <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl xl:text-6xl">
-              <CountUpNumber value={metrics.childrenInSchool} />
+              {metrics.childrenInSchool}
             </p>
             <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
               Children in School
@@ -33,7 +32,7 @@ export function ImpactMapPage() {
           </div>
           <div>
             <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl xl:text-6xl">
-              <CountUpNumber value={metrics.washStationsBuilt} />
+              {metrics.washStationsBuilt}
             </p>
             <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
               WASH Stations Built
@@ -41,7 +40,7 @@ export function ImpactMapPage() {
           </div>
           <div>
             <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl xl:text-6xl">
-              <CountUpNumber value={metrics.localEmployees} />
+              {metrics.localEmployees}
             </p>
             <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
               Local Staff
@@ -49,7 +48,7 @@ export function ImpactMapPage() {
           </div>
           <div>
             <p className="text-4xl font-bold font-serif-display tabular-nums text-[#0F4477] sm:text-5xl xl:text-6xl">
-              <CountUpNumber value={metrics.widowsAndMothersFed} />
+              {metrics.widowsAndMothersFed}
             </p>
             <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
               Widows &amp; Mothers Fed
@@ -59,7 +58,7 @@ export function ImpactMapPage() {
       </section>
 
       {/* Interactive Archipelago Map */}
-      <Reveal className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-14 sm:px-6 lg:px-8 xl:px-12 space-y-8">
+      <section className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-14 sm:px-6 lg:px-8 xl:px-12 space-y-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl">
@@ -77,7 +76,7 @@ export function ImpactMapPage() {
               className={`rounded-full border px-4 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
                 filter === "all"
                   ? "border-[#0F4477] bg-[#0F4477] text-white"
-                  : "border-[#E4DDD0] bg-white text-[#111820] hover:bg-[#F2ECE0]"
+                  : "border-[#E2E8EE] bg-white text-[#111820] hover:bg-[#F7F9FB]"
               }`}
             >
               All pillars
@@ -91,7 +90,7 @@ export function ImpactMapPage() {
                 className={`rounded-full border px-4 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
                   filter === p
                     ? "border-[#0F4477] bg-[#0F4477] text-white"
-                    : "border-[#E4DDD0] bg-white text-[#111820] hover:bg-[#F2ECE0]"
+                    : "border-[#E2E8EE] bg-white text-[#111820] hover:bg-[#F7F9FB]"
                 }`}
               >
                 {PILLAR_LABELS[p]}
@@ -101,15 +100,15 @@ export function ImpactMapPage() {
         </div>
 
         <SolomonIslandsMap entries={fieldEntries} pillarFilter={filter} variant="interactive" />
-      </Reveal>
+      </section>
 
       {/* Verified Field Reports Grid */}
-      <section id="field-reports" className="scroll-mt-20 border-y border-[#E4DDD0] bg-[#F2ECE0] py-16">
+      <section id="field-reports" className="scroll-mt-20 border-y border-[#E2E8EE] bg-[#F7F9FB] py-16">
         <VerifiedFieldReportsGrid entries={filteredApprovedStories} />
       </section>
 
       {/* Outcomes Narrative + 3-row Stacked KPI Card */}
-      <Reveal className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-16 sm:px-6 lg:px-8 xl:px-12">
+      <section className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-16 sm:px-6 lg:px-8 xl:px-12">
         <div className="grid items-center gap-10 xl:gap-16 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="max-w-xl">
             <h2 className="text-3xl font-bold tracking-tight text-[#111820]">
@@ -127,7 +126,7 @@ export function ImpactMapPage() {
             </p>
           </div>
 
-          <div className="srca-card rounded-2xl p-6 divide-y divide-[#E4DDD0]">
+          <div className="rounded-2xl border border-[#E2E8EE] bg-white p-6 divide-y divide-[#E2E8EE]">
             <div className="pb-4">
               <p className="text-3xl font-bold font-serif-display tabular-nums text-[#111820]">
                 {metrics.childrenInSchool}
@@ -150,7 +149,7 @@ export function ImpactMapPage() {
             </div>
           </div>
         </div>
-      </Reveal>
+      </section>
     </div>
   );
 }

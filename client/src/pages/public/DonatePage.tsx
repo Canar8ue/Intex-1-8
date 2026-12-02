@@ -241,7 +241,7 @@ export function DonatePage() {
   };
 
   return (
-    <div className="bg-[#FAF7F0]">
+    <div className="bg-white">
       <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-12 sm:px-6 lg:px-8 xl:px-12 xl:py-16 space-y-12">
         {/* Clean Centered Header */}
         <header className="mx-auto max-w-2xl text-center">
@@ -267,7 +267,7 @@ export function DonatePage() {
         {/* Interactive 4-Focus Impact Slider Card */}
         <section
           aria-label="Interactive donation slider"
-          className="srca-card rounded-2xl p-6 sm:p-8 lg:p-10"
+          className="rounded-2xl border border-[#E2E8EE] bg-white p-6 sm:p-8 lg:p-10 shadow-xs"
         >
           {/* Optional Focus Selector (defaults to Where Needed Most) */}
           <div className="flex flex-col gap-3 border-b border-[#E2E8EE] pb-6">
@@ -590,7 +590,7 @@ export function DonatePage() {
         {/* Large Donations & Non-Liquid Assets */}
         <section
           id="large-and-asset-gifts"
-          className="scroll-mt-24 rounded-2xl border border-[#E4DDD0] bg-[#F2ECE0] p-6 sm:p-8 lg:p-10"
+          className="scroll-mt-24 rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 sm:p-8 lg:p-10"
         >
           <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] items-start">
             <div className="space-y-6">

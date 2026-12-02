@@ -25,7 +25,7 @@ export function VerifiedFieldReportsGrid({
       </div>
 
       {entries.length === 0 ? (
-        <p className="srca-card mt-8 rounded-2xl p-6 text-sm text-[#4E5D6C]">
+        <p className="mt-8 rounded-2xl border border-[#E2E8EE] bg-white p-6 text-sm text-[#4E5D6C]">
           No consented field reports match the selected pillar filter right now.
         </p>
       ) : (
@@ -33,7 +33,7 @@ export function VerifiedFieldReportsGrid({
           {entries.map((story) => (
             <article
               key={story.id}
-              className="srca-card srca-card-hover group flex flex-col justify-between overflow-hidden rounded-2xl"
+              className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E2E8EE] bg-white"
             >
               <div className="p-6">
                 <div className="flex items-baseline justify-between gap-2">
@@ -53,23 +53,21 @@ export function VerifiedFieldReportsGrid({
                     Guardian consent: {story.guardianName}
                   </p>
                 )}
-                <p className="mt-4 border-t border-[#E4DDD0] pt-3 text-[11px] font-medium text-[#4E5D6C] tabular-nums">
+                <p className="mt-4 border-t border-[#E2E8EE] pt-3 text-[11px] font-medium text-[#4E5D6C] tabular-nums">
                   Verified report {story.id} · {story.date}
                 </p>
               </div>
 
               {story.photoUrl && (
-                <div className="overflow-hidden">
-                  <img
-                    src={story.photoUrl}
-                    alt={story.photoAlt ?? story.projectOrBusiness}
-                    width={800}
-                    height={598}
-                    loading="lazy"
-                    decoding="async"
-                    className="aspect-[16/10] w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                </div>
+                <img
+                  src={story.photoUrl}
+                  alt={story.photoAlt ?? story.projectOrBusiness}
+                  width={800}
+                  height={598}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[16/10] w-full object-cover object-center"
+                />
               )}
             </article>
           ))}

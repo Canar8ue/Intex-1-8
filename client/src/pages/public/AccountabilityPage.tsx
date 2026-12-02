@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
-import { Reveal } from "../../components/ui/MotionPrimitives";
 import {
   ORCHARD_CHARITIES_990PF,
   SRCA_ORGANIZATION,
@@ -46,7 +45,7 @@ export function AccountabilityPage() {
   ];
 
   return (
-    <div className="bg-[#FAF7F0]">
+    <div className="bg-white">
       <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-14 sm:px-6 lg:px-8 xl:px-12 xl:py-16 space-y-14">
         <header className="mx-auto max-w-2xl text-center">
           <h1 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
@@ -71,8 +70,8 @@ export function AccountabilityPage() {
           </p>
         </header>
 
-        <Reveal className="grid gap-10 xl:gap-12 lg:grid-cols-[0.95fr_1.25fr] xl:grid-cols-[0.9fr_1.3fr] items-start">
-          <div className="srca-card rounded-2xl p-6 space-y-5">
+        <section className="grid gap-10 xl:gap-12 lg:grid-cols-[0.95fr_1.25fr] xl:grid-cols-[0.9fr_1.3fr] items-start">
+          <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 space-y-5">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F4477]">
                 EIN {ORCHARD_CHARITIES_990PF.ein} · {latest.taxYear} IRS Form 990-PF
@@ -90,9 +89,9 @@ export function AccountabilityPage() {
                     {latest.directGrantPct}% (${latest.grantsPaidUsd.toLocaleString()})
                   </span>
                 </div>
-                <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-[#E4DDD0]">
+                <div className="mt-1.5 h-2.5 w-full rounded-full bg-[#DCE6EF]">
                   <div
-                    className="srca-bar-x-reveal h-2.5 rounded-full bg-[#0F4477]"
+                    className="h-2.5 rounded-full bg-[#0F4477]"
                     style={{ width: `${latest.directGrantPct}%` }}
                   />
                 </div>
@@ -105,16 +104,16 @@ export function AccountabilityPage() {
                     {latestAdminPct}% (${latest.adminOperatingUsd.toLocaleString()})
                   </span>
                 </div>
-                <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-[#E4DDD0]">
+                <div className="mt-1.5 h-2.5 w-full rounded-full bg-[#DCE6EF]">
                   <div
-                    className="h-2.5 rounded-full bg-[#D49A22]"
+                    className="h-2.5 rounded-full bg-[#C88A19]"
                     style={{ width: `${latestAdminPct}%` }}
                   />
                 </div>
               </div>
             </div>
 
-            <div className="border-t border-[#E4DDD0] pt-4 space-y-1.5 text-xs text-[#4E5D6C] leading-relaxed">
+            <div className="border-t border-[#E2E8EE] pt-4 space-y-1.5 text-xs text-[#4E5D6C] leading-relaxed">
               <p>
                 <strong className="text-[#111820]">3-yr total (2022–2024):</strong> $
                 {ORCHARD_CHARITIES_990PF.threeYearSummary.grantsPaidUsd.toLocaleString()} of $
@@ -130,9 +129,9 @@ export function AccountabilityPage() {
             </div>
           </div>
 
-          <div className="srca-card overflow-x-auto rounded-2xl">
+          <div className="overflow-x-auto rounded-2xl border border-[#E2E8EE] bg-white">
             <table className="w-full text-left text-sm">
-              <thead className="bg-[#F2ECE0] text-xs uppercase tracking-wider text-[#4E5D6C]">
+              <thead className="bg-[#F7F9FB] text-xs uppercase tracking-wider text-[#4E5D6C]">
                 <tr>
                   <th className="px-4 py-3.5">Tax Year</th>
                   <th className="px-4 py-3.5 text-right">Revenue</th>
@@ -141,7 +140,7 @@ export function AccountabilityPage() {
                   <th className="px-4 py-3.5 text-right">Direct %</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E4DDD0]">
+              <tbody className="divide-y divide-[#E2E8EE]">
                 {ORCHARD_CHARITIES_990PF.filings.map((row) => (
                   <tr key={row.taxYear}>
                     <td className="px-4 py-4 font-semibold text-[#111820] tabular-nums">
@@ -164,11 +163,11 @@ export function AccountabilityPage() {
               </tbody>
             </table>
           </div>
-        </Reveal>
+        </section>
 
-        <Reveal>
+        <section>
           <h2 className="text-2xl font-bold text-[#111820]">Public Filings &amp; Governance</h2>
-          <div className="mt-4 divide-y divide-[#E4DDD0] border-y border-[#E4DDD0]">
+          <div className="mt-4 divide-y divide-[#E2E8EE] border-y border-[#E2E8EE]">
             {documents.map((doc) => (
               <div
                 key={doc.title}
@@ -185,20 +184,20 @@ export function AccountabilityPage() {
                     href={doc.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="srca-link-underline text-sm font-medium text-[#0F4477]"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0F4477] hover:underline"
                   >
                     <span>View ProPublica 990-PF</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 ) : (
-                  <Link to={doc.href} className="srca-link-underline text-sm font-medium text-[#0F4477]">
+                  <Link to={doc.href} className="text-sm font-medium text-[#0F4477] hover:underline">
                     View details
                   </Link>
                 )}
               </div>
             ))}
           </div>
-        </Reveal>
+        </section>
 
         <p className="text-sm text-[#4E5D6C]">
           Need a funder packet?{" "}

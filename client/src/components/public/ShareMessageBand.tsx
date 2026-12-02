@@ -139,14 +139,14 @@ export function ShareMessageBand({
 
   if (variant === "card") {
     return (
-      <section className="rounded-2xl border border-[#E4DDD0] bg-[#F2ECE0] p-7 sm:p-8">
+      <section className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-7 sm:p-8">
         {innerContent}
       </section>
     );
   }
 
   return (
-    <section className="bg-white py-14 border-b border-[#E4DDD0]">
+    <section className="bg-white py-14 border-b border-[#E2E8EE]">
       <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8 xl:px-12">{innerContent}</div>
     </section>
   );
