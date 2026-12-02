@@ -15,7 +15,9 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { usePrototype } from "../../context/PrototypeContext";
+import { formatDisplayDate } from "../../lib/dateFormat";
 import { FIELD_STRINGS } from "../../lib/fieldI18n";
 
 export function FieldHomePage() {
@@ -34,7 +36,8 @@ export function FieldHomePage() {
 
   const t = FIELD_STRINGS[fieldLang];
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
-  const [showRecent, setShowRecent] = useState(false);
+  const [showRecent, setShowRecent] = useState(true);
+  const [confirmDiscardUuid, setConfirmDiscardUuid] = useState<string | null>(null);
 
   const pendingToSync = offlineQueue.filter((item) => !item.textSyncedAwaitingPhoto);
   const deferredPhotos = offlineQueue.filter((item) => item.textSyncedAwaitingPhoto);
@@ -118,16 +121,21 @@ export function FieldHomePage() {
     ...pendingToSync.map((item) => ({
       id: item.clientUuid,
       title: item.siteName || item.province,
-      subtitle: `${item.peopleServed} ${fieldLang === "pis" ? "pipol" : "helped"}`,
+      subtitle: `${item.peopleServed} ${fieldLang === "pis" ? "pipol" : "helped"} · ${formatDisplayDate(item.date)}`,
       status: "phone" as const,
+      approvedDateLabel: null as string | null,
     })),
-    ...fieldEntries.slice(0, 3).map((e) => ({
+    ...fieldEntries.slice(0, 5).map((e) => ({
       id: e.id,
       title: e.siteName || e.province,
-      subtitle: `${e.peopleServed} ${fieldLang === "pis" ? "pipol" : "helped"}`,
+      subtitle: `${e.peopleServed} ${fieldLang === "pis" ? "pipol" : "helped"} · ${t.submittedOn} ${formatDisplayDate(e.date)}`,
       status: e.reviewStatus,
+      approvedDateLabel:
+        e.reviewStatus === "approved" && e.approvedAt
+          ? `${t.approvedOn} ${formatDisplayDate(e.approvedAt)}`
+          : null,
     })),
-  ].slice(0, 3);
+  ].slice(0, 5);
 
   return (
     <div className="space-y-4">
@@ -150,6 +158,7 @@ export function FieldHomePage() {
             <Link
               key={card.template}
               to={`/field/new?template=${card.template}`}
+              data-demo-target={`field-cat-${card.template}`}
               className={`flex min-h-[124px] flex-col justify-between rounded-2xl border-2 p-3.5 shadow-xs transition active:scale-[0.98] ${card.cardClass}`}
             >
               <span
@@ -211,7 +220,7 @@ export function FieldHomePage() {
                       </div>
                       <button
                         type="button"
-                        onClick={() => removeOfflineQueueItem(qItem.clientUuid)}
+                        onClick={() => setConfirmDiscardUuid(qItem.clientUuid)}
                         aria-label={`Discard queued report ${qItem.siteName || qItem.province}`}
                         className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#9B1C1C] hover:bg-[#FDECEC]"
                       >
@@ -318,6 +327,11 @@ export function FieldHomePage() {
                   <div className="min-w-0">
                     <div className="truncate text-sm font-bold text-[#0F2C3F]">{item.title}</div>
                     <div className="truncate text-xs text-[#4E5D6C]">{item.subtitle}</div>
+                    {item.approvedDateLabel && (
+                      <div className="mt-0.5 text-[11px] font-semibold text-[#0B6649]">
+                        {item.approvedDateLabel}
+                      </div>
+                    )}
                   </div>
                   <span
                     className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${badge.cls}`}
@@ -330,6 +344,22 @@ export function FieldHomePage() {
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={Boolean(confirmDiscardUuid)}
+        title={t.deleteReportTitle}
+        description={t.deleteReportConfirm}
+        confirmLabel={t.deleteYes}
+        cancelLabel={t.cancelLabel}
+        tone="danger"
+        onCancel={() => setConfirmDiscardUuid(null)}
+        onConfirm={() => {
+          if (confirmDiscardUuid) {
+            removeOfflineQueueItem(confirmDiscardUuid);
+          }
+          setConfirmDiscardUuid(null);
+        }}
+      />
     </div>
   );
 }

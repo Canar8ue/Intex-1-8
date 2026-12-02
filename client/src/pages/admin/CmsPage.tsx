@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, FilePenLine, History, RotateCcw, Save, Send } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
 
-export function CmsPage() {
+export function CmsPage({ embedded = false }: { embedded?: boolean }) {
   const { cmsPages, role, saveCmsDraft, rollbackCmsVersion } = usePrototype();
   const isViewer = role === "viewer";
 
@@ -55,21 +55,22 @@ export function CmsPage() {
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      <section className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-6 shadow-2xs flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111820]">
-            Site Content Management (CMS)
-          </h1>
-          <p className="mt-1 text-xs sm:text-sm text-[#4E5D6C]">
-            Save drafts safely without affecting the live site, publish updates, or restore any prior
-            version.
-          </p>
-        </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF2F9] px-3 py-1.5 text-xs font-semibold text-[#0F4477]">
-          <FilePenLine className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{cmsPages.length} managed pages</span>
-        </span>
-      </section>
+      {!embedded && (
+        <section className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-6 shadow-2xs flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111820]">
+              Website Pages
+            </h1>
+            <p className="mt-1 text-xs sm:text-sm text-[#4E5D6C]">
+              Save drafts, publish updates, or restore any prior version.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF2F9] px-3 py-1.5 text-xs font-semibold text-[#0F4477]">
+            <FilePenLine className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{cmsPages.length} pages</span>
+          </span>
+        </section>
+      )}
 
       <div className="grid gap-5 sm:gap-6 lg:grid-cols-[1.35fr_1fr] items-start">
         <div className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-6 shadow-2xs space-y-5">

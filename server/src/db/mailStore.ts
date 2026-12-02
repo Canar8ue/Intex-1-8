@@ -67,6 +67,7 @@ export interface ListMessagesFilter {
   q?: string;
   tag?: string;
   starred?: boolean;
+  excludeInternal?: boolean;
   limit?: number;
 }
 
@@ -74,7 +75,7 @@ export interface MailStore {
   backend: "postgres" | "sqlite";
   listAccounts(): Promise<MailAccount[]>;
   getAccount(address: string): Promise<MailAccount | null>;
-  getMailboxCounts(): Promise<{
+  getMailboxCounts(excludeInternal?: boolean): Promise<{
     byBox: Record<string, number>;
     unreadByAccount: Record<string, number>;
     totalUnread: number;
@@ -352,6 +353,57 @@ function seedMessages(nowIso: string): CreateMessageInput[] {
         { code: "content.generic", weight: 3, detail: "Generic bulk salutation" }
       ],
       createdAt: t(25)
+    },
+    {
+      id: "MSG-WCHAT-1",
+      threadKey: "worker-ACC-MERE",
+      accountAddress: "field@solomonriseandcare.com",
+      direction: "out",
+      box: "inbox",
+      fromAddress: "field@solomonriseandcare.com",
+      fromName: "Mere T.",
+      toAddresses: "office@solomonriseandcare.com",
+      subject: "Worker Chat · Mere T.",
+      bodyText:
+        "Cement and PVC fittings arrived at the Honiara site. Three rainwater tank pads are poured and ready for inspection.",
+      sourceChannel: "worker_chat",
+      isRead: false,
+      via: "internal",
+      createdAt: t(18)
+    },
+    {
+      id: "MSG-WCHAT-2",
+      threadKey: "worker-ACC-SIONE",
+      accountAddress: "field@solomonriseandcare.com",
+      direction: "out",
+      box: "inbox",
+      fromAddress: "field@solomonriseandcare.com",
+      fromName: "Sione K.",
+      toAddresses: "office@solomonriseandcare.com",
+      subject: "Worker Chat · Sione K.",
+      bodyText:
+        "Good morning Honiara office! Boat cargo reached Auki safely. Will sync 3 WASH reports when we reach Wi-Fi tonight.",
+      sourceChannel: "worker_chat",
+      isRead: true,
+      via: "internal",
+      createdAt: t(65)
+    },
+    {
+      id: "MSG-WCHAT-3",
+      threadKey: "worker-ACC-SIONE",
+      accountAddress: "field@solomonriseandcare.com",
+      direction: "in",
+      box: "inbox",
+      fromAddress: "office@solomonriseandcare.com",
+      fromName: "Tanner Abbott",
+      toAddresses: "field@solomonriseandcare.com",
+      subject: "Worker Chat · Sione K.",
+      bodyText:
+        "Thanks Sione! Save them offline on the phone first and tap Send All Now once you reach Auki Wi-Fi.",
+      sourceChannel: "worker_chat",
+      isRead: false,
+      via: "internal",
+      createdAt: t(50)
     }
   ];
 }
@@ -800,7 +852,7 @@ export async function createMailStore(options?: {
       return row ? rowToAccount(row) : null;
     },
 
-    async getMailboxCounts() {
+    async getMailboxCounts(excludeInternal = false) {
       const byBox: Record<string, number> = {
         inbox: 0,
         human_review: 0,
@@ -816,11 +868,20 @@ export async function createMailStore(options?: {
       let totalUnread = 0;
 
       const fullRows = await driver.all(
-        "SELECT box, account_address, is_read, is_starred, via FROM mail_messages"
+        "SELECT box, account_address, source_channel, is_read, is_starred, via FROM mail_messages"
       );
       for (const r of fullRows) {
         const box = String(r.box);
         const acc = String(r.account_address);
+        const sourceChannel = String(r.source_channel || "");
+        if (
+          excludeInternal &&
+          (acc === "field@solomonriseandcare.com" ||
+            sourceChannel === "worker_chat" ||
+            sourceChannel === "internal_chat")
+        ) {
+          continue;
+        }
         const isRead = Boolean(r.is_read);
         const isStarred = Boolean(r.is_starred);
         const via = String(r.via || "");
@@ -846,6 +907,14 @@ export async function createMailStore(options?: {
       const q = (filter.q || "").trim().toLowerCase();
       return all
         .filter((m) => {
+          if (
+            filter.excludeInternal &&
+            (m.accountAddress === "field@solomonriseandcare.com" ||
+              m.sourceChannel === "worker_chat" ||
+              m.sourceChannel === "internal_chat")
+          ) {
+            return false;
+          }
           if (filter.account && filter.account !== "all" && m.accountAddress !== filter.account) {
             return false;
           }

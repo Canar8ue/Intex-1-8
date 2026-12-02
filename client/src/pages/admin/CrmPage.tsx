@@ -3,6 +3,8 @@ import {
   ArrowLeft,
   Bot,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Clock,
   Download,
   Mail,
@@ -12,9 +14,9 @@ import {
   Sparkles,
   Trash2
 } from "lucide-react";
-import { BusinessStatsSection } from "../../components/admin/BusinessStatsSection";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { usePrototype } from "../../context/PrototypeContext";
-import { InquiryStatus, PILLAR_LABELS } from "../../data/mockSrcaData";
+import { CrmInquiry, InquiryStatus, PILLAR_LABELS } from "../../data/mockSrcaData";
 
 const STATUSES: InquiryStatus[] = [
   "New",
@@ -46,6 +48,7 @@ export function CrmPage() {
   } = usePrototype();
 
   const isViewer = role === "viewer";
+  const [crmTab, setCrmTab] = useState<"contacts" | "updates">("contacts");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [pillarFilter, setPillarFilter] = useState<string>("all");
@@ -53,6 +56,8 @@ export function CrmPage() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedId, setSelectedId] = useState<string>(inquiries[0]?.id ?? "");
   const [mobileDetailOpen, setMobileDetailOpen] = useState<boolean>(false);
+  const [showOverride, setShowOverride] = useState<boolean>(false);
+  const [confirmDeleteTarget, setConfirmDeleteTarget] = useState<CrmInquiry | null>(null);
 
   const [draftText, setDraftText] = useState<string>(inquiries[0]?.draftReply ?? "");
   const [overrideOwner, setOverrideOwner] = useState<string>(inquiries[0]?.owner ?? "Austin Pence");
@@ -146,172 +151,174 @@ export function CrmPage() {
   const overdueCount = inquiries.filter(
     (i) => i.businessDaysOpen >= 5 && i.status === "New"
   ).length;
-  const unoverriddenCount = inquiries.filter((i) => !i.staffOverrideReason).length;
-  const liveAgreementPct =
-    inquiries.length > 0 ? Math.round((unoverriddenCount / inquiries.length) * 100) : 100;
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-6 shadow-2xs space-y-4 sm:space-y-5">
+    <div className="space-y-5">
+      <section className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-5 shadow-2xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111820]">
-              Lite CRM &amp; AI Inquiry Triage
+              Donors &amp; Contacts
             </h1>
-            <p className="mt-1 text-xs sm:text-sm text-[#4E5D6C]">
-              DeepSeek Flash classifies incoming inquiries, tracks the 5-business-day SLA, and
-              drafts human-reviewed replies and donor updates.
+            <p className="mt-0.5 text-xs sm:text-sm text-[#4E5D6C]">
+              Track donor, partner, and university inquiries and prepare verified donor updates.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-full border border-[#E2E8EE] bg-[#F7F9FB] p-0.5" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={crmTab === "contacts"}
+                onClick={() => setCrmTab("contacts")}
+                className={`min-h-[34px] rounded-full px-3.5 py-1 text-xs font-semibold cursor-pointer ${
+                  crmTab === "contacts"
+                    ? "bg-[#0F4477] text-white"
+                    : "text-[#4E5D6C] hover:text-[#111820]"
+                }`}
+              >
+                Inquiries &amp; Contacts ({inquiries.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                data-demo-target="crm-tab-updates"
+                aria-selected={crmTab === "updates"}
+                onClick={() => setCrmTab("updates")}
+                className={`min-h-[34px] rounded-full px-3.5 py-1 text-xs font-semibold cursor-pointer ${
+                  crmTab === "updates"
+                    ? "bg-[#0F4477] text-white"
+                    : "text-[#4E5D6C] hover:text-[#111820]"
+                }`}
+              >
+                Donor Updates ({donorUpdates.length})
+              </button>
+            </div>
+
             {overdueCount > 0 && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3F2] px-3 py-1.5 text-xs font-semibold text-[#B42318] tabular-nums">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{overdueCount} SLA overdue (5+ business days)</span>
+                <span>{overdueCount} overdue</span>
               </span>
             )}
             <button
               type="button"
               disabled={role !== "admin"}
               onClick={exportCsv}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-4 py-2 text-xs font-semibold text-[#111820] hover:bg-[#EDF2F7] disabled:opacity-45 cursor-pointer transition-colors"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-1.5 text-xs font-semibold text-[#111820] hover:bg-[#EDF2F7] disabled:opacity-45 cursor-pointer transition-colors"
             >
               <Download className="h-3.5 w-3.5 text-[#0F4477]" aria-hidden="true" />
-              <span>{role === "admin" ? "Export CSV" : "Export CSV (Admin only)"}</span>
+              <span>{role === "admin" ? "Export CSV" : "Export CSV (Admin)"}</span>
             </button>
           </div>
         </div>
 
-        {/* AI Triage Benchmark & Live Accuracy Strip */}
-        <div className="grid gap-3 rounded-xl border border-[#D2E0EE] bg-[#F7FAFD] p-3.5 text-xs sm:grid-cols-3">
-          <div>
-            <span className="font-semibold text-[#0F4477]">Live Staff Agreement</span>
-            <p className="mt-0.5 text-sm font-bold text-[#111820] tabular-nums">
-              {liveAgreementPct}% ({unoverriddenCount}/{inquiries.length} inquiries accepted)
-            </p>
-          </div>
-          <div>
-            <span className="font-semibold text-[#0F4477]">30-Inquiry Triage Benchmark</span>
-            <p className="mt-0.5 text-sm font-bold text-[#111820] tabular-nums">
-              {triageBenchmark
-                ? `${triageBenchmark.overallAccuracyPct}% overall (${triageBenchmark.totalCases} test cases)`
-                : "30 realistic inquiries ready"}
-            </p>
-          </div>
-          <div>
-            <span className="font-semibold text-[#0F4477]">Repeat Submitter Deduplication</span>
-            <p className="mt-0.5 text-sm font-bold text-[#111820] tabular-nums">
-              {inquiries.filter((i) => (i.repeatCount ?? 1) > 1).length} repeat contact(s) matched by email
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-3 border-t border-[#E2E8EE] pt-4">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div
-              className="flex overflow-x-auto no-scrollbar items-center gap-1.5 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
-              role="group"
-              aria-label="Filter CRM by status"
-            >
-              <button
-                type="button"
-                onClick={() => setStatusFilter("all")}
-                className={`min-h-[34px] shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
-                  statusFilter === "all"
-                    ? "border-[#0F4477] bg-[#0F4477] text-white"
-                    : "border-[#E2E8EE] bg-white text-[#4E5D6C] hover:text-[#111820]"
-                }`}
+        {crmTab === "contacts" && (
+          <div className="flex flex-col gap-3 border-t border-[#E2E8EE] pt-4">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div
+                className="flex overflow-x-auto no-scrollbar items-center gap-1.5 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
+                role="group"
+                aria-label="Filter CRM by status"
               >
-                All ({inquiries.length})
-              </button>
-              {STATUSES.map((s) => {
-                const count = inquiries.filter((i) => i.status === s).length;
-                return (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setStatusFilter(s)}
-                    className={`min-h-[34px] shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
-                      statusFilter === s
-                        ? "border-[#0F4477] bg-[#0F4477] text-white"
-                        : "border-[#E2E8EE] bg-white text-[#4E5D6C] hover:text-[#111820]"
-                    }`}
-                  >
-                    {s} ({count})
-                  </button>
-                );
-              })}
+                <button
+                  type="button"
+                  onClick={() => setStatusFilter("all")}
+                  className={`min-h-[34px] shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
+                    statusFilter === "all"
+                      ? "border-[#0F4477] bg-[#0F4477] text-white"
+                      : "border-[#E2E8EE] bg-white text-[#4E5D6C] hover:text-[#111820]"
+                  }`}
+                >
+                  All ({inquiries.length})
+                </button>
+                {STATUSES.map((s) => {
+                  const count = inquiries.filter((i) => i.status === s).length;
+                  return (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => setStatusFilter(s)}
+                      className={`min-h-[34px] shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
+                        statusFilter === s
+                          ? "border-[#0F4477] bg-[#0F4477] text-white"
+                          : "border-[#E2E8EE] bg-white text-[#4E5D6C] hover:text-[#111820]"
+                      }`}
+                    >
+                      {s} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+
+              <label className="flex min-h-[38px] w-full lg:max-w-xs items-center gap-2 rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-1.5">
+                <Search className="h-3.5 w-3.5 text-[#4E5D6C] shrink-0" aria-hidden="true" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search contact, org, or message..."
+                  aria-label="Search CRM inquiries"
+                  className="w-full bg-transparent text-xs text-[#111820] focus:outline-none"
+                />
+              </label>
             </div>
 
-            <label className="flex min-h-[38px] w-full lg:max-w-xs items-center gap-2 rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-1.5">
-              <Search className="h-3.5 w-3.5 text-[#4E5D6C] shrink-0" aria-hidden="true" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search contact, org, or message..."
-                aria-label="Search CRM inquiries"
-                className="w-full bg-transparent text-xs text-[#111820] focus:outline-none"
-              />
-            </label>
+            <div className="grid gap-2.5 sm:grid-cols-3">
+              <label className="text-xs">
+                <span className="font-medium text-[#4E5D6C]">Type</span>
+                <select
+                  value={typeFilter}
+                  onChange={(e) => setTypeFilter(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3 py-2 text-xs text-[#111820]"
+                >
+                  <option value="all">All Inquiry Types</option>
+                  <option value="donor">Donor</option>
+                  <option value="funder">Institutional Funder</option>
+                  <option value="university">University</option>
+                  <option value="business">Business Partner</option>
+                  <option value="volunteer/mentor">Volunteer / Mentor</option>
+                  <option value="other">Other</option>
+                </select>
+              </label>
+              <label className="text-xs">
+                <span className="font-medium text-[#4E5D6C]">Program Area</span>
+                <select
+                  value={pillarFilter}
+                  onChange={(e) => setPillarFilter(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3 py-2 text-xs text-[#111820]"
+                >
+                  <option value="all">All Areas</option>
+                  {(Object.keys(PILLAR_LABELS) as (keyof typeof PILLAR_LABELS)[]).map((p) => (
+                    <option key={p} value={p}>
+                      {PILLAR_LABELS[p]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="text-xs">
+                <span className="font-medium text-[#4E5D6C]">Owner</span>
+                <select
+                  value={ownerFilter}
+                  onChange={(e) => setOwnerFilter(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3 py-2 text-xs text-[#111820]"
+                >
+                  <option value="all">All Staff Owners</option>
+                  {owners.map((o) => (
+                    <option key={o} value={o}>
+                      {o}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
           </div>
-
-          {/* Filter by Type, Pillar, and Owner */}
-          <div className="grid gap-2.5 sm:grid-cols-3">
-            <label className="text-xs">
-              <span className="font-medium text-[#4E5D6C]">Type</span>
-              <select
-                value={typeFilter}
-                onChange={(e) => setTypeFilter(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3 py-2 text-xs text-[#111820]"
-              >
-                <option value="all">All Inquiry Types</option>
-                <option value="donor">Donor</option>
-                <option value="funder">Institutional Funder</option>
-                <option value="university">University</option>
-                <option value="business">Business Partner</option>
-                <option value="volunteer/mentor">Volunteer / Mentor</option>
-                <option value="other">Other</option>
-              </select>
-            </label>
-            <label className="text-xs">
-              <span className="font-medium text-[#4E5D6C]">Pillar</span>
-              <select
-                value={pillarFilter}
-                onChange={(e) => setPillarFilter(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3 py-2 text-xs text-[#111820]"
-              >
-                <option value="all">All Pillars</option>
-                {(Object.keys(PILLAR_LABELS) as (keyof typeof PILLAR_LABELS)[]).map((p) => (
-                  <option key={p} value={p}>
-                    {PILLAR_LABELS[p]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="text-xs">
-              <span className="font-medium text-[#4E5D6C]">Owner</span>
-              <select
-                value={ownerFilter}
-                onChange={(e) => setOwnerFilter(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3 py-2 text-xs text-[#111820]"
-              >
-                <option value="all">All Staff Owners</option>
-                {owners.map((o) => (
-                  <option key={o} value={o}>
-                    {o}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-        </div>
+        )}
       </section>
 
-      <BusinessStatsSection compact />
-
-      <div className="grid gap-6 xl:grid-cols-[1.35fr_1fr] items-start">
+      {crmTab === "contacts" && (
+        <div className="grid gap-6 xl:grid-cols-[1.35fr_1fr] items-start">
         <div
           className={`rounded-2xl border border-[#E2E8EE] bg-white shadow-2xs overflow-hidden ${
             mobileDetailOpen ? "hidden xl:block" : "block"
@@ -444,10 +451,7 @@ export function CrmPage() {
                 {role === "admin" && (
                   <button
                     type="button"
-                    onClick={async () => {
-                      const res = await deleteInquiry(selected.id);
-                      if (!res.ok) setCrmBanner(res.error || "Could not delete.");
-                    }}
+                    onClick={() => setConfirmDeleteTarget(selected)}
                     aria-label={`Delete ${selected.id}`}
                     className="inline-flex items-center gap-1 rounded-full border border-[#B42318]/30 px-2.5 py-1 text-[11px] font-semibold text-[#B42318] hover:bg-[#FEF3F2] cursor-pointer"
                   >
@@ -464,57 +468,68 @@ export function CrmPage() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-[#D2E0EE] bg-[#EBF2F9]/60 p-4 text-xs space-y-2.5">
-              <div className="flex items-center gap-1.5 font-semibold text-[#0F4477]">
-                <Bot className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>AI Classification &amp; Owner Override</span>
+            <div className="rounded-xl border border-[#D2E0EE] bg-[#EBF2F9]/60 p-3.5 text-xs space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1.5 font-semibold text-[#0F4477]">
+                  <Bot className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    Assigned to <strong className="text-[#111820]">{selected.owner}</strong> (
+                    {selected.aiSuggestedPillar})
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowOverride((v) => !v)}
+                  className="inline-flex items-center gap-1 font-semibold text-[#0F4477] hover:underline cursor-pointer"
+                >
+                  <span>Reassign</span>
+                  {showOverride ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                </button>
               </div>
-              <p className="text-[#4E5D6C]">
-                Suggested owner: <strong className="text-[#111820]">{selected.aiSuggestedOwner}</strong>{" "}
-                · Pillar: <strong className="text-[#111820]">{selected.aiSuggestedPillar}</strong>
-              </p>
               {selected.staffOverrideReason && (
                 <p className="font-medium text-[#946208]">
-                  Override logged: {selected.staffOverrideReason}
+                  Reassigned: {selected.staffOverrideReason}
                 </p>
               )}
-              <div className="space-y-2 pt-1">
-                <div className="flex gap-2">
-                  <select
-                    value={overrideOwner}
+              {showOverride && (
+                <div className="space-y-2 pt-1">
+                  <div className="flex gap-2">
+                    <select
+                      value={overrideOwner}
+                      disabled={isViewer}
+                      onChange={(e) => setOverrideOwner(e.target.value)}
+                      aria-label="Select override owner"
+                      className="flex-1 rounded-lg border border-[#E2E8EE] bg-white px-2.5 py-1.5 text-xs text-[#111820] disabled:opacity-60"
+                    >
+                      <option value="Tanner Abbott">Tanner Abbott</option>
+                      <option value="Austin Pence">Austin Pence</option>
+                      <option value="Jarin Canar">Jarin Canar</option>
+                    </select>
+                    <button
+                      type="button"
+                      disabled={isViewer}
+                      onClick={() =>
+                        overrideInquiryTriage(
+                          selected.id,
+                          overrideOwner,
+                          overrideReason.trim() || `Reassigned by ${role} during CRM review`
+                        )
+                      }
+                      className="rounded-full border border-[#E2E8EE] bg-white px-3.5 py-1.5 font-semibold text-[#111820] hover:bg-[#F7F9FB] cursor-pointer disabled:opacity-45"
+                    >
+                      Save Owner
+                    </button>
+                  </div>
+                  <input
+                    type="text"
                     disabled={isViewer}
-                    onChange={(e) => setOverrideOwner(e.target.value)}
-                    aria-label="Select override owner"
-                    className="flex-1 rounded-lg border border-[#E2E8EE] bg-white px-2.5 py-1.5 text-xs text-[#111820] disabled:opacity-60"
-                  >
-                    <option value="Tanner Abbott">Tanner Abbott</option>
-                    <option value="Austin Pence">Austin Pence</option>
-                    <option value="Jarin Canar">Jarin Canar</option>
-                  </select>
-                  <button
-                    type="button"
-                    disabled={isViewer}
-                    onClick={() =>
-                      overrideInquiryTriage(
-                        selected.id,
-                        overrideOwner,
-                        overrideReason.trim() || `Reassigned by ${role} during CRM review`
-                      )
-                    }
-                    className="rounded-full border border-[#E2E8EE] bg-white px-3.5 py-1.5 font-semibold text-[#111820] hover:bg-[#F7F9FB] cursor-pointer disabled:opacity-45"
-                  >
-                    Log Override
-                  </button>
+                    value={overrideReason}
+                    onChange={(e) => setOverrideReason(e.target.value)}
+                    placeholder="Optional note..."
+                    className="w-full rounded-lg border border-[#E2E8EE] bg-white px-2.5 py-1.5 text-xs text-[#111820] disabled:opacity-60"
+                  />
                 </div>
-                <input
-                  type="text"
-                  disabled={isViewer}
-                  value={overrideReason}
-                  onChange={(e) => setOverrideReason(e.target.value)}
-                  placeholder="Optional reason for overriding AI suggestion..."
-                  className="w-full rounded-lg border border-[#E2E8EE] bg-white px-2.5 py-1.5 text-xs text-[#111820] disabled:opacity-60"
-                />
-              </div>
+              )}
             </div>
 
             {/* Staff Notes Log */}
@@ -594,99 +609,140 @@ export function CrmPage() {
             </div>
           </aside>
         )}
-      </div>
-
-      {/* AI Donor Update Generator from Approved Field Entries */}
-      <section className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-6 shadow-2xs space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="text-lg font-bold text-[#111820]">
-              Donor Update Synthesizer (Source-Linked Field Data)
-            </h2>
-            <p className="mt-1 text-xs text-[#4E5D6C]">
-              Synthesizes approved, consented field entries into a draft newsletter citing exact{" "}
-              <code>[FE-...]</code> source entry IDs. Never auto-sent without staff approval.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={updatePeriod}
-              disabled={isViewer}
-              onChange={(e) => setUpdatePeriod(e.target.value)}
-              aria-label="Donor update reporting period"
-              className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3 py-2 text-xs text-[#111820]"
-            >
-              <option value="November–December 2026">November–December 2026</option>
-              <option value="Q4 2026">Q4 2026</option>
-              <option value="FY 2026 Summary">FY 2026 Summary</option>
-            </select>
-            <button
-              type="button"
-              disabled={isViewer || updateBusy}
-              onClick={async () => {
-                setUpdateBusy(true);
-                setCrmBanner(null);
-                const res = await generateDonorUpdate(updatePeriod);
-                setUpdateBusy(false);
-                if (!res.ok) setCrmBanner(res.error || "Could not generate donor update.");
-              }}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0F4477] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B335A] disabled:opacity-45 cursor-pointer"
-            >
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{updateBusy ? "Drafting..." : "Generate AI Donor Update"}</span>
-            </button>
-          </div>
         </div>
+      )}
 
-        {crmBanner && (
-          <div className="rounded-xl border border-[#B42318]/25 bg-[#FEF3F2] px-3.5 py-2 text-xs font-semibold text-[#B42318]">
-            {crmBanner}
-          </div>
-        )}
+      {/* TAB 2: AI Donor Update Generator from Approved Field Entries */}
+      {crmTab === "updates" && (
+        <section
+          data-demo-target="crm-donor-section"
+          className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-6 shadow-2xs space-y-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-bold text-[#111820]">
+                Donor Update Generator
+              </h2>
+              <p className="mt-1 text-xs text-[#4E5D6C]">
+                Creates a newsletter draft from approved field reports with source IDs. Staff must
+                approve every draft before sending.
+              </p>
+            </div>
 
-        {donorUpdates.length > 0 && (
-          <div className="grid gap-4 lg:grid-cols-2">
-            {donorUpdates.map((upd) => (
-              <article
-                key={upd.id}
-                className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] p-4 space-y-2.5 text-xs"
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={updatePeriod}
+                disabled={isViewer}
+                onChange={(e) => setUpdatePeriod(e.target.value)}
+                aria-label="Donor update reporting period"
+                className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3 py-2 text-xs text-[#111820]"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-bold text-[#111820]">{upd.title}</span>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 font-semibold ${
-                      upd.status === "approved"
-                        ? "bg-[#E8F4EE] text-[#175C3E]"
-                        : "bg-[#FBF5E6] text-[#946208]"
-                    }`}
-                  >
-                    {upd.status === "approved" ? `Approved by ${upd.approvedBy}` : "Human Review Draft"}
-                  </span>
-                </div>
-                <pre className="whitespace-pre-wrap font-sans leading-relaxed text-[#4E5D6C] bg-white rounded-lg border border-[#E2E8EE] p-3">
-                  {upd.draftMarkdown}
-                </pre>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] text-[#4E5D6C]">
-                    Cited entries: {upd.sourceEntryIds.join(", ")} · {upd.modelUsed}
-                  </span>
-                  {upd.status !== "approved" && (
-                    <button
-                      type="button"
-                      disabled={isViewer}
-                      onClick={() => approveDonorUpdate(upd.id)}
-                      className="rounded-full bg-[#175C3E] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#11452F] disabled:opacity-45 cursor-pointer"
-                    >
-                      Approve Draft
-                    </button>
-                  )}
-                </div>
-              </article>
-            ))}
+                <option value="November–December 2026">November–December 2026</option>
+                <option value="Q4 2026">Q4 2026</option>
+                <option value="FY 2026 Summary">FY 2026 Summary</option>
+              </select>
+              <button
+                type="button"
+                data-demo-target="crm-generate-donor"
+                disabled={isViewer || updateBusy}
+                onClick={async () => {
+                  setUpdateBusy(true);
+                  setCrmBanner(null);
+                  const res = await generateDonorUpdate(updatePeriod);
+                  setUpdateBusy(false);
+                  if (!res.ok) setCrmBanner(res.error || "Could not generate donor update.");
+                }}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0F4477] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B335A] disabled:opacity-45 cursor-pointer"
+              >
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{updateBusy ? "Drafting..." : "Generate Draft Update"}</span>
+              </button>
+            </div>
           </div>
-        )}
-      </section>
+
+          {triageBenchmark && (
+            <p className="text-[11px] text-[#4E5D6C]">
+              AI inquiry sorting benchmark: {triageBenchmark.overallAccuracyPct}% accuracy across{" "}
+              {triageBenchmark.totalCases} test cases.
+            </p>
+          )}
+
+          {crmBanner && (
+            <div className="rounded-xl border border-[#B42318]/25 bg-[#FEF3F2] px-3.5 py-2 text-xs font-semibold text-[#B42318]">
+              {crmBanner}
+            </div>
+          )}
+
+          {donorUpdates.length === 0 ? (
+            <div className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] p-8 text-center text-xs text-[#4E5D6C]">
+              No donor update drafts yet. Click Generate Draft Update to create one from approved
+              field reports.
+            </div>
+          ) : (
+            <div className="grid gap-4 lg:grid-cols-2">
+              {donorUpdates.map((upd) => (
+                <article
+                  key={upd.id}
+                  className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] p-4 space-y-2.5 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-[#111820]">{upd.title}</span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 font-semibold ${
+                        upd.status === "approved"
+                          ? "bg-[#E8F4EE] text-[#175C3E]"
+                          : "bg-[#FBF5E6] text-[#946208]"
+                      }`}
+                    >
+                      {upd.status === "approved" ? `Approved by ${upd.approvedBy}` : "Draft"}
+                    </span>
+                  </div>
+                  <pre className="whitespace-pre-wrap font-sans leading-relaxed text-[#4E5D6C] bg-white rounded-lg border border-[#E2E8EE] p-3">
+                    {upd.draftMarkdown}
+                  </pre>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] text-[#4E5D6C]">
+                      Sources: {upd.sourceEntryIds.join(", ")}
+                    </span>
+                    {upd.status !== "approved" && (
+                      <button
+                        type="button"
+                        data-demo-target="crm-approve-draft"
+                        disabled={isViewer}
+                        onClick={() => approveDonorUpdate(upd.id)}
+                        className="rounded-full bg-[#175C3E] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#11452F] disabled:opacity-45 cursor-pointer"
+                      >
+                        Approve Draft
+                      </button>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      <ConfirmDialog
+        open={Boolean(confirmDeleteTarget)}
+        title="Delete inquiry?"
+        description={
+          confirmDeleteTarget
+            ? `Are you sure you want to delete ${confirmDeleteTarget.name} (${confirmDeleteTarget.id})? This cannot be undone.`
+            : ""
+        }
+        confirmLabel="Yes, delete"
+        cancelLabel="Cancel"
+        tone="danger"
+        onCancel={() => setConfirmDeleteTarget(null)}
+        onConfirm={async () => {
+          if (!confirmDeleteTarget) return;
+          const target = confirmDeleteTarget;
+          setConfirmDeleteTarget(null);
+          const res = await deleteInquiry(target.id);
+          if (!res.ok) setCrmBanner(res.error || "Could not delete.");
+        }}
+      />
     </div>
   );
 }

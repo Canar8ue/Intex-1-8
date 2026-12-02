@@ -7,9 +7,11 @@ import {
   FileText,
   GraduationCap,
   Plus,
+  Trash2,
   Users,
   XCircle
 } from "lucide-react";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { usePrototype } from "../../context/PrototypeContext";
 import {
   PILLAR_LABELS,
@@ -21,7 +23,7 @@ import {
 
 type AdminUniTab = "applications" | "milestones" | "challenges";
 
-export function UniversityReviewPage() {
+export function UniversityReviewPage({ embedded = false }: { embedded?: boolean }) {
   const {
     universityProblems,
     universityApplications,
@@ -29,6 +31,7 @@ export function UniversityReviewPage() {
     role,
     createUniversityProblem,
     updateUniversityProblemStatus,
+    deleteUniversityProblem,
     reviewUniversityApplication,
     releaseMilestoneFunding
   } = usePrototype();
@@ -37,6 +40,11 @@ export function UniversityReviewPage() {
   const [tab, setTab] = useState<AdminUniTab>("applications");
   const [notice, setNotice] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [confirmState, setConfirmState] = useState<
+    | { kind: "deleteProblem"; problem: UniversityProblem }
+    | { kind: "declineApp"; app: UniversityApplication }
+    | null
+  >(null);
 
   // Per-application rubric draft state
   const [draftScores, setDraftScores] = useState<Record<string, RubricScores>>({});
@@ -145,30 +153,35 @@ export function UniversityReviewPage() {
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      <section className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-6 shadow-2xs space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111820]">
-              University Project Rubric &amp; Milestones
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-[#4E5D6C]">
-              Score student team applications against the 4-criterion SRCA rubric and verify milestone
-              progress reports before releasing funding tranches.
-            </p>
+      <section className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-5 shadow-2xs space-y-4">
+        {!embedded && (
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111820]">
+                University Projects &amp; Applications
+              </h1>
+              <p className="mt-1 text-xs sm:text-sm text-[#4E5D6C]">
+                Score student applications and release milestone funding after verifying progress.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={isViewer}
+              onClick={() => setShowNewForm((v) => !v)}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#0F4477] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B335A] disabled:opacity-45 cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Post New Challenge</span>
+            </button>
           </div>
-          <button
-            type="button"
-            disabled={isViewer}
-            onClick={() => setShowNewForm((v) => !v)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#0F4477] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B335A] disabled:opacity-45 cursor-pointer"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Post New Challenge</span>
-          </button>
-        </div>
+        )}
 
         {/* Summary KPI Strip */}
-        <div className="grid grid-cols-2 gap-3 border-t border-[#E2E8EE] pt-4 sm:grid-cols-4 text-xs">
+        <div
+          className={`grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs ${
+            embedded ? "" : "border-t border-[#E2E8EE] pt-4"
+          }`}
+        >
           <div className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] p-3">
             <span className="text-[#4E5D6C]">Active Challenges</span>
             <p className="mt-1 text-lg font-bold text-[#111820] tabular-nums">
@@ -196,7 +209,8 @@ export function UniversityReviewPage() {
         </div>
 
         {/* Tabs */}
-        <div className="flex flex-wrap gap-2 border-t border-[#E2E8EE] pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8EE] pt-4">
+          <div className="flex flex-wrap gap-2">
           {[
             {
               id: "applications" as AdminUniTab,
@@ -232,6 +246,18 @@ export function UniversityReviewPage() {
               </button>
             );
           })}
+          </div>
+          {embedded && (
+            <button
+              type="button"
+              disabled={isViewer}
+              onClick={() => setShowNewForm((v) => !v)}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0F4477] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#0B335A] disabled:opacity-45 cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Post New Challenge</span>
+            </button>
+          )}
         </div>
       </section>
 
@@ -484,7 +510,7 @@ export function UniversityReviewPage() {
                     <button
                       type="button"
                       disabled={isViewer}
-                      onClick={() => handleReview(app, "declined")}
+                      onClick={() => setConfirmState({ kind: "declineApp", app })}
                       className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-[#B42318]/30 bg-white px-3.5 py-2 font-semibold text-[#B42318] hover:bg-[#FEF3F2] disabled:opacity-45 cursor-pointer"
                     >
                       <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
@@ -597,31 +623,81 @@ export function UniversityReviewPage() {
                 </ul>
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-t border-[#E2E8EE] pt-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8EE] pt-3 text-xs">
                 <span className="text-[#4E5D6C]">
                   Applicants: <strong className="text-[#111820]">{p.applicantsCount ?? 0}</strong>
                 </span>
-                <label className="flex items-center gap-2">
-                  <span className="font-medium text-[#4E5D6C]">Status:</span>
-                  <select
-                    disabled={isViewer}
-                    value={p.status}
-                    onChange={(e) =>
-                      updateUniversityProblemStatus(p.id, e.target.value as UniversityProblem["status"])
-                    }
-                    className="rounded-lg border border-[#E2E8EE] bg-[#F7F9FB] px-2.5 py-1.5 text-xs font-semibold text-[#111820] disabled:opacity-60"
-                  >
-                    <option value="Open">Open</option>
-                    <option value="Under Review">Under Review</option>
-                    <option value="Funded">Funded</option>
-                    <option value="Completed">Completed</option>
-                  </select>
-                </label>
+                <div className="flex items-center gap-2">
+                  <label className="flex items-center gap-2">
+                    <span className="font-medium text-[#4E5D6C]">Status:</span>
+                    <select
+                      disabled={isViewer}
+                      value={p.status}
+                      onChange={(e) =>
+                        updateUniversityProblemStatus(p.id, e.target.value as UniversityProblem["status"])
+                      }
+                      className="rounded-lg border border-[#E2E8EE] bg-[#F7F9FB] px-2.5 py-1.5 text-xs font-semibold text-[#111820] disabled:opacity-60"
+                    >
+                      <option value="Open">Open</option>
+                      <option value="Under Review">Under Review</option>
+                      <option value="Funded">Funded</option>
+                      <option value="Completed">Completed</option>
+                    </select>
+                  </label>
+                  {role === "admin" && (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmState({ kind: "deleteProblem", problem: p })}
+                      aria-label={`Delete challenge ${p.title}`}
+                      className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-[#B42318]/30 bg-white px-3 py-1.5 text-xs font-semibold text-[#B42318] hover:bg-[#FEF3F2] cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Delete</span>
+                    </button>
+                  )}
+                </div>
               </div>
             </article>
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(confirmState)}
+        title={
+          confirmState?.kind === "deleteProblem"
+            ? "Delete university challenge?"
+            : "Decline student application?"
+        }
+        description={
+          confirmState?.kind === "deleteProblem"
+            ? `Are you sure you want to delete "${confirmState.problem.title}"? This will remove it from the University Project Board.`
+            : confirmState?.kind === "declineApp"
+              ? `Are you sure you want to decline ${confirmState.app.teamName} (${confirmState.app.universityName})?`
+              : ""
+        }
+        confirmLabel={confirmState?.kind === "deleteProblem" ? "Yes, delete" : "Yes, decline"}
+        cancelLabel="Cancel"
+        tone="danger"
+        onCancel={() => setConfirmState(null)}
+        onConfirm={async () => {
+          if (!confirmState) return;
+          if (confirmState.kind === "deleteProblem") {
+            const target = confirmState.problem;
+            setConfirmState(null);
+            const res = await deleteUniversityProblem(target.id);
+            if (!res.ok) {
+              setErrorMsg(res.error || "Could not delete challenge.");
+            } else {
+              setNotice(`Deleted challenge ${target.id} (${target.title}).`);
+            }
+          } else {
+            const target = confirmState.app;
+            setConfirmState(null);
+            await handleReview(target, "declined");
+          }
+        }}
+      />
     </div>
   );
 }

@@ -335,6 +335,78 @@ export function createOpsRouter(
         return curr > latest ? curr : latest;
       }, null) ?? null;
 
+    // 5. Monthly Trend (all-time grouped by YYYY-MM for visual charts)
+    const MONTH_SHORT = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ];
+    const trendMap = new Map<
+      string,
+      { monthKey: string; label: string; inUsd: number; outUsd: number; hours: number; peopleHelped: number }
+    >();
+    const ensureBucket = (ms: number) => {
+      const d = new Date(ms);
+      const y = d.getUTCFullYear();
+      const m = d.getUTCMonth();
+      const key = `${y}-${String(m + 1).padStart(2, "0")}`;
+      let bucket = trendMap.get(key);
+      if (!bucket) {
+        bucket = {
+          monthKey: key,
+          label: `${MONTH_SHORT[m]} ${String(y).slice(-2)}`,
+          inUsd: 0,
+          outUsd: 0,
+          hours: 0,
+          peopleHelped: 0
+        };
+        trendMap.set(key, bucket);
+      }
+      return bucket;
+    };
+
+    for (const l of ledger) {
+      const b = ensureBucket(parseFlexibleDate(l.entryDate, l.createdAt));
+      if (l.direction === "in") b.inUsd = Math.round((b.inUsd + l.amountUsd) * 100) / 100;
+      else b.outUsd = Math.round((b.outUsd + l.amountUsd) * 100) / 100;
+    }
+    for (const t of timeLogs) {
+      const b = ensureBucket(parseFlexibleDate(t.workDate, t.createdAt));
+      b.hours = Math.round((b.hours + t.hours) * 10) / 10;
+    }
+    for (const e of fieldEntries) {
+      if (e.reviewStatus === "rejected") continue;
+      const b = ensureBucket(parseFlexibleDate(e.date, e.createdAt));
+      if (e.reviewStatus === "approved") {
+        b.peopleHelped += e.peopleServed;
+      }
+      b.hours = Math.round((b.hours + (e.hoursWorked ?? 0)) * 10) / 10;
+      const revUsd =
+        e.monthlyRevenueUsd > 0
+          ? e.monthlyRevenueUsd
+          : e.monthlyRevenueSbd > 0
+            ? Math.round((e.monthlyRevenueSbd / SBD_PER_USD) * 100) / 100
+            : 0;
+      b.inUsd = Math.round((b.inUsd + revUsd) * 100) / 100;
+      const expUsdFromUsd = numFromTemplateData(e.templateData, "expensesUsd");
+      const expUsdFromSbd = numFromTemplateData(e.templateData, "expensesSbd") / SBD_PER_USD;
+      const expUsd = expUsdFromUsd > 0 ? expUsdFromUsd : expUsdFromSbd;
+      b.outUsd = Math.round((b.outUsd + expUsd) * 100) / 100;
+    }
+
+    const monthlyTrend = Array.from(trendMap.values())
+      .sort((a, b) => a.monthKey.localeCompare(b.monthKey))
+      .slice(-6);
+
     return res.json({
       period,
       peopleHelped: {
@@ -377,7 +449,8 @@ export function createOpsRouter(
         activeFieldAccounts: Array.isArray(accounts) ? accounts.length : 0,
         activeProvinces,
         lastEntryAt
-      }
+      },
+      monthlyTrend
     });
   });
 

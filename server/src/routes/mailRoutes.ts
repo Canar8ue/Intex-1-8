@@ -278,16 +278,21 @@ export function createMailRouter(
     });
   });
 
-  router.get("/api/mail/accounts", requireStaffRead, async (_req, res) => {
+  router.get("/api/mail/accounts", requireStaffRead, async (req, res) => {
+    const excludeInternal = req.query.excludeInternal === "1" || req.query.excludeInternal === "true";
     const store = await getStore();
-    const [accounts, counts] = await Promise.all([
+    const [allAccounts, counts] = await Promise.all([
       store.listAccounts(),
-      store.getMailboxCounts()
+      store.getMailboxCounts(excludeInternal)
     ]);
+    const accounts = excludeInternal
+      ? allAccounts.filter((a) => a.address !== "field@solomonriseandcare.com")
+      : allAccounts;
     return res.json({ accounts, counts });
   });
 
   router.get("/api/mail/messages", requireStaffOrFieldRead, async (req, res) => {
+    const excludeInternal = req.query.excludeInternal === "1" || req.query.excludeInternal === "true";
     const store = await getStore();
     const requestedAccount = typeof req.query.account === "string" ? req.query.account : undefined;
     // Field-only sessions may only read field@solomonriseandcare.com
@@ -300,11 +305,193 @@ export function createMailRouter(
         box: typeof req.query.box === "string" ? req.query.box : undefined,
         account,
         q: typeof req.query.q === "string" ? req.query.q : undefined,
-        tag: typeof req.query.tag === "string" ? req.query.tag : undefined
+        tag: typeof req.query.tag === "string" ? req.query.tag : undefined,
+        excludeInternal
       }),
-      store.getMailboxCounts()
+      store.getMailboxCounts(excludeInternal)
     ]);
     return res.json({ messages, counts });
+  });
+
+  // --- Dedicated Field Worker <-> Admin Office Chat API (Isolated from External Email) ---
+  router.get("/api/workers/messages", requireStaffOrFieldRead, async (req, res) => {
+    const store = await getStore();
+    const all = await store.listMessages({
+      account: "field@solomonriseandcare.com",
+      box: "all",
+      limit: 300
+    });
+    const chatOnly = all.filter(
+      (m) => m.sourceChannel === "worker_chat" || m.sourceChannel === "internal_chat"
+    );
+
+    const viewParam = typeof req.query.view === "string" ? req.query.view : "";
+    const isFieldOnly = (!req.staffSession?.mfaVerified || viewParam === "worker") && Boolean(req.fieldSession);
+    const requestedWorkerId = typeof req.query.workerId === "string" ? req.query.workerId.trim() : "";
+
+    const scoped = isFieldOnly && req.fieldSession
+      ? chatOnly.filter(
+          (m) =>
+            m.threadKey === `worker-${req.fieldSession!.accountId}` ||
+            m.threadKey === "office-honiara-chat"
+        )
+      : requestedWorkerId
+        ? chatOnly.filter((m) => m.threadKey === `worker-${requestedWorkerId}`)
+        : chatOnly;
+
+    const messages = [...scoped].sort(
+      (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+    );
+
+    const unreadForAdmin = chatOnly.filter((m) => m.direction === "out" && !m.isRead).length;
+    const unreadForWorker =
+      req.fieldSession
+        ? chatOnly.filter(
+            (m) =>
+              (m.threadKey === `worker-${req.fieldSession!.accountId}` ||
+                m.threadKey === "office-honiara-chat") &&
+              m.direction === "in" &&
+              !m.isRead
+          ).length
+        : 0;
+
+    return res.json({ messages, unreadForAdmin, unreadForWorker });
+  });
+
+  router.post("/api/workers/messages", requireFieldOrStaffWrite, async (req, res) => {
+    const schema = z.object({
+      workerId: z.string().min(2).max(80),
+      workerName: z.string().max(120).optional(),
+      bodyText: z.string().min(1).max(4000),
+      senderRole: z.enum(["office", "worker"]).optional()
+    });
+    const parsed = schema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Enter a message to send." });
+    }
+
+    const { workerId, workerName, bodyText, senderRole } = parsed.data;
+    const isTest = process.env.NODE_ENV === "test";
+
+    let actingAsOffice = false;
+    if (senderRole === "worker") {
+      if (!req.fieldSession && !isTest) {
+        return res.status(401).json({ error: "Field worker sign-in required." });
+      }
+      actingAsOffice = false;
+    } else if (senderRole === "office") {
+      if (req.staffSession?.mfaVerified) {
+        if (req.staffSession.role === "viewer") {
+          return res.status(403).json({ error: "Viewer role is read-only" });
+        }
+        actingAsOffice = true;
+      } else if (isTest && !req.fieldSession) {
+        const headerRole = String(req.header("x-srca-role") || "admin").toLowerCase();
+        if (headerRole === "viewer") return res.status(403).json({ error: "Viewer role is read-only" });
+        actingAsOffice = true;
+      } else {
+        return res.status(403).json({ error: "Staff authentication required to reply as office." });
+      }
+    } else {
+      actingAsOffice = Boolean(req.staffSession?.mfaVerified && !req.fieldSession);
+      if (!req.fieldSession && !req.staffSession && isTest) {
+        actingAsOffice = true;
+      }
+      if (actingAsOffice && req.staffSession?.role === "viewer") {
+        return res.status(403).json({ error: "Viewer role is read-only" });
+      }
+    }
+
+    const store = await getStore();
+    const fieldAccount = await store.getAccount("field@solomonriseandcare.com");
+    if (!fieldAccount) {
+      return res.status(500).json({ error: "Field messaging inbox not initialized." });
+    }
+
+    const { actor } = getRequestActor(req);
+    const effectiveWorkerId =
+      !actingAsOffice && req.fieldSession ? req.fieldSession.accountId : workerId.trim();
+    const effectiveWorkerName =
+      !actingAsOffice && req.fieldSession
+        ? req.fieldSession.displayName
+        : workerName?.trim() || effectiveWorkerId;
+    const threadKey = `worker-${effectiveWorkerId}`;
+    const cleanText = bodyText.trim();
+
+    const created = await store.createMessage(
+      actingAsOffice
+        ? {
+            threadKey,
+            accountAddress: "field@solomonriseandcare.com",
+            direction: "in",
+            box: "inbox",
+            fromAddress: "office@solomonriseandcare.com",
+            fromName: req.staffSession?.name || actor || "SRCA Office",
+            toAddresses: "field@solomonriseandcare.com",
+            subject: `Worker Chat · ${effectiveWorkerName}`,
+            bodyText: cleanText,
+            sourceChannel: "worker_chat",
+            isRead: false,
+            via: "internal"
+          }
+        : {
+            threadKey,
+            accountAddress: "field@solomonriseandcare.com",
+            direction: "out",
+            box: "inbox",
+            fromAddress: "field@solomonriseandcare.com",
+            fromName: effectiveWorkerName,
+            toAddresses: "office@solomonriseandcare.com",
+            subject: `Worker Chat · ${effectiveWorkerName}`,
+            bodyText: cleanText,
+            sourceChannel: "worker_chat",
+            isRead: false,
+            via: "internal"
+          }
+    );
+
+    return res.status(201).json({ message: created });
+  });
+
+  router.post("/api/workers/messages/read", requireFieldOrStaffWrite, async (req, res) => {
+    const schema = z.object({
+      workerId: z.string().min(2).max(80),
+      readerRole: z.enum(["office", "worker"]).optional()
+    });
+    const parsed = schema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Invalid read receipt payload." });
+    }
+
+    const { workerId, readerRole } = parsed.data;
+    const isWorkerReader =
+      readerRole === "worker" || (!req.staffSession?.mfaVerified && Boolean(req.fieldSession));
+    if (!isWorkerReader && req.staffSession?.role === "viewer") {
+      return res.status(403).json({ error: "Viewer role is read-only" });
+    }
+    const effectiveWorkerId =
+      isWorkerReader && req.fieldSession ? req.fieldSession.accountId : workerId.trim();
+    const targetDirection = isWorkerReader ? "in" : "out";
+    const targetThread = `worker-${effectiveWorkerId}`;
+
+    const store = await getStore();
+    const all = await store.listMessages({
+      account: "field@solomonriseandcare.com",
+      box: "all",
+      limit: 300
+    });
+    let marked = 0;
+    for (const m of all) {
+      if (
+        (m.threadKey === targetThread || (isWorkerReader && m.threadKey === "office-honiara-chat")) &&
+        m.direction === targetDirection &&
+        !m.isRead
+      ) {
+        await store.updateMessage(m.id, { isRead: true });
+        marked += 1;
+      }
+    }
+    return res.json({ ok: true, marked });
   });
 
   router.get("/api/mail/messages/:id", requireStaffOrFieldRead, async (req, res) => {

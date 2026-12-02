@@ -777,6 +777,7 @@ export function FieldEntryFormPage() {
                 <button
                   key={chip.label}
                   type="button"
+                  data-demo-target={`island-${chip.label}`}
                   onClick={() => handleIslandSelect(chip)}
                   className={`min-h-[44px] rounded-full border-2 px-3.5 text-sm font-bold transition ${
                     selectedChip === chip.label
@@ -854,6 +855,7 @@ export function FieldEntryFormPage() {
               <button
                 type="button"
                 aria-label="Increase people count"
+                data-demo-target="people-plus"
                 onClick={() => setPeopleServed((n) => n + 1)}
                 className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-[#0A5C8A] bg-[#E8F4FA] text-[#0A5C8A]"
               >
@@ -1138,6 +1140,7 @@ export function FieldEntryFormPage() {
 
           <button
             type="button"
+            data-demo-target="step1-next"
             onClick={() => setStep(2)}
             className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0A5C8A] px-5 text-base font-extrabold text-white shadow-xs"
           >
@@ -1302,6 +1305,7 @@ export function FieldEntryFormPage() {
             </label>
             <textarea
               id="field-written-note"
+              data-demo-target="field-note"
               rows={3}
               value={note}
               onChange={(e) => setNote(e.target.value)}
@@ -1413,6 +1417,7 @@ export function FieldEntryFormPage() {
               {!photoDataUrl && (
                 <button
                   type="button"
+                  data-demo-target="sample-photo"
                   onClick={attachTestPhoto}
                   className="mt-2 text-xs font-semibold text-[#4E5D6C] underline"
                 >
@@ -1424,6 +1429,7 @@ export function FieldEntryFormPage() {
 
           <button
             type="button"
+            data-demo-target="step2-next"
             onClick={() => setStep(3)}
             className="flex min-h-[54px] w-full items-center justify-center gap-1.5 rounded-2xl bg-[#0A5C8A] text-base font-extrabold text-white shadow-xs"
           >
@@ -1464,6 +1470,7 @@ export function FieldEntryFormPage() {
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
+                    data-demo-target="person-yes"
                     onClick={() => setPersonInPhoto(true)}
                     className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
                       personInPhoto
@@ -1499,6 +1506,7 @@ export function FieldEntryFormPage() {
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
+                        data-demo-target="consent-yes"
                         onClick={() => setConsentGiven(true)}
                         className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
                           consentGiven
@@ -1531,6 +1539,7 @@ export function FieldEntryFormPage() {
                       </label>
                       <input
                         id="consent-person-name"
+                        data-demo-target="consent-name"
                         type="text"
                         value={consentPersonName}
                         onChange={(e) => setConsentPersonName(e.target.value)}
@@ -1643,6 +1652,7 @@ export function FieldEntryFormPage() {
 
           <button
             type="button"
+            data-demo-target="field-submit"
             disabled={submitting || blockedByNoConsent || needsGuardian || needsConsentName}
             onClick={handleSubmit}
             className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0E7C5B] px-5 text-base font-extrabold text-white shadow-sm transition disabled:cursor-not-allowed disabled:bg-[#9FB5AD] hover:bg-[#0B674B]"

@@ -1,19 +1,28 @@
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  AlertCircle,
   ArrowDownLeft,
+  ArrowRight,
   ArrowUpRight,
+  ChevronDown,
+  ChevronUp,
+  ClipboardCheck,
   Clock,
-  DollarSign,
+  Mail,
+  MessageCircle,
   Plus,
   RefreshCw,
-  Smartphone,
-  TrendingUp,
-  Users,
-  Wallet
+  Users
 } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
 import { CrmInquiry, FieldEntry, OfflineConflict } from "../../data/mockSrcaData";
+import {
+  CashFlowBarChart,
+  MonthlyTrendPoint,
+  PillarDonutChart,
+  TeamHoursChart
+} from "./AdminCharts";
 
 export type OpsPeriod = "month" | "quarter" | "ytd";
 type CurrencyCode = "USD" | "SBD";
@@ -86,11 +95,12 @@ export interface OpsSummaryResponse {
     activeProvinces: string[];
     lastEntryAt: string | null;
   };
+  monthlyTrend?: MonthlyTrendPoint[];
 }
 
 const PERIOD_LABELS: { id: OpsPeriod; label: string }[] = [
-  { id: "month", label: "This Month (30d)" },
-  { id: "quarter", label: "This Quarter" },
+  { id: "month", label: "30 Days" },
+  { id: "quarter", label: "Quarter" },
   { id: "ytd", label: "Year to Date" }
 ];
 
@@ -102,19 +112,12 @@ const GIVING_RANGE_MIDPOINTS: Record<string, number> = {
   "$100,000+": 125000
 };
 
-/**
- * Estimates open donor/funder pipeline USD value from active CRM inquiry giving ranges.
- */
 export function estimateInquiryPipelineUsd(inquiries: CrmInquiry[]): number {
   return inquiries
     .filter((i) => i.status !== "Closed")
     .reduce((sum, i) => sum + (GIVING_RANGE_MIDPOINTS[i.givingRange ?? ""] ?? 0), 0);
 }
 
-/**
- * Builds an offline/test-safe executive summary directly from live Field App entries
- * and baseline SRCA Honiara operations figures whenever the API is unreachable.
- */
 export function buildFallbackOpsSummary(
   period: OpsPeriod,
   fieldEntries: FieldEntry[],
@@ -174,7 +177,7 @@ export function buildFallbackOpsSummary(
     { label: "Honiara Admin & Operations Desk", hours: 320, source: "office" }
   ];
   if (fieldAppHours > 0) {
-    byTeam.unshift({ label: "Field PWA Submissions", hours: fieldAppHours, source: "Field PWA" });
+    byTeam.unshift({ label: "Field App Submissions", hours: fieldAppHours, source: "Field PWA" });
   }
 
   return {
@@ -316,7 +319,13 @@ export function buildFallbackOpsSummary(
       activeFieldAccounts: 4,
       activeProvinces: Array.from(new Set(fieldEntries.map((e) => e.province))).sort(),
       lastEntryAt: null
-    }
+    },
+    monthlyTrend: [
+      { monthKey: "2026-09", label: "Sep 26", inUsd: 135000, outUsd: 118400, hours: 8420, peopleHelped: 0 },
+      { monthKey: "2026-10", label: "Oct 26", inUsd: 68500, outUsd: 61200, hours: 4180, peopleHelped: 0 },
+      { monthKey: "2026-11", label: "Nov 26", inUsd: 13850 + fieldRevenueInUsd, outUsd: 77850 + fieldExpensesOutUsd, hours: 2880, peopleHelped: approvedThisPeriod },
+      { monthKey: "2026-12", label: "Dec 26", inUsd: 72000, outUsd: 0, hours: 1520 + fieldAppHours, peopleHelped: 0 }
+    ]
   };
 }
 
@@ -327,15 +336,10 @@ function formatMoney(usd: number, currency: CurrencyCode, rate = 8.1): string {
   return currency === "SBD" ? `${prefix}SBD $${absFormatted}` : `${prefix}$${absFormatted}`;
 }
 
-interface BusinessStatsSectionProps {
-  compact?: boolean;
-}
-
-export function BusinessStatsSection({ compact = false }: BusinessStatsSectionProps) {
+export function BusinessStatsSection({ compact = false }: { compact?: boolean }) {
   const {
     role,
     fieldEntries,
-    offlineQueue,
     conflicts,
     inquiries,
     lastSyncedAt,
@@ -347,10 +351,12 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
   const [summary, setSummary] = useState<OpsSummaryResponse>(() =>
     buildFallbackOpsSummary("month", fieldEntries, conflicts)
   );
+  const [unreadWorkerChats, setUnreadWorkerChats] = useState(0);
+  const [unreadEmails, setUnreadEmails] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [liveConnected, setLiveConnected] = useState(false);
+  const [showLedger, setShowLedger] = useState(false);
 
-  // Quick-entry forms (full mode)
+  // Quick-entry forms
   const [activeForm, setActiveForm] = useState<"ledger" | "hours" | null>(null);
   const [ledgerDir, setLedgerDir] = useState<"in" | "out">("in");
   const [ledgerCategory, setLedgerCategory] = useState("");
@@ -377,22 +383,30 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
     async (targetPeriod: OpsPeriod) => {
       setLoading(true);
       try {
-        const resp = await fetch(`/api/admin/ops-summary?period=${targetPeriod}`, {
-          credentials: "include"
-        });
-        if (resp.ok) {
-          const data = (await resp.json()) as OpsSummaryResponse;
+        const [opsRes, chatRes, mailRes] = await Promise.all([
+          fetch(`/api/admin/ops-summary?period=${targetPeriod}`, { credentials: "include" }),
+          fetch("/api/workers/messages", { credentials: "include" }).catch(() => null),
+          fetch("/api/mail/accounts?excludeInternal=1", { credentials: "include" }).catch(() => null)
+        ]);
+        if (chatRes?.ok) {
+          const cd = (await chatRes.json()) as { unreadForAdmin?: number };
+          setUnreadWorkerChats(Number(cd.unreadForAdmin ?? 0));
+        }
+        if (mailRes?.ok) {
+          const md = (await mailRes.json()) as { counts?: { totalUnread?: number } };
+          setUnreadEmails(Number(md.counts?.totalUnread ?? 0));
+        }
+        if (opsRes.ok) {
+          const data = (await opsRes.json()) as OpsSummaryResponse;
           setSummary(data);
-          setLiveConnected(true);
           return;
         }
       } catch {
-        // Fallback smoothly when backend is offline or running in unit tests
+        // Fallback when offline or in unit tests
       } finally {
         setLoading(false);
       }
       setSummary(buildFallbackOpsSummary(targetPeriod, fieldEntries, conflicts));
-      setLiveConnected(false);
     },
     [fieldEntries, conflicts]
   );
@@ -434,16 +448,16 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
       });
       if (!resp.ok) {
         const d = (await resp.json().catch(() => ({}))) as { error?: string };
-        setFormNotice(d.error || "Could not record ledger entry.");
+        setFormNotice(d.error || "Could not record entry.");
         return;
       }
       setLedgerCategory("");
       setLedgerDesc("");
       setActiveForm(null);
-      setFormNotice(`Recorded $${amount.toLocaleString()} ${ledgerDir === "in" ? "inflow" : "outflow"} to ledger.`);
+      setFormNotice(`Recorded $${amount.toLocaleString()} ${ledgerDir === "in" ? "in" : "out"}.`);
       await fetchOpsSummary(period);
     } catch {
-      setFormNotice("Network error saving ledger entry.");
+      setFormNotice("Network error saving entry.");
     } finally {
       setFormBusy(false);
     }
@@ -475,38 +489,42 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
       });
       if (!resp.ok) {
         const d = (await resp.json().catch(() => ({}))) as { error?: string };
-        setFormNotice(d.error || "Could not save clocked hours.");
+        setFormNotice(d.error || "Could not save hours.");
         return;
       }
       setTimeNote("");
       setActiveForm(null);
-      setFormNotice(`Logged ${hrs} clocked hours for ${timeStaff.trim()}.`);
+      setFormNotice(`Logged ${hrs} hours for ${timeStaff.trim()}.`);
       await fetchOpsSummary(period);
     } catch {
-      setFormNotice("Network error saving clocked hours.");
+      setFormNotice("Network error saving hours.");
     } finally {
       setFormBusy(false);
     }
   };
 
-  const pipelineUsd = useMemo(() => estimateInquiryPipelineUsd(inquiries), [inquiries]);
   const rate = summary.cashFlow.exchangeRateSbdPerUsd || 8.1;
-  const maxCashBar = Math.max(summary.cashFlow.totalInUsd, summary.cashFlow.totalOutUsd, 1);
-  const inBarPct = Math.round((summary.cashFlow.totalInUsd / maxCashBar) * 100);
-  const outProgramPct = Math.round((summary.cashFlow.programOutUsd / maxCashBar) * 100);
-  const outAdminPct = Math.max(
-    0,
-    Math.round((summary.cashFlow.totalOutUsd / maxCashBar) * 100) - outProgramPct
-  );
-  const maxTeamHours = Math.max(...summary.clockedHours.byTeam.map((t) => t.hours), 1);
+  const overdueInquiries = inquiries.filter(
+    (i) => i.businessDaysOpen >= 5 && i.status === "New"
+  ).length;
+  const pendingReports = summary.fieldConnection.pendingCount;
+  const openConflicts = summary.fieldConnection.openConflicts;
+
+  if (compact) {
+    return null;
+  }
 
   return (
-    <section aria-label="Business Owner Performance & Field Sync Metrics" className="space-y-5">
-      {/* Controls Bar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:px-5 sm:py-3.5 shadow-2xs lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
+    <section aria-label="Operations Overview" className="space-y-5">
+      {/* Clean Overview Header & Controls */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:px-6 sm:py-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111820]">Overview</h1>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
           <div
-            className="grid grid-cols-3 w-full sm:w-auto sm:inline-flex rounded-full border border-[#E2E8EE] bg-[#F7F9FB] p-0.5"
+            className="inline-flex rounded-full border border-[#E2E8EE] bg-[#F7F9FB] p-0.5"
             role="group"
             aria-label="Reporting period"
           >
@@ -515,7 +533,7 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
                 key={p.id}
                 type="button"
                 onClick={() => setPeriod(p.id)}
-                className={`min-h-[34px] rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold cursor-pointer transition-colors truncate ${
+                className={`min-h-[34px] rounded-full px-3 py-1 text-xs font-semibold cursor-pointer transition-colors ${
                   period === p.id
                     ? "bg-[#0F4477] text-white"
                     : "text-[#4E5D6C] hover:text-[#111820]"
@@ -526,73 +544,56 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start">
-            <div className="inline-flex rounded-full border border-[#E2E8EE] bg-[#F7F9FB] p-0.5" role="group" aria-label="Display currency">
-              {(["USD", "SBD"] as CurrencyCode[]).map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => setCurrency(code)}
-                  className={`min-h-[32px] rounded-full px-3 py-1 text-xs font-semibold cursor-pointer transition-colors ${
-                    currency === code
-                      ? "bg-white text-[#111820] shadow-2xs"
-                      : "text-[#4E5D6C] hover:text-[#111820]"
-                  }`}
-                >
-                  {code}
-                </button>
-              ))}
-            </div>
-
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F4EE] px-2.5 py-1 text-[11px] font-semibold text-[#175C3E]">
-              <Smartphone className="h-3 w-3 shrink-0" aria-hidden="true" />
-              <span>
-                {liveConnected ? "Field App Connected" : "Field State Synced"} ·{" "}
-                {summary.fieldConnection.totalEntries} reports
-              </span>
-            </span>
+          <div
+            className="inline-flex rounded-full border border-[#E2E8EE] bg-[#F7F9FB] p-0.5"
+            role="group"
+            aria-label="Display currency"
+          >
+            {(["USD", "SBD"] as CurrencyCode[]).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => setCurrency(code)}
+                className={`min-h-[34px] rounded-full px-3 py-1 text-xs font-semibold cursor-pointer transition-colors ${
+                  currency === code
+                    ? "bg-white text-[#111820] shadow-2xs"
+                    : "text-[#4E5D6C] hover:text-[#111820]"
+                }`}
+              >
+                {code}
+              </button>
+            ))}
           </div>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {!compact && (
-            <>
-              <button
-                type="button"
-                disabled={role === "viewer"}
-                onClick={() => setActiveForm((f) => (f === "ledger" ? null : "ledger"))}
-                className="inline-flex min-h-[38px] flex-1 sm:flex-none items-center justify-center gap-1 rounded-full border border-[#E2E8EE] bg-white px-3 py-1.5 text-xs font-semibold text-[#111820] hover:bg-[#F7F9FB] disabled:opacity-45 cursor-pointer"
-              >
-                <Plus className="h-3.5 w-3.5 text-[#0F4477]" aria-hidden="true" />
-                <span>Log $ In / Out</span>
-              </button>
-              <button
-                type="button"
-                disabled={role === "viewer"}
-                onClick={() => setActiveForm((f) => (f === "hours" ? null : "hours"))}
-                className="inline-flex min-h-[38px] flex-1 sm:flex-none items-center justify-center gap-1 rounded-full border border-[#E2E8EE] bg-white px-3 py-1.5 text-xs font-semibold text-[#111820] hover:bg-[#F7F9FB] disabled:opacity-45 cursor-pointer"
-              >
-                <Clock className="h-3.5 w-3.5 text-[#0F4477]" aria-hidden="true" />
-                <span>Log Hours</span>
-              </button>
-            </>
-          )}
+          <button
+            type="button"
+            disabled={role === "viewer"}
+            onClick={() => setActiveForm((f) => (f === "ledger" ? null : "ledger"))}
+            className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#E2E8EE] bg-white px-3 py-1.5 text-xs font-semibold text-[#111820] hover:bg-[#F7F9FB] disabled:opacity-45 cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5 text-[#0F4477]" aria-hidden="true" />
+            <span>Log Entry</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={role === "viewer"}
+            onClick={() => setActiveForm((f) => (f === "hours" ? null : "hours"))}
+            className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#E2E8EE] bg-white px-3 py-1.5 text-xs font-semibold text-[#111820] hover:bg-[#F7F9FB] disabled:opacity-45 cursor-pointer"
+          >
+            <Clock className="h-3.5 w-3.5 text-[#0F4477]" aria-hidden="true" />
+            <span>Log Hours</span>
+          </button>
+
           <button
             type="button"
             onClick={handleRefresh}
-            className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-3 py-1.5 text-xs font-semibold text-[#111820] hover:bg-[#EDF2F7] cursor-pointer"
+            aria-label="Refresh overview"
+            title="Refresh"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E2E8EE] bg-[#F7F9FB] text-[#0F4477] hover:bg-[#EDF2F7] cursor-pointer"
           >
-            <RefreshCw className={`h-3.5 w-3.5 text-[#0F4477] ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
-            <span>Refresh Sync</span>
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
           </button>
-          {compact && (
-            <Link
-              to="/admin"
-              className="inline-flex min-h-[38px] items-center gap-1 rounded-full bg-[#EBF2F9] px-3.5 py-1.5 text-xs font-semibold text-[#0F4477] hover:bg-[#DCE8F5]"
-            >
-              <span>Full Ops Ledger</span>
-            </Link>
-          )}
         </div>
       </div>
 
@@ -605,112 +606,14 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
         </div>
       )}
 
-      {/* 4 Executive Owner KPI Cards (2-up glanceable grid on mobile) */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <div className="rounded-2xl border border-[#E2E8EE] bg-white p-3.5 sm:p-5 shadow-2xs">
-          <div className="flex items-start justify-between gap-2">
-            <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#4E5D6C]">
-              People Helped
-            </p>
-            <span className="hidden sm:inline-flex rounded-xl bg-[#EBF2F9] p-2 text-[#0F4477]">
-              <Users className="h-4 w-4" aria-hidden="true" />
-            </span>
-          </div>
-          <p className="mt-1.5 sm:mt-2 text-2xl sm:text-3xl font-bold font-serif-display tabular-nums text-[#111820]">
-            {summary.peopleHelped.approvedThisPeriod.toLocaleString()}
-          </p>
-          <div className="mt-1.5 sm:mt-2 flex flex-wrap items-center gap-2 text-[11px] sm:text-xs">
-            {summary.peopleHelped.pendingThisPeriod > 0 ? (
-              <Link
-                to="/admin/field-review"
-                className="rounded-full bg-[#FBF5E6] px-2 py-0.5 font-semibold text-[#946208] hover:underline tabular-nums"
-              >
-                +{summary.peopleHelped.pendingThisPeriod.toLocaleString()} pending
-              </Link>
-            ) : (
-              <span className="text-[#4E5D6C] tabular-nums">
-                {summary.peopleHelped.fieldReportsThisPeriod} verified reports
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-[#E2E8EE] bg-white p-3.5 sm:p-5 shadow-2xs">
-          <div className="flex items-start justify-between gap-2">
-            <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#4E5D6C]">
-              Clocked Hours
-            </p>
-            <span className="hidden sm:inline-flex rounded-xl bg-[#EBF2F9] p-2 text-[#0F4477]">
-              <Clock className="h-4 w-4" aria-hidden="true" />
-            </span>
-          </div>
-          <p className="mt-1.5 sm:mt-2 text-2xl sm:text-3xl font-bold font-serif-display tabular-nums text-[#111820]">
-            {summary.clockedHours.totalHours.toLocaleString()} hrs
-          </p>
-          <p className="mt-1.5 sm:mt-2 text-[11px] sm:text-xs text-[#4E5D6C] tabular-nums">
-            <strong className="text-[#0F4477]">{summary.clockedHours.fieldAppHours} hrs</strong>{" "}
-            Field PWA · {summary.clockedHours.activeStaffCount} staff
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-[#E2E8EE] bg-white p-3.5 sm:p-5 shadow-2xs">
-          <div className="flex items-start justify-between gap-2">
-            <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#4E5D6C]">
-              Cash In ($ In)
-            </p>
-            <span className="hidden sm:inline-flex rounded-xl bg-[#E8F4EE] p-2 text-[#175C3E]">
-              <ArrowDownLeft className="h-4 w-4" aria-hidden="true" />
-            </span>
-          </div>
-          <p className="mt-1.5 sm:mt-2 text-2xl sm:text-3xl font-bold font-serif-display tabular-nums text-[#175C3E]">
-            {formatMoney(summary.cashFlow.totalInUsd, currency, rate)}
-          </p>
-          <p className="mt-1.5 sm:mt-2 text-[11px] sm:text-xs text-[#4E5D6C] tabular-nums">
-            Grants {formatMoney(summary.cashFlow.officeInUsd, currency, rate)} · Sales{" "}
-            <strong className="text-[#175C3E]">
-              {formatMoney(summary.cashFlow.fieldRevenueInUsd, currency, rate)}
-            </strong>
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-[#E2E8EE] bg-white p-3.5 sm:p-5 shadow-2xs">
-          <div className="flex items-start justify-between gap-2">
-            <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#4E5D6C]">
-              Cash Out ($ Out) &amp; Net
-            </p>
-            <span className="hidden sm:inline-flex rounded-xl bg-[#F7F9FB] p-2 text-[#111820]">
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </span>
-          </div>
-          <p className="mt-1.5 sm:mt-2 text-2xl sm:text-3xl font-bold font-serif-display tabular-nums text-[#111820]">
-            {formatMoney(summary.cashFlow.totalOutUsd, currency, rate)}
-          </p>
-          <div className="mt-1.5 sm:mt-2 flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs tabular-nums">
-            <span
-              className={`rounded-full px-2 py-0.5 font-semibold ${
-                summary.cashFlow.netUsd >= 0
-                  ? "bg-[#E8F4EE] text-[#175C3E]"
-                  : "bg-[#FEF3F2] text-[#B42318]"
-              }`}
-            >
-              Net {summary.cashFlow.netUsd >= 0 ? "+" : ""}
-              {formatMoney(summary.cashFlow.netUsd, currency, rate)}
-            </span>
-            <span className="text-[#4E5D6C]">
-              {summary.cashFlow.programDirectPct}% direct
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Inline Quick Entry Forms (Full Mode Only) */}
-      {!compact && activeForm === "ledger" && (
+      {/* Optional Quick-Entry Forms */}
+      {activeForm === "ledger" && (
         <form
           onSubmit={handleLedgerSubmit}
-          className="rounded-2xl border border-[#D2E0EE] bg-[#EBF2F9]/50 p-5 space-y-4"
+          className="rounded-2xl border border-[#D2E0EE] bg-white p-5 space-y-4 shadow-2xs"
         >
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-[#111820]">Log Cash In / Cash Out (USD)</h3>
+            <h2 className="text-sm font-bold text-[#111820]">Log Cash In or Out (USD)</h2>
             <button
               type="button"
               onClick={() => setActiveForm(null)}
@@ -724,10 +627,10 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
               value={ledgerDir}
               onChange={(e) => setLedgerDir(e.target.value as "in" | "out")}
               aria-label="Cash flow direction"
-              className="rounded-xl border border-[#E2E8EE] bg-white px-3 py-2 text-xs font-semibold text-[#111820]"
+              className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3 py-2 text-xs font-semibold text-[#111820]"
             >
-              <option value="in">$ In (Grant / Sale / Gift)</option>
-              <option value="out">$ Out (Payroll / Program / Ops)</option>
+              <option value="in">Cash In (Grant / Sale)</option>
+              <option value="out">Cash Out (Program / Ops)</option>
             </select>
             <input
               type="text"
@@ -735,7 +638,7 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
               value={ledgerCategory}
               onChange={(e) => setLedgerCategory(e.target.value)}
               placeholder="Category (e.g. WASH Pipe Stock)"
-              className="rounded-xl border border-[#E2E8EE] bg-white px-3 py-2 text-xs"
+              className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3 py-2 text-xs"
             />
             <input
               type="number"
@@ -745,7 +648,7 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
               value={ledgerAmountUsd}
               onChange={(e) => setLedgerAmountUsd(e.target.value)}
               placeholder="Amount (USD)"
-              className="rounded-xl border border-[#E2E8EE] bg-white px-3 py-2 text-xs tabular-nums"
+              className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3 py-2 text-xs tabular-nums"
             />
             <input
               type="text"
@@ -753,7 +656,7 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
               value={ledgerDesc}
               onChange={(e) => setLedgerDesc(e.target.value)}
               placeholder="Short memo..."
-              className="rounded-xl border border-[#E2E8EE] bg-white px-3 py-2 text-xs"
+              className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3 py-2 text-xs"
             />
             <div className="flex items-center gap-2">
               <label className="inline-flex items-center gap-1.5 text-xs text-[#111820] shrink-0">
@@ -770,20 +673,20 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
                 disabled={formBusy}
                 className="flex-1 rounded-full bg-[#0F4477] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B335A] cursor-pointer disabled:opacity-50"
               >
-                Save Entry
+                Save
               </button>
             </div>
           </div>
         </form>
       )}
 
-      {!compact && activeForm === "hours" && (
+      {activeForm === "hours" && (
         <form
           onSubmit={handleTimeSubmit}
-          className="rounded-2xl border border-[#D2E0EE] bg-[#EBF2F9]/50 p-5 space-y-4"
+          className="rounded-2xl border border-[#D2E0EE] bg-white p-5 space-y-4 shadow-2xs"
         >
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-[#111820]">Log Crew Clocked Hours</h3>
+            <h2 className="text-sm font-bold text-[#111820]">Log Crew Hours</h2>
             <button
               type="button"
               onClick={() => setActiveForm(null)}
@@ -799,7 +702,7 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
               value={timeStaff}
               onChange={(e) => setTimeStaff(e.target.value)}
               placeholder="Staff / Crew Lead"
-              className="rounded-xl border border-[#E2E8EE] bg-white px-3 py-2 text-xs"
+              className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3 py-2 text-xs"
             />
             <input
               type="text"
@@ -807,7 +710,7 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
               value={timeTeam}
               onChange={(e) => setTimeTeam(e.target.value)}
               placeholder="Team or Site"
-              className="rounded-xl border border-[#E2E8EE] bg-white px-3 py-2 text-xs"
+              className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3 py-2 text-xs"
             />
             <input
               type="number"
@@ -817,14 +720,14 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
               value={timeHours}
               onChange={(e) => setTimeHours(e.target.value)}
               placeholder="Hours"
-              className="rounded-xl border border-[#E2E8EE] bg-white px-3 py-2 text-xs tabular-nums"
+              className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3 py-2 text-xs tabular-nums"
             />
             <input
               type="text"
               value={timeNote}
               onChange={(e) => setTimeNote(e.target.value)}
-              placeholder="Work summary (optional)"
-              className="rounded-xl border border-[#E2E8EE] bg-white px-3 py-2 text-xs"
+              placeholder="Work note (optional)"
+              className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3 py-2 text-xs"
             />
             <button
               type="submit"
@@ -837,118 +740,176 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
         </form>
       )}
 
-      {/* Full Mode: Cash Flow Ledger + Live Field App Sync & Clocked Hours */}
-      {!compact && (
-        <div className="grid gap-5 sm:gap-6 xl:grid-cols-[1.15fr_0.85fr]">
-          {/* Cash Flow & Recent Ledger */}
-          <div className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-6 shadow-2xs space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Wallet className="h-4 w-4 text-[#0F4477]" aria-hidden="true" />
-                <h2 className="text-lg font-bold text-[#111820]">
-                  Cash Flow ($ In vs. $ Out) &amp; Cost Efficiency
-                </h2>
-              </div>
-              <span className="text-xs text-[#4E5D6C] tabular-nums">
-                ~{formatMoney(summary.cashFlow.costPerPersonUsd, currency, rate)} / person helped
+      {/* 4 Clean KPI Cards */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <div className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-5 shadow-2xs">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-[#4E5D6C]">People Helped</p>
+            <Users className="h-4 w-4 text-[#0F4477]" aria-hidden="true" />
+          </div>
+          <p className="mt-2 text-2xl sm:text-3xl font-bold font-serif-display tabular-nums text-[#111820]">
+            {summary.peopleHelped.approvedThisPeriod.toLocaleString()}
+          </p>
+          <p className="mt-1 text-xs text-[#4E5D6C] tabular-nums">
+            {summary.fieldConnection.approvedCount} approved reports
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-5 shadow-2xs">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-[#4E5D6C]">Cash In</p>
+            <ArrowDownLeft className="h-4 w-4 text-[#175C3E]" aria-hidden="true" />
+          </div>
+          <p className="mt-2 text-2xl sm:text-3xl font-bold font-serif-display tabular-nums text-[#175C3E]">
+            {formatMoney(summary.cashFlow.totalInUsd, currency, rate)}
+          </p>
+          <p className="mt-1 text-xs text-[#4E5D6C] tabular-nums">
+            Sales {formatMoney(summary.cashFlow.fieldRevenueInUsd, currency, rate)}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-5 shadow-2xs">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-[#4E5D6C]">Cash Out</p>
+            <ArrowUpRight className="h-4 w-4 text-[#0F4477]" aria-hidden="true" />
+          </div>
+          <p className="mt-2 text-2xl sm:text-3xl font-bold font-serif-display tabular-nums text-[#111820]">
+            {formatMoney(summary.cashFlow.totalOutUsd, currency, rate)}
+          </p>
+          <p className="mt-1 text-xs text-[#4E5D6C] tabular-nums">
+            Net {summary.cashFlow.netUsd >= 0 ? "+" : ""}
+            {formatMoney(summary.cashFlow.netUsd, currency, rate)}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-5 shadow-2xs">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-[#4E5D6C]">Hours Logged</p>
+            <Clock className="h-4 w-4 text-[#0F4477]" aria-hidden="true" />
+          </div>
+          <p className="mt-2 text-2xl sm:text-3xl font-bold font-serif-display tabular-nums text-[#111820]">
+            {summary.clockedHours.totalHours.toLocaleString()}
+          </p>
+          <p className="mt-1 text-xs text-[#4E5D6C] tabular-nums">
+            {summary.clockedHours.activeStaffCount} active staff
+          </p>
+        </div>
+      </div>
+
+      {/* Row 1: Primary Visual Graphs */}
+      <div className="grid gap-5 lg:grid-cols-[1.35fr_0.95fr]">
+        <CashFlowBarChart
+          data={summary.monthlyTrend ?? []}
+          currency={currency}
+          rate={rate}
+          programDirectPct={summary.cashFlow.programDirectPct}
+        />
+        <PillarDonutChart
+          education={summary.peopleHelped.byPillar.education}
+          basicHumanNeeds={summary.peopleHelped.byPillar.basicHumanNeeds}
+          jobCreation={summary.peopleHelped.byPillar.jobCreation}
+        />
+      </div>
+
+      {/* Row 2: Crew Hours Graph + Compact Needs Attention */}
+      <div className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
+        <TeamHoursChart
+          byTeam={summary.clockedHours.byTeam}
+          totalHours={summary.clockedHours.totalHours}
+          fieldAppHours={summary.clockedHours.fieldAppHours}
+        />
+
+        <section className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-5 shadow-2xs space-y-3">
+          <h2 className="text-base font-bold text-[#111820]">Needs Attention</h2>
+          <div className="space-y-2.5 text-xs">
+            <Link
+              to="/admin/workers"
+              className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-3 hover:border-[#0F4477]/40 transition-colors"
+            >
+              <span className="flex items-center gap-2.5 font-medium text-[#111820]">
+                <ClipboardCheck className="h-4 w-4 text-[#946208]" aria-hidden="true" />
+                <span>
+                  <strong className="tabular-nums">{pendingReports}</strong> pending report(s) ·{" "}
+                  <strong className="tabular-nums">{openConflicts}</strong> conflict(s)
+                </span>
               </span>
-            </div>
+              <ArrowRight className="h-3.5 w-3.5 text-[#4E5D6C]" aria-hidden="true" />
+            </Link>
 
-            <div className="space-y-3 rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] p-4">
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-xs font-semibold">
-                  <span className="text-[#175C3E]">Cash In (Grants, Donors &amp; Field Pilots)</span>
-                  <span className="tabular-nums text-[#175C3E]">
-                    {formatMoney(summary.cashFlow.totalInUsd, currency, rate)}
-                  </span>
-                </div>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#DCE6EF]">
-                  <div className="h-2.5 rounded-full bg-[#175C3E]" style={{ width: `${inBarPct}%` }} />
-                </div>
-              </div>
+            <Link
+              to="/admin/workers?tab=messages"
+              className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-3 hover:border-[#0F4477]/40 transition-colors"
+            >
+              <span className="flex items-center gap-2.5 font-medium text-[#111820]">
+                <MessageCircle className="h-4 w-4 text-[#0084FF]" aria-hidden="true" />
+                <span>
+                  <strong className="tabular-nums">{unreadWorkerChats}</strong> unread worker message(s)
+                </span>
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 text-[#4E5D6C]" aria-hidden="true" />
+            </Link>
 
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-xs font-semibold">
-                  <span className="text-[#111820]">
-                    Cash Out (Program {summary.cashFlow.programDirectPct}% · Admin{" "}
-                    {Number((100 - summary.cashFlow.programDirectPct).toFixed(1))}%)
-                  </span>
-                  <span className="tabular-nums text-[#111820]">
-                    {formatMoney(summary.cashFlow.totalOutUsd, currency, rate)}
-                  </span>
-                </div>
-                <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[#DCE6EF]">
-                  <div className="h-2.5 bg-[#0F4477]" style={{ width: `${outProgramPct}%` }} />
-                  <div className="h-2.5 bg-[#C88A19]" style={{ width: `${outAdminPct}%` }} />
-                </div>
-              </div>
-            </div>
+            <Link
+              to="/admin/crm"
+              className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-3 hover:border-[#0F4477]/40 transition-colors"
+            >
+              <span className="flex items-center gap-2.5 font-medium text-[#111820]">
+                <AlertCircle
+                  className={`h-4 w-4 ${overdueInquiries > 0 ? "text-[#B42318]" : "text-[#175C3E]"}`}
+                  aria-hidden="true"
+                />
+                <span>
+                  <strong className="tabular-nums">{overdueInquiries}</strong> overdue donor inquiry
+                  (5+ days)
+                </span>
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 text-[#4E5D6C]" aria-hidden="true" />
+            </Link>
 
-            <div className="grid gap-3 sm:grid-cols-3 text-xs">
-              <div className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] p-3.5">
-                <p className="text-[#4E5D6C]">Net Cash Flow</p>
-                <p
-                  className={`mt-1 text-lg font-bold font-serif-display tabular-nums ${
-                    summary.cashFlow.netUsd >= 0 ? "text-[#175C3E]" : "text-[#B42318]"
-                  }`}
-                >
-                  {summary.cashFlow.netUsd >= 0 ? "+" : ""}
-                  {formatMoney(summary.cashFlow.netUsd, currency, rate)}
-                </p>
-              </div>
-              <div className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] p-3.5">
-                <p className="text-[#4E5D6C]">Field Business Inflow</p>
-                <p className="mt-1 text-lg font-bold font-serif-display tabular-nums text-[#0F4477]">
-                  {formatMoney(summary.cashFlow.fieldRevenueInUsd, currency, rate)}
-                </p>
-              </div>
-              <Link
-                to="/admin/crm"
-                className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] p-3.5 hover:border-[#0F4477]/40 transition-colors"
-              >
-                <p className="flex items-center justify-between text-[#4E5D6C]">
-                  <span>CRM Donor Pipeline</span>
-                  <TrendingUp className="h-3.5 w-3.5 text-[#0F4477]" aria-hidden="true" />
-                </p>
-                <p className="mt-1 text-lg font-bold font-serif-display tabular-nums text-[#111820]">
-                  ~{formatMoney(pipelineUsd, currency, rate)}
-                </p>
-              </Link>
-            </div>
+            <Link
+              to="/admin/mail"
+              className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-3 hover:border-[#0F4477]/40 transition-colors"
+            >
+              <span className="flex items-center gap-2.5 font-medium text-[#111820]">
+                <Mail className="h-4 w-4 text-[#0F4477]" aria-hidden="true" />
+                <span>
+                  <strong className="tabular-nums">{unreadEmails}</strong> unread external email(s)
+                </span>
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 text-[#4E5D6C]" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+      </div>
 
-            <div className="text-xs">
-              <div className="hidden md:grid md:grid-cols-[88px_1fr_84px_92px] gap-3 border-b border-[#E2E8EE] pb-2 text-[11px] font-semibold uppercase tracking-wider text-[#4E5D6C]">
-                <span>Date</span>
-                <span>Category &amp; Memo</span>
-                <span>Source</span>
-                <span className="text-right">Amount</span>
-              </div>
+      {/* Collapsible Cash Ledger & Hours Log */}
+      <div className="rounded-2xl border border-[#E2E8EE] bg-white shadow-2xs overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setShowLedger((v) => !v)}
+          className="flex w-full items-center justify-between px-5 py-3.5 text-xs font-bold text-[#111820] hover:bg-[#F7F9FB] cursor-pointer"
+        >
+          <span>Recent Cash Ledger &amp; Time Logs</span>
+          {showLedger ? <ChevronUp className="h-4 w-4 text-[#4E5D6C]" /> : <ChevronDown className="h-4 w-4 text-[#4E5D6C]" />}
+        </button>
+
+        {showLedger && (
+          <div className="border-t border-[#E2E8EE] p-5 grid gap-6 lg:grid-cols-2 text-xs">
+            <div>
+              <p className="mb-2 font-semibold uppercase tracking-wider text-[#4E5D6C]">
+                Recent Cash Entries
+              </p>
               <ul className="divide-y divide-[#E2E8EE]">
                 {summary.cashFlow.recentLedger.slice(0, 6).map((item) => (
-                  <li
-                    key={item.id}
-                    className="py-3 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 md:grid-cols-[88px_1fr_84px_92px] md:items-center"
-                  >
-                    <span className="tabular-nums text-[#4E5D6C] whitespace-nowrap order-3 md:order-1">
-                      {item.entryDate}
-                    </span>
-                    <div className="min-w-0 col-span-1 order-1 md:order-2">
-                      <p className="font-semibold text-[#111820]">{item.category}</p>
-                      <p className="text-[#4E5D6C] line-clamp-1">{item.description}</p>
-                    </div>
-                    <div className="order-4 md:order-3 text-right md:text-left">
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                          item.source === "Field PWA"
-                            ? "bg-[#EBF2F9] text-[#0F4477]"
-                            : "bg-[#F7F9FB] text-[#4E5D6C]"
-                        }`}
-                      >
-                        {item.source === "Field PWA" ? "Field PWA" : "Office"}
-                      </span>
+                  <li key={item.id} className="py-2.5 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[#111820] truncate">{item.category}</p>
+                      <p className="text-[#4E5D6C] truncate">
+                        {item.entryDate} · {item.description}
+                      </p>
                     </div>
                     <span
-                      className={`text-right font-semibold tabular-nums whitespace-nowrap order-2 md:order-4 ${
+                      className={`shrink-0 font-semibold tabular-nums ${
                         item.direction === "in" ? "text-[#175C3E]" : "text-[#111820]"
                       }`}
                     >
@@ -959,108 +920,30 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
                 ))}
               </ul>
             </div>
-          </div>
 
-          {/* Live Field App Sync & Clocked Hours Breakdown */}
-          <div className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-6 shadow-2xs space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <DollarSign className="h-4 w-4 text-[#0F4477]" aria-hidden="true" />
-                <h2 className="text-lg font-bold text-[#111820]">
-                  Live Field App Sync &amp; Clocked Hours
-                </h2>
-              </div>
-              <Link
-                to="/field"
-                className="text-xs font-semibold text-[#0F4477] hover:underline"
-              >
-                Open Field PWA
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#D2E0EE] bg-[#EBF2F9]/55 p-4 text-xs">
-              <div>
-                <p className="text-[#4E5D6C]">Synced / Approved Reports</p>
-                <p className="mt-0.5 text-base font-bold text-[#111820] tabular-nums">
-                  {summary.fieldConnection.approvedCount} / {summary.fieldConnection.totalEntries}{" "}
-                  entries
-                </p>
-              </div>
-              <div>
-                <p className="text-[#4E5D6C]">Pending / Device Offline Queue</p>
-                <p className="mt-0.5 text-base font-bold text-[#946208] tabular-nums">
-                  {summary.fieldConnection.pendingCount} review · {offlineQueue.length} on device
-                </p>
-              </div>
-              <div className="col-span-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#D2E0EE] pt-2.5 text-[11px] text-[#4E5D6C]">
-                <span>
-                  Provinces:{" "}
-                  <strong className="text-[#111820]">
-                    {summary.fieldConnection.activeProvinces.join(", ")}
-                  </strong>
-                </span>
-                <span className="tabular-nums">
-                  {summary.fieldConnection.activeFieldAccounts} field accounts ·{" "}
-                  {summary.fieldConnection.openConflicts} conflict(s)
-                </span>
-              </div>
-            </div>
-
-            <div className="space-y-2.5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#4E5D6C]">
-                Clocked Hours by Team &amp; Source
+            <div>
+              <p className="mb-2 font-semibold uppercase tracking-wider text-[#4E5D6C]">
+                Recent Time Logs
               </p>
-              {summary.clockedHours.byTeam.slice(0, 6).map((team) => {
-                const widthPct = Math.max(6, Math.round((team.hours / maxTeamHours) * 100));
-                return (
-                  <div key={team.label} className="space-y-1">
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-medium text-[#111820] truncate">{team.label}</span>
-                      <span className="shrink-0 font-semibold tabular-nums text-[#0F4477]">
-                        {team.hours.toLocaleString()} hrs
-                      </span>
+              <ul className="divide-y divide-[#E2E8EE]">
+                {summary.clockedHours.recentTimeLogs.slice(0, 6).map((log) => (
+                  <li key={log.id} className="py-2.5 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[#111820] truncate">{log.teamOrSite}</p>
+                      <p className="text-[#4E5D6C] truncate">
+                        {log.workDate} · {log.staffName}
+                      </p>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#DCE6EF]">
-                      <div
-                        className={`h-2 rounded-full ${
-                          team.source === "Field PWA" ? "bg-[#175C3E]" : "bg-[#0F4477]"
-                        }`}
-                        style={{ width: `${widthPct}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="border-t border-[#E2E8EE] pt-4 space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#4E5D6C]">
-                People Helped by Pillar (Approved)
-              </p>
-              <div className="grid grid-cols-3 gap-2 text-center text-xs tabular-nums">
-                <div className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] p-2.5">
-                  <p className="font-bold text-[#0F4477] text-base">
-                    {summary.peopleHelped.byPillar.education.toLocaleString()}
-                  </p>
-                  <p className="text-[11px] text-[#4E5D6C]">Education</p>
-                </div>
-                <div className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] p-2.5">
-                  <p className="font-bold text-[#175C3E] text-base">
-                    {summary.peopleHelped.byPillar.basicHumanNeeds.toLocaleString()}
-                  </p>
-                  <p className="text-[11px] text-[#4E5D6C]">Basic Needs</p>
-                </div>
-                <div className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] p-2.5">
-                  <p className="font-bold text-[#111820] text-base">
-                    {summary.peopleHelped.byPillar.jobCreation.toLocaleString()}
-                  </p>
-                  <p className="text-[11px] text-[#4E5D6C]">Job Creation</p>
-                </div>
-              </div>
+                    <span className="shrink-0 font-semibold tabular-nums text-[#0F4477]">
+                      {log.hours.toLocaleString()} hrs
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </section>
   );
 }

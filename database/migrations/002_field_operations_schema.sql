@@ -33,10 +33,15 @@ CREATE TABLE IF NOT EXISTS field_entries (
   recorded_by TEXT NOT NULL,
   review_status TEXT NOT NULL DEFAULT 'pending' CHECK (review_status IN ('pending', 'approved', 'rejected')),
   review_note TEXT,
+  approved_at TIMESTAMPTZ,
+  approved_by TEXT,
   revision INTEGER NOT NULL DEFAULT 1,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE field_entries ADD COLUMN IF NOT EXISTS approved_at TIMESTAMPTZ;
+ALTER TABLE field_entries ADD COLUMN IF NOT EXISTS approved_by TEXT;
 
 CREATE INDEX IF NOT EXISTS idx_field_entries_status_created ON field_entries(review_status, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_field_entries_uuid ON field_entries(client_uuid);

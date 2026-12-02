@@ -44,6 +44,8 @@ export interface FieldEntry {
   recordedBy: string;
   reviewStatus: ReviewStatus;
   reviewNote?: string;
+  approvedAt?: string;
+  approvedBy?: string;
   revision?: number;
   offlineRevision?: number;
 }
@@ -316,7 +318,9 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     guardianName: "Honiara P-13 School Principal & Parent Committee (Signed Release)",
     note: "977 students (Nursery–Form 7) supported through Church P-13 Subsidy Scholarships: fees, uniforms, books, and BYU Pathway mentoring.",
     recordedBy: "SR&C Honiara Team",
-    reviewStatus: "approved"
+    reviewStatus: "approved",
+    approvedAt: "2026-11-30T14:00:00.000Z",
+    approvedBy: "Tanner Abbott"
   },
   {
     id: "FE-2026-034",
@@ -337,7 +341,9 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     isMinor: false,
     note: "105 home WASH stations (water tank, toilet, shower, sink) serving 450+ people.",
     recordedBy: "SR&C WASH Team",
-    reviewStatus: "approved"
+    reviewStatus: "approved",
+    approvedAt: "2026-11-30T14:00:00.000Z",
+    approvedBy: "Tanner Abbott"
   },
   {
     id: "FE-2026-037",
@@ -357,7 +363,9 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     isMinor: false,
     note: "Regular food support for 65 widows and single mothers, plus cyclone-safe home repairs.",
     recordedBy: "SR&C Relief Society Liaison",
-    reviewStatus: "approved"
+    reviewStatus: "approved",
+    approvedAt: "2026-11-30T14:00:00.000Z",
+    approvedBy: "Tanner Abbott"
   },
   {
     id: "FE-2026-039",
@@ -378,7 +386,9 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     isMinor: false,
     note: "110 local Honiara staff. After 600+ microloans, SR&C shifted to jobs first, then businesses.",
     recordedBy: "SR&C Honiara Office",
-    reviewStatus: "approved"
+    reviewStatus: "approved",
+    approvedAt: "2026-11-30T14:00:00.000Z",
+    approvedBy: "Tanner Abbott"
   },
   {
     id: "FE-2026-041",
@@ -398,7 +408,9 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     isMinor: false,
     note: "Women-led 6-month pilot scoping high-traffic Honiara sites (Pematina Plaza or port), with rent quotes and forecasts underway.",
     recordedBy: "SR&C Women's Team",
-    reviewStatus: "approved"
+    reviewStatus: "approved",
+    approvedAt: "2026-11-30T14:00:00.000Z",
+    approvedBy: "Tanner Abbott"
   },
   {
     id: "FE-2026-042",
@@ -418,7 +430,9 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     isMinor: false,
     note: "Proposed World Vision pilot in Makira: local women make reusable sanitary pads paired with girls' health education.",
     recordedBy: "SI Trip Report (Nov 2026)",
-    reviewStatus: "approved"
+    reviewStatus: "approved",
+    approvedAt: "2026-11-30T14:00:00.000Z",
+    approvedBy: "Tanner Abbott"
   },
   {
     id: "FE-2026-043",
@@ -865,7 +879,7 @@ export function computePublicMetrics(entries: FieldEntry[]) {
     .reduce((sum, e) => sum + e.peopleServed, 0);
   const washStationsBuilt = waterSystemsBuilt;
   const washPeopleServed = approved
-    .filter((e) => (e.waterSystemsBuilt ?? 0) > 0)
+    .filter((e) => (e.waterSystemsBuilt ?? 0) > 0 || e.templateType === "wash_build")
     .reduce((sum, e) => sum + e.peopleServed, 0);
   const widowsAndMothersFed = approved
     .filter(

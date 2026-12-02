@@ -112,10 +112,10 @@ export function SlideLogoCraft({
   const stageIdx = Math.max(0, Math.min(LOGO_STAGES.length - 1, step));
 
   return (
-    <div className="flex h-full w-full items-center bg-[#FAFBFD] px-6 pt-16 pb-24 sm:px-12 lg:px-16">
-      <div className="mx-auto w-full max-w-7xl">
-        {/* Clean Header + Clickable Stage Tabs */}
-        <div className="flex flex-wrap items-end justify-between gap-5 border-b border-[#E2E8EE] pb-6">
+    <div className="flex h-full w-full flex-col bg-[#FAFBFD] px-6 pt-20 pb-24 sm:px-12 lg:px-16">
+      <div className="mx-auto flex h-full w-full max-w-7xl flex-col">
+        {/* Clean Header + Clickable Stage Tabs (Pinned at top so it never jumps across stages) */}
+        <div className="shrink-0 flex flex-wrap items-end justify-between gap-5 border-b border-[#E2E8EE] pb-6">
           <div>
             <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-[3.25rem] leading-[1.05] k-mask">
               <span className="k-mask-text">A mark built to belong.</span>
@@ -150,8 +150,9 @@ export function SlideLogoCraft({
         </div>
 
         {/* Stage 0 — Early Rejected Drafts */}
+        <div className="flex flex-1 items-center min-h-0">
         {stageIdx === 0 && (
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
+          <div className="w-full grid gap-6 md:grid-cols-3">
             <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-7 k-pop k-d1">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#4E5D6C]">Initial Draft</span>
@@ -219,7 +220,7 @@ export function SlideLogoCraft({
 
         {/* Stage 1 — Kapkap Heritage & Bilateral Island Studies */}
         {stageIdx === 1 && (
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
+          <div className="w-full grid gap-6 md:grid-cols-3">
             <div className="flex flex-col justify-between rounded-3xl border border-[#D2E0EE] bg-white p-7 shadow-2xs demo-fade-up">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#0F4477]">Preserved Alternate</span>
@@ -284,7 +285,7 @@ export function SlideLogoCraft({
 
         {/* Stage 2 — Final Selected Mark: Archipelago Crest Anatomy */}
         {stageIdx === 2 && (
-          <div className="mt-8 grid items-center gap-8 lg:grid-cols-[0.95fr_1.05fr]">
+          <div className="w-full grid items-center gap-8 lg:grid-cols-[0.95fr_1.05fr]">
             <div className="relative flex flex-col items-center justify-center rounded-3xl border-2 border-[#0F4477] bg-white p-8 shadow-md demo-scale-in">
               <span className="absolute top-4 right-4 inline-flex items-center gap-1 rounded-full bg-[#E8F4EE] px-3.5 py-1 text-xs font-semibold text-[#175C3E]">
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -372,7 +373,7 @@ export function SlideLogoCraft({
 
         {/* Stage 3 — Color Lockup, 1-Color Print & Scale Stress Test */}
         {stageIdx === 3 && (
-          <div className="mt-8 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="w-full grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
             <div className="space-y-4 demo-fade-up">
               <div className="flex items-center justify-between rounded-3xl border border-[#E2E8EE] bg-white px-7 py-6">
                 <SrcaLogo variant="full" tone="color" mark="island" className="h-12 w-auto" />
@@ -427,6 +428,7 @@ export function SlideLogoCraft({
             </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

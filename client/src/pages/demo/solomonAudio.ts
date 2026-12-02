@@ -8,6 +8,12 @@
  */
 
 export type DemoAudioMood = "hook" | "tension" | "rising" | "demo";
+export type DemoAudioCue = "full" | "fade-out" | "swell" | "silent";
+
+export interface AudioPlaybackState {
+  armed: boolean;
+  audible: boolean;
+}
 
 export interface PipeNoteEvent {
   pipeIndex: number; // 0..6 (low to high)
@@ -16,6 +22,7 @@ export interface PipeNoteEvent {
 }
 
 type NoteListener = (event: PipeNoteEvent) => void;
+type StateListener = (state: AudioPlaybackState) => void;
 
 // Luminous warm Pacific D-major pentatonic scale spanning 7 bamboo pipes (D4 -> E5)
 export const BAMBOO_PIPES = [
@@ -152,12 +159,36 @@ class SolomonSoundEngine {
   private tideLfo: OscillatorNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
 
-  private isPlaying = false;
+  private isArmed = false;
+  private isAudible = false;
+  private isFadingOut = false;
   private volume = 0.42;
   private mood: DemoAudioMood = "hook";
   private stepIdx = 0;
   private timerId: number | null = null;
+  private swellTimerId: number | null = null;
+  private restTimerId: number | null = null;
   private listeners = new Set<NoteListener>();
+  private stateListeners = new Set<StateListener>();
+
+  private notifyState() {
+    const snapshot: AudioPlaybackState = {
+      armed: this.isArmed,
+      audible: this.isAudible
+    };
+    this.stateListeners.forEach((cb) => cb(snapshot));
+  }
+
+  private clearCueTimers() {
+    if (this.swellTimerId !== null) {
+      window.clearTimeout(this.swellTimerId);
+      this.swellTimerId = null;
+    }
+    if (this.restTimerId !== null) {
+      window.clearTimeout(this.restTimerId);
+      this.restTimerId = null;
+    }
+  }
 
   private ensureContext(): AudioContext | null {
     if (typeof window === "undefined") return null;
@@ -316,8 +347,8 @@ class SolomonSoundEngine {
     const ctx = this.ensureContext();
     if (!ctx || !this.dryBus || !this.wetBus || !this.masterGain) return;
 
-    // If user clicks a bamboo pipe directly while ambient playback is paused, momentarily ensure audible gain
-    if (!this.isPlaying) {
+    // If user triggers a single pipe directly while resting, momentarily ensure audible gain
+    if (!this.isAudible) {
       const now = ctx.currentTime;
       this.masterGain.gain.cancelScheduledValues(now);
       this.masterGain.gain.setTargetAtTime(Math.max(0.35, this.volume), now, 0.04);
@@ -436,7 +467,7 @@ class SolomonSoundEngine {
   }
 
   private scheduleStep = () => {
-    if (!this.isPlaying || !this.ctx) return;
+    if (!this.isAudible || !this.ctx) return;
 
     const phrase =
       this.mood === "tension"
@@ -461,75 +492,167 @@ class SolomonSoundEngine {
     this.timerId = window.setTimeout(this.scheduleStep, baseMs + jitter);
   };
 
-  public start(initialMood?: DemoAudioMood) {
-    if (initialMood) this.mood = initialMood;
+  private wakeAndFadeIn(fadeSeconds: number) {
     const ctx = this.ensureContext();
     if (!ctx || !this.masterGain) return;
 
-    if (this.isPlaying) {
-      this.setMood(this.mood);
+    this.clearCueTimers();
+    this.isFadingOut = false;
+
+    const wasAudible = this.isAudible;
+    this.isAudible = true;
+
+    const now = ctx.currentTime;
+    const current = Math.max(0.0001, this.masterGain.gain.value);
+    this.masterGain.gain.cancelScheduledValues(now);
+    this.masterGain.gain.setValueAtTime(current, now);
+    this.masterGain.gain.linearRampToValueAtTime(this.getEffectiveGain(), now + fadeSeconds);
+
+    this.startPacificTide(ctx);
+    if (!wasAudible || this.timerId === null) {
+      this.scheduleStep();
+    }
+    this.notifyState();
+  }
+
+  private fadeOutAndRest(fadeSeconds: number) {
+    this.clearCueTimers();
+    if (!this.isAudible) {
+      this.isFadingOut = false;
+      this.notifyState();
       return;
     }
 
-    this.isPlaying = true;
-    const now = ctx.currentTime;
-    this.masterGain.gain.cancelScheduledValues(now);
-    this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now);
-    this.masterGain.gain.linearRampToValueAtTime(this.getEffectiveGain(), now + 0.85);
+    this.isFadingOut = true;
+    if (this.ctx && this.masterGain) {
+      const now = this.ctx.currentTime;
+      const current = Math.max(0.0001, this.masterGain.gain.value);
+      this.masterGain.gain.cancelScheduledValues(now);
+      this.masterGain.gain.setValueAtTime(current, now);
+      this.masterGain.gain.linearRampToValueAtTime(0.0001, now + fadeSeconds);
+    }
 
-    this.startPacificTide(ctx);
-    this.scheduleStep();
+    this.restTimerId = window.setTimeout(() => {
+      this.restTimerId = null;
+      this.isAudible = false;
+      this.isFadingOut = false;
+      if (this.timerId !== null) {
+        window.clearTimeout(this.timerId);
+        this.timerId = null;
+      }
+      this.stopPacificTide();
+      this.notifyState();
+    }, Math.round(fadeSeconds * 1000) + 120);
+  }
+
+  public start(initialMood?: DemoAudioMood, initialCue: DemoAudioCue = "full") {
+    if (initialMood) this.mood = initialMood;
+    this.isArmed = true;
+
+    if (initialCue === "silent" || initialCue === "fade-out") {
+      // Manual start on a quiet slide: give a gentle brief swell then fade back to silence
+      this.wakeAndFadeIn(1.2);
+      this.swellTimerId = window.setTimeout(() => {
+        this.swellTimerId = null;
+        if (this.isArmed) {
+          this.fadeOutAndRest(4.5);
+        }
+      }, 8000);
+      return;
+    }
+
+    this.applySlideCue(this.mood, initialCue);
+  }
+
+  public applySlideCue(mood: DemoAudioMood, cue: DemoAudioCue) {
+    this.mood = mood;
+    if (!this.isArmed) {
+      return;
+    }
+
+    if (cue === "full") {
+      this.wakeAndFadeIn(this.isAudible && !this.isFadingOut ? 0.75 : 1.7);
+      return;
+    }
+
+    if (cue === "swell") {
+      // Beat change when introducing the solution: fade in cleanly, play briefly, then fade out cleanly
+      this.stepIdx = 0;
+      this.wakeAndFadeIn(1.6);
+      this.swellTimerId = window.setTimeout(() => {
+        this.swellTimerId = null;
+        if (this.isArmed) {
+          this.fadeOutAndRest(5.0);
+        }
+      }, 8500);
+      return;
+    }
+
+    if (cue === "fade-out") {
+      // Slowly fade out as we leave the opening slides into the challenges
+      if (this.isAudible) {
+        this.fadeOutAndRest(6.0);
+      }
+      return;
+    }
+
+    // "silent" — keep majority of slides quiet; smoothly fade out if still audible
+    if (this.isAudible) {
+      this.fadeOutAndRest(2.4);
+    }
   }
 
   public stop() {
-    this.isPlaying = false;
-    if (this.timerId !== null) {
-      window.clearTimeout(this.timerId);
-      this.timerId = null;
-    }
-    if (this.ctx && this.masterGain) {
-      const now = this.ctx.currentTime;
-      this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setTargetAtTime(0.0001, now, 0.18);
-    }
-    window.setTimeout(() => {
-      if (!this.isPlaying) {
-        this.stopPacificTide();
-      }
-    }, 650);
+    this.isArmed = false;
+    this.fadeOutAndRest(0.45);
+    this.notifyState();
   }
 
-  public toggle(mood?: DemoAudioMood): boolean {
-    if (this.isPlaying) {
+  public toggle(mood?: DemoAudioMood, cue: DemoAudioCue = "full"): boolean {
+    if (this.isArmed) {
       this.stop();
       return false;
     }
-    this.start(mood);
+    this.start(mood, cue);
     return true;
   }
 
   public setMood(mood: DemoAudioMood) {
     this.mood = mood;
-    if (this.isPlaying && this.ctx && this.masterGain) {
+    if (this.isAudible && !this.isFadingOut && this.ctx && this.masterGain) {
       this.masterGain.gain.setTargetAtTime(this.getEffectiveGain(), this.ctx.currentTime, 0.35);
     }
   }
 
   public setVolume(vol: number) {
     this.volume = Math.max(0.08, Math.min(0.85, vol));
-    if (this.isPlaying && this.ctx && this.masterGain) {
+    if (this.isAudible && !this.isFadingOut && this.ctx && this.masterGain) {
       this.masterGain.gain.setTargetAtTime(this.getEffectiveGain(), this.ctx.currentTime, 0.15);
     }
   }
 
   public getIsPlaying(): boolean {
-    return this.isPlaying;
+    return this.isArmed;
+  }
+
+  public getPlaybackState(): AudioPlaybackState {
+    return {
+      armed: this.isArmed,
+      audible: this.isAudible
+    };
   }
 
   public subscribe(listener: NoteListener): () => void {
     this.listeners.add(listener);
     return () => {
       this.listeners.delete(listener);
+    };
+  }
+
+  public subscribeState(listener: StateListener): () => void {
+    this.stateListeners.add(listener);
+    return () => {
+      this.stateListeners.delete(listener);
     };
   }
 }

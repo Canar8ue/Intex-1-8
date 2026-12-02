@@ -146,7 +146,7 @@ export function SolomonIslandsMap({
 
   if (variant === "minimal") {
     return (
-      <div className="relative rounded-2xl bg-white p-2 sm:p-4">
+      <div className="srca-card relative rounded-2xl p-2 sm:p-4">
         <svg
           viewBox="0 0 600 380"
           className="w-full h-auto"
@@ -165,14 +165,25 @@ export function SolomonIslandsMap({
                 onClick={() => setSelectedSite(marker.siteName)}
               >
                 {isSelected && (
-                  <circle
-                    cx={marker.x}
-                    cy={marker.y}
-                    r={11.5}
-                    fill="none"
-                    stroke="#E5B93C"
-                    strokeWidth="2.4"
-                  />
+                  <>
+                    <circle
+                      cx={marker.x}
+                      cy={marker.y}
+                      r={14}
+                      fill="none"
+                      stroke="#E5B93C"
+                      strokeWidth="1.8"
+                      className="srca-map-pulse"
+                    />
+                    <circle
+                      cx={marker.x}
+                      cy={marker.y}
+                      r={11.5}
+                      fill="none"
+                      stroke="#E5B93C"
+                      strokeWidth="2.4"
+                    />
+                  </>
                 )}
                 <circle
                   cx={marker.x}
@@ -197,7 +208,7 @@ export function SolomonIslandsMap({
           })}
         </svg>
 
-        <div className="mt-2 flex items-center justify-between gap-3 border-t border-[#E2E8EE] pt-3 text-xs text-[#4E5D6C]">
+        <div className="mt-2 flex items-center justify-between gap-3 border-t border-[#E4DDD0] pt-3 text-xs text-[#4E5D6C]">
           <div className="flex min-w-0 items-center gap-3">
             <img
               src={activePhotoUrl}
@@ -206,7 +217,7 @@ export function SolomonIslandsMap({
               height={80}
               loading="lazy"
               decoding="async"
-              className="h-12 w-16 shrink-0 rounded-lg object-cover border border-[#E2E8EE]"
+              className="h-12 w-16 shrink-0 rounded-lg object-cover border border-[#E4DDD0]"
             />
             <span className="min-w-0">
               <strong className="font-semibold text-[#111820]">
@@ -225,7 +236,7 @@ export function SolomonIslandsMap({
 
   return (
     <div className="grid gap-8 xl:gap-10 lg:grid-cols-[1.4fr_1fr] xl:grid-cols-[1.5fr_1fr] items-start">
-      <div className="rounded-2xl border border-[#E2E8EE] bg-white p-5 sm:p-6 shadow-xs">
+      <div className="srca-card rounded-2xl p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#0F4477]">
             Solomon Islands
@@ -256,14 +267,25 @@ export function SolomonIslandsMap({
                 onClick={() => setSelectedSite(marker.siteName)}
               >
                 {isSelected && (
-                  <circle
-                    cx={marker.x}
-                    cy={marker.y}
-                    r={13}
-                    fill="none"
-                    stroke="#E5B93C"
-                    strokeWidth="2.6"
-                  />
+                  <>
+                    <circle
+                      cx={marker.x}
+                      cy={marker.y}
+                      r={16}
+                      fill="none"
+                      stroke="#E5B93C"
+                      strokeWidth="1.8"
+                      className="srca-map-pulse"
+                    />
+                    <circle
+                      cx={marker.x}
+                      cy={marker.y}
+                      r={13}
+                      fill="none"
+                      stroke="#E5B93C"
+                      strokeWidth="2.6"
+                    />
+                  </>
                 )}
                 <circle
                   cx={marker.x}
@@ -297,7 +319,7 @@ export function SolomonIslandsMap({
               className={`rounded-full border px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                 m.siteName === activeMarker.siteName
                   ? "border-[#0F4477] bg-[#0F4477] text-white"
-                  : "border-[#E2E8EE] bg-white text-[#111820] hover:bg-[#F7F9FB]"
+                  : "border-[#E4DDD0] bg-white text-[#111820] hover:bg-[#FAF7F0]"
               }`}
             >
               {m.siteName} ({m.province})
@@ -306,7 +328,7 @@ export function SolomonIslandsMap({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-[#E2E8EE] bg-white overflow-hidden shadow-xs">
+      <div className="srca-card rounded-2xl overflow-hidden">
         <img
           src={activePhotoUrl}
           alt={activePhotoAlt}

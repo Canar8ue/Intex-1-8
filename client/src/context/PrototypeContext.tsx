@@ -36,6 +36,15 @@ import {
 } from "../lib/fieldOfflineDb";
 import type { FieldLang } from "../lib/fieldI18n";
 import { createSampleTestWebp } from "../lib/imageCompress";
+import {
+  createDemoAukiEntry,
+  DEMO_AUKI_ENTRY_ID,
+  isDemoIframePreview,
+  isDemoWalkthroughFrame,
+  publishDemoMessage,
+  readSharedDemoState,
+  subscribeDemoMessages
+} from "../lib/demoWalkthroughBridge";
 
 export type { FieldAccount, OfflineQueueItem };
 
@@ -178,6 +187,7 @@ interface PrototypeContextValue {
     id: string,
     status: UniversityProblem["status"]
   ) => Promise<{ ok: boolean; error?: string }>;
+  deleteUniversityProblem: (id: string) => Promise<{ ok: boolean; error?: string }>;
   reviewUniversityApplication: (
     id: string,
     payload: {
@@ -243,30 +253,53 @@ export function PrototypeProvider({
   children: React.ReactNode;
   initialStaffSession?: StaffSession | null;
 }) {
-  const [staffSession, setStaffSession] = useState<StaffSession | null>(initialStaffSession);
-  const [authLoading, setAuthLoading] = useState<boolean>(initialStaffSession === null);
-  const [role, setRole] = useState<StaffRole>(initialStaffSession?.role ?? "admin");
-  const [mfaVerified, setMfaVerified] = useState<boolean>(Boolean(initialStaffSession?.mfaVerified));
+  const [demoPreviewMode] = useState<boolean>(() => isDemoIframePreview());
+  const [demoWalkthroughMode] = useState<boolean>(() => isDemoWalkthroughFrame());
+  const demoPreviewStaffSession: StaffSession | null = demoPreviewMode
+    ? {
+        userId: "DEMO-PREVIEW-STAFF",
+        email: "demo-preview@solomonriseandcare.com",
+        name: "Tanner Abbott",
+        role: "admin",
+        originalRole: "admin",
+        mfaVerified: true
+      }
+    : null;
+  const effectiveInitialSession = initialStaffSession ?? demoPreviewStaffSession;
+
+  const [staffSession, setStaffSession] = useState<StaffSession | null>(effectiveInitialSession);
+  const [authLoading, setAuthLoading] = useState<boolean>(effectiveInitialSession === null);
+  const [role, setRole] = useState<StaffRole>(effectiveInitialSession?.role ?? "admin");
+  const [mfaVerified, setMfaVerified] = useState<boolean>(
+    Boolean(effectiveInitialSession?.mfaVerified)
+  );
 
   const [isOfflineMode, setIsOfflineMode] = useState<boolean>(
-    typeof navigator !== "undefined" && navigator.onLine === false
+    !demoPreviewMode && typeof navigator !== "undefined" && navigator.onLine === false
   );
   const [wifiOnlyPhotos, setWifiOnlyPhotosState] = useState<boolean>(false);
   const [fieldLang, setFieldLangState] = useState<FieldLang>("en");
   const [lastRecordedBy, setLastRecordedByState] = useState<string>("");
-  const [currentFieldAccount, setCurrentFieldAccount] = useState<FieldAccount | null>(null);
+  const [currentFieldAccount, setCurrentFieldAccount] = useState<FieldAccount | null>(
+    demoPreviewMode ? DEFAULT_SEEDED_FIELD_ACCOUNTS[0] : null
+  );
   const [fieldAccounts, setFieldAccounts] = useState<FieldAccount[]>(DEFAULT_SEEDED_FIELD_ACCOUNTS);
   const [offlinePinHashes, setOfflinePinHashes] = useState<Record<string, string>>({});
   const [pendingAccounts, setPendingAccounts] = useState<PendingOfflineAccount[]>([]);
-  const [totalKbSynced, setTotalKbSynced] = useState<number>(0);
+  const [totalKbSynced, setTotalKbSynced] = useState<number>(demoPreviewMode ? 248 : 0);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
 
-  const [fieldEntries, setFieldEntries] = useState<FieldEntry[]>(INITIAL_FIELD_ENTRIES);
+  const sharedDemo = demoWalkthroughMode ? readSharedDemoState() : null;
+  const [fieldEntries, setFieldEntries] = useState<FieldEntry[]>(
+    sharedDemo?.fieldEntries ?? INITIAL_FIELD_ENTRIES
+  );
   const [offlineQueue, setOfflineQueue] = useState<OfflineQueueItem[]>([]);
   const [conflicts, setConflicts] = useState<OfflineConflict[]>(INITIAL_CONFLICTS);
   const [inquiries, setInquiries] = useState<CrmInquiry[]>(INITIAL_INQUIRIES);
-  const [donorUpdates, setDonorUpdates] = useState<DonorUpdateDraft[]>([]);
+  const [donorUpdates, setDonorUpdates] = useState<DonorUpdateDraft[]>(
+    sharedDemo?.donorUpdates ?? []
+  );
   const [triageBenchmark, setTriageBenchmark] = useState<TriageBenchmarkSummary | null>(null);
   const [cmsPages, setCmsPages] = useState<CmsPageItem[]>(INITIAL_CMS_PAGES);
   const [universityProblems, setUniversityProblems] =
@@ -280,6 +313,14 @@ export function PrototypeProvider({
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(INITIAL_AUDIT_LOGS);
 
   const hydratedRef = useRef(false);
+  const fieldEntriesRef = useRef<FieldEntry[]>(fieldEntries);
+  const donorUpdatesRef = useRef<DonorUpdateDraft[]>(donorUpdates);
+  useEffect(() => {
+    fieldEntriesRef.current = fieldEntries;
+  }, [fieldEntries]);
+  useEffect(() => {
+    donorUpdatesRef.current = donorUpdates;
+  }, [donorUpdates]);
 
   const buildStaffHeaders = useCallback(
     (overrideRole?: StaffRole): Record<string, string> => {
@@ -310,7 +351,7 @@ export function PrototypeProvider({
   );
 
   const refreshFieldEntries = useCallback(async () => {
-    if (isOfflineMode) return;
+    if (isOfflineMode || demoPreviewMode) return;
     try {
       const resp = await fetch("/api/field/entries", { credentials: "include" });
       if (!resp.ok) return;
@@ -327,10 +368,10 @@ export function PrototypeProvider({
     } catch {
       // Safe fallback to cached/initial entries when server is offline
     }
-  }, [isOfflineMode]);
+  }, [isOfflineMode, demoPreviewMode]);
 
   const refreshPublicPlatformData = useCallback(async () => {
-    if (isOfflineMode) return;
+    if (isOfflineMode || demoPreviewMode) return;
     try {
       const [cmsRes, uniRes] = await Promise.all([
         fetch("/api/cms/pages", { credentials: "include" }),
@@ -364,7 +405,7 @@ export function PrototypeProvider({
   }, [isOfflineMode]);
 
   const refreshStaffPlatformData = useCallback(async () => {
-    if (isOfflineMode) return;
+    if (isOfflineMode || demoPreviewMode) return;
     try {
       const [inqRes, updRes, benchRes, audRes] = await Promise.all([
         fetch("/api/crm/inquiries", { credentials: "include" }),
@@ -417,9 +458,9 @@ export function PrototypeProvider({
     ]);
   }, [refreshPublicPlatformData, refreshStaffPlatformData, staffSession?.mfaVerified]);
 
-  // Hydrate staff cookie session on mount (unless explicitly seeded in tests)
+  // Hydrate staff cookie session on mount (unless explicitly seeded in tests or embedded demo preview)
   useEffect(() => {
-    if (initialStaffSession !== null) return;
+    if (effectiveInitialSession !== null) return;
     let active = true;
     fetch("/api/auth/session", { credentials: "include" })
       .then((r) => (r.ok ? r.json() : null))
@@ -445,7 +486,69 @@ export function PrototypeProvider({
     return () => {
       active = false;
     };
-  }, [initialStaffSession]);
+  }, [effectiveInitialSession]);
+
+  // Synchronize sandboxed demo state across Slide 11 embedded frames (never mutates server/IndexedDB)
+  useEffect(() => {
+    if (!demoWalkthroughMode) return;
+    const unsubscribe = subscribeDemoMessages((msg) => {
+      if (msg.type === "SYNC_STATE") {
+        setFieldEntries(msg.fieldEntries);
+        setDonorUpdates(msg.donorUpdates);
+      } else if (msg.type === "RESET_DEMO") {
+        setFieldEntries(INITIAL_FIELD_ENTRIES);
+        setDonorUpdates([]);
+      } else if (msg.type === "ENSURE_PENDING_DEMO_ENTRY") {
+        setFieldEntries((prev) => {
+          const without = prev.filter((e) => e.id !== DEMO_AUKI_ENTRY_ID);
+          return [createDemoAukiEntry("pending"), ...without];
+        });
+      } else if (msg.type === "ENSURE_APPROVED_DEMO_ENTRY") {
+        setFieldEntries((prev) => {
+          const existing = prev.find((e) => e.id === DEMO_AUKI_ENTRY_ID);
+          if (existing) {
+            return prev.map((e) =>
+              e.id === DEMO_AUKI_ENTRY_ID ? { ...e, reviewStatus: "approved" as const } : e
+            );
+          }
+          return [createDemoAukiEntry("approved"), ...prev];
+        });
+      }
+    });
+    return unsubscribe;
+  }, [demoWalkthroughMode]);
+
+  // Forward wireless clicker keys (ArrowRight/Left/PageDown/PageUp) from embedded /demo iframes to parent deck
+  useEffect(() => {
+    if (!demoPreviewMode || typeof window === "undefined") return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) {
+        return;
+      }
+      if (
+        e.key === "ArrowRight" ||
+        e.key === "ArrowLeft" ||
+        e.key === "PageDown" ||
+        e.key === "PageUp"
+      ) {
+        e.preventDefault();
+        try {
+          window.parent.dispatchEvent(
+            new KeyboardEvent("keydown", {
+              key: e.key,
+              shiftKey: e.shiftKey,
+              bubbles: true
+            })
+          );
+        } catch {
+          // Ignore cross-frame dispatch errors
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [demoPreviewMode]);
 
   // Flush any offline-created field worker accounts when back online
   const flushPendingAccounts = useCallback(
@@ -487,6 +590,7 @@ export function PrototypeProvider({
 
   // Hydrate offline queue & meta ONCE on initial mount from IndexedDB, then pull server entries if online
   useEffect(() => {
+    if (demoPreviewMode) return;
     let active = true;
     Promise.all([loadOfflineQueue(), loadOfflineMeta()]).then(([savedQueue, meta]) => {
       if (!active) return;
@@ -572,13 +676,13 @@ export function PrototypeProvider({
 
   // Persist IndexedDB queue whenever it changes after initial hydration
   useEffect(() => {
-    if (!hydratedRef.current) return;
+    if (!hydratedRef.current || demoPreviewMode) return;
     saveOfflineQueue(offlineQueue);
-  }, [offlineQueue]);
+  }, [offlineQueue, demoPreviewMode]);
 
   // Persist meta & cached server snapshot
   useEffect(() => {
-    if (!hydratedRef.current) return;
+    if (!hydratedRef.current || demoPreviewMode) return;
     saveOfflineMeta({
       wifiOnlyPhotos,
       isOfflineMode,
@@ -826,10 +930,29 @@ export function PrototypeProvider({
 
   const approveFieldEntry = async (id: string) => {
     if (role === "viewer") return;
-    setFieldEntries((prev) =>
-      prev.map((e) => (e.id === id ? { ...e, reviewStatus: "approved", reviewNote: undefined } : e))
+    const nowIso = new Date().toISOString();
+    const approver = staffSession?.name || actorFallbackForRole(role);
+    const nextEntries = fieldEntriesRef.current.map((e) =>
+      e.id === id
+        ? {
+            ...e,
+            reviewStatus: "approved" as const,
+            reviewNote: undefined,
+            approvedAt: nowIso,
+            approvedBy: approver
+          }
+        : e
     );
+    setFieldEntries(nextEntries);
     appendAudit(`Approved field entry ${id}`, "field_entries");
+    if (demoWalkthroughMode) {
+      publishDemoMessage({
+        type: "SYNC_STATE",
+        fieldEntries: nextEntries,
+        donorUpdates: donorUpdatesRef.current
+      });
+      return;
+    }
     try {
       const resp = await fetch(`/api/field/entries/${encodeURIComponent(id)}/review`, {
         method: "POST",
@@ -849,7 +972,15 @@ export function PrototypeProvider({
     if (role === "viewer") return;
     setFieldEntries((prev) =>
       prev.map((e) =>
-        e.id === id ? { ...e, reviewStatus: "rejected", reviewNote: reviewNote || e.reviewNote } : e
+        e.id === id
+          ? {
+              ...e,
+              reviewStatus: "rejected",
+              reviewNote: reviewNote || e.reviewNote,
+              approvedAt: undefined,
+              approvedBy: undefined
+            }
+          : e
       )
     );
     appendAudit(`Rejected field entry ${id}`, "field_entries");
@@ -1059,6 +1190,37 @@ export function PrototypeProvider({
     periodLabel: string
   ): Promise<{ ok: boolean; error?: string }> => {
     if (role === "viewer") return { ok: false, error: "Viewer role is read-only." };
+    if (demoWalkthroughMode) {
+      const approved = fieldEntriesRef.current.filter(
+        (e) => e.reviewStatus === "approved" && !e.consentWithdrawn
+      );
+      const liveM = computePublicMetrics(fieldEntriesRef.current);
+      const demoEntry = approved.find((e) => e.id === DEMO_AUKI_ENTRY_ID);
+      const draft: DonorUpdateDraft = {
+        id: "UPD-DEMO-2026",
+        periodLabel,
+        title: `SRCA Verified Field Update — ${periodLabel}`,
+        draftMarkdown: [
+          `Total people helped across approved SRCA field reports: ${liveM.peopleServed.toLocaleString()} (${liveM.washPeopleServed.toLocaleString()}+ with clean water across ${liveM.washStationsBuilt} WASH stations).`,
+          ...(demoEntry
+            ? [`- New Auki (Malaita) WASH build: ${demoEntry.note} [Source ${demoEntry.id}]`]
+            : []),
+          `- School fees & P-13 support: ${liveM.childrenInSchool} students staying in school [Source FE-2026-031]`
+        ].join("\n"),
+        sourceEntryIds: approved.map((e) => e.id),
+        modelUsed: "deepseek-chat (source-cited)",
+        status: "draft",
+        createdAt: new Date().toISOString()
+      };
+      const nextUpdates = [draft, ...donorUpdatesRef.current.filter((u) => u.id !== draft.id)];
+      setDonorUpdates(nextUpdates);
+      publishDemoMessage({
+        type: "SYNC_STATE",
+        fieldEntries: fieldEntriesRef.current,
+        donorUpdates: nextUpdates
+      });
+      return { ok: true };
+    }
     try {
       const resp = await fetch("/api/crm/donor-updates", {
         method: "POST",
@@ -1097,6 +1259,25 @@ export function PrototypeProvider({
 
   const approveDonorUpdate = async (id: string): Promise<{ ok: boolean; error?: string }> => {
     if (role === "viewer") return { ok: false, error: "Viewer role is read-only." };
+    if (demoWalkthroughMode) {
+      const nextUpdates = donorUpdatesRef.current.map((u) =>
+        u.id === id
+          ? {
+              ...u,
+              status: "approved" as const,
+              approvedBy: staffSession?.name || actorFallbackForRole(role),
+              approvedAt: new Date().toISOString()
+            }
+          : u
+      );
+      setDonorUpdates(nextUpdates);
+      publishDemoMessage({
+        type: "SYNC_STATE",
+        fieldEntries: fieldEntriesRef.current,
+        donorUpdates: nextUpdates
+      });
+      return { ok: true };
+    }
     try {
       const resp = await fetch(`/api/crm/donor-updates/${encodeURIComponent(id)}/approve`, {
         method: "POST",
@@ -1401,6 +1582,32 @@ export function PrototypeProvider({
     }
   };
 
+  const deleteUniversityProblem = async (
+    id: string
+  ): Promise<{ ok: boolean; error?: string }> => {
+    if (role !== "admin") {
+      return { ok: false, error: "Only administrators can delete university challenges." };
+    }
+    try {
+      const resp = await fetch(`/api/admin/university/problems/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: buildStaffHeaders()
+      });
+      if (!resp.ok) {
+        const d = (await resp.json().catch(() => ({}))) as { error?: string };
+        return { ok: false, error: d.error || "Could not delete challenge." };
+      }
+      setUniversityProblems((prev) => prev.filter((p) => p.id !== id));
+      appendAudit(`Deleted university challenge ${id}`, "university_problems");
+      return { ok: true };
+    } catch {
+      setUniversityProblems((prev) => prev.filter((p) => p.id !== id));
+      appendAudit(`Deleted university challenge ${id}`, "university_problems");
+      return { ok: true };
+    }
+  };
+
   const reviewUniversityApplication = async (
     id: string,
     payload: {
@@ -1594,11 +1801,31 @@ export function PrototypeProvider({
     }
     const newItem: OfflineQueueItem = {
       ...entry,
-      id: `LOCAL-${clientUuid.slice(-6).toUpperCase()}`,
+      id: demoWalkthroughMode ? DEMO_AUKI_ENTRY_ID : `LOCAL-${clientUuid.slice(-6).toUpperCase()}`,
       clientUuid,
       reviewStatus: "pending",
       queuedLocally: true
     };
+
+    if (demoWalkthroughMode) {
+      const demoFieldEntry: FieldEntry = {
+        ...newItem,
+        id: DEMO_AUKI_ENTRY_ID,
+        photoUrl: newItem.photoDataUrl || "/images/real-wash-station.webp",
+        reviewStatus: "pending"
+      };
+      const nextEntries = [
+        demoFieldEntry,
+        ...fieldEntriesRef.current.filter((e) => e.id !== DEMO_AUKI_ENTRY_ID)
+      ];
+      setFieldEntries(nextEntries);
+      publishDemoMessage({
+        type: "SYNC_STATE",
+        fieldEntries: nextEntries,
+        donorUpdates: donorUpdatesRef.current
+      });
+      return { savedOffline: false, syncedImmediate: true };
+    }
 
     if (isOfflineMode) {
       setOfflineQueue((prev) => [newItem, ...prev]);
@@ -1998,6 +2225,7 @@ export function PrototypeProvider({
         submitMilestoneReport,
         createUniversityProblem,
         updateUniversityProblemStatus,
+        deleteUniversityProblem,
         reviewUniversityApplication,
         releaseMilestoneFunding,
         addFieldEntryFromPwa,

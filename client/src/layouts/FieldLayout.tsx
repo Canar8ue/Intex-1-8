@@ -50,18 +50,22 @@ export function FieldLayout() {
       return;
     }
     let active = true;
-    fetch("/api/mail/messages?account=field@solomonriseandcare.com&box=inbox", {
-      credentials: "include"
-    })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { messages?: Array<{ direction?: string; isRead?: boolean }> } | null) => {
-        if (!active || !d?.messages) return;
-        const count = d.messages.filter((m) => m.direction !== "out" && m.isRead === false).length;
-        setUnreadChats(count);
+    const poll = () => {
+      fetch("/api/workers/messages?view=worker", {
+        credentials: "include"
       })
-      .catch(() => undefined);
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { unreadForWorker?: number } | null) => {
+          if (!active || !d) return;
+          setUnreadChats(Number(d.unreadForWorker ?? 0));
+        })
+        .catch(() => undefined);
+    };
+    poll();
+    const timer = window.setInterval(poll, 15000);
     return () => {
       active = false;
+      window.clearInterval(timer);
     };
   }, [currentFieldAccount, isOfflineMode, pathname]);
 

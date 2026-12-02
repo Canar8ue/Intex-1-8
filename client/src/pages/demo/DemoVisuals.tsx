@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { MoveHorizontal } from "lucide-react";
-import { BAMBOO_PIPES, type PipeNoteEvent, solomonAudio } from "./solomonAudio";
+import { BAMBOO_PIPES, type PipeNoteEvent } from "./solomonAudio";
 import {
   ISLAND_LABELS,
   PROJECTED_SITE_COORDS,
@@ -141,12 +141,10 @@ export function BambooBreathVisual({
             : "bg-gradient-to-b from-[#E8F4EE] to-[#CBE5D7] border-[#A7D3BC]";
 
           return (
-            <button
+            <div
               key={pipe.name}
-              type="button"
-              onClick={() => solomonAudio.playSinglePipe(idx, pipe.voice, 1.05, 0.85)}
-              aria-label={`Play bamboo pipe ${pipe.name}, Voice ${pipe.voice}`}
-              className="group relative flex-1 flex flex-col items-center justify-end h-full focus:outline-none cursor-pointer"
+              aria-label={`Bamboo pipe ${pipe.name}, Voice ${pipe.voice}`}
+              className="relative flex-1 flex flex-col items-center justify-end h-full"
             >
               {/* Soft rising breath halo when active */}
               <span
@@ -156,7 +154,7 @@ export function BambooBreathVisual({
                     ? isVoiceA
                       ? "bg-[#0F4477] scale-125 opacity-100"
                       : "bg-[#175C3E] scale-125 opacity-100"
-                    : "bg-[#CBD5E1] scale-75 opacity-40 group-hover:opacity-90"
+                    : "bg-[#CBD5E1] scale-75 opacity-40"
                 }`}
               />
 
@@ -166,7 +164,7 @@ export function BambooBreathVisual({
                 className={`relative w-full max-w-[44px] rounded-t-full rounded-b-xl border transition-all duration-300 ${
                   isLit
                     ? `${activeBg} border-transparent -translate-y-1.5 shadow-lg`
-                    : `${idleBg} group-hover:-translate-y-1 group-hover:border-[#0F4477]/50`
+                    : idleBg
                 }`}
               >
                 {/* Open bamboo mouth bevel */}
@@ -198,7 +196,7 @@ export function BambooBreathVisual({
               >
                 {pipe.name}
               </span>
-            </button>
+            </div>
           );
         })}
       </div>
@@ -216,7 +214,7 @@ export function BambooBreathVisual({
           </span>
         </div>
         <span className="text-[11px] text-[#4E5D6C]">
-          {isPlaying ? "Interlocking live" : "Tap any bamboo pipe"}
+          {isPlaying ? "Interlocking live" : "Interlocking bamboo voices"}
         </span>
       </div>
     </div>

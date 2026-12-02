@@ -51,6 +51,8 @@ export interface StoredFieldEntry {
   recordedBy: string;
   reviewStatus: ReviewStatus;
   reviewNote?: string;
+  approvedAt?: string;
+  approvedBy?: string;
   revision: number;
   createdAt: string;
   updatedAt: string;
@@ -281,6 +283,12 @@ function rowToFieldEntry(r: Record<string, unknown>): StoredFieldEntry {
     recordedBy: String(r.recorded_by),
     reviewStatus: (r.review_status as ReviewStatus) || "pending",
     reviewNote: r.review_note ? String(r.review_note) : undefined,
+    approvedAt: r.approved_at
+      ? toIso(r.approved_at)
+      : r.review_status === "approved"
+        ? toIso(r.updated_at)
+        : undefined,
+    approvedBy: r.approved_by ? String(r.approved_by) : undefined,
     revision: Number(r.revision ?? 1),
     createdAt: toIso(r.created_at),
     updatedAt: toIso(r.updated_at)
@@ -419,6 +427,8 @@ function createSqliteDriver(dbFilePath: string): SqlDriver {
       recorded_by TEXT NOT NULL,
       review_status TEXT NOT NULL DEFAULT 'pending',
       review_note TEXT,
+      approved_at TEXT,
+      approved_by TEXT,
       revision INTEGER NOT NULL DEFAULT 1,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
@@ -464,6 +474,14 @@ function createSqliteDriver(dbFilePath: string): SqlDriver {
     backend: "sqlite",
     async execSchema() {
       db.exec(schemaSql);
+      const cols = db.prepare("PRAGMA table_info(field_entries)").all() as Array<{ name: string }>;
+      const colNames = new Set(cols.map((c) => c.name));
+      if (!colNames.has("approved_at")) {
+        db.exec("ALTER TABLE field_entries ADD COLUMN approved_at TEXT;");
+      }
+      if (!colNames.has("approved_by")) {
+        db.exec("ALTER TABLE field_entries ADD COLUMN approved_by TEXT;");
+      }
     },
     async all(sql, params = []) {
       const stmt = db.prepare(sql);
@@ -555,6 +573,8 @@ const SEED_ENTRIES: Omit<StoredFieldEntry, "createdAt" | "updatedAt">[] = [
     note: "977 students (Nursery–Form 7) supported through Church P-13 Subsidy Scholarships: fees, uniforms, books, and BYU Pathway mentoring.",
     recordedBy: "SR&C Honiara Team",
     reviewStatus: "approved",
+    approvedAt: "2026-11-30T14:00:00.000Z",
+    approvedBy: "Tanner Abbott",
     revision: 1
   },
   {
@@ -586,6 +606,8 @@ const SEED_ENTRIES: Omit<StoredFieldEntry, "createdAt" | "updatedAt">[] = [
     note: "105 home WASH stations (water tank, toilet, shower, sink) serving 450+ people.",
     recordedBy: "SR&C WASH Team",
     reviewStatus: "approved",
+    approvedAt: "2026-11-30T14:00:00.000Z",
+    approvedBy: "Tanner Abbott",
     revision: 1
   },
   {
@@ -618,6 +640,8 @@ const SEED_ENTRIES: Omit<StoredFieldEntry, "createdAt" | "updatedAt">[] = [
     note: "Regular food support for 65 widows and single mothers, plus cyclone-safe home repairs.",
     recordedBy: "SR&C Relief Society Liaison",
     reviewStatus: "approved",
+    approvedAt: "2026-11-30T14:00:00.000Z",
+    approvedBy: "Tanner Abbott",
     revision: 1
   },
   {
@@ -649,6 +673,8 @@ const SEED_ENTRIES: Omit<StoredFieldEntry, "createdAt" | "updatedAt">[] = [
     note: "110 local Honiara staff. After 600+ microloans, SR&C shifted to jobs first, then businesses.",
     recordedBy: "SR&C Honiara Office",
     reviewStatus: "approved",
+    approvedAt: "2026-11-30T14:00:00.000Z",
+    approvedBy: "Tanner Abbott",
     revision: 1
   },
   {
@@ -680,6 +706,8 @@ const SEED_ENTRIES: Omit<StoredFieldEntry, "createdAt" | "updatedAt">[] = [
     note: "Women-led 6-month pilot scoping high-traffic Honiara sites (Pematina Plaza or port), with rent quotes and forecasts underway.",
     recordedBy: "SR&C Women's Team",
     reviewStatus: "approved",
+    approvedAt: "2026-11-30T14:00:00.000Z",
+    approvedBy: "Tanner Abbott",
     revision: 1
   },
   {
@@ -711,6 +739,8 @@ const SEED_ENTRIES: Omit<StoredFieldEntry, "createdAt" | "updatedAt">[] = [
     note: "Proposed World Vision pilot in Makira: local women make reusable sanitary pads paired with girls' health education.",
     recordedBy: "SI Trip Report (Nov 2026)",
     reviewStatus: "approved",
+    approvedAt: "2026-11-30T14:00:00.000Z",
+    approvedBy: "Tanner Abbott",
     revision: 1
   },
   {
@@ -773,8 +803,8 @@ export async function createFieldStore(options: {
           template_data_json, photo_label, photo_compressed_kb, photo_url, photo_alt,
           before_photo_url, photo_pending_wifi, consent_person_name, is_minor,
           guardian_name, consent_withdrawn, note, recorded_by, review_status,
-          review_note, revision, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          review_note, approved_at, approved_by, revision, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT (id) DO NOTHING`,
         [
           item.id,
@@ -808,6 +838,8 @@ export async function createFieldStore(options: {
           item.recordedBy,
           item.reviewStatus,
           item.reviewNote ?? null,
+          item.approvedAt ?? null,
+          item.approvedBy ?? null,
           item.revision,
           ts,
           ts
@@ -1113,6 +1145,7 @@ export async function createFieldStore(options: {
               photo_pending_wifi = ?, consent_person_name = COALESCE(?, consent_person_name),
               is_minor = ?, guardian_name = COALESCE(?, guardian_name),
               note = ?, recorded_by = ?, review_status = 'pending', review_note = NULL,
+              approved_at = NULL, approved_by = NULL,
               revision = ?, updated_at = ?
              WHERE id = ?`,
             [
@@ -1319,16 +1352,18 @@ export async function createFieldStore(options: {
       };
     },
 
-    async reviewEntry(id, status, _actor, reviewNote) {
+    async reviewEntry(id, status, actor, reviewNote) {
       const existing = await driver.get("SELECT * FROM field_entries WHERE id = ?", [id]);
       if (!existing) return null;
       const nextRev = Number(existing.revision ?? 1) + 1;
       const nowIso = new Date().toISOString();
+      const approvedAt = status === "approved" ? nowIso : null;
+      const approvedBy = status === "approved" ? actor : null;
       await driver.run(
         `UPDATE field_entries
-         SET review_status = ?, review_note = ?, revision = ?, updated_at = ?
+         SET review_status = ?, review_note = ?, approved_at = ?, approved_by = ?, revision = ?, updated_at = ?
          WHERE id = ?`,
-        [status, reviewNote?.trim() || null, nextRev, nowIso, id]
+        [status, reviewNote?.trim() || null, approvedAt, approvedBy, nextRev, nowIso, id]
       );
       const updated = await driver.get("SELECT * FROM field_entries WHERE id = ?", [id]);
       return updated ? rowToFieldEntry(updated) : null;

@@ -10,8 +10,9 @@ import {
 } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
 import { PILLAR_LABELS, ReviewStatus } from "../../data/mockSrcaData";
+import { formatDisplayDate } from "../../lib/dateFormat";
 
-export function FieldReviewPage() {
+export function FieldReviewPage({ embedded = false }: { embedded?: boolean }) {
   const {
     fieldEntries,
     conflicts,
@@ -44,32 +45,33 @@ export function FieldReviewPage() {
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      <section className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-6 shadow-2xs flex flex-wrap items-center justify-between gap-4">
-        <div className="max-w-2xl">
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111820]">
-            Field Entry Review &amp; Conflicts
-          </h1>
-          <p className="mt-1 text-xs sm:text-sm text-[#4E5D6C]">
-            Approving a field report updates public KPI counters, maps, and consented stories
-            automatically.
-          </p>
-        </div>
+      {!embedded && (
+        <section className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-6 shadow-2xs flex flex-wrap items-center justify-between gap-4">
+          <div className="max-w-2xl">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111820]">
+              Field Entry Review &amp; Conflicts
+            </h1>
+            <p className="mt-1 text-xs sm:text-sm text-[#4E5D6C]">
+              Approving a field report updates public metrics, maps, and stories automatically.
+            </p>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold tabular-nums">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FBF5E6] px-3 py-1.5 text-[#946208]">
-            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{pending.length} pending</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F4EE] px-3 py-1.5 text-[#175C3E]">
-            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{approvedCount} approved</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF2F9] px-3 py-1.5 text-[#0F4477]">
-            <GitCompareArrows className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{openConflicts} open conflicts</span>
-          </span>
-        </div>
-      </section>
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold tabular-nums">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FBF5E6] px-3 py-1.5 text-[#946208]">
+              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{pending.length} pending</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F4EE] px-3 py-1.5 text-[#175C3E]">
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{approvedCount} approved</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF2F9] px-3 py-1.5 text-[#0F4477]">
+              <GitCompareArrows className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{openConflicts} open conflicts</span>
+            </span>
+          </div>
+        </section>
+      )}
 
       <section className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-6 shadow-2xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -91,6 +93,7 @@ export function FieldReviewPage() {
               <button
                 key={tab.id}
                 type="button"
+                data-demo-target={`review-tab-${tab.id}`}
                 onClick={() => setStatusFilter(tab.id)}
                 className={`rounded-full border px-3 py-1 font-semibold cursor-pointer ${
                   statusFilter === tab.id
@@ -109,9 +112,10 @@ export function FieldReviewPage() {
           </div>
         ) : (
           <div className="space-y-4">
-            {visibleEntries.map((entry) => (
+            {visibleEntries.map((entry, idx) => (
               <div
                 key={entry.id}
+                data-demo-target={idx === 0 ? "first-review-card" : undefined}
                 className="flex flex-col justify-between gap-4 sm:gap-5 rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-4 sm:p-5 lg:flex-row lg:items-start"
               >
                 <div className="flex flex-col sm:flex-row flex-1 gap-4 min-w-0">
@@ -148,6 +152,18 @@ export function FieldReviewPage() {
                           {entry.siteName} ({entry.province})
                         </span>
                       </span>
+                      <span className="text-[#4E5D6C]">
+                        Submitted {formatDisplayDate(entry.date)}
+                      </span>
+                      {entry.reviewStatus === "approved" && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F4EE] px-2.5 py-0.5 font-semibold text-[#175C3E]">
+                          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                          <span>
+                            Approved {entry.approvedAt ? formatDisplayDate(entry.approvedAt) : formatDisplayDate(entry.date)}
+                            {entry.approvedBy ? ` · ${entry.approvedBy}` : ""}
+                          </span>
+                        </span>
+                      )}
                       {entry.photoPendingWifi && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-[#FBF5E6] px-2.5 py-0.5 text-[11px] font-semibold text-[#946208]">
                           <WifiOff className="h-3 w-3" aria-hidden="true" />
@@ -193,6 +209,11 @@ export function FieldReviewPage() {
                   <div className="flex gap-2">
                     <button
                       type="button"
+                      data-demo-target={
+                        entry.id === "FE-DEMO-AUKI-01" || idx === 0
+                          ? "approve-field-entry"
+                          : undefined
+                      }
                       disabled={role === "viewer"}
                       onClick={() => approveFieldEntry(entry.id)}
                       className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#175C3E] px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-[#11452F] disabled:opacity-45 cursor-pointer transition-colors"

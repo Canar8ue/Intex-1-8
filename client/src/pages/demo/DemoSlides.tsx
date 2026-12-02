@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   ArrowRight,
   Check,
@@ -7,18 +7,15 @@ import {
   Cloud,
   Code2,
   Database,
-  Download,
   ExternalLink,
   EyeOff,
   FileSpreadsheet,
   Globe,
-  GraduationCap,
   KeyRound,
   Lock,
   Mail,
   MessageCircle,
   Mic,
-  Monitor,
   RefreshCw,
   RotateCcw,
   Server,
@@ -34,6 +31,7 @@ import { SrcaLogo } from "../../components/brand/SrcaLogo";
 import { usePrototype } from "../../context/PrototypeContext";
 import { DIGITAL_GAP_SERIES, NATIONAL_CONTEXT, ORCHARD_CHARITIES_990PF } from "../../data/solomonStatsData";
 import { SRCA_BUSINESSES } from "../../data/mockSrcaData";
+import { SlideLiveDemo } from "./DemoLiveWalkthrough";
 import { SlideLogoCraft } from "./DemoLogoShowcase";
 import {
   AnimatedStatNumber,
@@ -41,9 +39,17 @@ import {
   BambooBreathVisual,
   BeforeAfterSlider
 } from "./DemoVisuals";
-import { type DemoAudioMood, type PipeNoteEvent, solomonAudio } from "./solomonAudio";
+import { type DemoAudioCue, type DemoAudioMood, type PipeNoteEvent } from "./solomonAudio";
 
-export type DemoTransitionEffect = "ripples" | "waves" | "crest" | "hairline" | "spatial";
+export type DemoTransitionEffect =
+  | "ripples"
+  | "louvers"
+  | "waves"
+  | "sunrise"
+  | "split-wipe"
+  | "handover-bridge"
+  | "portal-unfold"
+  | "dawn-curtain";
 
 export const DEMO_ALL_IMAGE_URLS: string[] = [
   "/images/demo/wantok-cover.webp",
@@ -72,6 +78,7 @@ export interface DemoSlideMeta {
   title: string;
   darkSurface: boolean;
   mood: DemoAudioMood;
+  audioCue: DemoAudioCue;
   transition: DemoTransitionEffect;
   maxStep: number;
   thumbnail: string;
@@ -84,18 +91,20 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Wantok",
     darkSurface: true,
     mood: "hook",
-    transition: "ripples",
+    audioCue: "full",
+    transition: "sunrise",
     maxStep: 1,
     thumbnail: "/images/demo/wantok-cover.webp"
   },
   {
     id: "shared-breath",
     chapter: "Wantok",
-    title: "Shared breath",
+    title: "One community",
     darkSurface: false,
     mood: "hook",
+    audioCue: "full",
     transition: "ripples",
-    maxStep: 2,
+    maxStep: 0,
     thumbnail: "/images/demo/bamboo-panpipes.webp"
   },
   {
@@ -103,8 +112,9 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     chapter: "The Challenge",
     title: "The challenges of Wantok",
     darkSurface: false,
-    mood: "tension",
-    transition: "hairline",
+    mood: "hook",
+    audioCue: "fade-out",
+    transition: "louvers",
     maxStep: 1,
     thumbnail: "/images/hero-solomon-community.webp"
   },
@@ -114,6 +124,7 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "900 islands with almost no web presence",
     darkSurface: true,
     mood: "tension",
+    audioCue: "silent",
     transition: "waves",
     maxStep: 1,
     thumbnail: "/images/demo/islands-dusk.webp"
@@ -124,7 +135,8 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Solomon Rise & Care",
     darkSurface: false,
     mood: "rising",
-    transition: "crest",
+    audioCue: "silent",
+    transition: "sunrise",
     maxStep: 0,
     thumbnail: "/images/real-honiara-team.webp"
   },
@@ -134,7 +146,8 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Dignity you can see",
     darkSurface: false,
     mood: "rising",
-    transition: "hairline",
+    audioCue: "silent",
+    transition: "split-wipe",
     maxStep: 4,
     thumbnail: "/images/real-home-repair-after.webp"
   },
@@ -144,7 +157,8 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Jobs first, then business",
     darkSurface: false,
     mood: "rising",
-    transition: "hairline",
+    audioCue: "silent",
+    transition: "handover-bridge",
     maxStep: 2,
     thumbnail: "/images/real-womens-cafe-team.webp"
   },
@@ -154,7 +168,8 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "A mark built to belong",
     darkSurface: false,
     mood: "rising",
-    transition: "crest",
+    audioCue: "silent",
+    transition: "portal-unfold",
     maxStep: 3,
     thumbnail: "/images/team-honiara-officers.webp"
   },
@@ -164,7 +179,8 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "One shared system",
     darkSurface: false,
     mood: "rising",
-    transition: "spatial",
+    audioCue: "silent",
+    transition: "split-wipe",
     maxStep: 2,
     thumbnail: "/images/real-construction-crew.webp"
   },
@@ -174,7 +190,8 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Built for the islands",
     darkSurface: false,
     mood: "rising",
-    transition: "spatial",
+    audioCue: "silent",
+    transition: "louvers",
     maxStep: 3,
     thumbnail: "/images/real-small-business-classes.webp"
   },
@@ -184,6 +201,7 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Live in production",
     darkSurface: false,
     mood: "demo",
+    audioCue: "silent",
     transition: "waves",
     maxStep: 5,
     thumbnail: "/images/pillar-education.webp"
@@ -194,7 +212,8 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Human verification",
     darkSurface: false,
     mood: "rising",
-    transition: "hairline",
+    audioCue: "silent",
+    transition: "sunrise",
     maxStep: 2,
     thumbnail: "/images/real-construction-crew.webp"
   },
@@ -204,8 +223,9 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Handing the product over",
     darkSurface: false,
     mood: "rising",
-    transition: "crest",
-    maxStep: 3,
+    audioCue: "silent",
+    transition: "handover-bridge",
+    maxStep: 2,
     thumbnail: "/images/real-honiara-team.webp"
   },
   {
@@ -214,9 +234,21 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "What it costs to run",
     darkSurface: false,
     mood: "rising",
-    transition: "hairline",
+    audioCue: "silent",
+    transition: "split-wipe",
     maxStep: 2,
     thumbnail: "/images/hero-solomon-community.webp"
+  },
+  {
+    id: "about-us",
+    chapter: "About Us",
+    title: "Meet Team 1-08",
+    darkSurface: false,
+    mood: "rising",
+    audioCue: "silent",
+    transition: "ripples",
+    maxStep: 0,
+    thumbnail: "/images/team-honiara-officers.webp"
   },
   {
     id: "wantok-finale",
@@ -224,7 +256,8 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Wantok · Rising Together",
     darkSurface: true,
     mood: "hook",
-    transition: "ripples",
+    audioCue: "full",
+    transition: "dawn-curtain",
     maxStep: 0,
     thumbnail: "/images/demo/sunrise-finale.webp"
   }
@@ -308,27 +341,8 @@ function SlideWantokCover({ step, onNext, onStartWithAudio, isAudioPlaying }: Sl
 
 /* ============================================================================
  * Slide 2 — The Heart of Wantok (Bamboo 'Au Panpipes & Interlocking Breath)
- * Step 0: Overview -> Click 1: Sounds Voice A (D4) -> Click 2: Sounds Voice B (A4)
  * ============================================================================ */
-function SlideSharedBreath({ isActive, step, lastNote, isAudioPlaying }: SlideProps) {
-  const prevStepRef = useRef(step);
-
-  // Clicking forward on Slide 2 plays alternating Voice A then Voice B live
-  useEffect(() => {
-    if (!isActive) {
-      prevStepRef.current = step;
-      return;
-    }
-    if (step !== prevStepRef.current) {
-      if (step === 1) {
-        solomonAudio.playSinglePipe(0, "A", 1.15, 0.88);
-      } else if (step === 2) {
-        solomonAudio.playSinglePipe(3, "B", 1.25, 0.9);
-      }
-      prevStepRef.current = step;
-    }
-  }, [isActive, step]);
-
+function SlideSharedBreath({ lastNote, isAudioPlaying }: SlideProps) {
   return (
     <div className="flex h-full w-full items-center bg-[#FAFBFD] px-6 pt-16 pb-24 sm:px-12 lg:px-16">
       <div className="mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
@@ -350,7 +364,7 @@ function SlideSharedBreath({ isActive, step, lastNote, isAudioPlaying }: SlidePr
 
         <div className="flex flex-col justify-center">
           <h2 className="font-serif-display text-5xl font-bold tracking-tight text-[#111820] sm:text-6xl leading-[1.04] k-mask">
-            <span className="k-mask-text k-d1">Shared breath.</span>
+            <span className="k-mask-text k-d1">One community</span>
           </h2>
 
           <div className="mt-8 rounded-3xl border border-[#E2E8EE] bg-white p-6 shadow-xs k-pop k-d2">
@@ -358,13 +372,13 @@ function SlideSharedBreath({ isActive, step, lastNote, isAudioPlaying }: SlidePr
           </div>
 
           <div className="mt-7 grid grid-cols-3 gap-4 border-t border-[#E2E8EE] pt-6 k-up k-d3">
-            <div className={`transition-opacity duration-300 ${step === 0 || step >= 1 ? "opacity-100" : "opacity-45"}`}>
+            <div>
               <p className="font-serif-display text-xl font-bold text-[#0F4477]">Kinship</p>
             </div>
-            <div className={`transition-opacity duration-300 ${step === 0 || step >= 2 ? "opacity-100" : "opacity-45"}`}>
+            <div>
               <p className="font-serif-display text-xl font-bold text-[#175C3E]">Reciprocity</p>
             </div>
-            <div className={`transition-opacity duration-300 ${step === 0 || step >= 2 ? "opacity-100" : "opacity-45"}`}>
+            <div>
               <p className="font-serif-display text-xl font-bold text-[#946208]">Resilience</p>
             </div>
           </div>
@@ -391,9 +405,9 @@ function SlideBarriers({ isActive, step, onSetStep }: SlideProps) {
   ];
 
   return (
-    <div className="flex h-full w-full items-center bg-white px-6 pt-16 pb-24 sm:px-12 lg:px-16">
-      <div className="mx-auto w-full max-w-7xl">
-        <div className="flex flex-wrap items-end justify-between gap-5 pb-6 border-b border-[#E2E8EE]">
+    <div className="flex h-full w-full flex-col bg-white px-6 pt-20 pb-24 sm:px-12 lg:px-16">
+      <div className="mx-auto flex h-full w-full max-w-7xl flex-col">
+        <div className="shrink-0 flex flex-wrap items-end justify-between gap-5 pb-6 border-b border-[#E2E8EE]">
           <div>
             <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-[3.25rem] leading-[1.05] k-mask">
               <span className="k-mask-text">The challenges of Wantok</span>
@@ -437,8 +451,9 @@ function SlideBarriers({ isActive, step, onSetStep }: SlideProps) {
           </div>
         </div>
 
+        <div className="flex flex-1 items-center min-h-0">
         {view === "livelihoods" ? (
-          <div key="livelihoods" className="mt-8 grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+          <div key="livelihoods" className="w-full grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
             <div className="rounded-3xl border border-[#E2E8EE] bg-[#F7F9FB] p-7 sm:p-8 k-left k-d1">
               <svg
                 viewBox="0 0 320 152"
@@ -503,7 +518,7 @@ function SlideBarriers({ isActive, step, onSetStep }: SlideProps) {
             </div>
           </div>
         ) : (
-          <div key="digital" className="mt-8 grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+          <div key="digital" className="w-full grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
             <div className="rounded-3xl border border-[#E2E8EE] bg-[#F7F9FB] p-7 demo-scale-in">
               <div className="grid grid-cols-6 items-end gap-3 sm:gap-5 h-52 pt-4">
                 {DIGITAL_GAP_SERIES.map((pt, idx) => (
@@ -550,6 +565,7 @@ function SlideBarriers({ isActive, step, onSetStep }: SlideProps) {
             </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   );
@@ -580,7 +596,7 @@ function SlideDistance({ step }: SlideProps) {
             <span className="k-mask-text">
               900 islands
               <br />
-              with almost no web presence.
+              with almost no web presence
             </span>
           </h2>
 
@@ -639,29 +655,29 @@ function SlideMeetSrca({ isActive }: { isActive: boolean }) {
           </h2>
 
           <div className="mt-9 grid grid-cols-2 gap-4">
-            <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-5 k-pop k-d2">
+            <div className="rounded-2xl border border-[#D2E0EE] bg-[#EBF2F9] p-5 k-pop k-d2">
+              <p className="font-serif-display text-4xl font-bold text-[#0F4477]">
+                <AnimatedStatNumber active={isActive} target={metrics.peopleServed} />
+              </p>
+              <p className="mt-1 text-xs font-medium text-[#0F4477]">Total people helped</p>
+            </div>
+            <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-5 k-pop k-d3">
               <p className="font-serif-display text-4xl font-bold text-[#111820]">
                 <AnimatedStatNumber active={isActive} target={metrics.childrenInSchool} />
               </p>
               <p className="mt-1 text-xs font-medium text-[#4E5D6C]">Students in school</p>
             </div>
-            <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-5 k-pop k-d3">
+            <div className="rounded-2xl border border-[#E2E8EE] bg-[#E8F4EE] p-5 k-pop k-d4">
               <p className="font-serif-display text-4xl font-bold text-[#175C3E]">
-                <AnimatedStatNumber active={isActive} target={metrics.washStationsBuilt} />
+                <AnimatedStatNumber active={isActive} target={metrics.washPeopleServed} suffix="+" />
               </p>
-              <p className="mt-1 text-xs font-medium text-[#4E5D6C]">WASH stations built</p>
-            </div>
-            <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-5 k-pop k-d4">
-              <p className="font-serif-display text-4xl font-bold text-[#0F4477]">
-                <AnimatedStatNumber active={isActive} target={metrics.localEmployees} />
-              </p>
-              <p className="mt-1 text-xs font-medium text-[#4E5D6C]">Local Honiara staff</p>
+              <p className="mt-1 text-xs font-medium text-[#175C3E]">People with clean water</p>
             </div>
             <div className="rounded-2xl border border-[#E2E8EE] bg-[#FBF5E6] p-5 k-pop k-d5">
               <p className="font-serif-display text-4xl font-bold text-[#946208]">
-                <AnimatedStatNumber active={isActive} target={metrics.widowsAndMothersFed} />
+                <AnimatedStatNumber active={isActive} target={metrics.localEmployees} />
               </p>
-              <p className="mt-1 text-xs font-medium text-[#946208]">Widows &amp; mothers fed</p>
+              <p className="mt-1 text-xs font-medium text-[#946208]">Local Honiara staff</p>
             </div>
           </div>
         </div>
@@ -902,7 +918,7 @@ function SlideJobsFirst({ step, onSetStep }: SlideProps) {
           {SRCA_BUSINESSES.map((biz, idx) => (
             <div
               key={biz.id}
-              className={`k-pop ${idx === 0 ? "k-d1" : idx === 1 ? "k-d2" : "k-d3"}`}
+              className={`k-tilt ${idx === 0 ? "k-d1" : idx === 1 ? "k-d2" : "k-d3"}`}
             >
               <div
                 className={`group h-full overflow-hidden rounded-3xl border transition-all duration-500 ${
@@ -1003,7 +1019,7 @@ function SlideThreeSurfaces({ step, onSetStep }: SlideProps) {
             return (
               <div
                 key={surface.id}
-                className={`h-full k-pop ${idx === 0 ? "k-d1" : idx === 1 ? "k-d2" : "k-d3"}`}
+                className={`h-full k-tilt ${idx === 0 ? "k-d1" : idx === 1 ? "k-d2" : "k-d3"}`}
               >
                 <button
                   type="button"
@@ -1063,67 +1079,80 @@ function SlideThreeSurfaces({ step, onSetStep }: SlideProps) {
 
 /* ============================================================================
  * Slide 10 — Built for the Islands (Clicker-Driven Live Android Phone Frame)
- * Step 0: /field Home (< 1 MB) -> Click 1: WASH wizard (150 KB photos) ->
- * Click 2: Voice dictation (Pijin & English) -> Click 3: Offline Queue (10 · 0)
+ * Each button describes a real Field Web App feature and opens that exact screen live:
+ * 0: Tap-to-Report Home (/field) -> 1: Guided Visit & Photo Form (/field/new?template=wash_build) ->
+ * 2: Pijin & English Voice (/field/new?voice=1) -> 3: Offline & Pijin Settings (/field/account)
  * ============================================================================ */
-const FIELD_PHONE_ROUTES = [
-  "/field",
-  "/field/new?template=wash_build",
-  "/field/new?voice=1"
-] as const;
-
 const FIELD_PHONE_STEPS = [
-  { path: "/field", metric: "< 1 MB", label: "First load on slow 3G", accent: "ocean" },
   {
-    path: "/field/new?template=wash_build",
-    metric: "150 KB",
-    label: "Auto-compressed WebP photos",
-    accent: "gold"
+    path: "/field?demoPreview=1",
+    cleanPath: "/field",
+    screenTag: "Field Home",
+    title: "Tap-to-Report Home",
+    summary: "Picture-first work categories and offline sync queue under 1 MB on slow 3G.",
+    accent: "ocean" as const,
+    icon: Smartphone
   },
   {
-    path: "/field/new?voice=1",
-    metric: "Pijin & English",
-    label: "Hands-free voice capture",
-    accent: "voice"
+    path: "/field/new?template=wash_build&demoPreview=1",
+    cleanPath: "/field/new?template=wash_build",
+    screenTag: "Report Form",
+    title: "Guided Visit & Photo Form",
+    summary: "Island picker, people-helped counter, auto-compressed WebP photos, and consent.",
+    accent: "gold" as const,
+    icon: ClipboardCheck
   },
   {
-    path: "/field",
-    metric: "10 · 0",
-    label: "Offline entries · zero duplicates",
-    accent: "emerald"
+    path: "/field/new?voice=1&demoPreview=1",
+    cleanPath: "/field/new?voice=1",
+    screenTag: "Voice Capture",
+    title: "Pijin & English Voice",
+    summary: "Hands-free speech capture in Solomon Pijin or English that fills out the form.",
+    accent: "voice" as const,
+    icon: Mic
+  },
+  {
+    path: "/field/account?demoPreview=1",
+    cleanPath: "/field/account",
+    screenTag: "Offline & Settings",
+    title: "Offline & Pijin Controls",
+    summary: "Switch languages, hold photos for Wi-Fi, and sync 10+ offline reports with zero duplicates.",
+    accent: "emerald" as const,
+    icon: WifiOff
   }
 ] as const;
 
 function SlideFieldPwa({ isActive, step, onSetStep }: SlideProps) {
   const [reloadNonces, setReloadNonces] = useState<Record<string, number>>({});
   const activeStep = Math.max(0, Math.min(FIELD_PHONE_STEPS.length - 1, step));
-  const activePhonePath = FIELD_PHONE_STEPS[activeStep].path;
-  const activeRouteIdx = FIELD_PHONE_ROUTES.indexOf(activePhonePath);
+  const activeCard = FIELD_PHONE_STEPS[activeStep];
 
   const handleResetActive = () => {
     setReloadNonces((prev) => ({
       ...prev,
-      [activePhonePath]: (prev[activePhonePath] ?? 0) + 1
+      [activeCard.path]: (prev[activeCard.path] ?? 0) + 1
     }));
   };
 
   return (
     <div className="flex h-full w-full items-center bg-white px-6 pt-16 pb-24 sm:px-12 lg:px-16">
       <div className="mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
-        {/* Realistic Budget Android Phone Frame with all 3 live routes frontloaded */}
+        {/* Realistic Budget Android Phone Frame with all 4 distinct app screens frontloaded */}
         <div className="flex flex-col items-center k-left k-d1">
           <div className="relative w-[300px] sm:w-[324px] rounded-[2.6rem] border-[10px] border-[#111820] bg-[#111820] shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-center bg-[#111820] py-2">
-              <span className="h-1.5 w-16 rounded-full bg-white/25" aria-hidden="true" />
+            <div className="flex items-center justify-between bg-[#111820] px-5 py-2 text-[10px] font-semibold text-white/75">
+              <span>Field PWA</span>
+              <span className="h-1.5 w-14 rounded-full bg-white/25" aria-hidden="true" />
+              <span className="text-[#86EFAC]">{activeCard.screenTag}</span>
             </div>
             <div className="relative h-[490px] sm:h-[520px] w-full bg-[#F7F9FB] overflow-hidden rounded-[1.8rem]">
-              {FIELD_PHONE_ROUTES.map((routePath, rIdx) => {
-                const isShown = routePath === activePhonePath;
-                const offsetPct = (rIdx - activeRouteIdx) * 100;
-                const nonce = reloadNonces[routePath] ?? 0;
+              {FIELD_PHONE_STEPS.map((card, rIdx) => {
+                const isShown = rIdx === activeStep;
+                const offsetPct = (rIdx - activeStep) * 100;
+                const nonce = reloadNonces[card.path] ?? 0;
                 return (
                   <div
-                    key={routePath}
+                    key={card.path}
                     aria-hidden={!isShown}
                     className={`absolute inset-0 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isShown ? "z-10 opacity-100" : "z-0 opacity-0 pointer-events-none"
@@ -1133,9 +1162,9 @@ function SlideFieldPwa({ isActive, step, onSetStep }: SlideProps) {
                     }}
                   >
                     <iframe
-                      key={`${routePath}-${nonce}`}
-                      src={routePath}
-                      title={`Live SRCA Offline Field App (${routePath})`}
+                      key={`${card.path}-${nonce}`}
+                      src={card.path}
+                      title={`Live SRCA Field App — ${card.title}`}
                       tabIndex={isActive && isShown ? 0 : -1}
                       className="h-full w-full border-0"
                     />
@@ -1155,7 +1184,7 @@ function SlideFieldPwa({ isActive, step, onSetStep }: SlideProps) {
               <span>Reset phone view</span>
             </button>
             <a
-              href={activePhonePath}
+              href={activeCard.cleanPath}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 font-semibold text-[#0F4477] hover:underline"
@@ -1166,14 +1195,18 @@ function SlideFieldPwa({ isActive, step, onSetStep }: SlideProps) {
           </div>
         </div>
 
-        {/* Visual Engineering Proof Cards synced to clicker step */}
+        {/* Website / Field App Screen Selector Cards synced 1-to-1 with the phone screens */}
         <div>
           <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-6xl leading-[1.05] k-mask">
             <span className="k-mask-text">Built for the islands.</span>
           </h2>
+          <p className="mt-3 text-sm font-medium text-[#4E5D6C] sm:text-base k-up k-d1">
+            Select any screen below to explore how the mobile web app works in the field.
+          </p>
 
-          <div className="mt-9 grid grid-cols-2 gap-5">
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
             {FIELD_PHONE_STEPS.map((card, idx) => {
+              const Icon = card.icon;
               const isSelected = activeStep === idx;
               const baseCard =
                 card.accent === "emerald"
@@ -1181,34 +1214,46 @@ function SlideFieldPwa({ isActive, step, onSetStep }: SlideProps) {
                   : card.accent === "gold"
                     ? "bg-[#FBF5E6] text-[#946208]"
                     : card.accent === "voice"
-                      ? "bg-white text-[#111820]"
-                      : "bg-[#F7F9FB] text-[#0F4477]";
+                      ? "bg-[#F7F9FB] text-[#0F4477]"
+                      : "bg-[#EBF2F9] text-[#0F4477]";
+              const iconBg =
+                card.accent === "emerald"
+                  ? "bg-[#175C3E] text-white"
+                  : card.accent === "gold"
+                    ? "bg-[#C88A19] text-white"
+                    : "bg-[#0F4477] text-white";
               const delayClass = ["k-d1", "k-d2", "k-d3", "k-d4"][idx] ?? "k-d1";
 
               return (
-                <div key={card.label} className={`h-full k-pop ${delayClass}`}>
+                <div key={card.title} className={`h-full k-cascade ${delayClass}`}>
                   <button
                     type="button"
                     onClick={() => onSetStep(idx)}
-                    className={`h-full w-full rounded-3xl border-2 p-6 text-left transition-all duration-300 cursor-pointer ${baseCard} ${
+                    aria-pressed={isSelected}
+                    className={`flex h-full w-full flex-col justify-between rounded-3xl border-2 p-6 text-left transition-all duration-300 cursor-pointer ${baseCard} ${
                       isSelected
-                        ? "border-[#0F4477] shadow-lg -translate-y-1"
+                        ? "border-[#0F4477] shadow-lg -translate-y-1 ring-4 ring-[#0F4477]/12"
                         : "border-[#E2E8EE] opacity-80 hover:opacity-100"
                     }`}
                   >
-                    {card.accent === "voice" ? (
-                      <div className="flex items-center gap-2 text-[#0F4477]">
-                        <Mic className="h-6 w-6 shrink-0" aria-hidden="true" />
-                        <span className="font-serif-display text-2xl font-bold text-[#111820]">
-                          {card.metric}
-                        </span>
-                      </div>
-                    ) : (
-                      <p className="font-serif-display text-4xl font-bold tabular-nums">
-                        {card.metric}
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${iconBg}`}
+                      >
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <span className="rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-bold text-[#111820]">
+                        {card.screenTag}
+                      </span>
+                    </div>
+                    <div className="mt-4">
+                      <h3 className="font-serif-display text-2xl font-bold text-[#111820]">
+                        {card.title}
+                      </h3>
+                      <p className="mt-1.5 text-xs font-medium leading-relaxed text-[#334155]">
+                        {card.summary}
                       </p>
-                    )}
-                    <p className="mt-2 text-sm font-medium opacity-85">{card.label}</p>
+                    </div>
                   </button>
                 </div>
               );
@@ -1221,291 +1266,7 @@ function SlideFieldPwa({ isActive, step, onSetStep }: SlideProps) {
 }
 
 /* ============================================================================
- * Slide 11 — Live Product Demo (Frontloaded 6-Route Deck + 3D Glide & Device Morph)
- * 0: Public Site -> 1: Accountability -> 2: University Board ->
- * 3: Field App (Phone!) -> 4: Field Review (Desktop!) -> 5: AI Mail & CRM
- * ============================================================================ */
-const DEMO_DESTINATIONS = [
-  {
-    id: "home",
-    label: "Public Site",
-    path: "/",
-    defaultMobile: false,
-    surface: "public" as const,
-    icon: Globe
-  },
-  {
-    id: "accountability",
-    label: "Accountability",
-    path: "/accountability",
-    defaultMobile: false,
-    surface: "public" as const,
-    icon: ShieldCheck
-  },
-  {
-    id: "university",
-    label: "University Board",
-    path: "/university-board",
-    defaultMobile: false,
-    surface: "public" as const,
-    icon: GraduationCap
-  },
-  {
-    id: "field",
-    label: "Field App",
-    path: "/field",
-    defaultMobile: true,
-    surface: "field" as const,
-    icon: Smartphone
-  },
-  {
-    id: "review",
-    label: "Field Review",
-    path: "/admin/field-review",
-    defaultMobile: false,
-    surface: "admin" as const,
-    icon: ClipboardCheck
-  },
-  {
-    id: "mail",
-    label: "AI Mail & CRM",
-    path: "/admin/mail",
-    defaultMobile: false,
-    surface: "admin" as const,
-    icon: Mail
-  }
-] as const;
-
-function SlideLiveDemo({ isActive, step, onSetStep }: SlideProps) {
-  const destIdx = Math.max(0, Math.min(DEMO_DESTINATIONS.length - 1, step));
-  const activeDest = DEMO_DESTINATIONS[destIdx];
-  const [viewportOverride, setViewportOverride] = useState<"desktop" | "phone" | null>(null);
-  const [reloadNonces, setReloadNonces] = useState<Record<string, number>>({});
-  const [leavingDestIdx, setLeavingDestIdx] = useState<number | null>(null);
-  const [destDir, setDestDir] = useState<"forward" | "backward">("forward");
-  const [bounceSeq, setBounceSeq] = useState<number>(0);
-  const prevDestRef = useRef<number>(destIdx);
-  const destTimerRef = useRef<number | null>(null);
-
-  // Animate 3D Stage-Manager glide + spring chassis recoil whenever destination index changes
-  useEffect(() => {
-    setViewportOverride(null);
-    if (destIdx === prevDestRef.current) return;
-
-    const prev = prevDestRef.current;
-    setDestDir(destIdx < prev ? "backward" : "forward");
-    setLeavingDestIdx(prev);
-    setBounceSeq((n) => n + 1);
-    prevDestRef.current = destIdx;
-
-    if (destTimerRef.current !== null) {
-      window.clearTimeout(destTimerRef.current);
-    }
-    destTimerRef.current = window.setTimeout(() => {
-      setLeavingDestIdx(null);
-      destTimerRef.current = null;
-    }, 560);
-  }, [destIdx]);
-
-  useEffect(() => {
-    return () => {
-      if (destTimerRef.current !== null) {
-        window.clearTimeout(destTimerRef.current);
-      }
-    };
-  }, []);
-
-  const viewportMode = viewportOverride ?? (activeDest.defaultMobile ? "phone" : "desktop");
-  const isPhone = viewportMode === "phone";
-  const chassisBounceClass =
-    bounceSeq === 0
-      ? ""
-      : bounceSeq % 2 === 1
-        ? "demo-chassis-bounce-a"
-        : "demo-chassis-bounce-b";
-
-  const handleReloadActive = () => {
-    setReloadNonces((prev) => ({
-      ...prev,
-      [activeDest.id]: (prev[activeDest.id] ?? 0) + 1
-    }));
-  };
-
-  return (
-    <div className="flex h-full w-full flex-col bg-[#FAFBFD] px-5 pt-18 pb-22 sm:px-10">
-      <div className="mx-auto flex h-full w-full max-w-7xl flex-col gap-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-3 py-1 k-up">
-          <div className="flex flex-wrap items-center gap-2.5">
-            {DEMO_DESTINATIONS.map((dest, idx) => {
-              const Icon = dest.icon;
-              const isSelected = destIdx === idx;
-              const activeColors =
-                dest.surface === "field"
-                  ? "bg-[#175C3E] ring-[#175C3E]/25"
-                  : dest.surface === "admin"
-                    ? "bg-[#0F4477] ring-[#0F4477]/25"
-                    : "bg-[#0F4477] ring-[#0F4477]/25";
-              const dotColor =
-                dest.surface === "field"
-                  ? "bg-[#86EFAC]"
-                  : dest.surface === "admin"
-                    ? "bg-[#E5B93C]"
-                    : "bg-[#E5B93C]";
-
-              return (
-                <button
-                  key={dest.id}
-                  type="button"
-                  onClick={() => onSetStep(idx)}
-                  aria-current={isSelected ? "page" : undefined}
-                  className={`inline-flex items-center gap-2 rounded-full transition-all duration-300 ease-[cubic-bezier(0.34,1.4,0.64,1)] cursor-pointer ${
-                    isSelected
-                      ? `${activeColors} px-6 py-3 text-base font-bold text-white shadow-lg ring-4 scale-[1.07] -translate-y-0.5`
-                      : "border border-[#D2E0EE] bg-white px-4 py-2.5 text-sm font-semibold text-[#334155] hover:border-[#0F4477]/50 hover:text-[#0F4477] hover:-translate-y-0.5"
-                  }`}
-                >
-                  {isSelected ? (
-                    <span className={`h-2.5 w-2.5 rounded-full ${dotColor}`} aria-hidden="true" />
-                  ) : (
-                    <Icon className="h-4 w-4 opacity-70" aria-hidden="true" />
-                  )}
-                  <span>{dest.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <div className="inline-flex rounded-full border border-[#D2E0EE] bg-white p-1">
-              <button
-                type="button"
-                onClick={() => setViewportOverride("desktop")}
-                aria-label="Desktop preview"
-                className={`rounded-full p-2 transition-colors cursor-pointer ${
-                  !isPhone
-                    ? "bg-[#0F4477] text-white"
-                    : "text-[#4E5D6C] hover:text-[#111820]"
-                }`}
-              >
-                <Monitor className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewportOverride("phone")}
-                aria-label="Phone preview"
-                className={`rounded-full p-2 transition-colors cursor-pointer ${
-                  isPhone
-                    ? "bg-[#175C3E] text-white"
-                    : "text-[#4E5D6C] hover:text-[#111820]"
-                }`}
-              >
-                <Smartphone className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleReloadActive}
-              aria-label="Reload preview"
-              className="rounded-full border border-[#D2E0EE] bg-white p-2.5 text-[#4E5D6C] hover:text-[#111820] cursor-pointer"
-            >
-              <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            </button>
-
-            <a
-              href={activeDest.path}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-[#175C3E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#11462F] transition-colors shadow-xs"
-            >
-              <span>New Tab</span>
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-
-        {/* Morphing Device Stage hosting all 6 frontloaded live iframes */}
-        <div className="flex flex-1 min-h-0 items-center justify-center rounded-3xl border border-[#E2E8EE] bg-gradient-to-br from-[#EAF1F8] via-[#EDF2F7] to-[#E5EFEA] p-2.5 sm:p-3.5 overflow-hidden k-pop k-d1">
-          <div
-            className={`flex h-full flex-col overflow-hidden bg-white transition-[width,border-radius,border-width,border-color,box-shadow] duration-700 ease-[cubic-bezier(0.34,1.25,0.64,1)] ${chassisBounceClass} ${
-              isPhone
-                ? "w-[372px] max-w-full rounded-[2.5rem] border-[10px] border-[#111820] shadow-[0_30px_80px_rgba(23,92,62,0.38),0_0_0_4px_rgba(23,92,62,0.18)]"
-                : "w-full rounded-2xl border border-[#CBD9E8] shadow-[0_18px_45px_rgba(7,28,51,0.14)]"
-            }`}
-          >
-            {/* Dynamic Top Chrome: Android Speaker Pill <-> Sleek Browser URL Bar */}
-            {isPhone ? (
-              <div className="flex shrink-0 items-center justify-center bg-[#111820] py-2">
-                <span className="h-1.5 w-16 rounded-full bg-white/30" aria-hidden="true" />
-              </div>
-            ) : (
-              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E2E8EE] bg-[#F7F9FB] px-4 py-2">
-                <div className="flex items-center gap-1.5" aria-hidden="true">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]" />
-                </div>
-                <div className="flex items-center gap-2 rounded-full border border-[#DCE5EE] bg-white px-4 py-1 text-xs font-medium text-[#334155]">
-                  <span className="h-2 w-2 rounded-full bg-[#175C3E]" aria-hidden="true" />
-                  <span className="truncate">
-                    solomonriseandcare.com{activeDest.path === "/" ? "" : activeDest.path}
-                  </span>
-                </div>
-                <span className="text-[11px] font-semibold text-[#0F4477]">
-                  {activeDest.label}
-                </span>
-              </div>
-            )}
-
-            {/* Preloaded 6-Iframe Deck with 3D Perspective Card Glides */}
-            <div className="relative flex-1 min-h-0 w-full overflow-hidden bg-white">
-              {DEMO_DESTINATIONS.map((dest, idx) => {
-                const isShown = idx === destIdx;
-                const isLeaving = idx === leavingDestIdx;
-                const isVisible = isShown || isLeaving;
-                const dirShort = destDir === "backward" ? "bwd" : "fwd";
-                const nonce = reloadNonces[dest.id] ?? 0;
-
-                let animClass = "";
-                if (isShown && leavingDestIdx !== null) {
-                  animClass = `demo-iframe-enter-${dirShort}`;
-                } else if (isLeaving) {
-                  animClass = `demo-iframe-exit-${dirShort}`;
-                }
-
-                return (
-                  <div
-                    key={dest.id}
-                    aria-hidden={!isShown}
-                    style={{ visibility: isVisible ? "visible" : "hidden" }}
-                    className={`absolute inset-0 h-full w-full ${
-                      isShown
-                        ? "z-20"
-                        : isLeaving
-                          ? "z-10 pointer-events-none"
-                          : "z-0 pointer-events-none"
-                    } ${animClass}`}
-                  >
-                    <iframe
-                      key={`${dest.path}-${nonce}`}
-                      src={dest.path}
-                      title={`Live SRCA ${dest.label}`}
-                      tabIndex={isActive && isShown ? 0 : -1}
-                      className="h-full w-full border-0"
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ============================================================================
- * Slide 13 — Human Verification
+ * Slide 12 — Human Verification (Non-Overlapping Privacy, Consent & 990-PF Proof)
  * Step 0: Active consent -> Click 1: Instant Consent Withdrawal! -> Click 2: Restored + 990-PF focus
  * ============================================================================ */
 function SlideTrustAndAi({ step, onSetStep }: SlideProps) {
@@ -1525,31 +1286,31 @@ function SlideTrustAndAi({ step, onSetStep }: SlideProps) {
               Zero PII to AI
             </span>
             <span className="rounded-full bg-[#E8F4EE] px-3.5 py-1.5 text-[#175C3E]">
-              Human Approval Gate
+              Manual Offline Fallback
             </span>
           </div>
         </div>
 
-        {/* Clean 2-Lane Guardrail Visual */}
+        {/* Focused Privacy & Delivery Guardrail Strip (Zero Repeat of Slide 11 Demo) */}
         <div className="grid items-center gap-4 rounded-3xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 lg:grid-cols-[1fr_auto_1fr_auto_1fr]">
-          <div className="space-y-3 k-left k-d1">
+          <div className="space-y-3 k-hinge-l k-d1">
             <div className="rounded-2xl border border-[#E2E8EE] bg-white px-5 py-3.5">
-              <p className="text-xs font-semibold text-[#0F4477]">DeepSeek Flash</p>
+              <p className="text-xs font-semibold text-[#0F4477]">Data Boundary</p>
               <p className="mt-0.5 text-sm font-medium text-[#111820]">
-                Inquiry triage &amp; cited donor drafts
+                No beneficiary PII or unconsented photos sent to AI
               </p>
             </div>
             <div className="rounded-2xl border border-[#E2E8EE] bg-white px-5 py-3.5">
-              <p className="text-xs font-semibold text-[#175C3E]">Z.ai Speech ASR</p>
+              <p className="text-xs font-semibold text-[#175C3E]">Graceful Degradation</p>
               <p className="mt-0.5 text-sm font-medium text-[#111820]">
-                English &amp; Pijin voice to form
+                Works manually whenever APIs or signal drop
               </p>
             </div>
           </div>
 
           <ArrowRight className="hidden lg:block h-5 w-5 text-[#94A3B8] k-up k-d2" aria-hidden="true" />
 
-          <div className="flex flex-col items-center justify-center rounded-2xl bg-[#175C3E] px-6 py-7 text-center text-white shadow-md k-pop k-d2">
+          <div className="flex flex-col items-center justify-center rounded-2xl bg-[#175C3E] px-6 py-7 text-center text-white shadow-md k-spin-pop k-d2">
             <ShieldCheck className="h-8 w-8 text-[#E5B93C]" aria-hidden="true" />
             <p className="mt-2 font-serif-display text-2xl font-bold">Human Gate</p>
             <p className="mt-1 text-xs text-[#D6EEE2]">Every email, figure &amp; photo</p>
@@ -1557,7 +1318,7 @@ function SlideTrustAndAi({ step, onSetStep }: SlideProps) {
 
           <ArrowRight className="hidden lg:block h-5 w-5 text-[#94A3B8] k-up k-d2" aria-hidden="true" />
 
-          <div className="space-y-3 k-right k-d3">
+          <div className="space-y-3 k-hinge-r k-d3">
             <div className="rounded-2xl border border-[#E2E8EE] bg-white px-5 py-3.5">
               <p className="text-xs font-semibold text-[#0F4477]">Amazon SES</p>
               <p className="mt-0.5 text-sm font-medium text-[#111820]">
@@ -1567,7 +1328,7 @@ function SlideTrustAndAi({ step, onSetStep }: SlideProps) {
             <div className="rounded-2xl border border-[#E2E8EE] bg-white px-5 py-3.5">
               <p className="text-xs font-semibold text-[#946208]">Audit Log</p>
               <p className="mt-0.5 text-sm font-medium text-[#111820]">
-                Every edit &amp; override recorded
+                Every edit, export &amp; override logged
               </p>
             </div>
           </div>
@@ -1644,6 +1405,8 @@ function SlideTrustAndAi({ step, onSetStep }: SlideProps) {
                   strokeDasharray={`${(directPct / 100) * 251.3} 251.3`}
                   strokeLinecap="round"
                   transform="rotate(-90 50 50)"
+                  className="k-ring"
+                  style={{ ["--ring-circ" as string]: "251.3" }}
                 />
                 <text
                   x="50"
@@ -1677,12 +1440,11 @@ function SlideTrustAndAi({ step, onSetStep }: SlideProps) {
 }
 
 /* ============================================================================
- * Slide 13 — Handing the Product Over (Visual-First Switchover, Ops, Architecture, Launch)
- * 0: Drop & Switch -> 1: No-Code Ops -> 2: Architecture -> 3: Launch Ready
+ * Slide 13 — Handing the Product Over (Visual-First Switchover, Architecture, Launch)
+ * 0: Drop & Switch -> 1: Architecture -> 2: Launch Ready (No-Code Ops removed to avoid repeating Slide 11/12)
  * ============================================================================ */
 const HANDOFF_TABS = [
   { id: "switch", label: "Drop & Switch" },
-  { id: "ops", label: "No-Code Ops" },
   { id: "arch", label: "Architecture" },
   { id: "status", label: "Launch Ready" }
 ] as const;
@@ -1696,7 +1458,7 @@ const BEFORE_TOOLS = [
 
 const DAY_ONE_TOOLS = [
   { label: "Live Domain", sub: "solomonriseandcare.com", icon: Globe, accent: "bg-[#EBF2F9] text-[#0F4477]" },
-  { label: "4-Digit PIN PWA", sub: "Zero App Store", icon: Smartphone, accent: "bg-[#E8F4EE] text-[#175C3E]" },
+  { label: "Site CMS", sub: "1-Click Publish & Rollback", icon: Code2, accent: "bg-[#E8F4EE] text-[#175C3E]" },
   { label: "MFA Staff Portal", sub: "3-Role RBAC", icon: ShieldCheck, accent: "bg-[#EBF2F9] text-[#0F4477]" },
   { label: "Pre-Seeded Data", sub: "Nov 2026 Live", icon: Database, accent: "bg-[#FBF5E6] text-[#946208]" }
 ] as const;
@@ -1747,9 +1509,9 @@ function SlideHandingOver({ step, onSetStep }: SlideProps) {
   const tabIdx = Math.max(0, Math.min(HANDOFF_TABS.length - 1, step));
 
   return (
-    <div className="flex h-full w-full items-center bg-[#FAFBFD] px-6 pt-16 pb-24 sm:px-12 lg:px-16">
-      <div className="mx-auto w-full max-w-7xl space-y-8">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E2E8EE] pb-5">
+    <div className="flex h-full w-full flex-col bg-[#FAFBFD] px-6 pt-20 pb-24 sm:px-12 lg:px-16">
+      <div className="mx-auto flex h-full w-full max-w-7xl flex-col">
+        <div className="shrink-0 flex flex-wrap items-end justify-between gap-4 border-b border-[#E2E8EE] pb-5">
           <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-[3.25rem] leading-[1.05] k-mask">
             <span className="k-mask-text">Handing the product over</span>
           </h2>
@@ -1778,13 +1540,14 @@ function SlideHandingOver({ step, onSetStep }: SlideProps) {
           </div>
         </div>
 
+        <div className="flex flex-1 items-center min-h-0">
         {/* Step 0: Pure Visual Drop & Switch Transformation */}
         {tabIdx === 0 && (
           <div
             key="handoff-switch"
-            className="grid items-center gap-6 lg:grid-cols-[0.95fr_auto_1.15fr]"
+            className="w-full grid items-center gap-6 lg:grid-cols-[0.95fr_auto_1.15fr]"
           >
-            <div className="rounded-3xl border border-[#E2E8EE] bg-white p-6 k-left k-d1">
+            <div className="rounded-3xl border border-[#E2E8EE] bg-white p-6 k-hinge-l k-d1">
               <p className="text-xs font-semibold uppercase tracking-wider text-[#946208]">Today</p>
               <div className="mt-4 grid grid-cols-2 gap-3.5">
                 {BEFORE_TOOLS.map((tool, idx) => {
@@ -1792,7 +1555,7 @@ function SlideHandingOver({ step, onSetStep }: SlideProps) {
                   return (
                     <div
                       key={tool.label}
-                      className={`relative flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#CBD5E1] bg-[#F7F9FB] px-4 py-6 text-center opacity-80 demo-scale-in ${
+                      className={`relative flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#CBD5E1] bg-[#F7F9FB] px-4 py-6 text-center opacity-80 demo-pop-in ${
                         idx === 1
                           ? "demo-stagger-1"
                           : idx === 2
@@ -1815,7 +1578,7 @@ function SlideHandingOver({ step, onSetStep }: SlideProps) {
               </div>
             </div>
 
-            <div className="flex flex-col items-center justify-center gap-2 py-2 k-pop k-d2">
+            <div className="flex flex-col items-center justify-center gap-2 py-2 k-spin-pop k-d2">
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-[#0F4477] to-[#175C3E] text-white shadow-lg">
                 <ArrowRight className="h-7 w-7" aria-hidden="true" />
               </div>
@@ -1825,7 +1588,7 @@ function SlideHandingOver({ step, onSetStep }: SlideProps) {
               <span className="text-[11px] font-semibold text-[#4E5D6C]">0 Migrations</span>
             </div>
 
-            <div className="rounded-3xl border-2 border-[#175C3E] bg-white p-6 shadow-md k-right k-d3">
+            <div className="rounded-3xl border-2 border-[#175C3E] bg-white p-6 shadow-md k-hinge-r k-d3">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#175C3E]">
                   Day 1 with SRCA
@@ -1866,101 +1629,15 @@ function SlideHandingOver({ step, onSetStep }: SlideProps) {
           </div>
         )}
 
-        {/* Step 1: 4 Visual Mini-UI Widget Cards (Zero Paragraphs!) */}
+        {/* Step 1: Clean Visual Connected Architecture Flow */}
         {tabIdx === 1 && (
-          <div key="handoff-ops" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 demo-fade-up">
-            {/* Site CMS Mini Widget */}
-            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-6 shadow-xs demo-scale-in">
-              <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-[#FBF5E6] px-2.5 py-0.5 text-[11px] font-bold text-[#946208]">
-                    v4 Draft
-                  </span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#94A3B8]" aria-hidden="true" />
-                  <span className="rounded-full bg-[#175C3E] px-2.5 py-0.5 text-[11px] font-bold text-white">
-                    v5 Live
-                  </span>
-                </div>
-                <div className="h-2.5 w-3/4 rounded-full bg-[#CBD5E1]" />
-                <div className="h-2 w-1/2 rounded-full bg-[#E2E8EE]" />
-              </div>
-              <div className="mt-5">
-                <h3 className="font-serif-display text-2xl font-bold text-[#111820]">Site CMS</h3>
-                <p className="mt-1 text-xs font-semibold text-[#0F4477]">1-Click Publish &amp; Rollback</p>
-              </div>
-            </div>
-
-            {/* Field Review Mini Widget */}
-            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-6 shadow-xs demo-scale-in demo-stagger-1">
-              <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-4 space-y-3">
-                <div className="grid grid-cols-2 gap-2 text-center">
-                  <div className="rounded-xl border border-[#D2E0EE] bg-white py-2 text-xs font-bold text-[#4E5D6C]">
-                    Ver A
-                  </div>
-                  <div className="rounded-xl border-2 border-[#175C3E] bg-[#E8F4EE] py-2 text-xs font-bold text-[#175C3E]">
-                    Ver B
-                  </div>
-                </div>
-                <div className="flex items-center justify-center rounded-xl bg-[#175C3E] py-1.5 text-[11px] font-bold text-white">
-                  Approve to Map
-                </div>
-              </div>
-              <div className="mt-5">
-                <h3 className="font-serif-display text-2xl font-bold text-[#111820]">Field Review</h3>
-                <p className="mt-1 text-xs font-semibold text-[#175C3E]">Auto-Updates Public KPIs</p>
-              </div>
-            </div>
-
-            {/* Consent Lock Mini Widget */}
-            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-6 shadow-xs demo-scale-in demo-stagger-2">
-              <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-4 flex items-center justify-between gap-3">
-                <div className="flex h-14 w-16 items-center justify-center rounded-xl bg-[#FEF3F2] text-[#B42318]">
-                  <EyeOff className="h-6 w-6" aria-hidden="true" />
-                </div>
-                <div className="space-y-1.5 text-right">
-                  <span className="inline-block rounded-full bg-[#B42318] px-3 py-1 text-[11px] font-bold text-white">
-                    Withdraw
-                  </span>
-                  <p className="text-[11px] font-semibold text-[#4E5D6C]">Removed Live</p>
-                </div>
-              </div>
-              <div className="mt-5">
-                <h3 className="font-serif-display text-2xl font-bold text-[#111820]">Consent Lock</h3>
-                <p className="mt-1 text-xs font-semibold text-[#B42318]">Instant Photo Takedown</p>
-              </div>
-            </div>
-
-            {/* Lite CRM Mini Widget */}
-            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-6 shadow-xs demo-scale-in demo-stagger-3">
-              <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-[#FBF5E6] px-2.5 py-0.5 text-[11px] font-bold text-[#946208]">
-                    5-Day SLA
-                  </span>
-                  <Sparkles className="h-4 w-4 text-[#0F4477]" aria-hidden="true" />
-                </div>
-                <div className="flex items-center justify-center gap-1.5 rounded-xl bg-[#0F4477] py-1.5 text-[11px] font-bold text-white">
-                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Export CSV</span>
-                </div>
-              </div>
-              <div className="mt-5">
-                <h3 className="font-serif-display text-2xl font-bold text-[#111820]">Lite CRM</h3>
-                <p className="mt-1 text-xs font-semibold text-[#0F4477]">Zero Developer Needed</p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Step 2: Clean Visual Connected Architecture Flow */}
-        {tabIdx === 2 && (
-          <div key="handoff-arch" className="grid items-center gap-4 lg:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] demo-fade-up">
+          <div key="handoff-arch" className="w-full grid items-center gap-4 lg:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr]">
             {INFRA_ARCH_NODES.map((node, idx) => {
               const Icon = node.icon;
               return (
                 <div key={node.id} className="contents">
                   <div
-                    className={`flex flex-col items-center rounded-3xl border border-[#E2E8EE] bg-white p-7 text-center shadow-xs demo-scale-in ${
+                    className={`flex flex-col items-center rounded-3xl border border-[#E2E8EE] bg-white p-7 text-center shadow-xs demo-pop-in ${
                       idx === 1
                         ? "demo-stagger-1"
                         : idx === 2
@@ -1996,10 +1673,10 @@ function SlideHandingOver({ step, onSetStep }: SlideProps) {
           </div>
         )}
 
-        {/* Step 3: Visual 90% Live Gauge + Final 3-Step Handoff Ladder */}
-        {tabIdx === 3 && (
-          <div key="handoff-status" className="grid items-stretch gap-6 lg:grid-cols-[1.05fr_0.95fr] demo-fade-up">
-            <div className="flex flex-col items-center justify-between rounded-3xl border-2 border-[#175C3E] bg-white p-8 shadow-md sm:flex-row gap-6">
+        {/* Step 2: Visual 90% Live Gauge + Final 3-Step Handoff Ladder */}
+        {tabIdx === 2 && (
+          <div key="handoff-status" className="w-full grid items-stretch gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+            <div className="flex flex-col items-center justify-between rounded-3xl border-2 border-[#175C3E] bg-white p-8 shadow-md sm:flex-row gap-6 demo-tilt-in">
               <svg viewBox="0 0 120 120" className="h-44 w-44 shrink-0" role="img" aria-label="90 percent live in production">
                 <circle cx="60" cy="60" r="48" fill="none" stroke="#E2E8EE" strokeWidth="12" />
                 <circle
@@ -2012,6 +1689,7 @@ function SlideHandingOver({ step, onSetStep }: SlideProps) {
                   strokeDasharray={`${0.9 * 301.6} 301.6`}
                   strokeLinecap="round"
                   transform="rotate(-90 60 60)"
+                  className="demo-ring-draw"
                 />
                 <text
                   x="60"
@@ -2084,6 +1762,7 @@ function SlideHandingOver({ step, onSetStep }: SlideProps) {
             </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   );
@@ -2155,9 +1834,9 @@ function SlideRunningCosts({ step, onSetStep }: SlideProps) {
   ];
 
   return (
-    <div className="flex h-full w-full items-center bg-white px-6 pt-16 pb-24 sm:px-12 lg:px-16">
-      <div className="mx-auto w-full max-w-7xl space-y-8">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E2E8EE] pb-5">
+    <div className="flex h-full w-full flex-col bg-white px-6 pt-20 pb-24 sm:px-12 lg:px-16">
+      <div className="mx-auto flex h-full w-full max-w-7xl flex-col">
+        <div className="shrink-0 flex flex-wrap items-end justify-between gap-4 border-b border-[#E2E8EE] pb-5">
           <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-[3.25rem] leading-[1.05] k-mask">
             <span className="k-mask-text">What it costs to run</span>
           </h2>
@@ -2186,10 +1865,11 @@ function SlideRunningCosts({ step, onSetStep }: SlideProps) {
           </div>
         </div>
 
+        <div className="flex flex-1 items-center min-h-0">
         {/* Step 0: Giant Cost Billboard + SVG Donut + 5 Visual Bar Rows */}
         {tabIdx === 0 && (
-          <div key="cost-breakdown" className="grid items-stretch gap-7 lg:grid-cols-[0.82fr_1.18fr]">
-            <div className="flex flex-col justify-between rounded-3xl bg-[#0F4477] p-8 text-white shadow-lg k-pop k-d1">
+          <div key="cost-breakdown" className="w-full grid items-stretch gap-7 lg:grid-cols-[0.82fr_1.18fr]">
+            <div className="flex flex-col justify-between rounded-3xl bg-[#0F4477] p-8 text-white shadow-lg k-tilt k-d1">
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#E5B93C]">
@@ -2201,7 +1881,7 @@ function SlideRunningCosts({ step, onSetStep }: SlideProps) {
                   <p className="mt-1 text-base font-medium text-[#DCE8F5]">per month</p>
                 </div>
 
-                <svg viewBox="0 0 100 100" className="h-28 w-28 shrink-0" role="img" aria-label="Monthly AWS and AI cost shares">
+                <svg viewBox="0 0 100 100" className="h-28 w-28 shrink-0 k-spin-pop k-d2" role="img" aria-label="Monthly AWS and AI cost shares">
                   {donutSegments.map((seg, idx) => (
                     <circle
                       key={idx}
@@ -2231,14 +1911,15 @@ function SlideRunningCosts({ step, onSetStep }: SlideProps) {
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 space-y-3 k-right k-d2">
+            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 space-y-3">
               {COST_LINE_ITEMS.map((item, idx) => {
                 const Icon = item.icon;
+                const rowDelay = ["k-d1", "k-d2", "k-d3", "k-d4", "k-d5"][idx] ?? "k-d1";
                 const barDelay = ["k-d2", "k-d3", "k-d4", "k-d5", "k-d6"][idx] ?? "k-d2";
                 return (
                   <div
                     key={item.service}
-                    className="flex items-center gap-4 rounded-2xl border border-[#E2E8EE] bg-white px-5 py-3.5"
+                    className={`flex items-center gap-4 rounded-2xl border border-[#E2E8EE] bg-white px-5 py-3.5 k-cascade ${rowDelay}`}
                   >
                     <span
                       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
@@ -2271,8 +1952,8 @@ function SlideRunningCosts({ step, onSetStep }: SlideProps) {
 
         {/* Step 1: Dramatic Build vs. Buy Visual Bar Chart Comparison */}
         {tabIdx === 1 && (
-          <div key="cost-build-buy" className="grid items-stretch gap-7 lg:grid-cols-[1.15fr_0.85fr] demo-fade-up">
-            <div className="rounded-3xl border border-[#E2E8EE] bg-[#F7F9FB] p-7">
+          <div key="cost-build-buy" className="w-full grid items-stretch gap-7 lg:grid-cols-[1.15fr_0.85fr]">
+            <div className="rounded-3xl border border-[#E2E8EE] bg-[#F7F9FB] p-7 demo-tilt-in">
               <div className="grid grid-cols-2 items-end gap-8 h-64 pt-4 px-4 sm:px-10">
                 {/* SaaS Stack Tall Stacked Bar */}
                 <div className="flex flex-col items-center justify-end h-full">
@@ -2298,7 +1979,7 @@ function SlideRunningCosts({ step, onSetStep }: SlideProps) {
 
                 {/* SRCA Unified Stack Compact Emerald Bar */}
                 <div className="flex flex-col items-center justify-end h-full">
-                  <span className="mb-2 rounded-full bg-[#FBF5E6] px-3 py-1 text-xs font-bold text-[#946208]">
+                  <span className="mb-2 rounded-full bg-[#FBF5E6] px-3 py-1 text-xs font-bold text-[#946208] demo-pop-in demo-stagger-2">
                     ~85% Less
                   </span>
                   <span className="mb-2 font-serif-display text-3xl font-bold text-[#175C3E] tabular-nums">
@@ -2323,7 +2004,7 @@ function SlideRunningCosts({ step, onSetStep }: SlideProps) {
               ].map((row, idx) => (
                 <div
                   key={row.name}
-                  className={`flex flex-1 items-center justify-between rounded-3xl border border-[#E2E8EE] bg-white px-7 py-5 shadow-2xs demo-scale-in ${
+                  className={`flex flex-1 items-center justify-between rounded-3xl border border-[#E2E8EE] bg-white px-7 py-5 shadow-2xs demo-tilt-in ${
                     idx === 1 ? "demo-stagger-1" : idx === 2 ? "demo-stagger-2" : ""
                   }`}
                 >
@@ -2341,7 +2022,7 @@ function SlideRunningCosts({ step, onSetStep }: SlideProps) {
 
         {/* Step 2: 2x2 Oversized Visual Ownership Tiles (Zero Sentences!) */}
         {tabIdx === 2 && (
-          <div key="cost-ownership" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 demo-fade-up">
+          <div key="cost-ownership" className="w-full grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[
               { title: "AWS Project", sub: "us-east-2 · Spend Cap", icon: KeyRound, tone: "bg-[#EBF2F9] text-[#0F4477]" },
               { title: "Cloudflare DNS", sub: "solomonriseandcare.com", icon: Globe, tone: "bg-[#E8F4EE] text-[#175C3E]" },
@@ -2352,7 +2033,7 @@ function SlideRunningCosts({ step, onSetStep }: SlideProps) {
               return (
                 <div
                   key={card.title}
-                  className={`flex flex-col items-center rounded-3xl border border-[#E2E8EE] bg-[#FAFBFD] px-6 py-9 text-center shadow-xs demo-scale-in ${
+                  className={`flex flex-col items-center rounded-3xl border border-[#E2E8EE] bg-[#FAFBFD] px-6 py-9 text-center shadow-xs demo-tilt-in ${
                     idx === 1
                       ? "demo-stagger-1"
                       : idx === 2
@@ -2374,13 +2055,119 @@ function SlideRunningCosts({ step, onSetStep }: SlideProps) {
             })}
           </div>
         )}
+        </div>
       </div>
     </div>
   );
 }
 
 /* ============================================================================
- * Slide 15 — Closing Finale: "Wantok" + Scannable QR Code
+ * Slide 15 — About Us: Team 1-08 (Simple Bios & BYU Calendar Headshots)
+ * ============================================================================ */
+const TEAM_MEMBERS = [
+  {
+    name: "Tanner Abbott",
+    role: "Product Owner & Developer",
+    initials: "TA",
+    photo: "/images/demo/team-tanner.jpg",
+    accentBg: "bg-[#EBF2F9]",
+    accentText: "text-[#0F4477]",
+    bio: "BYU Information Systems student leading product scope, SRCA brand identity, and the donor-facing web experience."
+  },
+  {
+    name: "Austin Pence",
+    role: "Scrum Master & Developer",
+    initials: "AP",
+    photo: "/images/demo/team-austin.jpg",
+    accentBg: "bg-[#E8F4EE]",
+    accentText: "text-[#175C3E]",
+    bio: "BYU Information Systems student directing Agile delivery, CRM workflows, human-in-the-loop AI verification, and cost modeling."
+  },
+  {
+    name: "Jarin Canar",
+    role: "Lead Cloud & Systems Developer",
+    initials: "JC",
+    photo: "/images/demo/team-jarin.jpg",
+    accentBg: "bg-[#FBF5E6]",
+    accentText: "text-[#946208]",
+    bio: "BYU Information Systems student engineering the offline-first Field PWA, 3NF PostgreSQL database, and AWS infrastructure."
+  }
+] as const;
+
+function SlideAboutTeam() {
+  const [failedPhotos, setFailedPhotos] = useState<Record<string, boolean>>({});
+
+  return (
+    <div className="flex h-full w-full flex-col bg-[#FAFBFD] px-6 pt-20 pb-24 sm:px-12 lg:px-16">
+      <div className="mx-auto flex h-full w-full max-w-7xl flex-col">
+        <div className="shrink-0 flex flex-wrap items-end justify-between gap-4 border-b border-[#E2E8EE] pb-5">
+          <div>
+            <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-[3.25rem] leading-[1.05] k-mask">
+              <span className="k-mask-text">Meet Team 1-08</span>
+            </h2>
+            <p className="mt-2 text-xs font-medium text-[#4E5D6C] k-up k-d1">
+              BYU Marriott School of Business · Information Systems · Fall 2026 INTEX
+            </p>
+          </div>
+          <span className="rounded-full border border-[#D2E0EE] bg-white px-4 py-1.5 text-xs font-semibold text-[#0F4477] k-pop k-d1">
+            Section 1 · Group 8
+          </span>
+        </div>
+
+        <div className="flex flex-1 items-center min-h-0">
+          <div className="w-full grid gap-6 md:grid-cols-3">
+            {TEAM_MEMBERS.map((member, idx) => {
+              const showFallback = Boolean(failedPhotos[member.name]);
+              const delayClass = idx === 0 ? "k-d1" : idx === 1 ? "k-d2" : "k-d3";
+              return (
+                <article
+                  key={member.name}
+                  className={`flex flex-col overflow-hidden rounded-3xl border border-[#E2E8EE] bg-white shadow-xs k-tilt ${delayClass}`}
+                >
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EBF2F9]">
+                    {!showFallback ? (
+                      <img
+                        src={member.photo}
+                        alt={`${member.name} — ${member.role}`}
+                        onError={() =>
+                          setFailedPhotos((prev) => ({ ...prev, [member.name]: true }))
+                        }
+                        className="h-full w-full object-cover object-top"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#0F4477] to-[#175C3E] text-white">
+                        <span className="font-serif-display text-5xl font-bold tracking-tight">
+                          {member.initials}
+                        </span>
+                        <span className="mt-2 text-xs font-medium text-white/80">
+                          BYU IS · Section 1 Team 8
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-col p-6">
+                    <span
+                      className={`inline-flex w-fit rounded-full px-3 py-1 text-[11px] font-semibold ${member.accentBg} ${member.accentText}`}
+                    >
+                      {member.role}
+                    </span>
+                    <h3 className="mt-3 font-serif-display text-2xl font-bold text-[#111820]">
+                      {member.name}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#4E5D6C]">{member.bio}</p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+ * Slide 16 — Closing Finale: "Wantok" + Scannable QR Code
  * ============================================================================ */
 function SlideWantokFinale() {
   return (
@@ -2412,7 +2199,7 @@ function SlideWantokFinale() {
             </p>
           </div>
 
-          <div className="flex lg:justify-end k-pop k-d3">
+          <div className="flex lg:justify-end k-tilt k-d3">
             <div className="flex flex-col items-center rounded-3xl bg-white p-6 shadow-2xl border border-white/50">
               <img
                 src="/images/demo/qr-srca.svg"
@@ -2437,7 +2224,7 @@ function SlideWantokFinale() {
 }
 
 /**
- * Renders the active slide by index (0..14) with clicker-driven sub-step state.
+ * Renders the active slide by index (0..15) with clicker-driven sub-step state.
  */
 export function ActiveDemoSlide({
   index,
@@ -2465,7 +2252,7 @@ export function ActiveDemoSlide({
     case 9:
       return <SlideFieldPwa {...props} />;
     case 10:
-      return <SlideLiveDemo {...props} />;
+      return <SlideLiveDemo isActive={props.isActive} step={props.step} onSetStep={props.onSetStep} />;
     case 11:
       return <SlideTrustAndAi {...props} />;
     case 12:
@@ -2473,6 +2260,8 @@ export function ActiveDemoSlide({
     case 13:
       return <SlideRunningCosts {...props} />;
     case 14:
+      return <SlideAboutTeam />;
+    case 15:
     default:
       return <SlideWantokFinale />;
   }

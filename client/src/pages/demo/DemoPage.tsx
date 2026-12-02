@@ -23,7 +23,7 @@ import { DemoTransitionFx } from "./DemoTransitionFx";
 import { MiniBambooEqualizer } from "./DemoVisuals";
 import { type PipeNoteEvent, solomonAudio } from "./solomonAudio";
 
-const SLIDE_TRANSITION_MS = 920;
+const SLIDE_TRANSITION_MS = 960;
 
 function readSlideIndexFromHash(): number {
   if (typeof window === "undefined") return 0;
@@ -44,6 +44,7 @@ export function DemoPage() {
   const [transitionSeq, setTransitionSeq] = useState<number>(0);
   const [navDirection, setNavDirection] = useState<"forward" | "backward">("forward");
   const [isAudioPlaying, setIsAudioPlaying] = useState<boolean>(false);
+  const [isAudioAudible, setIsAudioAudible] = useState<boolean>(false);
   const [volume, setVolume] = useState<number>(0.42);
   const [lastNote, setLastNote] = useState<PipeNoteEvent | null>(null);
   const [cinemaMode, setCinemaMode] = useState<boolean>(false);
@@ -124,7 +125,7 @@ export function DemoPage() {
     const meta = DEMO_SLIDES[slideIdx];
     if (slideIdx === 0 && step === 0) {
       if (!solomonAudio.getIsPlaying()) {
-        solomonAudio.start(meta.mood);
+        solomonAudio.start(meta.mood, meta.audioCue);
         setIsAudioPlaying(true);
       }
       setStep(1);
@@ -157,13 +158,14 @@ export function DemoPage() {
   }, [slideIdx, step, transitionToSlide]);
 
   const handleToggleAudio = useCallback(() => {
-    const playing = solomonAudio.toggle(DEMO_SLIDES[slideIdx].mood);
+    const meta = DEMO_SLIDES[slideIdx];
+    const playing = solomonAudio.toggle(meta.mood, meta.audioCue);
     setIsAudioPlaying(playing);
   }, [slideIdx]);
 
   const handleStartWithAudio = useCallback(() => {
     if (!solomonAudio.getIsPlaying()) {
-      solomonAudio.start(DEMO_SLIDES[0].mood);
+      solomonAudio.start(DEMO_SLIDES[0].mood, DEMO_SLIDES[0].audioCue);
       setIsAudioPlaying(true);
     }
     transitionToSlide(1, 0);
@@ -216,18 +218,23 @@ export function DemoPage() {
     };
   }, []);
 
-  // Adapt Solomon bamboo panpipe soundscape mood as slides transition
+  // Drive slide-aware fade-in / slow fade-out / solution beat-change swell cues cleanly
   useEffect(() => {
-    solomonAudio.setMood(currentMeta.mood);
-  }, [currentMeta.mood]);
+    solomonAudio.applySlideCue(currentMeta.mood, currentMeta.audioCue);
+  }, [slideIdx, currentMeta.mood, currentMeta.audioCue]);
 
-  // Subscribe to live bamboo pipe events for synchronized visual breath indicators
+  // Subscribe to live bamboo pipe events and audio audible state
   useEffect(() => {
-    const unsubscribe = solomonAudio.subscribe((evt) => {
+    const unsubscribeNotes = solomonAudio.subscribe((evt) => {
       setLastNote(evt);
     });
+    const unsubscribeState = solomonAudio.subscribeState(({ armed, audible }) => {
+      setIsAudioPlaying(armed);
+      setIsAudioAudible(audible);
+    });
     return () => {
-      unsubscribe();
+      unsubscribeNotes();
+      unsubscribeState();
       solomonAudio.stop();
     };
   }, []);
@@ -288,6 +295,12 @@ export function DemoPage() {
           if (e.shiftKey) {
             goToSlide(slideIdx + 1, 0);
           } else {
+            advance();
+          }
+          break;
+        case "Enter":
+          if (!target || (target.tagName !== "BUTTON" && target.tagName !== "A")) {
+            e.preventDefault();
             advance();
           }
           break;
@@ -393,9 +406,13 @@ export function DemoPage() {
                 ) : (
                   <VolumeX className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
                 )}
-                <MiniBambooEqualizer active={isAudioPlaying} darkSurface={isDark} />
+                <MiniBambooEqualizer active={isAudioAudible} darkSurface={isDark} />
                 <span className="hidden md:inline">
-                  {isAudioPlaying ? "Solomon Sound" : "Sound"}
+                  {isAudioPlaying
+                    ? isAudioAudible
+                      ? "Solomon Sound"
+                      : "Sound · Auto"
+                    : "Sound"}
                 </span>
               </button>
 
@@ -470,6 +487,7 @@ export function DemoPage() {
 
       {/* Frontloaded Persistent Slide Stage with Element-Level Web Choreography */}
       <main
+        data-nav-dir={navDirection}
         aria-label={`Slide ${slideIdx + 1} of ${totalSlides}: ${currentMeta.title}`}
         className="relative h-full w-full overflow-hidden"
       >
@@ -479,16 +497,25 @@ export function DemoPage() {
           const isVisible = isActive || isLeaving;
           const dirShort = navDirection === "backward" ? "bwd" : "fwd";
           const slideState = isActive ? "active" : isLeaving ? "leaving" : "idle";
-          const isWaveWake = isActive && leavingIdx !== null && transitionEffect === "waves";
+          const isCurtainFx =
+            transitionEffect === "waves" ||
+            transitionEffect === "louvers" ||
+            transitionEffect === "dawn-curtain";
+          const isWaveWake =
+            isActive &&
+            leavingIdx !== null &&
+            (isCurtainFx || transitionEffect === "sunrise");
 
           let zClass = "z-0 pointer-events-none";
           let stageAnimClass = "";
 
           if (isActive && leavingIdx !== null) {
             zClass = "z-20";
-            if (transitionEffect === "spatial") {
-              stageAnimClass = `demo-stage-spatial-in-${dirShort}`;
-            } else if (transitionEffect === "waves") {
+            if (transitionEffect === "split-wipe") {
+              stageAnimClass = `demo-stage-split-in-${dirShort}`;
+            } else if (transitionEffect === "portal-unfold") {
+              stageAnimClass = `demo-stage-portal-in-${dirShort}`;
+            } else if (isCurtainFx) {
               stageAnimClass = "demo-stage-wave-in";
             } else {
               stageAnimClass = "demo-stage-fade-in";
@@ -497,9 +524,11 @@ export function DemoPage() {
             zClass = "z-20";
           } else if (isLeaving) {
             zClass = "z-10 pointer-events-none";
-            if (transitionEffect === "spatial") {
-              stageAnimClass = `demo-stage-spatial-out-${dirShort}`;
-            } else if (transitionEffect === "waves") {
+            if (transitionEffect === "split-wipe") {
+              stageAnimClass = "demo-stage-hold-out";
+            } else if (transitionEffect === "portal-unfold") {
+              stageAnimClass = `demo-stage-portal-out-${dirShort}`;
+            } else if (isCurtainFx) {
               stageAnimClass = "demo-stage-wave-out";
             } else {
               stageAnimClass = "demo-stage-fade-out";
@@ -714,7 +743,7 @@ export function DemoPage() {
             </button>
           </div>
 
-          <div className="mx-auto grid w-full max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-5 pb-8">
+          <div className="mx-auto grid w-full max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-4 pb-8">
             {DEMO_SLIDES.map((s, idx) => {
               const active = idx === slideIdx;
               return (

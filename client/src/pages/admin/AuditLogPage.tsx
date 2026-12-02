@@ -13,7 +13,7 @@ const ROLE_BADGE: Record<AuditLogEntry["role"], string> = {
   system: "bg-[#F1F5F9] text-[#4E5D6C]"
 };
 
-export function AuditLogPage() {
+export function AuditLogPage({ embedded = false }: { embedded?: boolean }) {
   const { auditLogs } = usePrototype();
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -31,24 +31,29 @@ export function AuditLogPage() {
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      <section className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-6 shadow-2xs space-y-4 sm:space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111820]">
-              Security &amp; Operations Audit Log
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-[#4E5D6C]">
-              Every field approval, conflict resolution, consent withdrawal, and CMS publish is
-              logged.
-            </p>
+      <section className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-5 shadow-2xs space-y-4">
+        {!embedded && (
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111820]">
+                Activity Log
+              </h1>
+              <p className="mt-1 text-xs sm:text-sm text-[#4E5D6C]">
+                Every approval, consent change, and page publish is recorded.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF2F9] px-3 py-1.5 text-xs font-semibold text-[#0F4477] tabular-nums">
+              <History className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{auditLogs.length} events</span>
+            </span>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF2F9] px-3 py-1.5 text-xs font-semibold text-[#0F4477] tabular-nums">
-            <History className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{auditLogs.length} events</span>
-          </span>
-        </div>
+        )}
 
-        <div className="flex flex-col gap-3 border-t border-[#E2E8EE] pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          className={`flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${
+            embedded ? "" : "border-t border-[#E2E8EE] pt-4"
+          }`}
+        >
           <div className="flex overflow-x-auto no-scrollbar items-center gap-1.5 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {(["all", "admin", "editor", "viewer", "field", "system"] as RoleFilter[]).map((r) => (
               <button

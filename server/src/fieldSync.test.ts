@@ -431,4 +431,37 @@ describe("SRCA Field Operations & Offline Sync API", () => {
     });
     expect(loginNew.status).toBe(200);
   });
+
+  it("records approvedAt and approvedBy when approving a field entry and clears them on rejection", async () => {
+    const { baseUrl } = await makeTempEnv();
+
+    const approveRes = await fetch(`${baseUrl}/api/field/entries/FE-2026-043/review`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-srca-role": "admin",
+        "x-srca-actor": "Tanner Abbott"
+      },
+      body: JSON.stringify({ status: "approved" })
+    });
+    expect(approveRes.status).toBe(200);
+    const approveBody = (await approveRes.json()) as {
+      entry: { reviewStatus: string; approvedAt?: string; approvedBy?: string };
+    };
+    expect(approveBody.entry.reviewStatus).toBe("approved");
+    expect(approveBody.entry.approvedAt).toBeTruthy();
+    expect(approveBody.entry.approvedBy).toBe("Tanner Abbott");
+
+    const rejectRes = await fetch(`${baseUrl}/api/field/entries/FE-2026-043/review`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-srca-role": "admin" },
+      body: JSON.stringify({ status: "rejected", reviewNote: "Recount" })
+    });
+    expect(rejectRes.status).toBe(200);
+    const rejectBody = (await rejectRes.json()) as {
+      entry: { reviewStatus: string; approvedAt?: string };
+    };
+    expect(rejectBody.entry.reviewStatus).toBe("rejected");
+    expect(rejectBody.entry.approvedAt).toBeUndefined();
+  });
 });

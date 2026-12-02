@@ -29,20 +29,11 @@ const AdminMailPage = lazy(() =>
 const CrmPage = lazy(() =>
   import("./pages/admin/CrmPage").then((m) => ({ default: m.CrmPage }))
 );
-const FieldReviewPage = lazy(() =>
-  import("./pages/admin/FieldReviewPage").then((m) => ({ default: m.FieldReviewPage }))
+const WorkersHubPage = lazy(() =>
+  import("./pages/admin/WorkersHubPage").then((m) => ({ default: m.WorkersHubPage }))
 );
-const ConsentRegistryPage = lazy(() =>
-  import("./pages/admin/ConsentRegistryPage").then((m) => ({ default: m.ConsentRegistryPage }))
-);
-const CmsPage = lazy(() =>
-  import("./pages/admin/CmsPage").then((m) => ({ default: m.CmsPage }))
-);
-const UniversityReviewPage = lazy(() =>
-  import("./pages/admin/UniversityReviewPage").then((m) => ({ default: m.UniversityReviewPage }))
-);
-const AuditLogPage = lazy(() =>
-  import("./pages/admin/AuditLogPage").then((m) => ({ default: m.AuditLogPage }))
+const SiteProgramsHubPage = lazy(() =>
+  import("./pages/admin/SiteProgramsHubPage").then((m) => ({ default: m.SiteProgramsHubPage }))
 );
 
 const FieldLayout = lazy(() =>
@@ -186,13 +177,15 @@ export function AppRoutes() {
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminDashboardPage />} />
           <Route path="login" element={<AdminLoginPage />} />
+          <Route path="workers" element={<WorkersHubPage />} />
           <Route path="mail" element={<AdminMailPage />} />
           <Route path="crm" element={<CrmPage />} />
-          <Route path="field-review" element={<FieldReviewPage />} />
-          <Route path="consent" element={<ConsentRegistryPage />} />
-          <Route path="cms" element={<CmsPage />} />
-          <Route path="university" element={<UniversityReviewPage />} />
-          <Route path="audit" element={<AuditLogPage />} />
+          <Route path="site" element={<SiteProgramsHubPage />} />
+          <Route path="field-review" element={<WorkersHubPage initialTab="approvals" />} />
+          <Route path="consent" element={<SiteProgramsHubPage initialTab="consent" />} />
+          <Route path="cms" element={<SiteProgramsHubPage initialTab="cms" />} />
+          <Route path="university" element={<SiteProgramsHubPage initialTab="university" />} />
+          <Route path="audit" element={<SiteProgramsHubPage initialTab="audit" />} />
         </Route>
 
         <Route path="/field" element={<FieldLayout />}>

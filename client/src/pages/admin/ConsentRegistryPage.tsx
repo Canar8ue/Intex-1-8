@@ -4,7 +4,7 @@ import { usePrototype } from "../../context/PrototypeContext";
 
 type ConsentFilter = "all" | "active" | "withdrawn";
 
-export function ConsentRegistryPage() {
+export function ConsentRegistryPage({ embedded = false }: { embedded?: boolean }) {
   const { fieldEntries, role, toggleConsentWithdrawal, refreshFieldEntries } = usePrototype();
   const [filter, setFilter] = useState<ConsentFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -35,35 +35,41 @@ export function ConsentRegistryPage() {
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      <section className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-6 shadow-2xs space-y-4 sm:space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="max-w-2xl">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111820]">
-              Story &amp; Photo Consent Registry
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-[#4E5D6C]">
-              Guardian consent is mandatory for minors. Withdrawing consent immediately hides the
-              story and photo across every public page.
-            </p>
-          </div>
+      <section className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-5 shadow-2xs space-y-4">
+        {!embedded && (
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="max-w-2xl">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111820]">
+                Photo Permissions
+              </h1>
+              <p className="mt-1 text-xs sm:text-sm text-[#4E5D6C]">
+                Parent consent is required for children. Withdrawing permission hides the story and
+                photo from all public pages immediately.
+              </p>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold tabular-nums">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F4EE] px-3 py-1.5 text-[#175C3E]">
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{activeCount} active</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3F2] px-3 py-1.5 text-[#B42318]">
-              <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{withdrawnCount} withdrawn</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF2F9] px-3 py-1.5 text-[#0F4477]">
-              <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{minorCount} minor guardian</span>
-            </span>
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold tabular-nums">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F4EE] px-3 py-1.5 text-[#175C3E]">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{activeCount} active</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3F2] px-3 py-1.5 text-[#B42318]">
+                <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{withdrawnCount} withdrawn</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF2F9] px-3 py-1.5 text-[#0F4477]">
+                <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{minorCount} minor guardian</span>
+              </span>
+            </div>
           </div>
-        </div>
+        )}
 
-        <div className="flex flex-col gap-3 border-t border-[#E2E8EE] pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          className={`flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${
+            embedded ? "" : "border-t border-[#E2E8EE] pt-4"
+          }`}
+        >
           <div className="flex overflow-x-auto no-scrollbar items-center gap-1.5 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {(
               [

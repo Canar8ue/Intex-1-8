@@ -160,10 +160,14 @@ describe("SRCA Business Owner Ops Summary & Field Connection API", () => {
     expect(approveRes.status).toBe(200);
 
     const afterApproveRes = await fetch(`${baseUrl}/api/admin/ops-summary?period=month`);
-    const afterApprove = (await afterApproveRes.json()) as OpsSummaryPayload;
+    const afterApprove = (await afterApproveRes.json()) as OpsSummaryPayload & {
+      monthlyTrend?: Array<{ monthKey: string; label: string; inUsd: number; outUsd: number }>;
+    };
     expect(afterApprove.peopleHelped.approvedThisPeriod).toBe(
       monthBefore.peopleHelped.approvedThisPeriod + 18
     );
+    expect(Array.isArray(afterApprove.monthlyTrend)).toBe(true);
+    expect((afterApprove.monthlyTrend ?? []).length).toBeGreaterThanOrEqual(3);
   });
 
   it("persists office ledger entries and clocked hours and enforces viewer RBAC", async () => {

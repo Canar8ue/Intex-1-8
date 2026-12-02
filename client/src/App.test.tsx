@@ -1,9 +1,10 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { PrototypeProvider, type StaffSession } from "./context/PrototypeContext";
 import { computePublicMetrics, INITIAL_FIELD_ENTRIES } from "./data/mockSrcaData";
 import { AppRoutes } from "./App";
+import { FieldHomePage } from "./pages/field/FieldHomePage";
 
 const MOCK_ADMIN_SESSION: StaffSession = {
   userId: "USR-ADMIN",
@@ -28,10 +29,12 @@ describe("SRCA Prototype Routes", () => {
   it("renders Hero CTA, real SRCA metrics, Orchard Charities 990-PF proof, and Solomon data on Home", async () => {
     renderRoute("/");
     expect(await screen.findByText(/Help Communities Rise/i)).toBeInTheDocument();
+    expect(screen.getByText("1,602")).toBeInTheDocument();
+    expect(screen.getByText("Total People Helped")).toBeInTheDocument();
     expect(screen.getByText("977")).toBeInTheDocument();
+    expect(screen.getByText("450+")).toBeInTheDocument();
+    expect(screen.getByText("People with Clean Water")).toBeInTheDocument();
     expect(screen.getByText("105")).toBeInTheDocument();
-    expect(screen.getByText("110")).toBeInTheDocument();
-    expect(screen.getByText("65")).toBeInTheDocument();
     expect(screen.getByText("Why It Matters")).toBeInTheDocument();
     expect(screen.getByText(/Seven in ten/i)).toBeInTheDocument();
     expect(screen.getByText("581k")).toBeInTheDocument();
@@ -133,62 +136,86 @@ describe("SRCA Prototype Routes", () => {
     expect(screen.queryByText(/DemoAdmin!2026/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/123456/)).not.toBeInTheDocument();
 
+    cleanup();
     renderRoute("/admin", MOCK_ADMIN_SESSION);
-    expect(await screen.findByRole("heading", { name: /Operations Overview/i })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /^Overview$/i })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toHaveTextContent("Admin");
     expect(screen.getByRole("navigation", { name: "Admin navigation" })).toBeInTheDocument();
     const mobileTabs = screen.getByRole("navigation", { name: "Mobile admin tabs" });
     expect(mobileTabs).toHaveTextContent(/Overview/i);
-    expect(mobileTabs).toHaveTextContent(/Mail/i);
-    expect(mobileTabs).toHaveTextContent(/CRM/i);
-    expect(mobileTabs).toHaveTextContent(/Review/i);
-    expect(mobileTabs).toHaveTextContent(/More/i);
+    expect(mobileTabs).toHaveTextContent(/Workers/i);
+    expect(mobileTabs).toHaveTextContent(/Donors/i);
+    expect(mobileTabs).toHaveTextContent(/Email/i);
+    expect(mobileTabs).toHaveTextContent(/Site/i);
     expect(screen.getByText("People Helped")).toBeInTheDocument();
-    expect(screen.getByText("Clocked Hours")).toBeInTheDocument();
-    expect(screen.getByText(/Cash In \(\$ In\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/Cash Out \(\$ Out\)/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "This Month (30d)" })).toBeInTheDocument();
-    expect(screen.getByText(/Priority Action Queue/i)).toBeInTheDocument();
+    expect(screen.getAllByText("Cash In").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Cash Out").length).toBeGreaterThan(0);
+    expect(screen.getByText("Hours Logged")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "30 Days" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /Monthly Cash In versus Cash Out bar chart/i })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /Donut chart of people helped by program area/i })).toBeInTheDocument();
+    expect(screen.getByText(/Needs Attention/i)).toBeInTheDocument();
 
-    // Opening mobile "More" slide-up sheet shows secondary admin destinations
-    fireEvent.click(screen.getByRole("button", { name: /More/i }));
-    const moreDialog = await screen.findByRole("dialog", { name: /More admin tools/i });
-    expect(moreDialog).toHaveTextContent(/Consent Registry/i);
-    expect(moreDialog).toHaveTextContent(/Site CMS/i);
-    expect(moreDialog).toHaveTextContent(/University Board/i);
-    expect(moreDialog).toHaveTextContent(/Audit Log/i);
-    expect(moreDialog).toHaveTextContent(/MFA & Role Sign-In/i);
+    // Workers hub: Approvals (with approval dates), Messages, and Map & Team
+    cleanup();
+    renderRoute("/admin/workers", MOCK_ADMIN_SESSION);
+    expect(await screen.findByRole("heading", { name: /^Workers$/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Approvals/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Messages/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Map & Team/i })).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole("button", { name: /Approved \(6\)/i }));
+    expect((await screen.findAllByText(/Approved Nov 30, 2026/i)).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole("tab", { name: /Map & Team/i }));
+    expect(await screen.findByRole("img", { name: /Map of Solomon Islands showing field worker entry locations/i })).toBeInTheDocument();
+
+    // Donors & Contacts CRM + Delete confirmation dialog
+    cleanup();
     renderRoute("/admin/crm", MOCK_ADMIN_SESSION);
     expect(
-      await screen.findByRole("heading", { name: /Lite CRM & AI Inquiry Triage/i })
+      await screen.findByRole("heading", { name: /Donors & Contacts/i })
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/Search CRM inquiries/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Full Ops Ledger/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Back to inquiries/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Delete INQ-104/i }));
+    expect(await screen.findByText(/Are you sure you want to delete/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByText(/^Cancel$/i));
 
-    renderRoute("/admin/field-review", MOCK_ADMIN_SESSION);
-    expect(await screen.findByRole("heading", { name: /Field Entry Review/i })).toBeInTheDocument();
-
-    renderRoute("/admin/consent", MOCK_ADMIN_SESSION);
-    expect(
-      await screen.findByRole("heading", { name: /Story & Photo Consent Registry/i })
-    ).toBeInTheDocument();
-
-    renderRoute("/admin/cms", MOCK_ADMIN_SESSION);
-    expect(
-      await screen.findByRole("heading", { name: /Site Content Management/i })
-    ).toBeInTheDocument();
-
+    // Site & Programs hub + University delete confirmation dialog
+    cleanup();
     renderRoute("/admin/university", MOCK_ADMIN_SESSION);
     expect(
-      await screen.findByRole("heading", { name: /University Project Rubric & Milestones/i })
+      await screen.findByRole("heading", { name: /Site & Programs/i })
     ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Open Challenges/i }));
+    const deleteChallengeBtns = await screen.findAllByRole("button", { name: /Delete challenge/i });
+    fireEvent.click(deleteChallengeBtns[0]);
+    expect(await screen.findByText(/Are you sure you want to delete/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByText(/^Cancel$/i));
 
+    cleanup();
+    renderRoute("/admin/cms", MOCK_ADMIN_SESSION);
+    expect(await screen.findByRole("button", { name: /Save Draft/i })).toBeInTheDocument();
+
+    cleanup();
+    renderRoute("/admin/consent", MOCK_ADMIN_SESSION);
+    expect(await screen.findByLabelText(/Search consent records/i)).toBeInTheDocument();
+
+    cleanup();
     renderRoute("/admin/audit", MOCK_ADMIN_SESSION);
-    expect(
-      await screen.findByRole("heading", { name: /Security & Operations Audit Log/i })
-    ).toBeInTheDocument();
+    expect(await screen.findByLabelText(/Search audit log/i)).toBeInTheDocument();
+  });
+
+  it("renders approval dates on FieldHomePage recent entries", async () => {
+    render(
+      <PrototypeProvider>
+        <MemoryRouter>
+          <FieldHomePage />
+        </MemoryRouter>
+      </PrototypeProvider>
+    );
+    expect((await screen.findAllByText(/Approved Nov 30, 2026/i)).length).toBeGreaterThan(0);
   });
 
   it("renders Get Involved guided pathways and University Project Board with Education UNI-04 and student team application modal", async () => {
@@ -208,52 +235,103 @@ describe("SRCA Prototype Routes", () => {
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
   });
 
-  it("renders the Wantok presentation slideshow at /demo with 15 frontloaded slides, updated copy, and no script UI", async () => {
+  it("renders the Wantok presentation slideshow at /demo with 16 frontloaded slides, animated data-flow demo, sticky phone view, and About Us slide", async () => {
     renderRoute("/demo");
     expect(await screen.findByRole("heading", { name: /^Wantok$/i })).toBeInTheDocument();
     expect(screen.getByText(/One talk\. One people\. One shared responsibility\./i)).toBeInTheDocument();
-    expect(screen.getByText("1 of 15")).toBeInTheDocument();
+    expect(screen.getByText("1 of 16")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Script/i })).not.toBeInTheDocument();
 
-    // First click triggers Slide 1 audio cue; second click advances to Slide 2
+    // First click triggers Slide 1 audio cue; second click advances to Slide 2 ("One community")
     const nextBtn = screen.getByRole("button", { name: /Next step or slide/i });
     fireEvent.click(nextBtn);
-    expect(screen.getByText("1 of 15")).toBeInTheDocument();
+    expect(screen.getByText("1 of 16")).toBeInTheDocument();
     fireEvent.click(nextBtn);
-    expect(await screen.findByRole("heading", { name: /Shared breath\./i })).toBeInTheDocument();
-    expect(screen.getByText("2 of 15")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /^One community$/i })).toBeInTheDocument();
+    expect(screen.getByText("2 of 16")).toBeInTheDocument();
 
-    // Jump via Slide Overview modal to verify removed Impact Map slide & updated visual slides
-    fireEvent.click(screen.getByRole("button", { name: /Open slide overview/i }));
-    expect(screen.queryByRole("button", { name: /Every number traced to an island/i })).not.toBeInTheDocument();
-    fireEvent.click(await screen.findByRole("button", { name: /The challenges of Wantok/i }));
-    expect(await screen.findByRole("heading", { name: /The challenges of Wantok/i })).toBeInTheDocument();
-
+    // Jump via Slide Overview modal to verify Slide 4 period removal
     fireEvent.click(screen.getByRole("button", { name: /Open slide overview/i }));
     fireEvent.click(await screen.findByRole("button", { name: /900 islands with almost no web presence/i }));
-    expect(
-      await screen.findByRole("heading", { name: /900 islands with almost no web presence\./i })
-    ).toBeInTheDocument();
+    const islandsHeading = await screen.findByRole("heading", {
+      name: /900 islands with almost no web presence/i
+    });
+    expect(islandsHeading.textContent).not.toContain(".");
 
+    // Verify Slide 10 ("Built for the islands") has 4 distinct website/app feature buttons
     fireEvent.click(screen.getByRole("button", { name: /Open slide overview/i }));
-    fireEvent.click(await screen.findByRole("button", { name: /Human verification/i }));
-    expect(await screen.findByRole("heading", { name: /Human verification/i })).toBeInTheDocument();
-    expect(screen.queryByText(/87-1167341/i)).not.toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: /Built for the islands/i }));
+    expect(await screen.findByRole("heading", { name: /Built for the islands\./i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Tap-to-Report Home/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Guided Visit & Photo Form/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Pijin & English Voice/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Offline & Pijin Controls/i })).toBeInTheDocument();
 
+    // Verify Slide 11 keeps Phone preview sticky across ArrowRight navigation
+    fireEvent.click(screen.getByRole("button", { name: /Open slide overview/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /Live in production/i }));
+    const phoneBtn = await screen.findByRole("button", { name: /Phone preview/i });
+    fireEvent.click(phoneBtn);
+    expect(phoneBtn).toHaveAttribute("aria-pressed", "true");
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(screen.getByRole("button", { name: /Phone preview/i })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+
+    // Verify Slide 13 removed repeated "No-Code Ops" tab
     fireEvent.click(screen.getByRole("button", { name: /Open slide overview/i }));
     fireEvent.click(await screen.findByRole("button", { name: /Handing the product over/i }));
     expect(await screen.findByRole("heading", { name: /Handing the product over/i })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: /No-Code Ops/i })).not.toBeInTheDocument();
 
+    // Verify Slide 15 ("Meet Team 1-08" About Us slide)
     fireEvent.click(screen.getByRole("button", { name: /Open slide overview/i }));
-    fireEvent.click(await screen.findByRole("button", { name: /What it costs to run/i }));
-    expect(await screen.findByRole("heading", { name: /What it costs to run/i })).toBeInTheDocument();
-    expect(screen.getByText(/\$43–\$68/i)).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: /Meet Team 1-08/i }));
+    expect(await screen.findByRole("heading", { name: /Meet Team 1-08/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Tanner Abbott/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Austin Pence/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Jarin Canar/i })).toBeInTheDocument();
 
+    // Verify Slide 16 finale
     fireEvent.click(screen.getByRole("button", { name: /Open slide overview/i }));
     fireEvent.click(await screen.findByRole("button", { name: /Wantok · Rising Together/i }));
     const finaleHeading = await screen.findByRole("heading", { name: /^Wantok$/i });
     expect(finaleHeading).toHaveTextContent("Wantok");
     expect(finaleHeading.textContent).not.toContain(".");
+  });
+
+  it("increments Total People Helped and Clean Water live when a new WASH entry helping 2 people is approved", () => {
+    const baseline = computePublicMetrics(INITIAL_FIELD_ENTRIES);
+    expect(baseline.peopleServed).toBe(1602);
+    expect(baseline.washPeopleServed).toBe(450);
+    expect(baseline.washStationsBuilt).toBe(105);
+
+    const withNewApproved = [
+      ...INITIAL_FIELD_ENTRIES,
+      {
+        id: "FE-TEST-2",
+        templateType: "wash_build" as const,
+        projectOrBusiness: "Outer-Island Outreach (Malaita / Ulawa)",
+        province: "Malaita" as const,
+        siteName: "Auki",
+        pillar: "basic-human-needs" as const,
+        entryType: "people served" as const,
+        date: "2026-12-04",
+        gps: "-8.7676, 160.7033",
+        peopleServed: 2,
+        waterSystemsBuilt: 1,
+        note: "Test 2-person WASH station",
+        recordedBy: "Samuel K.",
+        reviewStatus: "approved" as const
+      }
+    ];
+    const updated = computePublicMetrics(withNewApproved);
+    expect(updated.peopleServed).toBe(1604);
+    expect(updated.washPeopleServed).toBe(452);
+    expect(updated.washStationsBuilt).toBe(106);
   });
 
   it("preserves aggregate KPI metrics when FE-2026-037 has templateType home_repair or consentWithdrawn is true", () => {

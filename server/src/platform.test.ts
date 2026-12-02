@@ -403,4 +403,81 @@ describe("SRCA Platform Auth, RBAC, CRM, CMS, University Board & AI Benchmark", 
       }
     }
   });
+
+  it("separates /api/workers/messages from external email (?excludeInternal=1) and enforces worker thread isolation", async () => {
+    const { baseUrl } = await makeTempPlatformEnv();
+
+    const adminLogin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: "admin@solomonriseandcare.com",
+        password: "DemoAdmin!2026",
+        code: "123456"
+      })
+    });
+    const adminCookie = extractCookie(adminLogin.headers.getSetCookie(), "srca_session");
+
+    const mereLogin = await fetch(`${baseUrl}/api/field/accounts/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ accountId: "ACC-MERE", pin: "1234" })
+    });
+    const mereCookie = extractCookie(mereLogin.headers.getSetCookie(), "srca_field_session");
+
+    // Mere sends a message via /api/workers/messages
+    const workerSend = await fetch(`${baseUrl}/api/workers/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: mereCookie },
+      body: JSON.stringify({
+        workerId: "ACC-MERE",
+        workerName: "Mere T.",
+        bodyText: "Need two more bags of cement at Honiara site.",
+        senderRole: "worker"
+      })
+    });
+    expect(workerSend.status).toBe(201);
+
+    // Admin replies to Mere
+    const adminReply = await fetch(`${baseUrl}/api/workers/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: adminCookie },
+      body: JSON.stringify({
+        workerId: "ACC-MERE",
+        workerName: "Mere T.",
+        bodyText: "Sending 2 bags on the morning truck.",
+        senderRole: "office"
+      })
+    });
+    expect(adminReply.status).toBe(201);
+
+    // Mere only sees her own thread (not Sione's thread)
+    const mereRead = await fetch(`${baseUrl}/api/workers/messages?view=worker`, {
+      headers: { Cookie: mereCookie }
+    });
+    expect(mereRead.status).toBe(200);
+    const mereBody = (await mereRead.json()) as {
+      messages: Array<{ threadKey: string; bodyText: string }>;
+    };
+    expect(mereBody.messages.some((m) => m.bodyText.includes("two more bags of cement"))).toBe(true);
+    expect(mereBody.messages.every((m) => m.threadKey === "worker-ACC-MERE" || m.threadKey === "office-honiara-chat")).toBe(true);
+
+    // External Email API (?excludeInternal=1) excludes field@ and worker chats
+    const extAccounts = await fetch(`${baseUrl}/api/mail/accounts?excludeInternal=1`, {
+      headers: { Cookie: adminCookie }
+    });
+    const extAccBody = (await extAccounts.json()) as {
+      accounts: Array<{ address: string }>;
+    };
+    expect(extAccBody.accounts.some((a) => a.address === "field@solomonriseandcare.com")).toBe(false);
+
+    const extMsgs = await fetch(`${baseUrl}/api/mail/messages?excludeInternal=1&box=all`, {
+      headers: { Cookie: adminCookie }
+    });
+    const extMsgsBody = (await extMsgs.json()) as {
+      messages: Array<{ accountAddress: string; sourceChannel: string }>;
+    };
+    expect(extMsgsBody.messages.some((m) => m.accountAddress === "field@solomonriseandcare.com")).toBe(false);
+    expect(extMsgsBody.messages.some((m) => m.sourceChannel === "worker_chat")).toBe(false);
+  });
 });
