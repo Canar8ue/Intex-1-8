@@ -231,19 +231,18 @@ export function HomePage() {
         />
 
         <div className="relative z-10 mx-auto w-full max-w-7xl 2xl:max-w-[90rem] px-4 py-20 sm:px-6 lg:px-8 xl:px-12 2xl:py-28">
-          <div className="ml-auto max-w-xl xl:max-w-2xl text-left lg:text-right">
-            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.5rem] xl:text-[4rem] 2xl:text-[4.25rem] leading-[1.06]">
+          <div className="ml-auto max-w-2xl lg:max-w-3xl xl:max-w-4xl text-left lg:text-right">
+            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.25rem] xl:text-[3.75rem] 2xl:text-[4rem] leading-[1.08] text-balance">
               {isDefaultHeadline ? (
                 <>
-                  Help Communities Rise
-                  <br />
-                  Across the Islands
+                  <span className="block sm:whitespace-nowrap">Help Communities Rise</span>
+                  <span className="block sm:whitespace-nowrap">Across the Islands</span>
                 </>
               ) : (
                 headlineText
               )}
             </h1>
-            <p className="mt-5 max-w-lg lg:ml-auto text-base leading-relaxed text-[#E2ECF5] sm:text-lg xl:text-xl">
+            <p className="mt-5 max-w-xl lg:ml-auto text-base leading-relaxed text-[#E2ECF5] sm:text-lg xl:text-xl text-balance">
               {homeCms?.publishedSummary ??
                 "School fees, clean water, safe homes, and local jobs across the Solomon Islands."}
             </p>
