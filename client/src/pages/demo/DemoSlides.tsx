@@ -52,6 +52,9 @@ export type DemoTransitionEffect =
   | "dawn-curtain";
 
 export const DEMO_ALL_IMAGE_URLS: string[] = [
+  "/images/demo/team-tanner.webp",
+  "/images/demo/team-austin.webp",
+  "/images/demo/team-jarin.webp",
   "/images/demo/wantok-cover.webp",
   "/images/demo/bamboo-panpipes.webp",
   "/images/demo/islands-dusk.webp",
@@ -85,6 +88,17 @@ export interface DemoSlideMeta {
 }
 
 export const DEMO_SLIDES: DemoSlideMeta[] = [
+  {
+    id: "about-us",
+    chapter: "Presenters",
+    title: "Team 1-08",
+    darkSurface: false,
+    mood: "hook",
+    audioCue: "silent",
+    transition: "ripples",
+    maxStep: 0,
+    thumbnail: "/images/demo/team-tanner.webp"
+  },
   {
     id: "wantok",
     chapter: "Wantok",
@@ -238,17 +252,6 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     transition: "split-wipe",
     maxStep: 2,
     thumbnail: "/images/hero-solomon-community.webp"
-  },
-  {
-    id: "about-us",
-    chapter: "About Us",
-    title: "Meet Team 1-08",
-    darkSurface: false,
-    mood: "rising",
-    audioCue: "silent",
-    transition: "ripples",
-    maxStep: 0,
-    thumbnail: "/images/team-honiara-officers.webp"
   },
   {
     id: "wantok-finale",
@@ -2062,35 +2065,32 @@ function SlideRunningCosts({ step, onSetStep }: SlideProps) {
 }
 
 /* ============================================================================
- * Slide 15 — About Us: Team 1-08 (Simple Bios & BYU Calendar Headshots)
+ * Slide 1 — About the Presenters: Team 1-08 (Minimal Portrait Showcase)
  * ============================================================================ */
 const TEAM_MEMBERS = [
   {
     name: "Tanner Abbott",
-    role: "Product Owner & Developer",
+    role: "Product Owner",
     initials: "TA",
-    photo: "/images/demo/team-tanner.jpg",
+    photo: "/images/demo/team-tanner.webp",
     accentBg: "bg-[#EBF2F9]",
-    accentText: "text-[#0F4477]",
-    bio: "BYU Information Systems student leading product scope, SRCA brand identity, and the donor-facing web experience."
+    accentText: "text-[#0F4477]"
   },
   {
     name: "Austin Pence",
-    role: "Scrum Master & Developer",
+    role: "Scrum Master",
     initials: "AP",
-    photo: "/images/demo/team-austin.jpg",
+    photo: "/images/demo/team-austin.webp",
     accentBg: "bg-[#E8F4EE]",
-    accentText: "text-[#175C3E]",
-    bio: "BYU Information Systems student directing Agile delivery, CRM workflows, human-in-the-loop AI verification, and cost modeling."
+    accentText: "text-[#175C3E]"
   },
   {
     name: "Jarin Canar",
-    role: "Lead Cloud & Systems Developer",
+    role: "Developer",
     initials: "JC",
-    photo: "/images/demo/team-jarin.jpg",
+    photo: "/images/demo/team-jarin.webp",
     accentBg: "bg-[#FBF5E6]",
-    accentText: "text-[#946208]",
-    bio: "BYU Information Systems student engineering the offline-first Field PWA, 3NF PostgreSQL database, and AWS infrastructure."
+    accentText: "text-[#946208]"
   }
 ] as const;
 
@@ -2099,62 +2099,53 @@ function SlideAboutTeam() {
 
   return (
     <div className="flex h-full w-full flex-col bg-[#FAFBFD] px-6 pt-20 pb-24 sm:px-12 lg:px-16">
-      <div className="mx-auto flex h-full w-full max-w-7xl flex-col">
-        <div className="shrink-0 flex flex-wrap items-end justify-between gap-4 border-b border-[#E2E8EE] pb-5">
-          <div>
-            <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-[3.25rem] leading-[1.05] k-mask">
-              <span className="k-mask-text">Meet Team 1-08</span>
-            </h2>
-            <p className="mt-2 text-xs font-medium text-[#4E5D6C] k-up k-d1">
-              BYU Marriott School of Business · Information Systems · Fall 2026 INTEX
-            </p>
-          </div>
-          <span className="rounded-full border border-[#D2E0EE] bg-white px-4 py-1.5 text-xs font-semibold text-[#0F4477] k-pop k-d1">
-            Section 1 · Group 8
+      <div className="mx-auto flex h-full w-full max-w-6xl flex-col">
+        <div className="shrink-0 flex flex-wrap items-baseline justify-between gap-4 border-b border-[#E2E8EE] pb-4">
+          <h1 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-[3.25rem] leading-[1.05] k-mask">
+            <span className="k-mask-text">Team 1-08</span>
+          </h1>
+          <span className="text-sm font-medium text-[#4E5D6C] k-up k-d1">
+            BYU Information Systems
           </span>
         </div>
 
-        <div className="flex flex-1 items-center min-h-0">
-          <div className="w-full grid gap-6 md:grid-cols-3">
+        <div className="flex flex-1 items-center justify-center min-h-0">
+          <div className="w-full max-w-5xl grid gap-7 sm:grid-cols-3">
             {TEAM_MEMBERS.map((member, idx) => {
               const showFallback = Boolean(failedPhotos[member.name]);
               const delayClass = idx === 0 ? "k-d1" : idx === 1 ? "k-d2" : "k-d3";
               return (
                 <article
                   key={member.name}
-                  className={`flex flex-col overflow-hidden rounded-3xl border border-[#E2E8EE] bg-white shadow-xs k-tilt ${delayClass}`}
+                  className={`flex flex-col overflow-hidden rounded-3xl border border-[#E2E8EE] bg-white shadow-sm k-tilt ${delayClass}`}
                 >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EBF2F9]">
+                  <div className="relative aspect-square w-full overflow-hidden bg-[#EBF2F9]">
                     {!showFallback ? (
                       <img
                         src={member.photo}
-                        alt={`${member.name} — ${member.role}`}
+                        alt={member.name}
                         onError={() =>
                           setFailedPhotos((prev) => ({ ...prev, [member.name]: true }))
                         }
-                        className="h-full w-full object-cover object-top"
+                        className="h-full w-full object-cover object-center"
                       />
                     ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#0F4477] to-[#175C3E] text-white">
+                      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#0F4477] to-[#175C3E] text-white">
                         <span className="font-serif-display text-5xl font-bold tracking-tight">
                           {member.initials}
-                        </span>
-                        <span className="mt-2 text-xs font-medium text-white/80">
-                          BYU IS · Section 1 Team 8
                         </span>
                       </div>
                     )}
                   </div>
-                  <div className="flex flex-1 flex-col p-6">
+                  <div className="flex flex-col items-center px-5 py-5 text-center">
+                    <h2 className="font-serif-display text-2xl font-bold text-[#111820]">
+                      {member.name}
+                    </h2>
                     <span
-                      className={`inline-flex w-fit rounded-full px-3 py-1 text-[11px] font-semibold ${member.accentBg} ${member.accentText}`}
+                      className={`mt-2 inline-flex rounded-full px-3.5 py-1 text-xs font-semibold ${member.accentBg} ${member.accentText}`}
                     >
                       {member.role}
                     </span>
-                    <h3 className="mt-3 font-serif-display text-2xl font-bold text-[#111820]">
-                      {member.name}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#4E5D6C]">{member.bio}</p>
                   </div>
                 </article>
               );
@@ -2232,35 +2223,35 @@ export function ActiveDemoSlide({
 }: SlideProps & { index: number }) {
   switch (index) {
     case 0:
-      return <SlideWantokCover {...props} />;
-    case 1:
-      return <SlideSharedBreath {...props} />;
-    case 2:
-      return <SlideBarriers {...props} />;
-    case 3:
-      return <SlideDistance {...props} />;
-    case 4:
-      return <SlideMeetSrca isActive={props.isActive} />;
-    case 5:
-      return <SlideBeforeAfter {...props} />;
-    case 6:
-      return <SlideJobsFirst {...props} />;
-    case 7:
-      return <SlideLogoCraft step={props.step} onSelectStep={props.onSetStep} />;
-    case 8:
-      return <SlideThreeSurfaces {...props} />;
-    case 9:
-      return <SlideFieldPwa {...props} />;
-    case 10:
-      return <SlideLiveDemo isActive={props.isActive} step={props.step} onSetStep={props.onSetStep} />;
-    case 11:
-      return <SlideTrustAndAi {...props} />;
-    case 12:
-      return <SlideHandingOver {...props} />;
-    case 13:
-      return <SlideRunningCosts {...props} />;
-    case 14:
       return <SlideAboutTeam />;
+    case 1:
+      return <SlideWantokCover {...props} />;
+    case 2:
+      return <SlideSharedBreath {...props} />;
+    case 3:
+      return <SlideBarriers {...props} />;
+    case 4:
+      return <SlideDistance {...props} />;
+    case 5:
+      return <SlideMeetSrca isActive={props.isActive} />;
+    case 6:
+      return <SlideBeforeAfter {...props} />;
+    case 7:
+      return <SlideJobsFirst {...props} />;
+    case 8:
+      return <SlideLogoCraft step={props.step} onSelectStep={props.onSetStep} />;
+    case 9:
+      return <SlideThreeSurfaces {...props} />;
+    case 10:
+      return <SlideFieldPwa {...props} />;
+    case 11:
+      return <SlideLiveDemo isActive={props.isActive} step={props.step} onSetStep={props.onSetStep} />;
+    case 12:
+      return <SlideTrustAndAi {...props} />;
+    case 13:
+      return <SlideHandingOver {...props} />;
+    case 14:
+      return <SlideRunningCosts {...props} />;
     case 15:
     default:
       return <SlideWantokFinale />;

@@ -50,17 +50,17 @@ function SevenInTenGraphic() {
           const active = idx < 7;
           const fill = active ? "#0F4477" : "#D6CFC2";
           return (
-            <g
-              key={idx}
-              transform={`translate(${x}, ${y})`}
-              className="srca-fig-reveal"
-              style={{ "--fig-d": `${idx * 45}ms` } as CSSProperties}
-            >
-              <circle cx="0" cy="0" r="8.5" fill={fill} />
-              <path
-                d="M -11 16 C -11 11.5, -6 10, 0 10 C 6 10, 11 11.5, 11 16 L 13 33 L 8 33 L 7 49 L -7 49 L -8 33 L -13 33 Z"
-                fill={fill}
-              />
+            <g key={idx} transform={`translate(${x}, ${y})`}>
+              <g
+                className="srca-fig-reveal"
+                style={{ "--fig-d": `${idx * 45}ms` } as CSSProperties}
+              >
+                <circle cx="0" cy="0" r="8.5" fill={fill} />
+                <path
+                  d="M -11 16 C -11 11.5, -6 10, 0 10 C 6 10, 11 11.5, 11 16 L 13 33 L 8 33 L 7 49 L -7 49 L -8 33 L -13 33 Z"
+                  fill={fill}
+                />
+              </g>
             </g>
           );
         })}
@@ -345,19 +345,19 @@ export function HomePage() {
         </div>
 
         {/* Hero Bottom Bar: Center Impact Anchor + Slide Progress & Accessible Motion Toggle */}
-        <div className="absolute inset-x-0 bottom-6 z-10 mx-auto flex max-w-7xl 2xl:max-w-[90rem] items-center justify-between px-4 sm:px-6 lg:px-8 xl:px-12">
+        <div className="absolute inset-x-0 bottom-5 sm:bottom-6 z-10 mx-auto flex max-w-7xl 2xl:max-w-[90rem] items-center justify-between gap-2 px-4 sm:px-6 lg:px-8 xl:px-12">
           <div className="hidden sm:flex w-32" aria-hidden="true" />
 
           <a
             href="#impact-summary"
-            className="mx-auto flex flex-col items-center gap-1 text-[11px] font-medium uppercase tracking-[0.18em] text-white/85 hover:text-white transition-colors"
+            className="sm:mx-auto flex flex-col items-center gap-1 text-[11px] font-medium uppercase tracking-[0.18em] text-white/85 hover:text-white transition-colors"
           >
             <span>See our impact</span>
             <ChevronDown className="h-4 w-4" aria-hidden="true" />
           </a>
 
-          <div className="hidden sm:flex items-center gap-2.5">
-            <div className="flex items-center gap-1.5" aria-label="Hero photo indicators">
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <div className="hidden sm:flex items-center gap-1.5" aria-label="Hero photo indicators">
               {HERO_SLIDES.map((s, idx) => (
                 <button
                   key={s.src}
@@ -381,7 +381,7 @@ export function HomePage() {
               onClick={() => setMotionPaused((v) => !v)}
               aria-pressed={motionPaused}
               aria-label={motionPaused ? "Play hero motion" : "Pause hero motion"}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/25 bg-[#0B2844]/70 px-3 py-1 text-[11px] font-semibold text-white/90 hover:bg-[#0B2844] transition-colors cursor-pointer"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/25 bg-[#0B2844]/75 px-3 py-1 text-[11px] font-semibold text-white/90 hover:bg-[#0B2844] transition-colors cursor-pointer"
             >
               {motionPaused ? (
                 <>

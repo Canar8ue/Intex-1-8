@@ -123,7 +123,7 @@ export function DemoPage() {
    */
   const advance = useCallback(() => {
     const meta = DEMO_SLIDES[slideIdx];
-    if (slideIdx === 0 && step === 0) {
+    if (meta.id === "wantok" && step === 0) {
       if (!solomonAudio.getIsPlaying()) {
         solomonAudio.start(meta.mood, meta.audioCue);
         setIsAudioPlaying(true);
@@ -163,17 +163,22 @@ export function DemoPage() {
     setIsAudioPlaying(playing);
   }, [slideIdx]);
 
+  const wantokSlideIdx = DEMO_SLIDES.findIndex((s) => s.id === "wantok");
+
   const handleStartWithAudio = useCallback(() => {
+    const wantokIdx = wantokSlideIdx >= 0 ? wantokSlideIdx : 0;
+    const wantokMeta = DEMO_SLIDES[wantokIdx];
     if (!solomonAudio.getIsPlaying()) {
-      solomonAudio.start(DEMO_SLIDES[0].mood, DEMO_SLIDES[0].audioCue);
+      solomonAudio.start(wantokMeta.mood, wantokMeta.audioCue);
       setIsAudioPlaying(true);
     }
-    transitionToSlide(1, 0);
-  }, [transitionToSlide]);
+    transitionToSlide(wantokIdx + 1, 0);
+  }, [transitionToSlide, wantokSlideIdx]);
 
   const handleContinueSilently = useCallback(() => {
-    transitionToSlide(1, 0);
-  }, [transitionToSlide]);
+    const wantokIdx = wantokSlideIdx >= 0 ? wantokSlideIdx : 0;
+    transitionToSlide(wantokIdx + 1, 0);
+  }, [transitionToSlide, wantokSlideIdx]);
 
   const handleToggleFullscreen = useCallback(() => {
     if (typeof document === "undefined") return;
@@ -758,12 +763,35 @@ export function DemoPage() {
                   }`}
                 >
                   <div className="relative aspect-[16/9] overflow-hidden bg-[#0A2540]">
-                    <img
-                      src={s.thumbnail}
-                      alt={s.title}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
+                    {s.id === "about-us" ? (
+                      <div className="grid h-full w-full grid-cols-3 gap-0.5 bg-white">
+                        <img
+                          src="/images/demo/team-tanner.webp"
+                          alt="Tanner Abbott"
+                          loading="lazy"
+                          className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                        />
+                        <img
+                          src="/images/demo/team-austin.webp"
+                          alt="Austin Pence"
+                          loading="lazy"
+                          className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                        />
+                        <img
+                          src="/images/demo/team-jarin.webp"
+                          alt="Jarin Canar"
+                          loading="lazy"
+                          className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+                    ) : (
+                      <img
+                        src={s.thumbnail}
+                        alt={s.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    )}
                     <span className="absolute top-2 left-2 rounded-full bg-[#071C33]/85 px-2.5 py-0.5 text-[11px] font-semibold text-white tabular-nums">
                       {idx + 1}
                     </span>
