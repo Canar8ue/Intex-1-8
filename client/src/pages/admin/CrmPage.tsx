@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Bot, CheckCircle2, Clock, Download, Mail, Search, Send } from "lucide-react";
+import { BusinessStatsSection } from "../../components/admin/BusinessStatsSection";
 import { usePrototype } from "../../context/PrototypeContext";
 import { InquiryStatus } from "../../data/mockSrcaData";
 
@@ -153,6 +154,8 @@ export function CrmPage() {
           </label>
         </div>
       </section>
+
+      <BusinessStatsSection compact />
 
       <div className="grid gap-6 xl:grid-cols-[1.35fr_1fr] items-start">
         <div className="overflow-x-auto rounded-2xl border border-[#E2E8EE] bg-white shadow-2xs">

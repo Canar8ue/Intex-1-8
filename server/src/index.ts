@@ -10,9 +10,11 @@ import rateLimit from "express-rate-limit";
 import { Pool } from "pg";
 import { createMailStore, type MailStore } from "./db/mailStore.js";
 import { createFieldStore, type FieldStore } from "./db/fieldStore.js";
+import { createOpsStore, type OpsStore } from "./db/opsStore.js";
 import { createMailRouter } from "./routes/mailRoutes.js";
 import { createAiRouter } from "./routes/aiRoutes.js";
 import { createFieldRouter } from "./routes/fieldRoutes.js";
+import { createOpsRouter } from "./routes/opsRoutes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -56,7 +58,11 @@ function createDbPool(): Pool | null {
   });
 }
 
-export function createApp(injectedStore?: MailStore, injectedFieldStore?: FieldStore) {
+export function createApp(
+  injectedStore?: MailStore,
+  injectedFieldStore?: FieldStore,
+  injectedOpsStore?: OpsStore
+) {
   const app = express();
   const isProduction = process.env.NODE_ENV === "production";
 
@@ -95,6 +101,9 @@ export function createApp(injectedStore?: MailStore, injectedFieldStore?: FieldS
   let fieldStorePromise: Promise<FieldStore> | null = injectedFieldStore
     ? Promise.resolve(injectedFieldStore)
     : null;
+  let opsStorePromise: Promise<OpsStore> | null = injectedOpsStore
+    ? Promise.resolve(injectedOpsStore)
+    : null;
 
   function ensurePool(): Pool | null {
     if (!dbPool) dbPool = createDbPool();
@@ -122,8 +131,19 @@ export function createApp(injectedStore?: MailStore, injectedFieldStore?: FieldS
     return fieldStorePromise;
   }
 
+  function getOpsStore(): Promise<OpsStore> {
+    if (!opsStorePromise) {
+      const pool = ensurePool();
+      opsStorePromise = createOpsStore({ pgPool: pool }).catch(async () => {
+        return createOpsStore({ pgPool: null });
+      });
+    }
+    return opsStorePromise;
+  }
+
   app.use(createFieldRouter(getFieldStore));
   app.use(express.json({ limit: "1mb" }));
+  app.use(createOpsRouter(getOpsStore, getFieldStore));
 
   const publicLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,

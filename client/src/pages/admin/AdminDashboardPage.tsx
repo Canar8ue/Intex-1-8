@@ -6,17 +6,16 @@ import {
   ClipboardCheck,
   FileCheck2,
   FilePenLine,
-  GitCompareArrows,
   GraduationCap,
   History,
-  Mail,
-  Users
+  Mail
 } from "lucide-react";
+import { BusinessStatsSection } from "../../components/admin/BusinessStatsSection";
 import { usePrototype } from "../../context/PrototypeContext";
 import { UNIVERSITY_PROBLEMS } from "../../data/mockSrcaData";
 
 export function AdminDashboardPage() {
-  const { inquiries, fieldEntries, conflicts, metrics, auditLogs, cmsPages } = usePrototype();
+  const { inquiries, fieldEntries, conflicts, auditLogs, cmsPages } = usePrototype();
   const overdueInquiries = inquiries.filter(
     (i) => i.businessDaysOpen >= 5 && i.status === "New"
   ).length;
@@ -28,54 +27,6 @@ export function AdminDashboardPage() {
   const activeConsentCount = consentedRecords.length - withdrawnCount;
   const openUniversityCount = UNIVERSITY_PROBLEMS.filter((p) => p.status === "Open").length;
 
-  const kpis = [
-    {
-      label: "Overdue Inquiries (>5d)",
-      value: overdueInquiries,
-      detail: `${inquiries.length} total inquiries in CRM`,
-      to: "/admin/crm",
-      icon: AlertCircle,
-      tone:
-        overdueInquiries > 0
-          ? "bg-[#FEF3F2] text-[#B42318]"
-          : "bg-[#E8F4EE] text-[#175C3E]",
-      valueColor: overdueInquiries > 0 ? "text-[#B42318]" : "text-[#175C3E]"
-    },
-    {
-      label: "Pending Field Entries",
-      value: pendingReviews,
-      detail: `${metrics.approvedCount} approved records live`,
-      to: "/admin/field-review",
-      icon: ClipboardCheck,
-      tone:
-        pendingReviews > 0
-          ? "bg-[#FBF5E6] text-[#946208]"
-          : "bg-[#E8F4EE] text-[#175C3E]",
-      valueColor: pendingReviews > 0 ? "text-[#946208]" : "text-[#175C3E]"
-    },
-    {
-      label: "Offline Sync Conflicts",
-      value: openConflicts,
-      detail: `${conflicts.length} tracked device revision(s)`,
-      to: "/admin/field-review",
-      icon: GitCompareArrows,
-      tone:
-        openConflicts > 0
-          ? "bg-[#FBF5E6] text-[#946208]"
-          : "bg-[#F7F9FB] text-[#4E5D6C]",
-      valueColor: openConflicts > 0 ? "text-[#946208]" : "text-[#111820]"
-    },
-    {
-      label: "Approved People Served",
-      value: metrics.peopleServed,
-      detail: `${metrics.childrenInSchool} students · ${metrics.washStationsBuilt} WASH stations`,
-      to: "/impact-map",
-      icon: Users,
-      tone: "bg-[#EBF2F9] text-[#0F4477]",
-      valueColor: "text-[#0F4477]"
-    }
-  ];
-
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-[#E2E8EE] bg-white p-6 shadow-2xs">
@@ -85,8 +36,8 @@ export function AdminDashboardPage() {
               Operations Overview
             </h1>
             <p className="mt-1 text-sm text-[#4E5D6C]">
-              Live operations summary across Mail &amp; AI Assistant, CRM inquiries, offline field
-              sync review, and verified public metrics.
+              Live executive stats connected to the Field App, Honiara crew timesheets, and cash-basis
+              ledger alongside Mail, CRM, and field approvals.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -106,39 +57,9 @@ export function AdminDashboardPage() {
             </Link>
           </div>
         </div>
-
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {kpis.map((kpi) => {
-            const Icon = kpi.icon;
-            return (
-              <Link
-                key={kpi.label}
-                to={kpi.to}
-                className="group rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-4 transition-colors hover:border-[#0F4477]/40 hover:bg-white"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <p className="text-xs font-medium text-[#4E5D6C]">{kpi.label}</p>
-                  <span className={`rounded-xl p-2 ${kpi.tone}`}>
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                </div>
-                <p
-                  className={`mt-2 text-3xl font-bold font-serif-display tabular-nums ${kpi.valueColor}`}
-                >
-                  {kpi.value}
-                </p>
-                <div className="mt-2 flex items-center justify-between gap-2 text-xs text-[#4E5D6C]">
-                  <span className="truncate">{kpi.detail}</span>
-                  <ArrowRight
-                    className="h-3.5 w-3.5 shrink-0 text-[#4E5D6C] group-hover:text-[#0F4477] transition-colors"
-                    aria-hidden="true"
-                  />
-                </div>
-              </Link>
-            );
-          })}
-        </div>
       </section>
+
+      <BusinessStatsSection />
 
       <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
         <section className="rounded-2xl border border-[#E2E8EE] bg-white p-6 shadow-2xs">

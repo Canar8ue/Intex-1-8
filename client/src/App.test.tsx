@@ -69,6 +69,11 @@ describe("SRCA Prototype Routes", () => {
     expect(await screen.findByRole("heading", { name: /Operations Overview/i })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toHaveTextContent("Admin");
     expect(screen.getByRole("navigation", { name: "Admin navigation" })).toBeInTheDocument();
+    expect(screen.getByText("People Helped")).toBeInTheDocument();
+    expect(screen.getByText("Clocked Hours")).toBeInTheDocument();
+    expect(screen.getByText(/Cash In \(\$ In\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Cash Out \(\$ Out\)/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "This Month (30d)" })).toBeInTheDocument();
     expect(screen.getByText(/Priority Action Queue/i)).toBeInTheDocument();
 
     renderRoute("/admin/crm");
@@ -76,5 +81,6 @@ describe("SRCA Prototype Routes", () => {
       await screen.findByRole("heading", { name: /Lite CRM & AI Inquiry Triage/i })
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/Search CRM inquiries/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Full Ops Ledger/i })).toBeInTheDocument();
   });
 });
