@@ -140,7 +140,7 @@ export function UniversityBoardPage() {
   };
 
   return (
-    <div className="bg-white">
+    <div className="bg-[#FAF7F0]">
       <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-14 sm:px-6 lg:px-8 xl:px-12 xl:py-16 space-y-12">
         <header className="mx-auto max-w-2xl text-center">
           <h1 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
@@ -153,7 +153,7 @@ export function UniversityBoardPage() {
         </header>
 
         {/* How It Works & Scoring Band */}
-        <section className="space-y-6 rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 sm:p-8">
+        <section className="space-y-6 rounded-2xl border border-[#E4DDD0] bg-[#F2ECE0] p-6 sm:p-8">
           <div className="grid gap-6 sm:grid-cols-3">
             <div>
               <h2 className="text-base font-bold text-[#111820]">1. Apply with your team</h2>
@@ -175,13 +175,13 @@ export function UniversityBoardPage() {
             </div>
           </div>
 
-          <div className="border-t border-[#E2E8EE] pt-5 space-y-3">
+          <div className="border-t border-[#D8CFC0] pt-5 space-y-3">
             <p className="text-xs font-semibold text-[#111820]">How applications are scored</p>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
               {RUBRIC_CRITERIA.map((crit) => (
                 <div
                   key={crit.label}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8EE] bg-white px-3.5 py-2.5"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[#E4DDD0] bg-white px-3.5 py-2.5"
                 >
                   <span className="font-medium text-[#111820]">{crit.label}</span>
                   <span className="font-bold text-[#0F4477] tabular-nums">{crit.weight}</span>
@@ -216,7 +216,7 @@ export function UniversityBoardPage() {
               className={`rounded-full border px-4 py-1.5 text-xs font-medium cursor-pointer ${
                 pillarFilter === "all"
                   ? "border-[#0F4477] bg-[#0F4477] text-white"
-                  : "border-[#E2E8EE] bg-white text-[#111820] hover:bg-[#F7F9FB]"
+                  : "border-[#E4DDD0] bg-white text-[#111820] hover:bg-[#F2ECE0]"
               }`}
             >
               All Pillars
@@ -230,7 +230,7 @@ export function UniversityBoardPage() {
                 className={`rounded-full border px-4 py-1.5 text-xs font-medium cursor-pointer ${
                   pillarFilter === p
                     ? "border-[#0F4477] bg-[#0F4477] text-white"
-                    : "border-[#E2E8EE] bg-white text-[#111820] hover:bg-[#F7F9FB]"
+                    : "border-[#E4DDD0] bg-white text-[#111820] hover:bg-[#F2ECE0]"
                 }`}
               >
                 {PILLAR_LABELS[p]}
@@ -241,7 +241,7 @@ export function UniversityBoardPage() {
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as "all" | "Open" | "Funded")}
               aria-label="Filter projects by status"
-              className="rounded-full border border-[#E2E8EE] bg-white px-3.5 py-1.5 text-xs font-medium text-[#111820]"
+              className="rounded-full border border-[#E4DDD0] bg-white px-3.5 py-1.5 text-xs font-medium text-[#111820]"
             >
               <option value="all">All Statuses</option>
               <option value="Open">Open</option>
@@ -251,7 +251,7 @@ export function UniversityBoardPage() {
 
           <Link
             to="/contact?type=university&source=/university-board"
-            className="inline-flex shrink-0 items-center justify-center rounded-full border border-[#0F4477] px-5 py-2 text-xs font-semibold text-[#0F4477] hover:bg-[#EBF2F9] transition-colors"
+            className="inline-flex shrink-0 items-center justify-center rounded-full border border-[#0F4477] bg-white px-5 py-2 text-xs font-semibold text-[#0F4477] hover:bg-[#E9F0F6] transition-colors"
           >
             Pitch a custom project
           </Link>
@@ -265,7 +265,7 @@ export function UniversityBoardPage() {
             return (
               <article
                 key={problem.id}
-                className="flex flex-col justify-between rounded-2xl border border-[#E2E8EE] bg-white p-6 sm:p-7 space-y-5"
+                className="srca-card srca-card-hover flex flex-col justify-between rounded-2xl p-6 sm:p-7 space-y-5"
               >
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">

@@ -517,14 +517,14 @@ export function BusinessStatsSection({ compact = false }: { compact?: boolean })
   return (
     <section aria-label="Operations Overview" className="space-y-5">
       {/* Clean Overview Header & Controls */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:px-6 sm:py-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-[#E4DDD0] bg-white p-4 sm:px-6 sm:py-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111820]">Overview</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div
-            className="inline-flex rounded-full border border-[#E2E8EE] bg-[#F7F9FB] p-0.5"
+            className="inline-flex rounded-full border border-[#E4DDD0] bg-[#F6F4EF] p-0.5"
             role="group"
             aria-label="Reporting period"
           >
@@ -535,7 +535,7 @@ export function BusinessStatsSection({ compact = false }: { compact?: boolean })
                 onClick={() => setPeriod(p.id)}
                 className={`min-h-[34px] rounded-full px-3 py-1 text-xs font-semibold cursor-pointer transition-colors ${
                   period === p.id
-                    ? "bg-[#0F4477] text-white"
+                    ? "bg-[#0B2844] text-white"
                     : "text-[#4E5D6C] hover:text-[#111820]"
                 }`}
               >
@@ -545,7 +545,7 @@ export function BusinessStatsSection({ compact = false }: { compact?: boolean })
           </div>
 
           <div
-            className="inline-flex rounded-full border border-[#E2E8EE] bg-[#F7F9FB] p-0.5"
+            className="inline-flex rounded-full border border-[#E4DDD0] bg-[#F6F4EF] p-0.5"
             role="group"
             aria-label="Display currency"
           >
@@ -569,7 +569,7 @@ export function BusinessStatsSection({ compact = false }: { compact?: boolean })
             type="button"
             disabled={role === "viewer"}
             onClick={() => setActiveForm((f) => (f === "ledger" ? null : "ledger"))}
-            className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#E2E8EE] bg-white px-3 py-1.5 text-xs font-semibold text-[#111820] hover:bg-[#F7F9FB] disabled:opacity-45 cursor-pointer"
+            className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#E4DDD0] bg-white px-3 py-1.5 text-xs font-semibold text-[#111820] hover:bg-[#F6F4EF] disabled:opacity-45 cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5 text-[#0F4477]" aria-hidden="true" />
             <span>Log Entry</span>
@@ -579,7 +579,7 @@ export function BusinessStatsSection({ compact = false }: { compact?: boolean })
             type="button"
             disabled={role === "viewer"}
             onClick={() => setActiveForm((f) => (f === "hours" ? null : "hours"))}
-            className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#E2E8EE] bg-white px-3 py-1.5 text-xs font-semibold text-[#111820] hover:bg-[#F7F9FB] disabled:opacity-45 cursor-pointer"
+            className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#E4DDD0] bg-white px-3 py-1.5 text-xs font-semibold text-[#111820] hover:bg-[#F6F4EF] disabled:opacity-45 cursor-pointer"
           >
             <Clock className="h-3.5 w-3.5 text-[#0F4477]" aria-hidden="true" />
             <span>Log Hours</span>
@@ -590,7 +590,7 @@ export function BusinessStatsSection({ compact = false }: { compact?: boolean })
             onClick={handleRefresh}
             aria-label="Refresh overview"
             title="Refresh"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E2E8EE] bg-[#F7F9FB] text-[#0F4477] hover:bg-[#EDF2F7] cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E4DDD0] bg-[#F6F4EF] text-[#0F4477] hover:bg-[#EAE3D5] cursor-pointer"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
           </button>
@@ -742,7 +742,7 @@ export function BusinessStatsSection({ compact = false }: { compact?: boolean })
 
       {/* 4 Clean KPI Cards */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <div className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-5 shadow-2xs">
+        <div className="srca-card srca-card-hover rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold text-[#4E5D6C]">People Helped</p>
             <Users className="h-4 w-4 text-[#0F4477]" aria-hidden="true" />
@@ -755,7 +755,7 @@ export function BusinessStatsSection({ compact = false }: { compact?: boolean })
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-5 shadow-2xs">
+        <div className="srca-card srca-card-hover rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold text-[#4E5D6C]">Cash In</p>
             <ArrowDownLeft className="h-4 w-4 text-[#175C3E]" aria-hidden="true" />
@@ -768,7 +768,7 @@ export function BusinessStatsSection({ compact = false }: { compact?: boolean })
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-5 shadow-2xs">
+        <div className="srca-card srca-card-hover rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold text-[#4E5D6C]">Cash Out</p>
             <ArrowUpRight className="h-4 w-4 text-[#0F4477]" aria-hidden="true" />
@@ -782,7 +782,7 @@ export function BusinessStatsSection({ compact = false }: { compact?: boolean })
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-5 shadow-2xs">
+        <div className="srca-card srca-card-hover rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold text-[#4E5D6C]">Hours Logged</p>
             <Clock className="h-4 w-4 text-[#0F4477]" aria-hidden="true" />
@@ -819,12 +819,12 @@ export function BusinessStatsSection({ compact = false }: { compact?: boolean })
           fieldAppHours={summary.clockedHours.fieldAppHours}
         />
 
-        <section className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-5 shadow-2xs space-y-3">
+        <section className="rounded-2xl border border-[#E4DDD0] bg-white p-4 sm:p-5 shadow-2xs space-y-3">
           <h2 className="text-base font-bold text-[#111820]">Needs Attention</h2>
           <div className="space-y-2.5 text-xs">
             <Link
               to="/admin/workers"
-              className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-3 hover:border-[#0F4477]/40 transition-colors"
+              className="flex items-center justify-between gap-3 rounded-xl border border-[#E4DDD0] bg-[#F6F4EF] px-3.5 py-3 hover:border-[#0F4477]/45 transition-colors"
             >
               <span className="flex items-center gap-2.5 font-medium text-[#111820]">
                 <ClipboardCheck className="h-4 w-4 text-[#946208]" aria-hidden="true" />
@@ -838,10 +838,10 @@ export function BusinessStatsSection({ compact = false }: { compact?: boolean })
 
             <Link
               to="/admin/workers?tab=messages"
-              className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-3 hover:border-[#0F4477]/40 transition-colors"
+              className="flex items-center justify-between gap-3 rounded-xl border border-[#E4DDD0] bg-[#F6F4EF] px-3.5 py-3 hover:border-[#0F4477]/45 transition-colors"
             >
               <span className="flex items-center gap-2.5 font-medium text-[#111820]">
-                <MessageCircle className="h-4 w-4 text-[#0084FF]" aria-hidden="true" />
+                <MessageCircle className="h-4 w-4 text-[#0F4477]" aria-hidden="true" />
                 <span>
                   <strong className="tabular-nums">{unreadWorkerChats}</strong> unread worker message(s)
                 </span>
@@ -851,7 +851,7 @@ export function BusinessStatsSection({ compact = false }: { compact?: boolean })
 
             <Link
               to="/admin/crm"
-              className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-3 hover:border-[#0F4477]/40 transition-colors"
+              className="flex items-center justify-between gap-3 rounded-xl border border-[#E4DDD0] bg-[#F6F4EF] px-3.5 py-3 hover:border-[#0F4477]/45 transition-colors"
             >
               <span className="flex items-center gap-2.5 font-medium text-[#111820]">
                 <AlertCircle
@@ -868,7 +868,7 @@ export function BusinessStatsSection({ compact = false }: { compact?: boolean })
 
             <Link
               to="/admin/mail"
-              className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-3 hover:border-[#0F4477]/40 transition-colors"
+              className="flex items-center justify-between gap-3 rounded-xl border border-[#E4DDD0] bg-[#F6F4EF] px-3.5 py-3 hover:border-[#0F4477]/45 transition-colors"
             >
               <span className="flex items-center gap-2.5 font-medium text-[#111820]">
                 <Mail className="h-4 w-4 text-[#0F4477]" aria-hidden="true" />
@@ -883,11 +883,11 @@ export function BusinessStatsSection({ compact = false }: { compact?: boolean })
       </div>
 
       {/* Collapsible Cash Ledger & Hours Log */}
-      <div className="rounded-2xl border border-[#E2E8EE] bg-white shadow-2xs overflow-hidden">
+      <div className="rounded-2xl border border-[#E4DDD0] bg-white shadow-2xs overflow-hidden">
         <button
           type="button"
           onClick={() => setShowLedger((v) => !v)}
-          className="flex w-full items-center justify-between px-5 py-3.5 text-xs font-bold text-[#111820] hover:bg-[#F7F9FB] cursor-pointer"
+          className="flex w-full items-center justify-between px-5 py-3.5 text-xs font-bold text-[#111820] hover:bg-[#F6F4EF] cursor-pointer"
         >
           <span>Recent Cash Ledger &amp; Time Logs</span>
           {showLedger ? <ChevronUp className="h-4 w-4 text-[#4E5D6C]" /> : <ChevronDown className="h-4 w-4 text-[#4E5D6C]" />}

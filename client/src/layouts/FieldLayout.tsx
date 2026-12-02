@@ -124,22 +124,22 @@ export function FieldLayout() {
   // GATE SCREEN WHEN NOT SIGNED IN
   if (!currentFieldAccount) {
     return (
-      <div className="min-h-screen bg-[#F5F7FA] text-[#0F2C3F]">
-        <header className="border-b border-[#D5E1EB] bg-white">
+      <div className="min-h-screen bg-[#F7F5EF] text-[#111820]">
+        <header className="border-b border-white/12 bg-[#0B2844] text-white">
           <div className="mx-auto flex max-w-lg items-center justify-between gap-2 px-3 py-2.5">
-            <div className="flex items-center gap-2">
-              <SrcaLogo variant="icon" className="h-8 w-8 shrink-0" />
+            <div className="flex items-center gap-2.5">
+              <SrcaLogo variant="icon" tone="white" className="h-8 w-8 shrink-0" />
               <div>
-                <div className="text-sm font-bold text-[#0A5C8A]">{t.brandName}</div>
-                <div className="text-[11px] font-medium text-[#4E5D6C]">Solomon Rise</div>
+                <div className="text-sm font-bold text-white">{t.brandName}</div>
+                <div className="text-[11px] font-medium text-white/75">Solomon Rise</div>
               </div>
             </div>
-            <div className="flex rounded-full border border-[#CBD8E3] bg-[#F5F7FA] p-0.5">
+            <div className="flex rounded-full border border-white/20 bg-white/10 p-0.5">
               <button
                 type="button"
                 onClick={() => setFieldLang("en")}
-                className={`min-h-[44px] rounded-full px-3 text-xs font-bold ${
-                  fieldLang === "en" ? "bg-[#0A5C8A] text-white" : "text-[#354B5E]"
+                className={`min-h-[44px] rounded-full px-3 text-xs font-bold transition ${
+                  fieldLang === "en" ? "bg-[#E5B93C] text-[#0B2844]" : "text-white/85 hover:text-white"
                 }`}
               >
                 EN
@@ -147,8 +147,8 @@ export function FieldLayout() {
               <button
                 type="button"
                 onClick={() => setFieldLang("pis")}
-                className={`min-h-[44px] rounded-full px-3 text-xs font-bold ${
-                  fieldLang === "pis" ? "bg-[#0A5C8A] text-white" : "text-[#354B5E]"
+                className={`min-h-[44px] rounded-full px-3 text-xs font-bold transition ${
+                  fieldLang === "pis" ? "bg-[#E5B93C] text-[#0B2844]" : "text-white/85 hover:text-white"
                 }`}
               >
                 Pijin
@@ -158,17 +158,17 @@ export function FieldLayout() {
         </header>
 
         <main className="mx-auto max-w-lg px-4 py-5">
-          <h1 className="text-2xl font-extrabold text-[#0F2C3F]">{t.signInTitle}</h1>
+          <h1 className="text-2xl font-extrabold text-[#111820]">{t.signInTitle}</h1>
 
-          <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-2xl bg-[#E4ECF3] p-1">
+          <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-2xl bg-[#EAE3D5] p-1">
             <button
               type="button"
               onClick={() => {
                 setAuthTab("signin");
                 setAuthError(null);
               }}
-              className={`min-h-[44px] rounded-xl text-xs font-extrabold ${
-                authTab === "signin" ? "bg-white text-[#0A5C8A] shadow-xs" : "text-[#4E5D6C]"
+              className={`min-h-[44px] rounded-xl text-xs font-extrabold transition ${
+                authTab === "signin" ? "bg-white text-[#0F4477] shadow-xs" : "text-[#4E5D6C]"
               }`}
             >
               {t.signInTab}
@@ -179,8 +179,8 @@ export function FieldLayout() {
                 setAuthTab("create");
                 setAuthError(null);
               }}
-              className={`inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl text-xs font-extrabold ${
-                authTab === "create" ? "bg-white text-[#0E7C5B] shadow-xs" : "text-[#4E5D6C]"
+              className={`inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl text-xs font-extrabold transition ${
+                authTab === "create" ? "bg-white text-[#175C3E] shadow-xs" : "text-[#4E5D6C]"
               }`}
             >
               <UserPlus className="h-3.5 w-3.5" />
@@ -202,10 +202,10 @@ export function FieldLayout() {
                         setSelectedAccountId(acc.id);
                         setAuthError(null);
                       }}
-                      className={`flex min-h-[68px] items-center gap-2.5 rounded-2xl border-2 bg-white p-3 text-left transition ${
+                      className={`flex min-h-[68px] items-center gap-2.5 rounded-2xl border-2 bg-white p-3 text-left transition active:scale-[0.98] ${
                         selected
-                          ? "border-[#0A5C8A] bg-[#EFF7FC]"
-                          : "border-[#DCE6EE] hover:border-[#B6CBDC]"
+                          ? "border-[#0F4477] bg-[#E9F0F6]"
+                          : "border-[#E4DDD0] hover:border-[#B9CDE1]"
                       }`}
                     >
                       <span
@@ -215,7 +215,7 @@ export function FieldLayout() {
                         {initialsFor(acc.displayName)}
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-[13px] font-extrabold leading-tight text-[#0F2C3F]">
+                        <span className="block text-[13px] font-extrabold leading-tight text-[#111820]">
                           {acc.displayName}
                         </span>
                         <span className="block truncate text-[11px] text-[#4E5D6C]">
@@ -230,10 +230,10 @@ export function FieldLayout() {
               {selectedAccountId && (
                 <form
                   onSubmit={handleSignInSubmit}
-                  className="space-y-3 rounded-2xl border border-[#CBD8E3] bg-white p-4 shadow-xs"
+                  className="srca-card space-y-3 rounded-2xl p-4"
                 >
                   <label htmlFor="worker-pin" className="flex items-center gap-1.5 text-sm font-bold">
-                    <Lock className="h-4 w-4 text-[#0A5C8A]" />
+                    <Lock className="h-4 w-4 text-[#0F4477]" />
                     <span>{t.enterPin}</span>
                   </label>
                   <input
@@ -244,12 +244,12 @@ export function FieldLayout() {
                     value={pinInput}
                     onChange={(e) => setPinInput(e.target.value.replace(/\D/g, "").slice(0, 4))}
                     placeholder="••••"
-                    className="min-h-[50px] w-full rounded-xl border-2 border-[#B9CBD9] text-center text-2xl font-extrabold tracking-[0.4em]"
+                    className="min-h-[50px] w-full rounded-xl border-2 border-[#D8CFC0] text-center text-2xl font-extrabold tracking-[0.4em]"
                   />
                   <p className="text-[11px] font-medium text-[#4E5D6C]">{t.demoPinHint}</p>
 
                   {authError && (
-                    <p className="rounded-xl bg-[#FDECEC] px-3 py-2 text-xs font-bold text-[#9B1C1C]">
+                    <p className="rounded-xl bg-[#FEF3F2] px-3 py-2 text-xs font-bold text-[#B42318]">
                       {authError}
                     </p>
                   )}
@@ -257,7 +257,7 @@ export function FieldLayout() {
                   <button
                     type="submit"
                     disabled={pinInput.length < 4 || authBusy}
-                    className="min-h-[52px] w-full rounded-2xl bg-[#0A5C8A] text-base font-extrabold text-white disabled:bg-[#9FB7C8]"
+                    className="min-h-[52px] w-full rounded-2xl bg-[#0F4477] text-base font-extrabold text-white disabled:bg-[#9FB7C8]"
                   >
                     {t.signInBtn}
                   </button>
@@ -267,7 +267,7 @@ export function FieldLayout() {
           ) : (
             <form
               onSubmit={handleCreateSubmit}
-              className="mt-4 space-y-3.5 rounded-2xl border border-[#D3E0EB] bg-white p-4 shadow-xs"
+              className="srca-card mt-4 space-y-3.5 rounded-2xl p-4"
             >
               <div>
                 <label htmlFor="new-worker-name" className="mb-1 block text-sm font-bold">
@@ -279,7 +279,7 @@ export function FieldLayout() {
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="e.g. Samuel K."
-                  className="min-h-[48px] w-full rounded-xl border-2 border-[#B9CBD9] px-3.5 text-base font-semibold"
+                  className="min-h-[48px] w-full rounded-xl border-2 border-[#D8CFC0] px-3.5 text-base font-semibold"
                 />
               </div>
 
@@ -296,8 +296,8 @@ export function FieldLayout() {
                       }}
                       className={`min-h-[44px] rounded-full border-2 px-3.5 text-xs font-bold ${
                         newIsland === chip.label
-                          ? "border-[#0A5C8A] bg-[#0A5C8A] text-white"
-                          : "border-[#CBD8E3] bg-white text-[#1E3B52]"
+                          ? "border-[#0F4477] bg-[#0F4477] text-white"
+                          : "border-[#E4DDD0] bg-white text-[#111820]"
                       }`}
                     >
                       {chip.label}
@@ -318,12 +318,12 @@ export function FieldLayout() {
                   value={newPin}
                   onChange={(e) => setNewPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
                   placeholder="4 digits (e.g. 1234)"
-                  className="min-h-[48px] w-full rounded-xl border-2 border-[#B9CBD9] px-3.5 text-lg font-extrabold tracking-widest"
+                  className="min-h-[48px] w-full rounded-xl border-2 border-[#D8CFC0] px-3.5 text-lg font-extrabold tracking-widest"
                 />
               </div>
 
               {authError && (
-                <p className="rounded-xl bg-[#FDECEC] px-3 py-2 text-xs font-bold text-[#9B1C1C]">
+                <p className="rounded-xl bg-[#FEF3F2] px-3 py-2 text-xs font-bold text-[#B42318]">
                   {authError}
                 </p>
               )}
@@ -331,7 +331,7 @@ export function FieldLayout() {
               <button
                 type="submit"
                 disabled={!newName.trim() || newPin.length < 4 || authBusy}
-                className="min-h-[52px] w-full rounded-2xl bg-[#0E7C5B] text-base font-extrabold text-white disabled:bg-[#9FB5AD]"
+                className="min-h-[52px] w-full rounded-2xl bg-[#175C3E] text-base font-extrabold text-white disabled:bg-[#9FB5AD]"
               >
                 {t.createAccountBtn}
               </button>
@@ -343,18 +343,18 @@ export function FieldLayout() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F5F7FA] text-[#0F2C3F]">
-      {/* Single Clean Header Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#D5E1EB] bg-white shadow-xs">
+    <div className="flex min-h-screen flex-col bg-[#F7F5EF] text-[#111820]">
+      {/* Deep Lagoon Navy Header Bar */}
+      <header className="sticky top-0 z-30 border-b border-white/12 bg-[#0B2844] text-white shadow-xs">
         <div className="mx-auto flex max-w-lg items-center justify-between gap-2 px-3 py-2">
           <Link
             to="/field/account"
             aria-label={t.accountTitle}
-            className="flex min-h-[44px] min-w-0 items-center gap-2 rounded-full pr-2 hover:bg-[#F3F6F9]"
+            className="flex min-h-[44px] min-w-0 items-center gap-2 rounded-full pr-2 hover:bg-white/10 transition-colors"
           >
             <div className="relative shrink-0">
               <div
-                className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-extrabold text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white/75 text-xs font-extrabold text-white"
                 style={{ backgroundColor: currentFieldAccount.avatarColor }}
               >
                 {initialsFor(currentFieldAccount.displayName)}
@@ -362,13 +362,13 @@ export function FieldLayout() {
               {wifiOnlyPhotos && (
                 <span
                   title={t.wifiWaitLabel}
-                  className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-[#D97706]"
+                  className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#0B2844] bg-[#E5B93C]"
                 />
               )}
             </div>
             <div className="min-w-0">
-              <div className="truncate text-sm font-bold text-[#0A5C8A]">{t.brandName}</div>
-              <div className="truncate text-[11px] font-medium text-[#4E5D6C]">
+              <div className="truncate text-sm font-bold text-white">{t.brandName}</div>
+              <div className="truncate text-[11px] font-medium text-white/75">
                 {currentFieldAccount.displayName}
               </div>
             </div>
@@ -376,7 +376,7 @@ export function FieldLayout() {
 
           <div className="flex shrink-0 items-center gap-1.5">
             <div
-              className="flex items-center rounded-full border border-[#CBD8E3] bg-[#F5F7FA] p-0.5"
+              className="flex items-center rounded-full border border-white/20 bg-white/10 p-0.5"
               role="group"
               aria-label="Language"
             >
@@ -385,8 +385,8 @@ export function FieldLayout() {
                 onClick={() => setFieldLang("en")}
                 className={`min-h-[44px] rounded-full px-3 text-xs font-bold transition ${
                   fieldLang === "en"
-                    ? "bg-[#0A5C8A] text-white shadow-xs"
-                    : "text-[#354B5E] hover:text-[#0F2C3F]"
+                    ? "bg-[#E5B93C] text-[#0B2844] shadow-xs"
+                    : "text-white/85 hover:text-white"
                 }`}
               >
                 EN
@@ -396,8 +396,8 @@ export function FieldLayout() {
                 onClick={() => setFieldLang("pis")}
                 className={`min-h-[44px] rounded-full px-3 text-xs font-bold transition ${
                   fieldLang === "pis"
-                    ? "bg-[#0A5C8A] text-white shadow-xs"
-                    : "text-[#354B5E] hover:text-[#0F2C3F]"
+                    ? "bg-[#E5B93C] text-[#0B2844] shadow-xs"
+                    : "text-white/85 hover:text-white"
                 }`}
               >
                 Pijin
@@ -410,8 +410,8 @@ export function FieldLayout() {
               title={t.tapOnlineTest}
               className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-xs font-bold transition ${
                 isOfflineMode
-                  ? "border border-[#D9822B] bg-[#FFF4E5] text-[#8A4B08]"
-                  : "border border-[#9FD5C1] bg-[#E6F7F0] text-[#0B6649]"
+                  ? "border border-[#E5B93C] bg-[#FBF5E6] text-[#946208]"
+                  : "border border-[#6DD5AC]/40 bg-[#175C3E] text-white"
               }`}
             >
               {isOfflineMode ? <WifiOff className="h-3.5 w-3.5" /> : <Wifi className="h-3.5 w-3.5" />}
@@ -428,7 +428,7 @@ export function FieldLayout() {
       {/* Big Thumb-Friendly Bottom Nav */}
       <nav
         aria-label="Field navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-[#D5E1EB] bg-white/95 backdrop-blur"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E4DDD0] bg-white/96 backdrop-blur"
       >
         <div className="mx-auto grid max-w-lg grid-cols-3 gap-1 px-2 py-1.5">
           <NavLink
@@ -436,14 +436,14 @@ export function FieldLayout() {
             end
             className={({ isActive }) =>
               `relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-bold transition ${
-                isActive ? "bg-[#E7F3FA] text-[#0A5C8A]" : "text-[#4E5D6C] hover:bg-[#F3F6F9]"
+                isActive ? "bg-[#E9F0F6] text-[#0F4477]" : "text-[#4E5D6C] hover:bg-[#F7F5EF]"
               }`
             }
           >
             <Home className="h-5 w-5" />
             <span>{t.navHome}</span>
             {pendingCount > 0 && (
-              <span className="absolute right-4 top-1.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#D97706] px-1 text-[10px] font-bold text-white">
+              <span className="absolute right-4 top-1.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#D49A22] px-1 text-[10px] font-bold text-[#0B2844]">
                 {pendingCount}
               </span>
             )}
@@ -454,8 +454,8 @@ export function FieldLayout() {
             className={({ isActive }) =>
               `flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-bold transition ${
                 isActive
-                  ? "bg-[#0E7C5B] text-white shadow-sm"
-                  : "bg-[#E9F7F1] text-[#0E7C5B] hover:bg-[#D8F1E7]"
+                  ? "bg-[#175C3E] text-white shadow-sm"
+                  : "bg-[#E8F4EE] text-[#175C3E] hover:bg-[#D8ECE1]"
               }`
             }
           >
@@ -467,14 +467,14 @@ export function FieldLayout() {
             to="/field/inbox"
             className={({ isActive }) =>
               `relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-bold transition ${
-                isActive ? "bg-[#E7F3FA] text-[#0084FF]" : "text-[#4E5D6C] hover:bg-[#F3F6F9]"
+                isActive ? "bg-[#E9F0F6] text-[#0F4477]" : "text-[#4E5D6C] hover:bg-[#F7F5EF]"
               }`
             }
           >
             <MessageCircle className="h-5 w-5" />
             <span>{t.navMessages}</span>
             {unreadChats > 0 && (
-              <span className="absolute right-4 top-1.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#0084FF] px-1 text-[10px] font-bold text-white">
+              <span className="absolute right-4 top-1.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#0F4477] px-1 text-[10px] font-bold text-white">
                 {unreadChats}
               </span>
             )}

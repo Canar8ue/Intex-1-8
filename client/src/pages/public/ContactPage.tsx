@@ -243,9 +243,9 @@ export function ContactPage() {
   };
 
   return (
-    <div className="bg-white">
+    <div className="bg-[#FAF7F0]">
       <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-14 sm:px-6 lg:px-8 xl:px-12 xl:py-16">
-        <header className="mx-auto max-w-2xl text-center pb-10 border-b border-[#E2E8EE]">
+        <header className="mx-auto max-w-2xl text-center pb-10 border-b border-[#E4DDD0]">
           <h1 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
             Contact SRCA
           </h1>
@@ -260,7 +260,7 @@ export function ContactPage() {
             <h2 className="text-xl font-bold text-[#111820] mb-4">Send us a message</h2>
             <form
               onSubmit={handleSubmit}
-              className="rounded-2xl border border-[#E2E8EE] bg-white p-6 sm:p-8 space-y-4"
+              className="srca-card rounded-2xl p-6 sm:p-8 space-y-4"
               noValidate
             >
               {/* Hidden spam honeypot field */}
@@ -500,7 +500,7 @@ export function ContactPage() {
               {LEADERSHIP_CONTACTS.map((person) => (
                 <div
                   key={person.email}
-                  className="flex items-center gap-4 rounded-2xl border border-[#E2E8EE] bg-white p-4"
+                  className="srca-card flex items-center gap-4 rounded-2xl p-4"
                 >
                   {person.photo ? (
                     <img
@@ -510,12 +510,12 @@ export function ContactPage() {
                       height={160}
                       loading="lazy"
                       decoding="async"
-                      className="h-12 w-12 shrink-0 rounded-full object-cover border border-[#E2E8EE]"
+                      className="h-12 w-12 shrink-0 rounded-full object-cover border border-[#E4DDD0]"
                     />
                   ) : (
                     <div
                       aria-hidden="true"
-                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#E2E8EE] text-xs font-bold tracking-wide ${person.badgeTone}`}
+                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#E4DDD0] text-xs font-bold tracking-wide ${person.badgeTone}`}
                     >
                       {person.initials}
                     </div>
@@ -534,7 +534,7 @@ export function ContactPage() {
               ))}
             </div>
 
-            <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-5 text-sm space-y-2">
+            <div className="rounded-2xl border border-[#E4DDD0] bg-[#F2ECE0] p-5 text-sm space-y-2">
               <p className="font-bold text-[#111820]">Organization Offices</p>
               <p className="text-xs text-[#4E5D6C]">
                 <strong className="text-[#111820]">Honiara Office:</strong>{" "}

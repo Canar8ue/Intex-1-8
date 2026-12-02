@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
 import { PILLAR_LABELS, PillarId } from "../../data/mockSrcaData";
+import { Reveal } from "../../components/ui/MotionPrimitives";
 
 const PILLAR_DETAILS: Record<
   PillarId,
@@ -91,7 +92,7 @@ export function OurWorkPage() {
   const details = PILLAR_DETAILS[activePillar];
 
   return (
-    <div className="bg-white">
+    <div className="bg-[#FAF7F0]">
       <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-14 sm:px-6 lg:px-8 xl:px-12 xl:py-16">
         <header className="mx-auto max-w-2xl text-center">
           <h1 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
@@ -113,7 +114,7 @@ export function OurWorkPage() {
                 className={`rounded-full border px-5 py-2 text-sm font-medium transition-colors ${
                   activePillar === id
                     ? "border-[#0F4477] bg-[#0F4477] text-white"
-                    : "border-[#E2E8EE] bg-white text-[#111820] hover:bg-[#F7F9FB]"
+                    : "border-[#E4DDD0] bg-white text-[#111820] hover:bg-[#F2ECE0]"
                 }`}
               >
                 {PILLAR_LABELS[id]}
@@ -122,20 +123,22 @@ export function OurWorkPage() {
           </nav>
         </header>
 
-        <section className="mt-14 grid items-center gap-10 border-y border-[#E2E8EE] py-12 lg:grid-cols-2 lg:gap-14 xl:gap-20">
+        <Reveal className="mt-14 grid items-center gap-10 border-y border-[#E4DDD0] py-12 lg:grid-cols-2 lg:gap-14 xl:gap-20">
           {!allPillarApprovedWithheld ? (
-            <img
-              src={details.image}
-              alt={details.alt}
-              width={800}
-              height={598}
-              loading="eager"
-              decoding="async"
-              fetchPriority="high"
-              className="aspect-[4/3] w-full rounded-2xl object-cover shadow-xs"
-            />
+            <div className="srca-card overflow-hidden rounded-2xl">
+              <img
+                src={details.image}
+                alt={details.alt}
+                width={800}
+                height={598}
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+                className="aspect-[4/3] w-full object-cover"
+              />
+            </div>
           ) : (
-            <div className="flex aspect-[4/3] w-full items-center justify-center rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 text-center text-sm text-[#4E5D6C]">
+            <div className="flex aspect-[4/3] w-full items-center justify-center rounded-2xl border border-[#E4DDD0] bg-[#F2ECE0] p-6 text-center text-sm text-[#4E5D6C]">
               Photos for this focus area are currently withheld following consent withdrawal.
             </div>
           )}
@@ -155,7 +158,7 @@ export function OurWorkPage() {
               <p className="mt-1.5 text-sm leading-relaxed text-[#4E5D6C]">{details.approach}</p>
             </div>
 
-            <div className="grid grid-cols-2 gap-6 border-t border-[#E2E8EE] pt-6">
+            <div className="grid grid-cols-2 gap-6 border-t border-[#E4DDD0] pt-6">
               <div>
                 <p className="text-xs font-medium uppercase tracking-wider text-[#4E5D6C]">
                   Approved reports
@@ -174,10 +177,10 @@ export function OurWorkPage() {
               </div>
             </div>
           </div>
-        </section>
+        </Reveal>
 
         {activePillar === "basic-human-needs" && !homeRepairWithheld && (
-          <section className="mt-12 rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 sm:p-8">
+          <Reveal className="mt-12 rounded-2xl border border-[#E4DDD0] bg-[#F2ECE0] p-6 sm:p-8">
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
               <div>
                 <h2 className="text-2xl font-bold text-[#111820]">Home Repair: Before &amp; After</h2>
@@ -189,7 +192,7 @@ export function OurWorkPage() {
             </div>
 
             <div className="mt-6 grid gap-6 md:grid-cols-2">
-              <figure className="overflow-hidden rounded-xl border border-[#E2E8EE] bg-white">
+              <figure className="srca-card overflow-hidden rounded-xl">
                 <img
                   src="/images/real-home-repair-before.webp"
                   alt="Leaning corrugated iron structure before SR&C structural home repair"
@@ -204,7 +207,7 @@ export function OurWorkPage() {
                 </figcaption>
               </figure>
 
-              <figure className="overflow-hidden rounded-xl border border-[#E2E8EE] bg-white">
+              <figure className="srca-card overflow-hidden rounded-xl">
                 <img
                   src="/images/real-home-repair-after.webp"
                   alt="Completed blue elevated cyclone-safe home with covered porch and rainwater tank"
@@ -219,22 +222,22 @@ export function OurWorkPage() {
                 </figcaption>
               </figure>
             </div>
-          </section>
+          </Reveal>
         )}
 
-        <section className="mt-14">
+        <Reveal className="mt-14">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <h2 className="text-2xl font-bold text-[#111820]">Field Records</h2>
             <Link
               to={`/contact?pillar=${activePillar}&source=/work/${activePillar}`}
-              className="text-sm font-medium text-[#0F4477] hover:underline"
+              className="srca-link-underline text-sm font-medium text-[#0F4477]"
             >
               Support this pillar
             </Link>
           </div>
 
           {entries.length === 0 ? (
-            <div className="mt-6 rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-8 text-center text-sm text-[#4E5D6C]">
+            <div className="mt-6 rounded-2xl border border-[#E4DDD0] bg-[#F2ECE0] p-8 text-center text-sm text-[#4E5D6C]">
               No public field records are currently visible for this pillar.
             </div>
           ) : (
@@ -250,7 +253,7 @@ export function OurWorkPage() {
             {entries.map((entry) => (
               <article
                 key={entry.id}
-                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E2E8EE] bg-white"
+                className="srca-card srca-card-hover group flex flex-col justify-between overflow-hidden rounded-2xl"
               >
                 <div className="p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -260,7 +263,7 @@ export function OurWorkPage() {
                     </span>
                   </div>
                   <p className="mt-3 text-sm leading-relaxed text-[#4E5D6C]">{entry.note}</p>
-                  <div className="mt-4 flex flex-wrap gap-4 border-t border-[#E2E8EE] pt-3 text-xs text-[#4E5D6C] tabular-nums">
+                  <div className="mt-4 flex flex-wrap gap-4 border-t border-[#E4DDD0] pt-3 text-xs text-[#4E5D6C] tabular-nums">
                     <span>
                       {entry.peopleServed > 0 ? (
                         <>
@@ -279,23 +282,25 @@ export function OurWorkPage() {
                 </div>
 
                 {entry.photoUrl && (
-                  <img
-                    src={entry.photoUrl}
-                    alt={entry.photoAlt ?? entry.projectOrBusiness}
-                    width={800}
-                    height={598}
-                    loading="lazy"
-                    decoding="async"
-                    className="aspect-[16/10] w-full object-cover"
-                  />
+                  <div className="overflow-hidden">
+                    <img
+                      src={entry.photoUrl}
+                      alt={entry.photoAlt ?? entry.projectOrBusiness}
+                      width={800}
+                      height={598}
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  </div>
                 )}
               </article>
             ))}
           </div>
           )}
-        </section>
+        </Reveal>
 
-        <section className="mt-14 border-t border-[#E2E8EE] pt-12">
+        <section className="mt-14 border-t border-[#E4DDD0] pt-12">
           <h2 className="text-xl font-bold text-[#111820]">External Context &amp; Official Sources</h2>
           <p className="mt-1.5 text-sm text-[#4E5D6C]">
             Independent government and multilateral data covering {PILLAR_LABELS[activePillar].toLowerCase()} in the Solomon Islands.
@@ -307,7 +312,7 @@ export function OurWorkPage() {
                 href={res.href}
                 target="_blank"
                 rel="noreferrer"
-                className="group flex items-start justify-between gap-4 rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-5 hover:border-[#0F4477] hover:bg-white transition-colors"
+                className="srca-card srca-card-hover group flex items-start justify-between gap-4 rounded-2xl p-5 hover:border-[#0F4477]"
               >
                 <div>
                   <p className="text-sm font-bold text-[#111820] group-hover:text-[#0F4477] transition-colors">

@@ -1,8 +1,8 @@
 export function PrivacyPolicyPage() {
   return (
-    <div className="bg-white">
+    <div className="bg-[#FAF7F0]">
       <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8 xl:py-16 space-y-8">
-        <header className="border-b border-[#E2E8EE] pb-6">
+        <header className="border-b border-[#E4DDD0] pb-6">
           <h1 className="text-3xl font-bold text-[#111820] sm:text-4xl">
             Privacy &amp; Consent Policy
           </h1>
