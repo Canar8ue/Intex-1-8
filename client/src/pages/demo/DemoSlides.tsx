@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Check,
@@ -22,6 +22,7 @@ import { SrcaLogo } from "../../components/brand/SrcaLogo";
 import { usePrototype } from "../../context/PrototypeContext";
 import { DIGITAL_GAP_SERIES, NATIONAL_CONTEXT, ORCHARD_CHARITIES_990PF } from "../../data/solomonStatsData";
 import { PILLAR_LABELS, SRCA_BUSINESSES } from "../../data/mockSrcaData";
+import { SlideLogoCraft } from "./DemoLogoShowcase";
 import {
   AnimatedStatNumber,
   ArchipelagoStageMap,
@@ -29,7 +30,7 @@ import {
   BeforeAfterSlider,
   DEMO_SITE_PINS
 } from "./DemoVisuals";
-import type { DemoAudioMood, PipeNoteEvent } from "./solomonAudio";
+import { type DemoAudioMood, type PipeNoteEvent, solomonAudio } from "./solomonAudio";
 
 export interface DemoSlideMeta {
   id: string;
@@ -37,6 +38,7 @@ export interface DemoSlideMeta {
   title: string;
   darkSurface: boolean;
   mood: DemoAudioMood;
+  maxStep: number;
   thumbnail: string;
 }
 
@@ -47,6 +49,7 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Wantok",
     darkSurface: true,
     mood: "hook",
+    maxStep: 1,
     thumbnail: "/images/demo/wantok-cover.webp"
   },
   {
@@ -55,6 +58,7 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Shared breath",
     darkSurface: false,
     mood: "hook",
+    maxStep: 2,
     thumbnail: "/images/demo/bamboo-panpipes.webp"
   },
   {
@@ -63,6 +67,7 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Where resilience meets barriers",
     darkSurface: false,
     mood: "tension",
+    maxStep: 1,
     thumbnail: "/images/hero-solomon-community.webp"
   },
   {
@@ -71,6 +76,7 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "900 islands. Zero web presence.",
     darkSurface: true,
     mood: "tension",
+    maxStep: 1,
     thumbnail: "/images/demo/islands-dusk.webp"
   },
   {
@@ -79,6 +85,7 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Solomon Rise & Care",
     darkSurface: false,
     mood: "rising",
+    maxStep: 0,
     thumbnail: "/images/real-honiara-team.webp"
   },
   {
@@ -87,6 +94,7 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Dignity you can see",
     darkSurface: false,
     mood: "rising",
+    maxStep: 4,
     thumbnail: "/images/real-home-repair-after.webp"
   },
   {
@@ -95,7 +103,17 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Jobs first, then business",
     darkSurface: false,
     mood: "rising",
+    maxStep: 2,
     thumbnail: "/images/real-womens-cafe-team.webp"
+  },
+  {
+    id: "brand-logo",
+    chapter: "Identity",
+    title: "A mark built to belong",
+    darkSurface: false,
+    mood: "rising",
+    maxStep: 3,
+    thumbnail: "/images/team-honiara-officers.webp"
   },
   {
     id: "three-surfaces",
@@ -103,7 +121,8 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "One shared system",
     darkSurface: false,
     mood: "rising",
-    thumbnail: "/images/team-honiara-officers.webp"
+    maxStep: 2,
+    thumbnail: "/images/real-construction-crew.webp"
   },
   {
     id: "field-pwa",
@@ -111,6 +130,7 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Built for the islands",
     darkSurface: false,
     mood: "rising",
+    maxStep: 3,
     thumbnail: "/images/real-small-business-classes.webp"
   },
   {
@@ -119,6 +139,7 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Every number traced to an island",
     darkSurface: false,
     mood: "rising",
+    maxStep: 3,
     thumbnail: "/images/real-wash-station.webp"
   },
   {
@@ -127,6 +148,7 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Live in production",
     darkSurface: false,
     mood: "demo",
+    maxStep: 5,
     thumbnail: "/images/pillar-education.webp"
   },
   {
@@ -135,6 +157,7 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "AI assists. Humans decide.",
     darkSurface: false,
     mood: "rising",
+    maxStep: 2,
     thumbnail: "/images/real-construction-crew.webp"
   },
   {
@@ -143,6 +166,7 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Built to hand over",
     darkSurface: false,
     mood: "rising",
+    maxStep: 3,
     thumbnail: "/images/hero-solomon-community.webp"
   },
   {
@@ -151,11 +175,14 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Wantok. Rising Together.",
     darkSurface: true,
     mood: "hook",
+    maxStep: 0,
     thumbnail: "/images/demo/sunrise-finale.webp"
   }
 ];
 
 interface SlideProps {
+  step: number;
+  onSetStep: (nextStep: number) => void;
   onNext: () => void;
   onStartWithAudio: () => void;
   isAudioPlaying: boolean;
@@ -164,8 +191,11 @@ interface SlideProps {
 
 /* ============================================================================
  * Slide 1 — Cover Hook: "Wantok"
+ * Step 0: Calm stillness -> Click 1: Starts Solomon bamboo sound & reveals subtitle
  * ============================================================================ */
-function SlideWantokCover({ onNext, onStartWithAudio, isAudioPlaying }: SlideProps) {
+function SlideWantokCover({ step, onNext, onStartWithAudio, isAudioPlaying }: SlideProps) {
+  const revealed = step >= 1 || isAudioPlaying;
+
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#071C33]">
       <img
@@ -183,7 +213,11 @@ function SlideWantokCover({ onNext, onStartWithAudio, isAudioPlaying }: SlidePro
           <h1 className="font-serif-display text-6xl font-bold tracking-tight text-white sm:text-8xl lg:text-[6.75rem] leading-[0.95]">
             Wantok
           </h1>
-          <p className="mt-5 text-xl font-normal tracking-wide text-[#E2ECF5] sm:text-2xl lg:text-[1.75rem]">
+          <p
+            className={`mt-5 text-xl font-normal tracking-wide text-[#E2ECF5] sm:text-2xl lg:text-[1.75rem] transition-all duration-700 ${
+              revealed ? "opacity-100 translate-y-0" : "opacity-85 translate-y-0"
+            }`}
+          >
             One talk. One people. One shared responsibility.
           </p>
 
@@ -194,7 +228,7 @@ function SlideWantokCover({ onNext, onStartWithAudio, isAudioPlaying }: SlidePro
               className="inline-flex items-center gap-3 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#0F4477] shadow-lg hover:bg-[#EBF2F9] transition-colors cursor-pointer"
             >
               <Volume2 className="h-4 w-4 text-[#0F4477]" aria-hidden="true" />
-              <span>{isAudioPlaying ? "Begin Presentation" : "Listen & Begin"}</span>
+              <span>{isAudioPlaying ? "Continue" : "Listen & Begin"}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
 
@@ -221,10 +255,25 @@ function SlideWantokCover({ onNext, onStartWithAudio, isAudioPlaying }: SlidePro
 
 /* ============================================================================
  * Slide 2 — The Heart of Wantok (Bamboo 'Au Panpipes & Interlocking Breath)
+ * Step 0: Overview -> Click 1: Sounds Voice A (D4) -> Click 2: Sounds Voice B (A4)
  * ============================================================================ */
-function SlideSharedBreath({ lastNote, isAudioPlaying }: SlideProps) {
+function SlideSharedBreath({ step, lastNote, isAudioPlaying }: SlideProps) {
+  const prevStepRef = useRef(step);
+
+  // Clicking forward on Slide 2 plays alternating Voice A then Voice B live
+  useEffect(() => {
+    if (step !== prevStepRef.current) {
+      if (step === 1) {
+        solomonAudio.playSinglePipe(0, "A", 1.15, 0.88);
+      } else if (step === 2) {
+        solomonAudio.playSinglePipe(3, "B", 1.25, 0.9);
+      }
+      prevStepRef.current = step;
+    }
+  }, [step]);
+
   return (
-    <div className="flex h-full w-full items-center bg-[#FAFBFD] px-6 py-20 sm:px-12 lg:px-16">
+    <div className="flex h-full w-full items-center bg-[#FAFBFD] px-6 pt-16 pb-24 sm:px-12 lg:px-16">
       <div className="mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
         <div className="relative overflow-hidden rounded-3xl border border-[#E2E8EE] bg-white shadow-xl aspect-[4/3]">
           <img
@@ -252,13 +301,13 @@ function SlideSharedBreath({ lastNote, isAudioPlaying }: SlideProps) {
           </div>
 
           <div className="mt-7 grid grid-cols-3 gap-4 border-t border-[#E2E8EE] pt-6">
-            <div>
+            <div className={`transition-opacity duration-300 ${step === 0 || step >= 1 ? "opacity-100" : "opacity-45"}`}>
               <p className="font-serif-display text-xl font-bold text-[#0F4477]">Kinship</p>
             </div>
-            <div>
+            <div className={`transition-opacity duration-300 ${step === 0 || step >= 2 ? "opacity-100" : "opacity-45"}`}>
               <p className="font-serif-display text-xl font-bold text-[#175C3E]">Reciprocity</p>
             </div>
-            <div>
+            <div className={`transition-opacity duration-300 ${step === 0 || step >= 2 ? "opacity-100" : "opacity-45"}`}>
               <p className="font-serif-display text-xl font-bold text-[#946208]">Resilience</p>
             </div>
           </div>
@@ -270,9 +319,10 @@ function SlideSharedBreath({ lastNote, isAudioPlaying }: SlideProps) {
 
 /* ============================================================================
  * Slide 3 — The Barriers (Real World Bank / ILOSTAT & ITU Interactive Visuals)
+ * Step 0: Livelihoods -> Click 1: Grid & Internet
  * ============================================================================ */
-function SlideBarriers() {
-  const [view, setView] = useState<"livelihoods" | "digital">("livelihoods");
+function SlideBarriers({ step, onSetStep }: SlideProps) {
+  const view: "livelihoods" | "digital" = step >= 1 ? "digital" : "livelihoods";
   const figures = Array.from({ length: 10 }, (_, idx) => idx);
   const barColors = [
     "bg-[#8EB2D6]",
@@ -305,7 +355,7 @@ function SlideBarriers() {
               type="button"
               role="tab"
               aria-selected={view === "livelihoods"}
-              onClick={() => setView("livelihoods")}
+              onClick={() => onSetStep(0)}
               className={`rounded-full px-5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                 view === "livelihoods"
                   ? "bg-[#0F4477] text-white"
@@ -318,7 +368,7 @@ function SlideBarriers() {
               type="button"
               role="tab"
               aria-selected={view === "digital"}
-              onClick={() => setView("digital")}
+              onClick={() => onSetStep(1)}
               className={`rounded-full px-5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                 view === "digital"
                   ? "bg-[#0F4477] text-white"
@@ -331,7 +381,7 @@ function SlideBarriers() {
         </div>
 
         {view === "livelihoods" ? (
-          <div className="mt-8 grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="mt-8 grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] demo-slide-enter">
             <div className="rounded-3xl border border-[#E2E8EE] bg-[#F7F9FB] p-7 sm:p-8">
               <svg
                 viewBox="0 0 320 152"
@@ -396,7 +446,7 @@ function SlideBarriers() {
             </div>
           </div>
         ) : (
-          <div className="mt-8 grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="mt-8 grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] demo-slide-enter">
             <div className="rounded-3xl border border-[#E2E8EE] bg-[#F7F9FB] p-7">
               <div className="grid grid-cols-6 items-end gap-3 sm:gap-5 h-52 pt-4">
                 {DIGITAL_GAP_SERIES.map((pt, idx) => (
@@ -447,8 +497,11 @@ function SlideBarriers() {
 
 /* ============================================================================
  * Slide 4 — The Distance (Archipelago Dusk + Coastline Vector)
+ * Step 0: Honiara HQ only -> Click 1: Illuminates all outer-island routes
  * ============================================================================ */
-function SlideDistance() {
+function SlideDistance({ step }: SlideProps) {
+  const showRoutes = step >= 1;
+
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#071C33]">
       <img
@@ -478,7 +531,13 @@ function SlideDistance() {
               <WifiOff className="h-5 w-5 shrink-0 text-[#E5B93C]" aria-hidden="true" />
               <span className="text-base font-medium text-white">Slow, costly, or absent signal</span>
             </div>
-            <div className="flex items-center gap-4 rounded-2xl border border-white/15 bg-white/8 px-5 py-4 backdrop-blur-xs">
+            <div
+              className={`flex items-center gap-4 rounded-2xl border px-5 py-4 backdrop-blur-xs transition-all duration-500 ${
+                showRoutes
+                  ? "border-[#E5B93C]/70 bg-[#E5B93C]/15"
+                  : "border-white/15 bg-white/8"
+              }`}
+            >
               <Globe className="h-5 w-5 shrink-0 text-[#E5B93C]" aria-hidden="true" />
               <span className="text-base font-medium text-white">Invisible to US donors &amp; partners</span>
             </div>
@@ -486,7 +545,7 @@ function SlideDistance() {
         </div>
 
         <div className="rounded-3xl border border-white/15 bg-[#071C33]/65 p-5 backdrop-blur-sm">
-          <ArchipelagoStageMap selectedSite="Honiara" darkMode />
+          <ArchipelagoStageMap selectedSite="Honiara" darkMode highlightAll={showRoutes} />
         </div>
       </div>
     </div>
@@ -500,7 +559,7 @@ function SlideMeetSrca() {
   const { metrics } = usePrototype();
 
   return (
-    <div className="flex h-full w-full items-center bg-white px-6 py-20 sm:px-12 lg:px-16">
+    <div className="flex h-full w-full items-center bg-white px-6 pt-16 pb-24 sm:px-12 lg:px-16">
       <div className="mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-[0.88fr_1.12fr] lg:gap-14">
         <div>
           <SrcaLogo variant="full" tone="color" className="h-11 w-auto" />
@@ -540,7 +599,7 @@ function SlideMeetSrca() {
         </div>
 
         {/* Real SRCA Editorial Photo Mosaic */}
-        <div className="grid grid-cols-12 grid-rows-6 gap-3.5 h-[440px] sm:h-[510px]">
+        <div className="grid grid-cols-12 grid-rows-6 gap-3.5 h-[430px] sm:h-[500px]">
           <div className="col-span-8 row-span-4 overflow-hidden rounded-3xl border border-[#E2E8EE]">
             <img
               src="/images/real-honiara-team.webp"
@@ -576,12 +635,15 @@ function SlideMeetSrca() {
 }
 
 /* ============================================================================
- * Slide 6 — Dignity You Can See (Interactive Before/After Slider + 3 Pillars)
+ * Slide 6 — Dignity You Can See (Clicker-Swept Before/After + 3 Pillars)
+ * Step 0: Home (86% Before) -> Click 1: Smooth sweep to 12% After ->
+ * Click 2: Education -> Click 3: Clean Water -> Click 4: Local Enterprise
  * ============================================================================ */
 type PillarGalleryId = "home" | "education" | "water" | "enterprise";
 
 const PILLAR_GALLERY: {
   id: PillarGalleryId;
+  stepIdx: number;
   label: string;
   metric: string;
   caption: string;
@@ -590,12 +652,14 @@ const PILLAR_GALLERY: {
 }[] = [
   {
     id: "home",
+    stepIdx: 0,
     label: "Cyclone-Safe Shelter",
-    metric: "Drag to compare",
+    metric: "Before & After",
     caption: "Honiara home rebuild"
   },
   {
     id: "education",
+    stepIdx: 2,
     label: "Education",
     metric: "977 students",
     caption: "Church P-13 scholarships & uniforms",
@@ -604,6 +668,7 @@ const PILLAR_GALLERY: {
   },
   {
     id: "water",
+    stepIdx: 3,
     label: "Clean Water",
     metric: "105 stations",
     caption: "450+ neighbors with home WASH access",
@@ -612,6 +677,7 @@ const PILLAR_GALLERY: {
   },
   {
     id: "enterprise",
+    stepIdx: 4,
     label: "Local Enterprise",
     metric: "110 local jobs",
     caption: "Women-led Honiara café pilot team",
@@ -620,23 +686,29 @@ const PILLAR_GALLERY: {
   }
 ];
 
-function SlideBeforeAfter() {
-  const [selected, setSelected] = useState<PillarGalleryId>("home");
+function SlideBeforeAfter({ step, onSetStep }: SlideProps) {
+  const selected: PillarGalleryId =
+    step <= 1 ? "home" : step === 2 ? "education" : step === 3 ? "water" : "enterprise";
   const activeItem = PILLAR_GALLERY.find((g) => g.id === selected) ?? PILLAR_GALLERY[0];
+  const sliderTargetPct = step === 0 ? 86 : 12;
 
   return (
-    <div className="flex h-full w-full items-center bg-[#FAFBFD] px-6 py-20 sm:px-12 lg:px-16">
+    <div className="flex h-full w-full items-center bg-[#FAFBFD] px-6 pt-16 pb-24 sm:px-12 lg:px-16">
       <div className="mx-auto grid w-full max-w-7xl items-center gap-8 lg:grid-cols-[1.45fr_0.55fr] lg:gap-12">
-        <div className="h-[420px] sm:h-[520px] lg:h-[560px]">
+        <div className="h-[420px] sm:h-[500px] lg:h-[540px]">
           {selected === "home" ? (
             <BeforeAfterSlider
               beforeSrc="/images/real-home-repair-before.webp"
               afterSrc="/images/real-home-repair-after.webp"
               beforeAlt="Damaged corrugated metal home before SRCA repair"
               afterAlt="Elevated cyclone-safe blue home with rainwater tank after SRCA rebuild"
+              targetPct={sliderTargetPct}
             />
           ) : (
-            <div className="relative h-full w-full overflow-hidden rounded-3xl border border-[#E2E8EE] bg-[#0A2540] shadow-xl">
+            <div
+              key={activeItem.id}
+              className="relative h-full w-full overflow-hidden rounded-3xl border border-[#E2E8EE] bg-[#0A2540] shadow-xl demo-slide-enter"
+            >
               <img
                 src={activeItem.src}
                 alt={activeItem.alt}
@@ -660,11 +732,26 @@ function SlideBeforeAfter() {
           <div className="mt-8 space-y-2.5">
             {PILLAR_GALLERY.map((item) => {
               const isActive = item.id === selected;
+              const badgeText =
+                item.id === "home"
+                  ? step === 0
+                    ? "Before"
+                    : step === 1
+                      ? "After"
+                      : item.metric
+                  : item.metric;
+
               return (
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setSelected(item.id)}
+                  onClick={() => {
+                    if (item.id === "home") {
+                      onSetStep(step === 0 ? 1 : 0);
+                    } else {
+                      onSetStep(item.stepIdx);
+                    }
+                  }}
                   className={`flex w-full items-center justify-between rounded-2xl border px-5 py-4 text-left transition-all cursor-pointer ${
                     isActive
                       ? "border-[#0F4477] bg-[#0F4477] text-white shadow-sm"
@@ -677,7 +764,7 @@ function SlideBeforeAfter() {
                       isActive ? "text-[#E2ECF5]" : "text-[#4E5D6C]"
                     }`}
                   >
-                    {item.metric}
+                    {badgeText}
                   </span>
                 </button>
               );
@@ -691,38 +778,69 @@ function SlideBeforeAfter() {
 
 /* ============================================================================
  * Slide 7 — Jobs First, Then Business (Real SRCA Pivot & 3 Pilots)
+ * Step 0: 600+ Microloans -> Click 1: 110 Local Jobs -> Click 2: 3 Active Pilots
  * ============================================================================ */
-function SlideJobsFirst() {
+function SlideJobsFirst({ step, onSetStep }: SlideProps) {
   return (
-    <div className="flex h-full w-full items-center bg-white px-6 py-20 sm:px-12 lg:px-16">
+    <div className="flex h-full w-full items-center bg-white px-6 pt-16 pb-24 sm:px-12 lg:px-16">
       <div className="mx-auto w-full max-w-7xl">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-[3.25rem] leading-[1.06]">
             Jobs first, then business.
           </h2>
 
-          {/* Clean 3-stage evolution strip */}
           <div className="flex flex-wrap items-center gap-3 text-sm font-semibold">
-            <span className="rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-4 py-2 text-[#4E5D6C]">
+            <button
+              type="button"
+              onClick={() => onSetStep(0)}
+              className={`rounded-full border px-4 py-2 transition-all cursor-pointer ${
+                step === 0
+                  ? "border-[#946208] bg-[#FBF5E6] text-[#946208] shadow-xs"
+                  : "border-[#E2E8EE] bg-[#F7F9FB] text-[#4E5D6C]"
+              }`}
+            >
               600+ Microloans
-            </span>
+            </button>
             <ArrowRight className="h-4 w-4 text-[#94A3B8]" aria-hidden="true" />
-            <span className="rounded-full bg-[#0F4477] px-4 py-2 text-white">
+            <button
+              type="button"
+              onClick={() => onSetStep(1)}
+              className={`rounded-full px-4 py-2 transition-all cursor-pointer ${
+                step === 1
+                  ? "bg-[#0F4477] text-white shadow-sm scale-[1.03]"
+                  : step > 1
+                    ? "bg-[#EBF2F9] text-[#0F4477]"
+                    : "border border-[#E2E8EE] bg-white text-[#4E5D6C]"
+              }`}
+            >
               110 Local Jobs
-            </span>
+            </button>
             <ArrowRight className="h-4 w-4 text-[#94A3B8]" aria-hidden="true" />
-            <span className="rounded-full bg-[#175C3E] px-4 py-2 text-white">
+            <button
+              type="button"
+              onClick={() => onSetStep(2)}
+              className={`rounded-full px-4 py-2 transition-all cursor-pointer ${
+                step >= 2
+                  ? "bg-[#175C3E] text-white shadow-sm scale-[1.03]"
+                  : "border border-[#E2E8EE] bg-white text-[#4E5D6C]"
+              }`}
+            >
               3 Active Pilots
-            </span>
+            </button>
           </div>
         </div>
 
-        {/* 3 Real Documentary Pilot Frames */}
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {SRCA_BUSINESSES.map((biz) => (
             <div
               key={biz.id}
-              className="group overflow-hidden rounded-3xl border border-[#E2E8EE] bg-[#F7F9FB] shadow-xs"
+              className={`group overflow-hidden rounded-3xl border transition-all duration-500 ${
+                step >= 2
+                  ? "border-[#175C3E]/45 bg-[#F7F9FB] shadow-md -translate-y-1 opacity-100"
+                  : step === 1
+                    ? "border-[#E2E8EE] bg-[#F7F9FB] shadow-xs opacity-90"
+                    : "border-[#E2E8EE] bg-[#F7F9FB] opacity-60"
+              }`}
             >
               <div className="aspect-[4/3] overflow-hidden bg-[#0A2540]">
                 <img
@@ -749,7 +867,8 @@ function SlideJobsFirst() {
 }
 
 /* ============================================================================
- * Slide 8 — One Shared System (Interactive 3-Surface Architecture Triptych)
+ * Slide 9 — One Shared System (Clicker-Stepped 3-Surface Triptych)
+ * Step 0: Field App -> Click 1: Staff Portal -> Click 2: Public Site
  * ============================================================================ */
 type SurfaceId = "field" | "admin" | "public";
 
@@ -791,11 +910,11 @@ const SURFACES: {
   }
 ];
 
-function SlideThreeSurfaces() {
-  const [focused, setFocused] = useState<SurfaceId>("field");
+function SlideThreeSurfaces({ step, onSetStep }: SlideProps) {
+  const focused = SURFACES[Math.max(0, Math.min(SURFACES.length - 1, step))].id;
 
   return (
-    <div className="flex h-full w-full items-center bg-[#FAFBFD] px-6 py-20 sm:px-12 lg:px-16">
+    <div className="flex h-full w-full items-center bg-[#FAFBFD] px-6 pt-16 pb-24 sm:px-12 lg:px-16">
       <div className="mx-auto w-full max-w-7xl">
         <div className="max-w-2xl">
           <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-6xl leading-[1.05]">
@@ -807,17 +926,17 @@ function SlideThreeSurfaces() {
         </div>
 
         <div className="mt-10 grid gap-5 lg:grid-cols-3">
-          {SURFACES.map((surface) => {
+          {SURFACES.map((surface, idx) => {
             const isSelected = focused === surface.id;
             return (
               <button
                 key={surface.id}
                 type="button"
-                onClick={() => setFocused(surface.id)}
-                className={`rounded-3xl border-2 p-7 text-left transition-all cursor-pointer ${
+                onClick={() => onSetStep(idx)}
+                className={`rounded-3xl border-2 p-7 text-left transition-all duration-300 cursor-pointer ${
                   isSelected
                     ? `${surface.accentBorder} bg-white shadow-lg -translate-y-1`
-                    : "border-[#E2E8EE] bg-white/80 hover:bg-white"
+                    : "border-[#E2E8EE] bg-white/75 opacity-80 hover:opacity-100 hover:bg-white"
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -848,7 +967,6 @@ function SlideThreeSurfaces() {
           })}
         </div>
 
-        {/* Unifying Data Flow Bar */}
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E2E8EE] bg-white px-6 py-4 text-sm font-semibold text-[#111820]">
           <span className={focused === "field" ? "text-[#175C3E]" : "text-[#4E5D6C]"}>
             Capture Offline
@@ -868,42 +986,67 @@ function SlideThreeSurfaces() {
 }
 
 /* ============================================================================
- * Slide 9 — Built for the Islands (Live Interactive Android Frame + Proof)
+ * Slide 10 — Built for the Islands (Clicker-Driven Live Android Phone Frame)
+ * Step 0: /field Home (< 1 MB) -> Click 1: WASH wizard (150 KB photos) ->
+ * Click 2: Voice dictation (Pijin & English) -> Click 3: Offline Queue (10 · 0)
  * ============================================================================ */
-function SlideFieldPwa() {
-  const [frameKey, setFrameKey] = useState(0);
+const FIELD_PHONE_STEPS = [
+  { path: "/field", metric: "< 1 MB", label: "First load on slow 3G", accent: "ocean" },
+  {
+    path: "/field/new?template=wash_build",
+    metric: "150 KB",
+    label: "Auto-compressed WebP photos",
+    accent: "gold"
+  },
+  {
+    path: "/field/new?voice=1",
+    metric: "Pijin & English",
+    label: "Hands-free voice capture",
+    accent: "voice"
+  },
+  {
+    path: "/field",
+    metric: "10 · 0",
+    label: "Offline entries · zero duplicates",
+    accent: "emerald"
+  }
+] as const;
+
+function SlideFieldPwa({ step, onSetStep }: SlideProps) {
+  const [reloadNonce, setReloadNonce] = useState(0);
+  const activeStep = Math.max(0, Math.min(FIELD_PHONE_STEPS.length - 1, step));
+  const activePhonePath = FIELD_PHONE_STEPS[activeStep].path;
 
   return (
-    <div className="flex h-full w-full items-center bg-white px-6 py-20 sm:px-12 lg:px-16">
+    <div className="flex h-full w-full items-center bg-white px-6 pt-16 pb-24 sm:px-12 lg:px-16">
       <div className="mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
-        {/* Realistic Budget Android Phone Frame running live /field */}
+        {/* Realistic Budget Android Phone Frame driven by clicker step */}
         <div className="flex flex-col items-center">
           <div className="relative w-[300px] sm:w-[324px] rounded-[2.6rem] border-[10px] border-[#111820] bg-[#111820] shadow-2xl overflow-hidden">
-            {/* Minimal speaker notch */}
             <div className="flex items-center justify-center bg-[#111820] py-2">
               <span className="h-1.5 w-16 rounded-full bg-white/25" aria-hidden="true" />
             </div>
-            <div className="h-[500px] sm:h-[530px] w-full bg-[#F7F9FB] overflow-hidden rounded-[1.8rem]">
+            <div className="h-[490px] sm:h-[520px] w-full bg-[#F7F9FB] overflow-hidden rounded-[1.8rem]">
               <iframe
-                key={frameKey}
-                src="/field"
+                key={`${activePhonePath}-${reloadNonce}`}
+                src={activePhonePath}
                 title="Live SRCA Offline Field App"
                 className="h-full w-full border-0"
               />
             </div>
           </div>
 
-          <div className="mt-3.5 flex items-center gap-4 text-xs">
+          <div className="mt-3 flex items-center gap-4 text-xs">
             <button
               type="button"
-              onClick={() => setFrameKey((k) => k + 1)}
+              onClick={() => setReloadNonce((k) => k + 1)}
               className="inline-flex items-center gap-1.5 font-medium text-[#4E5D6C] hover:text-[#111820] cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Reset phone view</span>
             </button>
             <a
-              href="/field"
+              href={activePhonePath}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 font-semibold text-[#0F4477] hover:underline"
@@ -914,51 +1057,51 @@ function SlideFieldPwa() {
           </div>
         </div>
 
-        {/* Visual Engineering Proof */}
+        {/* Visual Engineering Proof Cards synced to clicker step */}
         <div>
           <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-6xl leading-[1.05]">
             Built for the islands.
           </h2>
 
           <div className="mt-9 grid grid-cols-2 gap-5">
-            <div className="rounded-3xl border border-[#E2E8EE] bg-[#F7F9FB] p-6">
-              <p className="font-serif-display text-4xl font-bold text-[#0F4477] tabular-nums">
-                &lt; 1 MB
-              </p>
-              <p className="mt-2 text-sm font-medium text-[#4E5D6C]">
-                First load on slow 3G
-              </p>
-            </div>
+            {FIELD_PHONE_STEPS.map((card, idx) => {
+              const isSelected = activeStep === idx;
+              const baseCard =
+                card.accent === "emerald"
+                  ? "bg-[#E8F4EE] text-[#175C3E]"
+                  : card.accent === "gold"
+                    ? "bg-[#FBF5E6] text-[#946208]"
+                    : card.accent === "voice"
+                      ? "bg-white text-[#111820]"
+                      : "bg-[#F7F9FB] text-[#0F4477]";
 
-            <div className="rounded-3xl border border-[#E2E8EE] bg-[#E8F4EE] p-6">
-              <p className="font-serif-display text-4xl font-bold text-[#175C3E] tabular-nums">
-                10 · 0
-              </p>
-              <p className="mt-2 text-sm font-medium text-[#175C3E]">
-                Offline entries · zero duplicates
-              </p>
-            </div>
-
-            <div className="rounded-3xl border border-[#E2E8EE] bg-white p-6">
-              <div className="flex items-center gap-2 text-[#0F4477]">
-                <Mic className="h-6 w-6" aria-hidden="true" />
-                <span className="font-serif-display text-2xl font-bold text-[#111820]">
-                  Pijin &amp; English
-                </span>
-              </div>
-              <p className="mt-2 text-sm font-medium text-[#4E5D6C]">
-                Hands-free voice capture
-              </p>
-            </div>
-
-            <div className="rounded-3xl border border-[#E2E8EE] bg-[#FBF5E6] p-6">
-              <p className="font-serif-display text-4xl font-bold text-[#946208] tabular-nums">
-                150 KB
-              </p>
-              <p className="mt-2 text-sm font-medium text-[#946208]">
-                Auto-compressed WebP photos
-              </p>
-            </div>
+              return (
+                <button
+                  key={card.label}
+                  type="button"
+                  onClick={() => onSetStep(idx)}
+                  className={`rounded-3xl border-2 p-6 text-left transition-all duration-300 cursor-pointer ${baseCard} ${
+                    isSelected
+                      ? "border-[#0F4477] shadow-lg -translate-y-1"
+                      : "border-[#E2E8EE] opacity-80 hover:opacity-100"
+                  }`}
+                >
+                  {card.accent === "voice" ? (
+                    <div className="flex items-center gap-2 text-[#0F4477]">
+                      <Mic className="h-6 w-6 shrink-0" aria-hidden="true" />
+                      <span className="font-serif-display text-2xl font-bold text-[#111820]">
+                        {card.metric}
+                      </span>
+                    </div>
+                  ) : (
+                    <p className="font-serif-display text-4xl font-bold tabular-nums">
+                      {card.metric}
+                    </p>
+                  )}
+                  <p className="mt-2 text-sm font-medium opacity-85">{card.label}</p>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -967,22 +1110,24 @@ function SlideFieldPwa() {
 }
 
 /* ============================================================================
- * Slide 10 — Interactive Impact Map (Natural Earth Coastlines + Live Records)
+ * Slide 11 — Interactive Impact Map (Clicker steps across all 4 islands)
+ * Step 0: Honiara -> Click 1: Auki -> Click 2: Ulawa -> Click 3: Kirakira
  * ============================================================================ */
-function SlideImpactMap() {
+function SlideImpactMap({ step, onSetStep }: SlideProps) {
   const { fieldEntries } = usePrototype();
-  const [selectedSite, setSelectedSite] = useState("Honiara");
+  const clampedIdx = Math.max(0, Math.min(DEMO_SITE_PINS.length - 1, step));
+  const activePin = DEMO_SITE_PINS[clampedIdx];
+  const selectedSite = activePin.siteName;
 
   const approved = fieldEntries.filter(
     (e) => e.reviewStatus === "approved" && !e.consentWithdrawn
   );
   const siteEntries = approved.filter((e) => e.siteName === selectedSite);
-  const activePin = DEMO_SITE_PINS.find((p) => p.siteName === selectedSite) ?? DEMO_SITE_PINS[0];
   const featured = siteEntries.find((e) => e.photoUrl) ?? approved[0];
   const sitePeople = siteEntries.reduce((sum, e) => sum + e.peopleServed, 0);
 
   return (
-    <div className="flex h-full w-full items-center bg-[#FAFBFD] px-6 py-20 sm:px-12 lg:px-16">
+    <div className="flex h-full w-full items-center bg-[#FAFBFD] px-6 pt-16 pb-24 sm:px-12 lg:px-16">
       <div className="mx-auto w-full max-w-7xl">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl leading-[1.06]">
@@ -990,11 +1135,11 @@ function SlideImpactMap() {
           </h2>
 
           <div className="flex flex-wrap gap-2">
-            {DEMO_SITE_PINS.map((pin) => (
+            {DEMO_SITE_PINS.map((pin, idx) => (
               <button
                 key={pin.id}
                 type="button"
-                onClick={() => setSelectedSite(pin.siteName)}
+                onClick={() => onSetStep(idx)}
                 className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                   pin.siteName === selectedSite
                     ? "border-[#0F4477] bg-[#0F4477] text-white"
@@ -1011,11 +1156,17 @@ function SlideImpactMap() {
           <div className="rounded-3xl border border-[#E2E8EE] bg-white p-6 shadow-xs">
             <ArchipelagoStageMap
               selectedSite={selectedSite}
-              onSelectSite={setSelectedSite}
+              onSelectSite={(name) => {
+                const idx = DEMO_SITE_PINS.findIndex((p) => p.siteName === name);
+                if (idx >= 0) onSetStep(idx);
+              }}
             />
           </div>
 
-          <div className="overflow-hidden rounded-3xl border border-[#E2E8EE] bg-white shadow-sm">
+          <div
+            key={activePin.id}
+            className="overflow-hidden rounded-3xl border border-[#E2E8EE] bg-white shadow-sm demo-slide-enter"
+          >
             {featured?.photoUrl && (
               <div className="aspect-[16/10] bg-[#0A2540]">
                 <img
@@ -1066,42 +1217,44 @@ function SlideImpactMap() {
 }
 
 /* ============================================================================
- * Slide 11 — Live Product Demo (Interactive Embedded App Showcase)
+ * Slide 12 — Live Product Demo (Clicker steps cleanly through all 6 live routes)
+ * 0: Public Site -> 1: Accountability -> 2: University Board ->
+ * 3: Field App (Phone!) -> 4: Field Review (Desktop!) -> 5: AI Mail & CRM
  * ============================================================================ */
 const DEMO_DESTINATIONS = [
   { id: "home", label: "Public Site", path: "/", defaultMobile: false },
+  { id: "accountability", label: "Accountability", path: "/accountability", defaultMobile: false },
+  { id: "university", label: "University Board", path: "/university-board", defaultMobile: false },
   { id: "field", label: "Field App", path: "/field", defaultMobile: true },
   { id: "review", label: "Field Review", path: "/admin/field-review", defaultMobile: false },
-  { id: "mail", label: "AI Mail & CRM", path: "/admin/mail", defaultMobile: false },
-  { id: "accountability", label: "Accountability", path: "/accountability", defaultMobile: false },
-  { id: "university", label: "University Board", path: "/university-board", defaultMobile: false }
+  { id: "mail", label: "AI Mail & CRM", path: "/admin/mail", defaultMobile: false }
 ] as const;
 
-function SlideLiveDemo() {
-  const [activeDest, setActiveDest] = useState<(typeof DEMO_DESTINATIONS)[number]>(
-    DEMO_DESTINATIONS[0]
-  );
-  const [viewportMode, setViewportMode] = useState<"desktop" | "phone">("desktop");
+function SlideLiveDemo({ step, onSetStep }: SlideProps) {
+  const destIdx = Math.max(0, Math.min(DEMO_DESTINATIONS.length - 1, step));
+  const activeDest = DEMO_DESTINATIONS[destIdx];
+  const [viewportOverride, setViewportOverride] = useState<"desktop" | "phone" | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
 
-  const selectDestination = (dest: (typeof DEMO_DESTINATIONS)[number]) => {
-    setActiveDest(dest);
-    setViewportMode(dest.defaultMobile ? "phone" : "desktop");
-  };
+  // Reset manual viewport override whenever the clicker advances to a new destination
+  useEffect(() => {
+    setViewportOverride(null);
+  }, [destIdx]);
+
+  const viewportMode = viewportOverride ?? (activeDest.defaultMobile ? "phone" : "desktop");
 
   return (
     <div className="flex h-full w-full flex-col bg-[#FAFBFD] px-5 pt-18 pb-22 sm:px-10">
       <div className="mx-auto flex h-full w-full max-w-7xl flex-col gap-3.5">
-        {/* Clean Destination Selector Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
-            {DEMO_DESTINATIONS.map((dest) => {
-              const isSelected = activeDest.id === dest.id;
+            {DEMO_DESTINATIONS.map((dest, idx) => {
+              const isSelected = destIdx === idx;
               return (
                 <button
                   key={dest.id}
                   type="button"
-                  onClick={() => selectDestination(dest)}
+                  onClick={() => onSetStep(idx)}
                   className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                     isSelected
                       ? "bg-[#0F4477] text-white shadow-xs"
@@ -1118,7 +1271,7 @@ function SlideLiveDemo() {
             <div className="inline-flex rounded-full border border-[#E2E8EE] bg-white p-0.5">
               <button
                 type="button"
-                onClick={() => setViewportMode("desktop")}
+                onClick={() => setViewportOverride("desktop")}
                 aria-label="Desktop preview"
                 className={`rounded-full p-1.5 transition-colors cursor-pointer ${
                   viewportMode === "desktop"
@@ -1130,7 +1283,7 @@ function SlideLiveDemo() {
               </button>
               <button
                 type="button"
-                onClick={() => setViewportMode("phone")}
+                onClick={() => setViewportOverride("phone")}
                 aria-label="Phone preview"
                 className={`rounded-full p-1.5 transition-colors cursor-pointer ${
                   viewportMode === "phone"
@@ -1163,10 +1316,9 @@ function SlideLiveDemo() {
           </div>
         </div>
 
-        {/* Live Embedded App Stage */}
         <div className="flex flex-1 min-h-0 items-center justify-center rounded-3xl border border-[#E2E8EE] bg-[#EDF2F7]/70 p-2 sm:p-3 overflow-hidden">
           <div
-            className={`h-full overflow-hidden bg-white shadow-xl transition-all duration-300 ${
+            className={`h-full overflow-hidden bg-white shadow-xl transition-all duration-500 ${
               viewportMode === "phone"
                 ? "w-[360px] max-w-full rounded-[2.2rem] border-[8px] border-[#111820]"
                 : "w-full rounded-2xl border border-[#D2E0EE]"
@@ -1186,14 +1338,16 @@ function SlideLiveDemo() {
 }
 
 /* ============================================================================
- * Slide 12 — AI Assists. Humans Decide. (Guardrails + Live Consent Demo)
+ * Slide 13 — AI Assists. Humans Decide.
+ * Step 0: Active consent -> Click 1: Instant Consent Withdrawal! -> Click 2: Restored + 990-PF focus
  * ============================================================================ */
-function SlideTrustAndAi() {
-  const [consentWithdrawn, setConsentWithdrawn] = useState(false);
+function SlideTrustAndAi({ step, onSetStep }: SlideProps) {
+  const consentWithdrawn = step === 1;
+  const highlightGrant = step >= 2;
   const directPct = ORCHARD_CHARITIES_990PF.threeYearSummary.directGrantPct;
 
   return (
-    <div className="flex h-full w-full items-center bg-white px-6 py-20 sm:px-12 lg:px-16">
+    <div className="flex h-full w-full items-center bg-white px-6 pt-16 pb-24 sm:px-12 lg:px-16">
       <div className="mx-auto w-full max-w-7xl space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-6xl leading-[1.05]">
@@ -1252,13 +1406,16 @@ function SlideTrustAndAi() {
           </div>
         </div>
 
-        {/* Interactive Proof Row: Live Consent Withdrawal + 990-PF Direct Grant Ring */}
+        {/* Interactive Proof Row: Clicker-Triggered Consent Withdrawal + 990-PF Ring */}
         <div className="grid gap-6 lg:grid-cols-2">
-          {/* Interactive Consent Withdrawal Demo */}
-          <div className="flex items-center gap-5 rounded-3xl border border-[#E2E8EE] bg-white p-5 shadow-2xs">
+          <div
+            className={`flex items-center gap-5 rounded-3xl border-2 bg-white p-5 transition-all duration-300 ${
+              consentWithdrawn ? "border-[#B42318] shadow-md" : "border-[#E2E8EE] shadow-2xs"
+            }`}
+          >
             <div className="relative h-28 w-36 shrink-0 overflow-hidden rounded-2xl border border-[#E2E8EE] bg-[#111820]">
               {consentWithdrawn ? (
-                <div className="flex h-full w-full flex-col items-center justify-center bg-[#FEF3F2] px-2 text-center text-[#B42318]">
+                <div className="flex h-full w-full flex-col items-center justify-center bg-[#FEF3F2] px-2 text-center text-[#B42318] demo-slide-enter">
                   <EyeOff className="h-5 w-5" aria-hidden="true" />
                   <span className="mt-1 text-[11px] font-semibold">Removed</span>
                 </div>
@@ -1278,7 +1435,7 @@ function SlideTrustAndAi() {
               </h3>
               <button
                 type="button"
-                onClick={() => setConsentWithdrawn((v) => !v)}
+                onClick={() => onSetStep(consentWithdrawn ? 2 : 1)}
                 className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                   consentWithdrawn
                     ? "bg-[#175C3E] text-white hover:bg-[#11462F]"
@@ -1300,8 +1457,11 @@ function SlideTrustAndAi() {
             </div>
           </div>
 
-          {/* Real Orchard Charities IRS 990-PF Proof */}
-          <div className="flex items-center gap-6 rounded-3xl border border-[#E2E8EE] bg-[#F7F9FB] p-5">
+          <div
+            className={`flex items-center gap-6 rounded-3xl border-2 bg-[#F7F9FB] p-5 transition-all duration-300 ${
+              highlightGrant ? "border-[#0F4477] shadow-md" : "border-[#E2E8EE]"
+            }`}
+          >
             <svg viewBox="0 0 100 100" className="h-28 w-28 shrink-0" role="img" aria-label="97.7 percent direct grants">
               <circle cx="50" cy="50" r="40" fill="none" stroke="#DCE5EE" strokeWidth="10" />
               <circle
@@ -1346,7 +1506,8 @@ function SlideTrustAndAi() {
 }
 
 /* ============================================================================
- * Slide 13 — Built to Hand Over (Interactive AWS us-east-2 Architecture + Cost)
+ * Slide 14 — Built to Hand Over (Clicker steps through all 4 AWS tiers)
+ * 0: Cloudflare Edge -> 1: Multi-AZ Beanstalk -> 2: Private RDS -> 3: 100% SRCA Owned
  * ============================================================================ */
 type InfraTier = "edge" | "compute" | "data" | "ownership";
 
@@ -1387,12 +1548,12 @@ const INFRA_TIERS: {
   }
 ];
 
-function SlideCloudHandoff() {
-  const [selectedTier, setSelectedTier] = useState<InfraTier>("compute");
-  const active = INFRA_TIERS.find((t) => t.id === selectedTier) ?? INFRA_TIERS[1];
+function SlideCloudHandoff({ step, onSetStep }: SlideProps) {
+  const tierIdx = Math.max(0, Math.min(INFRA_TIERS.length - 1, step));
+  const active = INFRA_TIERS[tierIdx];
 
   return (
-    <div className="flex h-full w-full items-center bg-[#FAFBFD] px-6 py-20 sm:px-12 lg:px-16">
+    <div className="flex h-full w-full items-center bg-[#FAFBFD] px-6 pt-16 pb-24 sm:px-12 lg:px-16">
       <div className="mx-auto w-full max-w-7xl space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-6xl leading-[1.05]">
@@ -1403,17 +1564,16 @@ function SlideCloudHandoff() {
           </span>
         </div>
 
-        {/* Interactive 4-Tier Pipeline */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {INFRA_TIERS.map((tier) => {
+          {INFRA_TIERS.map((tier, idx) => {
             const Icon = tier.icon;
-            const isSelected = tier.id === selectedTier;
+            const isSelected = idx === tierIdx;
             return (
               <button
                 key={tier.id}
                 type="button"
-                onClick={() => setSelectedTier(tier.id)}
-                className={`flex flex-col justify-between rounded-3xl border-2 p-6 text-left transition-all cursor-pointer ${
+                onClick={() => onSetStep(idx)}
+                className={`flex flex-col justify-between rounded-3xl border-2 p-6 text-left transition-all duration-300 cursor-pointer ${
                   isSelected
                     ? "border-[#0F4477] bg-[#0F4477] text-white shadow-lg -translate-y-1"
                     : "border-[#E2E8EE] bg-white text-[#111820] hover:border-[#0F4477]/40"
@@ -1441,13 +1601,11 @@ function SlideCloudHandoff() {
           })}
         </div>
 
-        {/* Selected Tier Spec Ribbon */}
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#D2E0EE] bg-[#E8F0F8] px-6 py-4">
           <span className="text-sm font-semibold text-[#0F4477]">{active.label}</span>
           <span className="text-sm font-medium text-[#111820]">{active.detail}</span>
         </div>
 
-        {/* Build vs. Buy Minimal Strip */}
         <div className="grid grid-cols-3 gap-4 border-t border-[#E2E8EE] pt-6">
           <div className="rounded-2xl bg-white border border-[#E2E8EE] px-5 py-4 flex items-center justify-between">
             <span className="text-sm font-semibold text-[#111820]">Lite CRM</span>
@@ -1468,7 +1626,7 @@ function SlideCloudHandoff() {
 }
 
 /* ============================================================================
- * Slide 14 — Closing Finale: "Wantok." + Scannable QR Code
+ * Slide 15 — Closing Finale: "Wantok." + Scannable QR Code
  * ============================================================================ */
 function SlideWantokFinale() {
   return (
@@ -1523,7 +1681,7 @@ function SlideWantokFinale() {
 }
 
 /**
- * Renders the active slide by index (0..13).
+ * Renders the active slide by index (0..14) with clicker-driven sub-step state.
  */
 export function ActiveDemoSlide({
   index,
@@ -1535,28 +1693,30 @@ export function ActiveDemoSlide({
     case 1:
       return <SlideSharedBreath {...props} />;
     case 2:
-      return <SlideBarriers />;
+      return <SlideBarriers {...props} />;
     case 3:
-      return <SlideDistance />;
+      return <SlideDistance {...props} />;
     case 4:
       return <SlideMeetSrca />;
     case 5:
-      return <SlideBeforeAfter />;
+      return <SlideBeforeAfter {...props} />;
     case 6:
-      return <SlideJobsFirst />;
+      return <SlideJobsFirst {...props} />;
     case 7:
-      return <SlideThreeSurfaces />;
+      return <SlideLogoCraft step={props.step} onSelectStep={props.onSetStep} />;
     case 8:
-      return <SlideFieldPwa />;
+      return <SlideThreeSurfaces {...props} />;
     case 9:
-      return <SlideImpactMap />;
+      return <SlideFieldPwa {...props} />;
     case 10:
-      return <SlideLiveDemo />;
+      return <SlideImpactMap {...props} />;
     case 11:
-      return <SlideTrustAndAi />;
+      return <SlideLiveDemo {...props} />;
     case 12:
-      return <SlideCloudHandoff />;
+      return <SlideTrustAndAi {...props} />;
     case 13:
+      return <SlideCloudHandoff {...props} />;
+    case 14:
     default:
       return <SlideWantokFinale />;
   }

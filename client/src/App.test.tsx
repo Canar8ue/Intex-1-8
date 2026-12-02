@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { PrototypeProvider } from "./context/PrototypeContext";
@@ -84,11 +84,19 @@ describe("SRCA Prototype Routes", () => {
     expect(screen.getByRole("link", { name: /Full Ops Ledger/i })).toBeInTheDocument();
   });
 
-  it("renders the Wantok presentation slideshow at /demo without any embedded script UI", async () => {
+  it("renders the Wantok presentation slideshow at /demo with clicker stepping and no script UI", async () => {
     renderRoute("/demo");
     expect(await screen.findByRole("heading", { name: /^Wantok$/i })).toBeInTheDocument();
     expect(screen.getByText(/One talk\. One people\. One shared responsibility\./i)).toBeInTheDocument();
-    expect(screen.getByText("1 of 14")).toBeInTheDocument();
+    expect(screen.getByText("1 of 15")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Script/i })).not.toBeInTheDocument();
+
+    // First click triggers Slide 1 audio cue; second click advances to Slide 2
+    const nextBtn = screen.getByRole("button", { name: /Next step or slide/i });
+    fireEvent.click(nextBtn);
+    expect(screen.getByText("1 of 15")).toBeInTheDocument();
+    fireEvent.click(nextBtn);
+    expect(await screen.findByRole("heading", { name: /Shared breath\./i })).toBeInTheDocument();
+    expect(screen.getByText("2 of 15")).toBeInTheDocument();
   });
 });

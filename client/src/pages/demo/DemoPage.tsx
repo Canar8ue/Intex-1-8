@@ -17,7 +17,7 @@ import { ActiveDemoSlide, DEMO_SLIDES } from "./DemoSlides";
 import { MiniBambooEqualizer } from "./DemoVisuals";
 import { type PipeNoteEvent, solomonAudio } from "./solomonAudio";
 
-function readInitialSlideIndex(): number {
+function readSlideIndexFromHash(): number {
   if (typeof window === "undefined") return 0;
   const raw = window.location.hash.replace("#", "").trim();
   const parsed = Number.parseInt(raw, 10);
@@ -28,7 +28,8 @@ function readInitialSlideIndex(): number {
 }
 
 export function DemoPage() {
-  const [slideIdx, setSlideIdx] = useState<number>(readInitialSlideIndex);
+  const [slideIdx, setSlideIdx] = useState<number>(readSlideIndexFromHash);
+  const [step, setStep] = useState<number>(0);
   const [isAudioPlaying, setIsAudioPlaying] = useState<boolean>(false);
   const [volume, setVolume] = useState<number>(0.42);
   const [lastNote, setLastNote] = useState<PipeNoteEvent | null>(null);
@@ -43,21 +44,57 @@ export function DemoPage() {
   const isDark = currentMeta.darkSurface;
 
   const goToSlide = useCallback(
-    (nextIndex: number) => {
+    (nextIndex: number, initialStep = 0) => {
       const clamped = Math.max(0, Math.min(totalSlides - 1, nextIndex));
+      const maxS = DEMO_SLIDES[clamped].maxStep;
       setSlideIdx(clamped);
+      setStep(Math.max(0, Math.min(maxS, initialStep)));
       setGridOpen(false);
     },
     [totalSlides]
   );
 
-  const goNext = useCallback(() => {
-    setSlideIdx((prev) => Math.min(totalSlides - 1, prev + 1));
-  }, [totalSlides]);
+  /**
+   * Clicker-first Forward action:
+   * Steps through each interactive cue on the active slide before advancing to the next slide.
+   */
+  const advance = useCallback(() => {
+    const meta = DEMO_SLIDES[slideIdx];
+    if (slideIdx === 0 && step === 0) {
+      if (!solomonAudio.getIsPlaying()) {
+        solomonAudio.start(meta.mood);
+        setIsAudioPlaying(true);
+      }
+      setStep(1);
+      return;
+    }
 
-  const goPrev = useCallback(() => {
-    setSlideIdx((prev) => Math.max(0, prev - 1));
-  }, []);
+    if (step < meta.maxStep) {
+      setStep((s) => s + 1);
+      return;
+    }
+
+    if (slideIdx < totalSlides - 1) {
+      setSlideIdx((i) => i + 1);
+      setStep(0);
+    }
+  }, [slideIdx, step, totalSlides]);
+
+  /**
+   * Clicker-first Back action:
+   * Steps backward through interactive cues on the active slide, then returns to the previous slide's final cue.
+   */
+  const retreat = useCallback(() => {
+    if (step > 0) {
+      setStep((s) => s - 1);
+      return;
+    }
+    if (slideIdx > 0) {
+      const prevIdx = slideIdx - 1;
+      setSlideIdx(prevIdx);
+      setStep(DEMO_SLIDES[prevIdx].maxStep);
+    }
+  }, [slideIdx, step]);
 
   const handleToggleAudio = useCallback(() => {
     const playing = solomonAudio.toggle(DEMO_SLIDES[slideIdx].mood);
@@ -69,8 +106,12 @@ export function DemoPage() {
       solomonAudio.start(DEMO_SLIDES[0].mood);
       setIsAudioPlaying(true);
     }
-    goNext();
-  }, [goNext]);
+    goToSlide(1, 0);
+  }, [goToSlide]);
+
+  const handleContinueSilently = useCallback(() => {
+    goToSlide(1, 0);
+  }, [goToSlide]);
 
   const handleToggleFullscreen = useCallback(() => {
     if (typeof document === "undefined") return;
@@ -85,7 +126,7 @@ export function DemoPage() {
     }
   }, []);
 
-  // Sync URL hash and update page title for clean browser tabs
+  // Sync URL hash and update page title cleanly
   useEffect(() => {
     if (typeof window === "undefined") return;
     const targetHash = `#${slideIdx + 1}`;
@@ -94,6 +135,18 @@ export function DemoPage() {
     }
     document.title = `${currentMeta.title} · Solomon Rise & Care`;
   }, [slideIdx, currentMeta.title]);
+
+  // Respond to manual URL hash edits (e.g. typing #8 directly)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onHashChange = () => {
+      const nextIdx = readSlideIndexFromHash();
+      setSlideIdx(nextIdx);
+      setStep(0);
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
 
   // Adapt Solomon bamboo panpipe soundscape mood as slides transition
   useEffect(() => {
@@ -127,7 +180,7 @@ export function DemoPage() {
     return () => document.removeEventListener("fullscreenchange", onFsChange);
   }, []);
 
-  // Full keyboard presentation navigation
+  // Full keyboard & wireless presentation clicker navigation
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -154,20 +207,28 @@ export function DemoPage() {
         case "PageDown":
         case " ":
           e.preventDefault();
-          goNext();
+          if (e.shiftKey) {
+            goToSlide(slideIdx + 1, 0);
+          } else {
+            advance();
+          }
           break;
         case "ArrowLeft":
         case "PageUp":
           e.preventDefault();
-          goPrev();
+          if (e.shiftKey) {
+            goToSlide(slideIdx - 1, 0);
+          } else {
+            retreat();
+          }
           break;
         case "Home":
           e.preventDefault();
-          goToSlide(0);
+          goToSlide(0, 0);
           break;
         case "End":
           e.preventDefault();
-          goToSlide(totalSlides - 1);
+          goToSlide(totalSlides - 1, 0);
           break;
         case "m":
         case "M":
@@ -191,9 +252,11 @@ export function DemoPage() {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [cinemaMode, gridOpen, goNext, goPrev, goToSlide, handleToggleAudio, totalSlides]);
+  }, [advance, cinemaMode, gridOpen, goToSlide, handleToggleAudio, retreat, slideIdx, totalSlides]);
 
   const progressPct = ((slideIdx + 1) / totalSlides) * 100;
+  const atStart = slideIdx === 0 && step === 0;
+  const atEnd = slideIdx === totalSlides - 1 && step >= currentMeta.maxStep;
 
   return (
     <div
@@ -333,14 +396,16 @@ export function DemoPage() {
       >
         <ActiveDemoSlide
           index={slideIdx}
-          onNext={goNext}
+          step={step}
+          onSetStep={setStep}
+          onNext={handleContinueSilently}
           onStartWithAudio={handleStartWithAudio}
           isAudioPlaying={isAudioPlaying}
           lastNote={lastNote}
         />
       </main>
 
-      {/* Sleek Floating Bottom Navigation Pill */}
+      {/* Sleek Floating Bottom Navigation Pill with Subtle Interactive Cue Pips */}
       {!cinemaMode && (
         <footer
           aria-label="Slide controls"
@@ -355,9 +420,9 @@ export function DemoPage() {
           >
             <button
               type="button"
-              onClick={goPrev}
-              disabled={slideIdx === 0}
-              aria-label="Previous slide"
+              onClick={retreat}
+              disabled={atStart}
+              aria-label="Previous step or slide"
               className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
                 isDark
                   ? "border-white/20 hover:bg-white/15 text-white"
@@ -379,7 +444,7 @@ export function DemoPage() {
               onClick={(e) => {
                 const rect = e.currentTarget.getBoundingClientRect();
                 const ratio = Math.max(0, Math.min(0.9999, (e.clientX - rect.left) / rect.width));
-                goToSlide(Math.floor(ratio * totalSlides));
+                goToSlide(Math.floor(ratio * totalSlides), 0);
               }}
               onMouseMove={(e) => {
                 const rect = e.currentTarget.getBoundingClientRect();
@@ -390,17 +455,15 @@ export function DemoPage() {
               onKeyDown={(e) => {
                 if (e.key === "ArrowRight") {
                   e.stopPropagation();
-                  goNext();
+                  advance();
                 } else if (e.key === "ArrowLeft") {
                   e.stopPropagation();
-                  goPrev();
+                  retreat();
                 }
               }}
             >
               {hoverIdx !== null && (
-                <div
-                  className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#111820] px-3 py-1 text-[11px] font-medium text-white shadow-md"
-                >
+                <div className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#111820] px-3 py-1 text-[11px] font-medium text-white shadow-md">
                   {hoverIdx + 1} · {DEMO_SLIDES[hoverIdx].title}
                 </div>
               )}
@@ -420,12 +483,46 @@ export function DemoPage() {
             </div>
 
             <span
-              className={`shrink-0 px-1.5 text-xs font-semibold tabular-nums ${
+              className={`shrink-0 px-1 text-xs font-semibold tabular-nums ${
                 isDark ? "text-[#E2ECF5]" : "text-[#4E5D6C]"
               }`}
             >
               {slideIdx + 1} of {totalSlides}
             </span>
+
+            {/* Subtle Clicker Cue Pips for current slide */}
+            {currentMeta.maxStep > 0 && (
+              <div
+                className="hidden sm:flex items-center gap-1 px-1"
+                aria-label={`Slide interaction step ${step + 1} of ${currentMeta.maxStep + 1}`}
+              >
+                {Array.from({ length: currentMeta.maxStep + 1 }, (_, idx) => {
+                  const active = idx === step;
+                  const passed = idx < step;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setStep(idx)}
+                      aria-label={`Go to interaction step ${idx + 1}`}
+                      className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                        active
+                          ? isDark
+                            ? "w-4 bg-[#E5B93C]"
+                            : "w-4 bg-[#0F4477]"
+                          : passed
+                            ? isDark
+                              ? "w-1.5 bg-[#E5B93C]/55"
+                              : "w-1.5 bg-[#0F4477]/45"
+                            : isDark
+                              ? "w-1.5 bg-white/25"
+                              : "w-1.5 bg-[#CBD5E1]"
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+            )}
 
             {/* Visual Slide Overview Grid Trigger (Q&A Quick Jump) */}
             <button
@@ -444,9 +541,9 @@ export function DemoPage() {
 
             <button
               type="button"
-              onClick={goNext}
-              disabled={slideIdx === totalSlides - 1}
-              aria-label="Next slide"
+              onClick={advance}
+              disabled={atEnd}
+              aria-label="Next step or slide"
               className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
                 isDark
                   ? "bg-white text-[#0F4477] hover:bg-[#EBF2F9]"
@@ -484,14 +581,14 @@ export function DemoPage() {
             </button>
           </div>
 
-          <div className="mx-auto grid w-full max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-4 pb-8">
+          <div className="mx-auto grid w-full max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-5 pb-8">
             {DEMO_SLIDES.map((s, idx) => {
               const active = idx === slideIdx;
               return (
                 <button
                   key={s.id}
                   type="button"
-                  onClick={() => goToSlide(idx)}
+                  onClick={() => goToSlide(idx, 0)}
                   className={`group overflow-hidden rounded-2xl border-2 text-left transition-all cursor-pointer ${
                     active
                       ? "border-[#E5B93C] bg-white shadow-xl"
@@ -509,7 +606,7 @@ export function DemoPage() {
                       {idx + 1}
                     </span>
                   </div>
-                  <div className="p-3.5">
+                  <div className="p-3">
                     <p className="text-[11px] font-semibold text-[#0F4477]">{s.chapter}</p>
                     <p className="mt-0.5 truncate font-serif-display text-sm font-bold text-[#111820]">
                       {s.title}

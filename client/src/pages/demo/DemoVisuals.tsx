@@ -220,22 +220,79 @@ export function BambooBreathVisual({
 
 /**
  * Interactive Before / After photo wipe slider (real SRCA cyclone-safe home rebuild).
- * Supports mouse drag, touch drag, and keyboard ArrowLeft/ArrowRight adjustment.
+ * Supports clicker-triggered smooth animated wipes via `targetPct`, plus manual mouse/touch
+ * dragging and keyboard ArrowLeft/ArrowRight adjustment.
  */
 export function BeforeAfterSlider({
   beforeSrc,
   afterSrc,
   beforeAlt,
-  afterAlt
+  afterAlt,
+  targetPct = 86
 }: {
   beforeSrc: string;
   afterSrc: string;
   beforeAlt: string;
   afterAlt: string;
+  targetPct?: number;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [pct, setPct] = useState(52);
+  const [pct, setPct] = useState(targetPct);
+  const pctRef = useRef(targetPct);
+  const animRafRef = useRef<number | null>(null);
   const [dragging, setDragging] = useState(false);
+
+  useEffect(() => {
+    pctRef.current = pct;
+  }, [pct]);
+
+  // Smoothly sweep slider whenever the clicker step changes targetPct
+  useEffect(() => {
+    if (animRafRef.current !== null) {
+      cancelAnimationFrame(animRafRef.current);
+      animRafRef.current = null;
+    }
+
+    const from = pctRef.current;
+    const to = Math.max(4, Math.min(96, targetPct));
+    if (Math.abs(from - to) < 0.5) {
+      setPct(to);
+      return;
+    }
+
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      setPct(to);
+      return;
+    }
+
+    const duration = 1100;
+    const start = performance.now();
+
+    const stepFrame = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      // Smooth cubic ease-in-out
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const next = from + (to - from) * eased;
+      setPct(next);
+      if (t < 1) {
+        animRafRef.current = requestAnimationFrame(stepFrame);
+      } else {
+        setPct(to);
+        animRafRef.current = null;
+      }
+    };
+
+    animRafRef.current = requestAnimationFrame(stepFrame);
+    return () => {
+      if (animRafRef.current !== null) {
+        cancelAnimationFrame(animRafRef.current);
+        animRafRef.current = null;
+      }
+    };
+  }, [targetPct]);
 
   const updateFromClientX = (clientX: number) => {
     const el = containerRef.current;
@@ -249,6 +306,10 @@ export function BeforeAfterSlider({
     <div
       ref={containerRef}
       onPointerDown={(e) => {
+        if (animRafRef.current !== null) {
+          cancelAnimationFrame(animRafRef.current);
+          animRafRef.current = null;
+        }
         e.currentTarget.setPointerCapture(e.pointerId);
         setDragging(true);
         updateFromClientX(e.clientX);
@@ -379,11 +440,13 @@ export const DEMO_SITE_PINS: DemoSitePin[] = [
 export function ArchipelagoStageMap({
   selectedSite,
   onSelectSite,
-  darkMode = false
+  darkMode = false,
+  highlightAll = false
 }: {
   selectedSite: string;
   onSelectSite?: (siteName: string) => void;
   darkMode?: boolean;
+  highlightAll?: boolean;
 }) {
   return (
     <svg
@@ -410,9 +473,15 @@ export function ArchipelagoStageMap({
       {/* Subtle outreach arcs connecting Honiara hub to outer islands */}
       <g
         fill="none"
-        stroke={darkMode ? "rgba(229,185,60,0.45)" : "rgba(15,68,119,0.22)"}
-        strokeWidth="1.4"
-        strokeDasharray="4 4"
+        stroke={
+          highlightAll
+            ? "#E5B93C"
+            : darkMode
+              ? "rgba(229,185,60,0.38)"
+              : "rgba(15,68,119,0.22)"
+        }
+        strokeWidth={highlightAll ? "2.1" : "1.4"}
+        strokeDasharray={highlightAll ? "6 4" : "4 4"}
         aria-hidden="true"
       >
         {DEMO_SITE_PINS.slice(1).map((pin) => {
@@ -458,7 +527,7 @@ export function ArchipelagoStageMap({
 
       {/* Interactive pins */}
       {DEMO_SITE_PINS.map((pin) => {
-        const isSelected = pin.siteName === selectedSite;
+        const isSelected = highlightAll || pin.siteName === selectedSite;
         return (
           <g
             key={pin.id}
@@ -471,7 +540,7 @@ export function ArchipelagoStageMap({
                   cx={pin.x}
                   cy={pin.y}
                   r={18}
-                  fill={darkMode ? "rgba(229,185,60,0.16)" : "rgba(212,154,34,0.18)"}
+                  fill={darkMode ? "rgba(229,185,60,0.18)" : "rgba(212,154,34,0.18)"}
                 />
                 <circle
                   cx={pin.x}
