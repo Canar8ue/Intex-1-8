@@ -83,4 +83,12 @@ describe("SRCA Prototype Routes", () => {
     expect(screen.getByLabelText(/Search CRM inquiries/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Full Ops Ledger/i })).toBeInTheDocument();
   });
+
+  it("renders the Wantok presentation slideshow at /demo without any embedded script UI", async () => {
+    renderRoute("/demo");
+    expect(await screen.findByRole("heading", { name: /^Wantok$/i })).toBeInTheDocument();
+    expect(screen.getByText(/One talk\. One people\. One shared responsibility\./i)).toBeInTheDocument();
+    expect(screen.getByText("1 of 14")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Script/i })).not.toBeInTheDocument();
+  });
 });

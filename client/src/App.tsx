@@ -66,6 +66,9 @@ const PrototypesIndexPage = lazy(() =>
 const DesignOptionScreen = lazy(() =>
   import("./pages/prototypes/DesignOptionScreens").then((m) => ({ default: m.DesignOptionScreen }))
 );
+const DemoPage = lazy(() =>
+  import("./pages/demo/DemoPage").then((m) => ({ default: m.DemoPage }))
+);
 
 function RouteFallback() {
   return (
@@ -111,6 +114,8 @@ export function AppRoutes() {
           <Route path="inbox" element={<FieldInboxPage />} />
           <Route path="account" element={<FieldAccountPage />} />
         </Route>
+
+        <Route path="/demo" element={<DemoPage />} />
 
         <Route path="/prototypes" element={<PrototypesIndexPage />} />
         <Route path="/prototypes/:designId/:screenId" element={<DesignOptionScreen />} />

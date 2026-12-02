@@ -70,6 +70,7 @@ export function createApp(
 
   app.use(
     helmet({
+      frameguard: { action: "sameorigin" },
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
@@ -78,8 +79,10 @@ export function createApp(
           fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
           imgSrc: ["'self'", "data:", "blob:"],
           connectSrc: ["'self'"],
+          frameSrc: ["'self'"],
           objectSrc: ["'none'"],
-          frameAncestors: ["'none'"]
+          // Allow same-origin framing exclusively for the live /demo showcase while blocking external clickjacking
+          frameAncestors: ["'self'"]
         }
       }
     })
