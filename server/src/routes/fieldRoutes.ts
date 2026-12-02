@@ -221,6 +221,54 @@ export function createFieldRouter(getStore: () => Promise<FieldStore>): Router {
     return res.json({ conflict, entries });
   });
 
+  router.get("/api/field/accounts", async (_req, res) => {
+    const store = await getStore();
+    const accounts = await store.listAccounts();
+    return res.json({ accounts });
+  });
+
+  const LoginAccountSchema = z.object({
+    accountId: z.string().min(2).max(80),
+    pin: z.string().regex(/^\d{4}$/, "PIN must be 4 digits"),
+  });
+
+  router.post("/api/field/accounts/login", express.json(), async (req, res) => {
+    const parsed = LoginAccountSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Enter a 4-digit PIN." });
+    }
+    const store = await getStore();
+    const account = await store.verifyAccountLogin(parsed.data.accountId, parsed.data.pin);
+    if (!account) {
+      return res.status(401).json({ error: "Wrong PIN" });
+    }
+    return res.json({ account });
+  });
+
+  const RegisterAccountSchema = z.object({
+    displayName: z.string().min(2).max(60),
+    pin: z.string().regex(/^\d{4}$/, "PIN must be 4 digits"),
+    defaultIsland: z.string().min(1).max(60),
+    defaultProvince: z.enum(["Guadalcanal", "Malaita", "Western Province", "Isabel", "Makira"]),
+  });
+
+  router.post("/api/field/accounts/register", express.json(), async (req, res) => {
+    const parsed = RegisterAccountSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Provide your name, island, and a 4-digit PIN." });
+    }
+    try {
+      const store = await getStore();
+      const account = await store.createAccount(parsed.data);
+      return res.status(201).json({ account });
+    } catch (err) {
+      if (err instanceof FieldValidationError) {
+        return res.status(400).json({ error: err.message });
+      }
+      return res.status(500).json({ error: "Could not create account." });
+    }
+  });
+
   router.get("/api/field/voice-status", (_req, res) => {
     res.json({
       zaiConfigured: zaiAsrConfigured(),

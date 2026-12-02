@@ -1,46 +1,354 @@
-import { useEffect } from "react";
-import { Home, MessageSquare, PlusCircle, Wifi, WifiOff } from "lucide-react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Home, Lock, MessageCircle, PlusCircle, UserPlus, Wifi, WifiOff } from "lucide-react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { SrcaLogo } from "../components/brand/SrcaLogo";
 import { usePrototype } from "../context/PrototypeContext";
+import type { FieldEntry } from "../data/mockSrcaData";
 import { FIELD_STRINGS } from "../lib/fieldI18n";
+
+const ISLAND_DEFAULTS: Array<{ label: string; province: FieldEntry["province"] }> = [
+  { label: "Honiara", province: "Guadalcanal" },
+  { label: "Auki", province: "Malaita" },
+  { label: "Kirakira", province: "Makira" },
+  { label: "Ulawa", province: "Makira" },
+  { label: "Gizo", province: "Western Province" },
+];
+
+function initialsFor(name: string): string {
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() || "")
+      .join("") || "W"
+  );
+}
 
 export function FieldLayout() {
   const {
     isOfflineMode,
     setIsOfflineMode,
     wifiOnlyPhotos,
-    setWifiOnlyPhotos,
-    totalKbSynced,
     offlineQueue,
     fieldLang,
     setFieldLang,
+    currentFieldAccount,
+    fieldAccounts,
+    loginFieldAccount,
+    registerFieldAccount,
   } = usePrototype();
 
   const { pathname, search } = useLocation();
   const t = FIELD_STRINGS[fieldLang];
   const pendingCount = offlineQueue.length;
 
+  const [authTab, setAuthTab] = useState<"signin" | "create">("signin");
+  const [selectedAccountId, setSelectedAccountId] = useState<string>("");
+  const [pinInput, setPinInput] = useState<string>("");
+  const [newName, setNewName] = useState<string>("");
+  const [newIsland, setNewIsland] = useState<string>("Honiara");
+  const [newProvince, setNewProvince] = useState<FieldEntry["province"]>("Guadalcanal");
+  const [newPin, setNewPin] = useState<string>("");
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authBusy, setAuthBusy] = useState<boolean>(false);
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname, search]);
 
+  const handleSignInSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedAccountId || authBusy) return;
+    setAuthBusy(true);
+    setAuthError(null);
+    const res = await loginFieldAccount(selectedAccountId, pinInput.trim());
+    setAuthBusy(false);
+    if (!res.ok) {
+      setAuthError(res.error || t.wrongPin);
+    } else {
+      setPinInput("");
+    }
+  };
+
+  const handleCreateSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newName.trim() || !/^\d{4}$/.test(newPin.trim()) || authBusy) {
+      setAuthError(
+        fieldLang === "pis"
+          ? "Raetem nem blong iu an wan 4-namba PIN."
+          : "Enter your name and a 4-digit PIN."
+      );
+      return;
+    }
+    setAuthBusy(true);
+    setAuthError(null);
+    const res = await registerFieldAccount({
+      displayName: newName.trim(),
+      pin: newPin.trim(),
+      defaultIsland: newIsland,
+      defaultProvince: newProvince,
+    });
+    setAuthBusy(false);
+    if (!res.ok) {
+      setAuthError(res.error || "Could not create account.");
+    }
+  };
+
+  // GATE SCREEN WHEN NOT SIGNED IN
+  if (!currentFieldAccount) {
+    return (
+      <div className="min-h-screen bg-[#F5F7FA] text-[#0F2C3F]">
+        <header className="border-b border-[#D5E1EB] bg-white">
+          <div className="mx-auto flex max-w-lg items-center justify-between gap-2 px-3 py-2.5">
+            <div className="flex items-center gap-2">
+              <SrcaLogo variant="icon" className="h-8 w-8 shrink-0" />
+              <div>
+                <div className="text-sm font-bold text-[#0A5C8A]">{t.brandName}</div>
+                <div className="text-[11px] font-medium text-[#4E5D6C]">Solomon Rise</div>
+              </div>
+            </div>
+            <div className="flex rounded-full border border-[#CBD8E3] bg-[#F5F7FA] p-0.5">
+              <button
+                type="button"
+                onClick={() => setFieldLang("en")}
+                className={`min-h-[44px] rounded-full px-3 text-xs font-bold ${
+                  fieldLang === "en" ? "bg-[#0A5C8A] text-white" : "text-[#354B5E]"
+                }`}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => setFieldLang("pis")}
+                className={`min-h-[44px] rounded-full px-3 text-xs font-bold ${
+                  fieldLang === "pis" ? "bg-[#0A5C8A] text-white" : "text-[#354B5E]"
+                }`}
+              >
+                Pijin
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main className="mx-auto max-w-lg px-4 py-5">
+          <h1 className="text-2xl font-extrabold text-[#0F2C3F]">{t.signInTitle}</h1>
+
+          <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-2xl bg-[#E4ECF3] p-1">
+            <button
+              type="button"
+              onClick={() => {
+                setAuthTab("signin");
+                setAuthError(null);
+              }}
+              className={`min-h-[44px] rounded-xl text-xs font-extrabold ${
+                authTab === "signin" ? "bg-white text-[#0A5C8A] shadow-xs" : "text-[#4E5D6C]"
+              }`}
+            >
+              {t.signInTab}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAuthTab("create");
+                setAuthError(null);
+              }}
+              className={`inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl text-xs font-extrabold ${
+                authTab === "create" ? "bg-white text-[#0E7C5B] shadow-xs" : "text-[#4E5D6C]"
+              }`}
+            >
+              <UserPlus className="h-3.5 w-3.5" />
+              <span>{t.createAccountTab}</span>
+            </button>
+          </div>
+
+          {authTab === "signin" ? (
+            <div className="mt-4 space-y-3">
+              <p className="text-xs font-semibold text-[#4E5D6C]">{t.pickYourName}</p>
+              <div className="grid grid-cols-2 gap-2.5">
+                {fieldAccounts.map((acc) => {
+                  const selected = selectedAccountId === acc.id;
+                  return (
+                    <button
+                      key={acc.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedAccountId(acc.id);
+                        setAuthError(null);
+                      }}
+                      className={`flex min-h-[68px] items-center gap-2.5 rounded-2xl border-2 bg-white p-3 text-left transition ${
+                        selected
+                          ? "border-[#0A5C8A] bg-[#EFF7FC]"
+                          : "border-[#DCE6EE] hover:border-[#B6CBDC]"
+                      }`}
+                    >
+                      <span
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-white"
+                        style={{ backgroundColor: acc.avatarColor }}
+                      >
+                        {initialsFor(acc.displayName)}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[13px] font-extrabold leading-tight text-[#0F2C3F]">
+                          {acc.displayName}
+                        </span>
+                        <span className="block truncate text-[11px] text-[#4E5D6C]">
+                          {acc.defaultIsland}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {selectedAccountId && (
+                <form
+                  onSubmit={handleSignInSubmit}
+                  className="space-y-3 rounded-2xl border border-[#CBD8E3] bg-white p-4 shadow-xs"
+                >
+                  <label htmlFor="worker-pin" className="flex items-center gap-1.5 text-sm font-bold">
+                    <Lock className="h-4 w-4 text-[#0A5C8A]" />
+                    <span>{t.enterPin}</span>
+                  </label>
+                  <input
+                    id="worker-pin"
+                    type="password"
+                    inputMode="numeric"
+                    maxLength={4}
+                    value={pinInput}
+                    onChange={(e) => setPinInput(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                    placeholder="••••"
+                    className="min-h-[50px] w-full rounded-xl border-2 border-[#B9CBD9] text-center text-2xl font-extrabold tracking-[0.4em]"
+                  />
+                  <p className="text-[11px] font-medium text-[#4E5D6C]">{t.demoPinHint}</p>
+
+                  {authError && (
+                    <p className="rounded-xl bg-[#FDECEC] px-3 py-2 text-xs font-bold text-[#9B1C1C]">
+                      {authError}
+                    </p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={pinInput.length < 4 || authBusy}
+                    className="min-h-[52px] w-full rounded-2xl bg-[#0A5C8A] text-base font-extrabold text-white disabled:bg-[#9FB7C8]"
+                  >
+                    {t.signInBtn}
+                  </button>
+                </form>
+              )}
+            </div>
+          ) : (
+            <form
+              onSubmit={handleCreateSubmit}
+              className="mt-4 space-y-3.5 rounded-2xl border border-[#D3E0EB] bg-white p-4 shadow-xs"
+            >
+              <div>
+                <label htmlFor="new-worker-name" className="mb-1 block text-sm font-bold">
+                  {t.yourNameLabel}
+                </label>
+                <input
+                  id="new-worker-name"
+                  type="text"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder="e.g. Samuel K."
+                  className="min-h-[48px] w-full rounded-xl border-2 border-[#B9CBD9] px-3.5 text-base font-semibold"
+                />
+              </div>
+
+              <div>
+                <div className="mb-1.5 text-sm font-bold">{t.yourIsland}</div>
+                <div className="flex flex-wrap gap-2">
+                  {ISLAND_DEFAULTS.map((chip) => (
+                    <button
+                      key={chip.label}
+                      type="button"
+                      onClick={() => {
+                        setNewIsland(chip.label);
+                        setNewProvince(chip.province);
+                      }}
+                      className={`min-h-[44px] rounded-full border-2 px-3.5 text-xs font-bold ${
+                        newIsland === chip.label
+                          ? "border-[#0A5C8A] bg-[#0A5C8A] text-white"
+                          : "border-[#CBD8E3] bg-white text-[#1E3B52]"
+                      }`}
+                    >
+                      {chip.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="new-worker-pin" className="mb-1 block text-sm font-bold">
+                  {t.pinLabel}
+                </label>
+                <input
+                  id="new-worker-pin"
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={4}
+                  value={newPin}
+                  onChange={(e) => setNewPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                  placeholder="4 digits (e.g. 1234)"
+                  className="min-h-[48px] w-full rounded-xl border-2 border-[#B9CBD9] px-3.5 text-lg font-extrabold tracking-widest"
+                />
+              </div>
+
+              {authError && (
+                <p className="rounded-xl bg-[#FDECEC] px-3 py-2 text-xs font-bold text-[#9B1C1C]">
+                  {authError}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={!newName.trim() || newPin.length < 4 || authBusy}
+                className="min-h-[52px] w-full rounded-2xl bg-[#0E7C5B] text-base font-extrabold text-white disabled:bg-[#9FB5AD]"
+              >
+                {t.createAccountBtn}
+              </button>
+            </form>
+          )}
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-[#F5F7FA] text-[#0F2C3F]">
+      {/* Single Clean Header Bar */}
       <header className="sticky top-0 z-30 border-b border-[#D5E1EB] bg-white shadow-xs">
         <div className="mx-auto flex max-w-lg items-center justify-between gap-2 px-3 py-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <SrcaLogo variant="icon" className="h-8 w-8 shrink-0" />
+          <Link
+            to="/field/account"
+            aria-label={t.accountTitle}
+            className="flex min-h-[44px] min-w-0 items-center gap-2 rounded-full pr-2 hover:bg-[#F3F6F9]"
+          >
+            <div className="relative shrink-0">
+              <div
+                className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-extrabold text-white"
+                style={{ backgroundColor: currentFieldAccount.avatarColor }}
+              >
+                {initialsFor(currentFieldAccount.displayName)}
+              </div>
+              {wifiOnlyPhotos && (
+                <span
+                  title={t.wifiWaitLabel}
+                  className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-[#D97706]"
+                />
+              )}
+            </div>
             <div className="min-w-0">
               <div className="truncate text-sm font-bold text-[#0A5C8A]">{t.brandName}</div>
               <div className="truncate text-[11px] font-medium text-[#4E5D6C]">
-                Solomon Rise
+                {currentFieldAccount.displayName}
               </div>
             </div>
-          </div>
+          </Link>
 
           <div className="flex shrink-0 items-center gap-1.5">
-            {/* Language Switch: EN | Pijin */}
             <div
               className="flex items-center rounded-full border border-[#CBD8E3] bg-[#F5F7FA] p-0.5"
               role="group"
@@ -70,7 +378,6 @@ export function FieldLayout() {
               </button>
             </div>
 
-            {/* Online / Offline status toggle */}
             <button
               type="button"
               onClick={() => setIsOfflineMode(!isOfflineMode)}
@@ -86,45 +393,13 @@ export function FieldLayout() {
             </button>
           </div>
         </div>
-
-        {/* Plain-language Data Saver bar */}
-        <div
-          className={`border-t px-3 py-2 text-xs ${
-            wifiOnlyPhotos
-              ? "border-[#E9C996] bg-[#FFF9ED] text-[#6F440C]"
-              : "border-[#E5ECF2] bg-[#F7FAFC] text-[#3B5164]"
-          }`}
-        >
-          <div className="mx-auto flex max-w-lg items-center justify-between gap-2">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={wifiOnlyPhotos}
-              onClick={() => setWifiOnlyPhotos(!wifiOnlyPhotos)}
-              className="flex min-h-[36px] min-w-0 flex-1 items-center gap-2 text-left"
-            >
-              <span
-                className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition ${
-                  wifiOnlyPhotos ? "justify-end bg-[#B26B13]" : "justify-start bg-[#B7C7D6]"
-                }`}
-              >
-                <span className="h-4 w-4 rounded-full bg-white shadow-xs" />
-              </span>
-              <span className="truncate font-semibold">{t.wifiWaitLabel}</span>
-            </button>
-
-            <span className="shrink-0 rounded-md bg-white/80 px-2 py-0.5 text-[11px] font-bold text-[#354B5E]">
-              {totalKbSynced} KB {t.dataUsedLabel}
-            </span>
-          </div>
-        </div>
       </header>
 
-      <main className="mx-auto w-full max-w-lg flex-1 overflow-x-hidden px-4 pb-32 pt-4">
+      <main className="mx-auto w-full max-w-lg flex-1 overflow-x-hidden px-4 pb-28 pt-4">
         <Outlet />
       </main>
 
-      {/* Big thumb-friendly bottom navigation */}
+      {/* Big Thumb-Friendly Bottom Nav */}
       <nav
         aria-label="Field navigation"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-[#D5E1EB] bg-white/95 backdrop-blur"
@@ -166,11 +441,11 @@ export function FieldLayout() {
             to="/field/inbox"
             className={({ isActive }) =>
               `flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-bold transition ${
-                isActive ? "bg-[#E7F3FA] text-[#0A5C8A]" : "text-[#4E5D6C] hover:bg-[#F3F6F9]"
+                isActive ? "bg-[#E7F3FA] text-[#0084FF]" : "text-[#4E5D6C] hover:bg-[#F3F6F9]"
               }`
             }
           >
-            <MessageSquare className="h-5 w-5" />
+            <MessageCircle className="h-5 w-5" />
             <span>{t.navMessages}</span>
           </NavLink>
         </div>

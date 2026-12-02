@@ -56,6 +56,9 @@ const FieldEntryFormPage = lazy(() =>
 const FieldInboxPage = lazy(() =>
   import("./pages/field/FieldInboxPage").then((m) => ({ default: m.FieldInboxPage }))
 );
+const FieldAccountPage = lazy(() =>
+  import("./pages/field/FieldAccountPage").then((m) => ({ default: m.FieldAccountPage }))
+);
 
 const PrototypesIndexPage = lazy(() =>
   import("./pages/prototypes/PrototypesIndexPage").then((m) => ({ default: m.PrototypesIndexPage }))
@@ -106,6 +109,7 @@ export function AppRoutes() {
           <Route index element={<FieldHomePage />} />
           <Route path="new" element={<FieldEntryFormPage />} />
           <Route path="inbox" element={<FieldInboxPage />} />
+          <Route path="account" element={<FieldAccountPage />} />
         </Route>
 
         <Route path="/prototypes" element={<PrototypesIndexPage />} />

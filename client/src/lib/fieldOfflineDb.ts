@@ -1,6 +1,50 @@
 import type { FieldEntry, FieldTemplateType, OfflineConflict } from "../data/mockSrcaData";
 import type { FieldLang } from "./fieldI18n";
 
+export interface FieldAccount {
+  id: string;
+  displayName: string;
+  role: "field" | "coordinator";
+  defaultIsland: string;
+  defaultProvince: FieldEntry["province"];
+  avatarColor: string;
+}
+
+export const DEFAULT_SEEDED_FIELD_ACCOUNTS: FieldAccount[] = [
+  {
+    id: "ACC-MERE",
+    displayName: "Mere T.",
+    role: "field",
+    defaultIsland: "Honiara",
+    defaultProvince: "Guadalcanal",
+    avatarColor: "#0E7C5B",
+  },
+  {
+    id: "ACC-SIONE",
+    displayName: "Sione K.",
+    role: "field",
+    defaultIsland: "Auki",
+    defaultProvince: "Malaita",
+    avatarColor: "#0A5C8A",
+  },
+  {
+    id: "ACC-LINA",
+    displayName: "Lina R.",
+    role: "field",
+    defaultIsland: "Kirakira",
+    defaultProvince: "Makira",
+    avatarColor: "#C26D10",
+  },
+  {
+    id: "ACC-AUSTIN",
+    displayName: "Austin Pence",
+    role: "coordinator",
+    defaultIsland: "Honiara",
+    defaultProvince: "Guadalcanal",
+    avatarColor: "#3B5B78",
+  },
+];
+
 export interface OfflineQueueItem extends FieldEntry {
   clientUuid: string;
   queuedLocally: boolean;
@@ -24,6 +68,8 @@ export interface FieldOfflineMeta {
   isOfflineMode?: boolean;
   fieldLang?: FieldLang;
   lastRecordedBy?: string;
+  currentFieldAccount?: FieldAccount | null;
+  cachedAccounts?: FieldAccount[];
   totalKbSynced: number;
   lastSyncedAt: string | null;
   cachedEntries?: FieldEntry[];

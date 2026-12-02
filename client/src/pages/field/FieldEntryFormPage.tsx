@@ -2,8 +2,10 @@ import {
   Camera,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   MapPin,
   Mic,
   Minus,
@@ -14,7 +16,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { type ChangeEvent, useEffect, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { usePrototype } from "../../context/PrototypeContext";
 import {
   FieldEntry,
@@ -86,10 +88,7 @@ function blobToDataUrl(blob: Blob): Promise<string> {
   });
 }
 
-function offlineFallbackExtract(
-  text: string,
-  hint: FieldTemplateType
-): VoiceExtractedDraft {
+function offlineFallbackExtract(text: string, hint: FieldTemplateType): VoiceExtractedDraft {
   const lower = text.toLowerCase();
   const tpl: FieldTemplateType = /\b(water|wara|wash|borehole|baehol|tank|tap|toilet)\b/.test(lower)
     ? "wash_build"
@@ -104,7 +103,7 @@ function offlineFallbackExtract(
     ISLAND_CHIPS.find((c) => lower.includes(c.label.toLowerCase())) || ISLAND_CHIPS[0];
   const benMatch = text.match(/\b(\d{1,4})\b/);
   const sbdMatch = text.match(/\bsbd\s*(\d{2,6})|(\d{2,6})\s*sbd/i);
-  const beneficiaries = benMatch ? Math.max(1, Math.min(2000, Number(benMatch[1]))) : 10;
+  const beneficiaries = benMatch ? Math.max(1, Math.min(2000, Number(benMatch[1]))) : 1;
   const sbdRaw = sbdMatch ? Number(sbdMatch[1] || sbdMatch[2]) : undefined;
   return {
     templateType: tpl,
@@ -125,7 +124,7 @@ export function FieldEntryFormPage() {
     isOfflineMode,
     role,
     fieldLang,
-    lastRecordedBy,
+    currentFieldAccount,
     fieldEntries,
     addFieldEntryFromPwa,
   } = usePrototype();
@@ -136,31 +135,40 @@ export function FieldEntryFormPage() {
   const fixEntryId = searchParams.get("fix");
   const fixEntry = fixEntryId ? fieldEntries.find((e) => e.id === fixEntryId) : undefined;
 
+  const defaultIsland = fixEntry?.siteName || currentFieldAccount?.defaultIsland || "Honiara";
+  const defaultProv: FieldProvince =
+    fixEntry?.province || currentFieldAccount?.defaultProvince || "Guadalcanal";
+
   const [step, setStep] = useState<WizardStep>(startedFromVoice ? 2 : 1);
   const [templateType, setTemplateType] = useState<FieldTemplateType>(
     fixEntry?.templateType || initialTemplate
   );
+  const [showCategorySwitcher, setShowCategorySwitcher] = useState(false);
   const [projectOrBusiness, setProjectOrBusiness] = useState<string>(
-    fixEntry?.projectOrBusiness || defaultProjectForTemplate(fixEntry?.templateType || initialTemplate)
+    fixEntry?.projectOrBusiness ||
+      defaultProjectForTemplate(fixEntry?.templateType || initialTemplate, defaultProv)
   );
-  const [projectManuallyChosen, setProjectManuallyChosen] = useState(Boolean(fixEntry?.projectOrBusiness));
-  const [showProjectPicker, setShowProjectPicker] = useState(false);
+  const [projectManuallyChosen, setProjectManuallyChosen] = useState(
+    Boolean(fixEntry?.projectOrBusiness)
+  );
+  const [showMoreDetails, setShowMoreDetails] = useState(false);
 
   const [selectedChip, setSelectedChip] = useState<string>(() => {
-    const target = fixEntry?.siteName?.toLowerCase() || "";
+    const target = defaultIsland.toLowerCase();
     const match = ISLAND_CHIPS.find((c) => target.includes(c.label.toLowerCase()));
-    return match ? match.label : fixEntry ? "Other" : "Honiara";
+    return match ? match.label : "Other";
   });
-  const [province, setProvince] = useState<FieldProvince>(fixEntry?.province || "Guadalcanal");
-  const [siteName, setSiteName] = useState<string>(fixEntry?.siteName || "Honiara");
+  const [province, setProvince] = useState<FieldProvince>(defaultProv);
+  const [siteName, setSiteName] = useState<string>(defaultIsland);
 
-  const [peopleServed, setPeopleServed] = useState<number>(fixEntry?.peopleServed ?? 12);
+  // Default people count is 1 (not 12)
+  const [peopleServed, setPeopleServed] = useState<number>(fixEntry?.peopleServed ?? 1);
   const [waterSystemsBuilt, setWaterSystemsBuilt] = useState<number>(
     fixEntry?.waterSystemsBuilt ?? 1
   );
-  const [employeesCount, setEmployeesCount] = useState<number>(fixEntry?.employeesCount ?? 3);
+  const [employeesCount, setEmployeesCount] = useState<number>(fixEntry?.employeesCount ?? 1);
   const [monthlyRevenueSbd, setMonthlyRevenueSbd] = useState<number>(
-    fixEntry?.monthlyRevenueUsd ? Math.round(fixEntry.monthlyRevenueUsd * 8.1) : 1500
+    fixEntry?.monthlyRevenueUsd ? Math.round(fixEntry.monthlyRevenueUsd * 8.1) : 500
   );
 
   // Template specifics
@@ -173,7 +181,7 @@ export function FieldEntryFormPage() {
   const [enterpriseName, setEnterpriseName] = useState<string>("Community solar enterprise");
 
   // GPS
-  const [gps, setGps] = useState<string>("Auto-saved on device");
+  const [gps, setGps] = useState<string>(`${defaultProv} site`);
   const [gpsLocked, setGpsLocked] = useState<boolean>(false);
 
   // Step 2: Voice + Photo
@@ -198,8 +206,7 @@ export function FieldEntryFormPage() {
   const [beforePhotoKb, setBeforePhotoKb] = useState<number>(0);
   const [compressingPhoto, setCompressingPhoto] = useState(false);
 
-  // Step 3: Name & Photo Permission
-  const [recordedBy, setRecordedBy] = useState<string>(lastRecordedBy || "");
+  // Step 3: Photo Permission
   const [personInPhoto, setPersonInPhoto] = useState<boolean>(
     (fixEntry?.templateType || initialTemplate) === "p13_education"
   );
@@ -215,21 +222,20 @@ export function FieldEntryFormPage() {
     syncedImmediate: boolean;
   } | null>(null);
 
+  const topRef = useRef<HTMLDivElement | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const recordTimerRef = useRef<number | null>(null);
 
+  // Ensure every step switch starts cleanly at top of screen
   useEffect(() => {
-    window.scrollTo(0, 0);
+    topRef.current?.scrollIntoView({ block: "start" });
+    requestAnimationFrame(() => {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+    });
   }, [step]);
 
-  useEffect(() => {
-    if (lastRecordedBy && !recordedBy.trim()) {
-      setRecordedBy(lastRecordedBy);
-    }
-  }, [lastRecordedBy]);
-
-  // Automatic gentle GPS capture in background
   useEffect(() => {
     if (typeof navigator === "undefined" || !("geolocation" in navigator)) return;
     navigator.geolocation.getCurrentPosition(
@@ -246,6 +252,7 @@ export function FieldEntryFormPage() {
 
   const handleTemplateSwitch = (tpl: FieldTemplateType) => {
     setTemplateType(tpl);
+    setShowCategorySwitcher(false);
     if (!projectManuallyChosen) {
       setProjectOrBusiness(defaultProjectForTemplate(tpl, province));
     }
@@ -373,7 +380,7 @@ export function FieldEntryFormPage() {
       setVoiceError(
         fieldLang === "pis"
           ? "Maikrofon i block. Taepem o traem wan eksampol daon ia."
-          : "Microphone blocked or missing. Type or try a voice example below."
+          : "Microphone blocked or missing. Type or try an example below."
       );
     }
   };
@@ -417,6 +424,7 @@ export function FieldEntryFormPage() {
     }
     if (voiceDraft.minorPresent) {
       setIsMinor(true);
+      setPersonInPhoto(true);
       setChildrenInHousehold(true);
     }
     if (voiceDraft.summaryNotes) {
@@ -474,7 +482,7 @@ export function FieldEntryFormPage() {
     setSubmitting(true);
     try {
       const pillar = pillarForTemplate(templateType);
-      const cleanName = recordedBy.trim() || "Field Staff";
+      const cleanName = currentFieldAccount?.displayName || "Field Staff";
       const result = await addFieldEntryFromPwa({
         templateType,
         projectOrBusiness,
@@ -542,8 +550,9 @@ export function FieldEntryFormPage() {
   const resetForAnother = () => {
     setSubmittedResult(null);
     setStep(startedFromVoice ? 2 : 1);
-    setPeopleServed(12);
+    setPeopleServed(1);
     setNote("");
+    setManualVoiceText("");
     setVoiceTranscript("");
     setVoiceDraft(null);
     setVoiceAppliedBanner(false);
@@ -554,6 +563,15 @@ export function FieldEntryFormPage() {
     setBeforePhotoKb(0);
     setGuardianName("");
   };
+
+  const categoryTitle =
+    templateType === "wash_build"
+      ? t.catWashTitle
+      : templateType === "home_repair"
+        ? t.catHomeTitle
+        : templateType === "p13_education"
+          ? t.catSchoolTitle
+          : t.catBizTitle;
 
   if (submittedResult) {
     return (
@@ -589,82 +607,101 @@ export function FieldEntryFormPage() {
   }
 
   return (
-    <div className="space-y-4">
-      {/* Top Back + 3-Step Indicator */}
-      <div className="space-y-2.5">
+    <div className="space-y-3">
+      <div ref={topRef} className="h-0" />
+
+      {/* Top Back + 3-Step Bar */}
+      <div className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => (step === 1 ? navigate("/field") : setStep((step - 1) as WizardStep))}
-          className="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-2 text-sm font-bold text-[#0A5C8A]"
+          className="inline-flex min-h-[44px] items-center gap-0.5 rounded-xl pr-2 text-sm font-bold text-[#0A5C8A]"
         >
           <ChevronLeft className="h-5 w-5" />
           <span>{t.back}</span>
         </button>
 
-        <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-[#E7EFF5] p-1">
-          {([
-            { num: 1, label: t.step1Label },
-            { num: 2, label: t.step2Label },
-            { num: 3, label: t.step3Label },
-          ] as const).map((s) => (
-            <button
-              key={s.num}
-              type="button"
-              onClick={() => setStep(s.num)}
-              className={`min-h-[42px] rounded-xl px-2 text-xs font-extrabold transition ${
-                step === s.num
-                  ? "bg-white text-[#0A5C8A] shadow-xs"
-                  : step > s.num
-                    ? "bg-[#E6F7F0] text-[#0B6649]"
-                    : "text-[#4E5D6C]"
-              }`}
-            >
-              {s.label}
-            </button>
-          ))}
+        <div className="flex items-center gap-1 text-xs font-bold text-[#0A5C8A]">
+          <MapPin className="h-3.5 w-3.5" />
+          <span>{gpsLocked ? t.gpsSavedChip : province}</span>
         </div>
       </div>
 
-      {/* STEP 1: WORK */}
-      {step === 1 && (
-        <section className="space-y-4 rounded-3xl border border-[#D3E0EB] bg-white p-4 shadow-xs">
-          <h1 className="text-xl font-extrabold text-[#0F2C3F]">{t.step1Question}</h1>
+      <div className="grid grid-cols-3 gap-1 rounded-2xl bg-[#E7EFF5] p-1">
+        {([
+          { num: 1, label: t.step1Label },
+          { num: 2, label: t.step2Label },
+          { num: 3, label: t.step3Label },
+        ] as const).map((s) => (
+          <button
+            key={s.num}
+            type="button"
+            onClick={() => setStep(s.num)}
+            className={`min-h-[40px] rounded-xl px-1.5 text-xs font-extrabold transition ${
+              step === s.num
+                ? "bg-white text-[#0A5C8A] shadow-xs"
+                : step > s.num
+                  ? "bg-[#E6F7F0] text-[#0B6649]"
+                  : "text-[#4E5D6C]"
+            }`}
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
 
-          {/* Category Switcher Pills */}
-          <div className="grid grid-cols-2 gap-2">
-            {(
-              [
-                { id: "wash_build", label: t.catWashTitle },
-                { id: "home_repair", label: t.catHomeTitle },
-                { id: "p13_education", label: t.catSchoolTitle },
-                { id: "business_log", label: t.catBizTitle },
-              ] as const
-            ).map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => handleTemplateSwitch(cat.id)}
-                className={`min-h-[46px] rounded-xl border-2 px-3 text-xs font-extrabold transition ${
-                  templateType === cat.id
-                    ? "border-[#0A5C8A] bg-[#E8F4FA] text-[#0A5C8A]"
-                    : "border-[#DCE6EE] bg-[#F8FAFC] text-[#42586A]"
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
+      {/* STEP 1: CLEAN SINGLE-SCREEN WORK STEP */}
+      {step === 1 && (
+        <section className="space-y-3.5 rounded-3xl border border-[#D3E0EB] bg-white p-4 shadow-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="rounded-full bg-[#E8F4FA] px-3 py-1 text-xs font-extrabold text-[#0A5C8A]">
+              {categoryTitle}
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowCategorySwitcher((v) => !v)}
+              className="text-xs font-bold text-[#0A5C8A] underline"
+            >
+              {t.changeCategoryBtn}
+            </button>
           </div>
 
-          {/* Island / Town Tap Chips */}
+          {showCategorySwitcher && (
+            <div className="grid grid-cols-2 gap-2">
+              {(
+                [
+                  { id: "wash_build", label: t.catWashTitle },
+                  { id: "home_repair", label: t.catHomeTitle },
+                  { id: "p13_education", label: t.catSchoolTitle },
+                  { id: "business_log", label: t.catBizTitle },
+                ] as const
+              ).map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => handleTemplateSwitch(cat.id)}
+                  className={`min-h-[44px] rounded-xl border-2 px-2.5 text-xs font-extrabold ${
+                    templateType === cat.id
+                      ? "border-[#0A5C8A] bg-[#E8F4FA] text-[#0A5C8A]"
+                      : "border-[#DCE6EE] bg-[#F8FAFC] text-[#42586A]"
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Island Chips */}
           <div>
-            <div className="mb-2 text-sm font-bold text-[#0F2C3F]">{t.whereWorked}</div>
-            <div className="flex flex-wrap gap-2">
+            <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">{t.whereWorked}</div>
+            <div className="flex flex-wrap gap-1.5">
               {ISLAND_CHIPS.map((chip) => (
                 <button
                   key={chip.label}
                   type="button"
                   onClick={() => handleIslandSelect(chip)}
-                  className={`min-h-[46px] rounded-full border-2 px-4 text-sm font-bold transition ${
+                  className={`min-h-[44px] rounded-full border-2 px-3.5 text-sm font-bold transition ${
                     selectedChip === chip.label
                       ? "border-[#0A5C8A] bg-[#0A5C8A] text-white"
                       : "border-[#CBD8E3] bg-white text-[#1E3B52]"
@@ -679,7 +716,7 @@ export function FieldEntryFormPage() {
                   setSelectedChip("Other");
                   setSiteName("");
                 }}
-                className={`min-h-[46px] rounded-full border-2 px-4 text-sm font-bold transition ${
+                className={`min-h-[44px] rounded-full border-2 px-3.5 text-sm font-bold transition ${
                   selectedChip === "Other"
                     ? "border-[#0A5C8A] bg-[#0A5C8A] text-white"
                     : "border-[#CBD8E3] bg-white text-[#1E3B52]"
@@ -690,19 +727,19 @@ export function FieldEntryFormPage() {
             </div>
 
             {selectedChip === "Other" && (
-              <div className="mt-2.5 space-y-2">
+              <div className="mt-2 space-y-2">
                 <input
                   type="text"
                   value={siteName}
                   onChange={(e) => setSiteName(e.target.value)}
                   placeholder={t.otherVillagePlaceholder}
-                  className="min-h-[48px] w-full rounded-xl border-2 border-[#B9CBD9] px-3.5 text-base font-medium text-[#0F2C3F]"
+                  className="min-h-[46px] w-full rounded-xl border-2 border-[#B9CBD9] px-3 text-sm font-semibold"
                 />
                 <select
                   aria-label="Province"
                   value={province}
                   onChange={(e) => setProvince(e.target.value as FieldProvince)}
-                  className="min-h-[48px] w-full rounded-xl border-2 border-[#B9CBD9] bg-white px-3 text-sm font-semibold text-[#0F2C3F]"
+                  className="min-h-[46px] w-full rounded-xl border-2 border-[#B9CBD9] bg-white px-3 text-sm font-semibold"
                 >
                   <option value="Guadalcanal">Guadalcanal</option>
                   <option value="Malaita">Malaita</option>
@@ -712,19 +749,14 @@ export function FieldEntryFormPage() {
                 </select>
               </div>
             )}
-
-            <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#EDF5FB] px-3 py-1 text-xs font-semibold text-[#0A5C8A]">
-              <MapPin className="h-3.5 w-3.5" />
-              <span>{gpsLocked ? t.gpsSavedChip : t.gpsFallbackChip}</span>
-            </div>
           </div>
 
-          {/* Big +/- People Stepper */}
-          <div className="rounded-2xl border border-[#DCE6EE] bg-[#F8FAFC] p-3.5">
+          {/* Primary Count Stepper (Starts at 1) */}
+          <div className="rounded-2xl border border-[#DCE6EE] bg-[#F8FAFC] p-3">
             <label htmlFor="people-count" className="block text-sm font-bold text-[#0F2C3F]">
               {t.howManyPeople}
             </label>
-            <div className="mt-2 flex items-center gap-3">
+            <div className="mt-2 flex items-center gap-2.5">
               <button
                 type="button"
                 aria-label="Decrease people count"
@@ -753,265 +785,230 @@ export function FieldEntryFormPage() {
             </div>
           </div>
 
-          {/* Template-specific ultra-simple taps */}
+          {/* 1 Primary Category Field */}
           {templateType === "wash_build" && (
-            <div className="space-y-3 rounded-2xl border border-[#C6E0EE] bg-[#F4FAFD] p-3.5">
-              <div>
-                <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">{t.waterKindLabel}</div>
-                <div className="flex flex-wrap gap-2">
-                  {WATER_SOURCES.map((src) => (
-                    <button
-                      key={src}
-                      type="button"
-                      onClick={() => setWaterSource(src)}
-                      className={`min-h-[42px] rounded-xl border px-3 text-xs font-bold ${
-                        waterSource === src
-                          ? "border-[#0A5C8A] bg-[#0A5C8A] text-white"
-                          : "border-[#C4D6E5] bg-white text-[#244056]"
-                      }`}
-                    >
-                      {src}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-bold text-[#0F2C3F]">{t.howManyTaps}</span>
-                <div className="flex items-center gap-2">
+            <div>
+              <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">{t.waterKindLabel}</div>
+              <div className="flex flex-wrap gap-1.5">
+                {WATER_SOURCES.map((src) => (
                   <button
+                    key={src}
                     type="button"
-                    aria-label="Decrease water systems"
-                    onClick={() => setWaterSystemsBuilt((n) => Math.max(0, n - 1))}
-                    className="flex h-11 w-11 items-center justify-center rounded-xl border bg-white"
-                  >
-                    <Minus className="h-4 w-4" />
-                  </button>
-                  <span className="w-8 text-center text-lg font-extrabold">{waterSystemsBuilt}</span>
-                  <button
-                    type="button"
-                    aria-label="Increase water systems"
-                    onClick={() => setWaterSystemsBuilt((n) => n + 1)}
-                    className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#0A5C8A] bg-white text-[#0A5C8A]"
-                  >
-                    <Plus className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">{t.waterTestLabel}</div>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setPumpFlowTested(true)}
-                    className={`min-h-[46px] rounded-xl border-2 text-sm font-bold ${
-                      pumpFlowTested
-                        ? "border-[#0E7C5B] bg-[#E6F7F0] text-[#0B6649]"
-                        : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                    onClick={() => setWaterSource(src)}
+                    className={`min-h-[42px] rounded-xl border px-3 text-xs font-bold ${
+                      waterSource === src
+                        ? "border-[#0A5C8A] bg-[#0A5C8A] text-white"
+                        : "border-[#C4D6E5] bg-white text-[#244056]"
                     }`}
                   >
-                    {t.yesLabel}
+                    {src}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setPumpFlowTested(false)}
-                    className={`min-h-[46px] rounded-xl border-2 text-sm font-bold ${
-                      !pumpFlowTested
-                        ? "border-[#D97706] bg-[#FFF4E5] text-[#8A4B08]"
-                        : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
-                    }`}
-                  >
-                    {t.noLabel}
-                  </button>
-                </div>
+                ))}
               </div>
             </div>
           )}
 
           {templateType === "home_repair" && (
-            <div className="space-y-3 rounded-2xl border border-[#EFD6AF] bg-[#FFFBF3] p-3.5">
-              <div>
-                <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">{t.repairKindLabel}</div>
-                <div className="flex flex-wrap gap-2">
-                  {REPAIR_TYPES.map((rt) => (
-                    <button
-                      key={rt}
-                      type="button"
-                      onClick={() => setRepairWorkType(rt)}
-                      className={`min-h-[42px] rounded-xl border px-3 text-xs font-bold ${
-                        repairWorkType === rt
-                          ? "border-[#C26D10] bg-[#C26D10] text-white"
-                          : "border-[#DFCAA7] bg-white text-[#523815]"
-                      }`}
-                    >
-                      {rt}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">
-                  {t.childrenLiveLabel}
-                </div>
-                <div className="grid grid-cols-2 gap-2">
+            <div>
+              <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">{t.repairKindLabel}</div>
+              <div className="flex flex-wrap gap-1.5">
+                {REPAIR_TYPES.map((rt) => (
                   <button
+                    key={rt}
                     type="button"
-                    onClick={() => {
-                      setChildrenInHousehold(true);
-                      setIsMinor(true);
-                    }}
-                    className={`min-h-[46px] rounded-xl border-2 text-sm font-bold ${
-                      childrenInHousehold
-                        ? "border-[#C26D10] bg-[#FFF1DC] text-[#7D440B]"
-                        : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                    onClick={() => setRepairWorkType(rt)}
+                    className={`min-h-[42px] rounded-xl border px-3 text-xs font-bold ${
+                      repairWorkType === rt
+                        ? "border-[#C26D10] bg-[#C26D10] text-white"
+                        : "border-[#DFCAA7] bg-white text-[#523815]"
                     }`}
                   >
-                    {t.yesLabel}
+                    {rt}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setChildrenInHousehold(false);
-                      setIsMinor(false);
-                    }}
-                    className={`min-h-[46px] rounded-xl border-2 text-sm font-bold ${
-                      !childrenInHousehold
-                        ? "border-[#0A5C8A] bg-[#EAF3FA] text-[#0A5C8A]"
-                        : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
-                    }`}
-                  >
-                    {t.noLabel}
-                  </button>
-                </div>
+                ))}
               </div>
             </div>
           )}
 
           {templateType === "p13_education" && (
-            <div className="space-y-3 rounded-2xl border border-[#B5E2CF] bg-[#F2FBF7] p-3.5">
-              <div>
-                <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">{t.schoolTopicLabel}</div>
-                <div className="flex flex-wrap gap-2">
-                  {SCHOOL_TOPICS.map((topic) => (
-                    <button
-                      key={topic}
-                      type="button"
-                      onClick={() => setSchoolTopic(topic)}
-                      className={`min-h-[42px] rounded-xl border px-3 text-xs font-bold ${
-                        schoolTopic === topic
-                          ? "border-[#0E7C5B] bg-[#0E7C5B] text-white"
-                          : "border-[#B9DBD0] bg-white text-[#184B3C]"
-                      }`}
-                    >
-                      {topic}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">{t.suppliesLabel}</div>
-                <div className="grid grid-cols-2 gap-2">
+            <div>
+              <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">{t.schoolTopicLabel}</div>
+              <div className="flex flex-wrap gap-1.5">
+                {SCHOOL_TOPICS.map((topic) => (
                   <button
+                    key={topic}
                     type="button"
-                    onClick={() => setSuppliesGiven(true)}
-                    className={`min-h-[46px] rounded-xl border-2 text-sm font-bold ${
-                      suppliesGiven
-                        ? "border-[#0E7C5B] bg-[#E6F7F0] text-[#0B6649]"
-                        : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                    onClick={() => setSchoolTopic(topic)}
+                    className={`min-h-[42px] rounded-xl border px-3 text-xs font-bold ${
+                      schoolTopic === topic
+                        ? "border-[#0E7C5B] bg-[#0E7C5B] text-white"
+                        : "border-[#B9DBD0] bg-white text-[#184B3C]"
                     }`}
                   >
-                    {t.yesLabel}
+                    {topic}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setSuppliesGiven(false)}
-                    className={`min-h-[46px] rounded-xl border-2 text-sm font-bold ${
-                      !suppliesGiven
-                        ? "border-[#D97706] bg-[#FFF4E5] text-[#8A4B08]"
-                        : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
-                    }`}
-                  >
-                    {t.noLabel}
-                  </button>
-                </div>
+                ))}
               </div>
             </div>
           )}
 
           {templateType === "business_log" && (
-            <div className="space-y-3 rounded-2xl border border-[#C6D5E4] bg-[#F4F8FB] p-3.5">
-              <div>
-                <label className="mb-1 block text-sm font-bold text-[#0F2C3F]">
-                  {t.businessNameLabel}
-                </label>
-                <input
-                  type="text"
-                  value={enterpriseName}
-                  onChange={(e) => setEnterpriseName(e.target.value)}
-                  className="min-h-[46px] w-full rounded-xl border-2 border-[#B9CBD9] bg-white px-3 text-sm font-semibold"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-bold text-[#0F2C3F]">
-                  {t.howMuchMoneySbd}
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  step={50}
-                  value={monthlyRevenueSbd}
-                  onChange={(e) => setMonthlyRevenueSbd(Math.max(0, Number(e.target.value) || 0))}
-                  className="min-h-[48px] w-full rounded-xl border-2 border-[#B9CBD9] bg-white px-3 text-lg font-extrabold"
-                />
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-[#0F2C3F]">{t.howManyWorkers}</span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setEmployeesCount((n) => Math.max(0, n - 1))}
-                    className="flex h-11 w-11 items-center justify-center rounded-xl border bg-white"
-                  >
-                    <Minus className="h-4 w-4" />
-                  </button>
-                  <span className="w-8 text-center text-lg font-extrabold">{employeesCount}</span>
-                  <button
-                    type="button"
-                    onClick={() => setEmployeesCount((n) => n + 1)}
-                    className="flex h-11 w-11 items-center justify-center rounded-xl border bg-white text-[#0A5C8A]"
-                  >
-                    <Plus className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
+            <div>
+              <label className="mb-1 block text-sm font-bold text-[#0F2C3F]">
+                {t.howMuchMoneySbd}
+              </label>
+              <input
+                type="number"
+                min={0}
+                step={50}
+                value={monthlyRevenueSbd}
+                onChange={(e) => setMonthlyRevenueSbd(Math.max(0, Number(e.target.value) || 0))}
+                className="min-h-[48px] w-full rounded-xl border-2 border-[#B9CBD9] bg-white px-3 text-lg font-extrabold"
+              />
             </div>
           )}
 
-          {/* Optional collapsed project override */}
+          {/* Collapsed Secondary Options */}
           <div>
             <button
               type="button"
-              onClick={() => setShowProjectPicker((v) => !v)}
-              className="text-xs font-bold text-[#0A5C8A] underline"
+              onClick={() => setShowMoreDetails((v) => !v)}
+              className="flex min-h-[40px] items-center gap-1 text-xs font-bold text-[#4E5D6C]"
             >
-              {t.changeProjectBtn}: {projectOrBusiness}
+              {showMoreDetails ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              <span>{showMoreDetails ? t.hideDetailsBtn : t.moreDetailsBtn}</span>
             </button>
-            {showProjectPicker && (
-              <select
-                value={projectOrBusiness}
-                onChange={(e) => {
-                  setProjectManuallyChosen(true);
-                  setProjectOrBusiness(e.target.value);
-                }}
-                className="mt-2 min-h-[46px] w-full rounded-xl border-2 border-[#B9CBD9] bg-white px-3 text-sm font-medium"
-              >
-                {SRCA_FIELD_PROJECTS.map((p) => (
-                  <option key={p.name} value={p.name}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
+
+            {showMoreDetails && (
+              <div className="mt-2 space-y-3 rounded-2xl border border-[#DCE6EE] bg-[#F8FAFC] p-3 text-xs">
+                {templateType === "wash_build" && (
+                  <>
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold">{t.howManyTaps}</span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setWaterSystemsBuilt((n) => Math.max(0, n - 1))}
+                          className="flex h-10 w-10 items-center justify-center rounded-lg border bg-white"
+                        >
+                          <Minus className="h-4 w-4" />
+                        </button>
+                        <span className="w-6 text-center text-base font-extrabold">
+                          {waterSystemsBuilt}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setWaterSystemsBuilt((n) => n + 1)}
+                          className="flex h-10 w-10 items-center justify-center rounded-lg border bg-white"
+                        >
+                          <Plus className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold">{t.waterTestLabel}</span>
+                      <button
+                        type="button"
+                        onClick={() => setPumpFlowTested((v) => !v)}
+                        className={`min-h-[38px] rounded-lg px-3 font-bold ${
+                          pumpFlowTested ? "bg-[#0E7C5B] text-white" : "bg-white text-[#4E5D6C]"
+                        }`}
+                      >
+                        {pumpFlowTested ? t.yesLabel : t.noLabel}
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                {templateType === "home_repair" && (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold">{t.childrenLiveLabel}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = !childrenInHousehold;
+                        setChildrenInHousehold(next);
+                        setIsMinor(next);
+                        if (next) setPersonInPhoto(true);
+                      }}
+                      className={`min-h-[38px] rounded-lg px-3 font-bold ${
+                        childrenInHousehold ? "bg-[#C26D10] text-white" : "bg-white text-[#4E5D6C]"
+                      }`}
+                    >
+                      {childrenInHousehold ? t.yesLabel : t.noLabel}
+                    </button>
+                  </div>
+                )}
+
+                {templateType === "p13_education" && (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold">{t.suppliesLabel}</span>
+                    <button
+                      type="button"
+                      onClick={() => setSuppliesGiven((v) => !v)}
+                      className={`min-h-[38px] rounded-lg px-3 font-bold ${
+                        suppliesGiven ? "bg-[#0E7C5B] text-white" : "bg-white text-[#4E5D6C]"
+                      }`}
+                    >
+                      {suppliesGiven ? t.yesLabel : t.noLabel}
+                    </button>
+                  </div>
+                )}
+
+                {templateType === "business_log" && (
+                  <>
+                    <div>
+                      <label className="mb-1 block font-bold">{t.businessNameLabel}</label>
+                      <input
+                        type="text"
+                        value={enterpriseName}
+                        onChange={(e) => setEnterpriseName(e.target.value)}
+                        className="min-h-[42px] w-full rounded-xl border bg-white px-3 text-sm"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold">{t.howManyWorkers}</span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setEmployeesCount((n) => Math.max(0, n - 1))}
+                          className="flex h-10 w-10 items-center justify-center rounded-lg border bg-white"
+                        >
+                          <Minus className="h-4 w-4" />
+                        </button>
+                        <span className="w-6 text-center text-base font-extrabold">
+                          {employeesCount}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setEmployeesCount((n) => n + 1)}
+                          className="flex h-10 w-10 items-center justify-center rounded-lg border bg-white"
+                        >
+                          <Plus className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                <div>
+                  <label className="mb-1 block font-bold">{t.changeProjectBtn}</label>
+                  <select
+                    value={projectOrBusiness}
+                    onChange={(e) => {
+                      setProjectManuallyChosen(true);
+                      setProjectOrBusiness(e.target.value);
+                    }}
+                    className="min-h-[42px] w-full rounded-xl border bg-white px-2.5 text-xs font-medium"
+                  >
+                    {SRCA_FIELD_PROJECTS.map((p) => (
+                      <option key={p.name} value={p.name}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
             )}
           </div>
 
@@ -1020,172 +1017,152 @@ export function FieldEntryFormPage() {
             onClick={() => setStep(2)}
             className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0A5C8A] px-5 text-base font-extrabold text-white shadow-xs"
           >
-            <span>{t.nextStep}: {t.step2Label}</span>
+            <span>
+              {t.nextStep}: {t.step2Label}
+            </span>
             <ChevronRight className="h-5 w-5" />
           </button>
         </section>
       )}
 
-      {/* STEP 2: TALK & PHOTO (OPTIONAL) */}
+      {/* STEP 2: CLEAN TALK & PHOTO */}
       {step === 2 && (
-        <section className="space-y-4">
-          <div className="rounded-3xl border border-[#D3E0EB] bg-white p-4 shadow-xs">
-            <h1 className="text-xl font-extrabold text-[#0F2C3F]">{t.step2Heading}</h1>
-            <p className="mt-1 text-xs text-[#42586A]">{t.step2Sub}</p>
+        <section className="space-y-3.5">
+          {/* Voice Helper Card */}
+          <div className="space-y-3 rounded-3xl border-2 border-[#B8DEC9] bg-[#F2FBF6] p-4 shadow-xs">
+            <h1 className="text-lg font-extrabold text-[#0B5A42]">{t.voiceTitle}</h1>
+            <p className="text-xs text-[#2D5748]">
+              {isOfflineMode ? t.voiceOfflineHint : t.voiceOnlineHint}
+            </p>
 
-            {/* Voice Note Helper */}
-            <div className="mt-4 space-y-3 rounded-2xl border-2 border-[#B8DEC9] bg-[#F2FBF6] p-4">
-              <div className="text-base font-extrabold text-[#0B5A42]">{t.voiceTitle}</div>
-              <p className="text-xs text-[#2D5748]">
-                {isOfflineMode ? t.voiceOfflineHint : t.voiceOnlineHint}
-              </p>
+            {!isRecording ? (
+              <button
+                type="button"
+                disabled={isProcessingVoice}
+                onClick={startRecording}
+                className="flex min-h-[58px] w-full items-center justify-center gap-3 rounded-2xl bg-[#C93B32] px-4 text-base font-extrabold text-white shadow-sm disabled:opacity-60"
+              >
+                <Mic className="h-6 w-6" />
+                <span>{isProcessingVoice ? t.readingVoice : t.tapToTalk}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={stopRecording}
+                className="flex min-h-[58px] w-full animate-pulse items-center justify-center gap-3 rounded-2xl bg-[#8F1D18] px-4 text-base font-extrabold text-white shadow-sm"
+              >
+                <Square className="h-5 w-5 fill-white" />
+                <span>
+                  {t.listeningTapStop} ({recordSeconds}s)
+                </span>
+              </button>
+            )}
 
-              {!isRecording ? (
-                <button
-                  type="button"
-                  disabled={isProcessingVoice}
-                  onClick={startRecording}
-                  className="flex min-h-[60px] w-full items-center justify-center gap-3 rounded-2xl bg-[#C93B32] px-4 text-base font-extrabold text-white shadow-sm active:scale-[0.99] disabled:opacity-60"
-                >
-                  <Mic className="h-6 w-6" />
-                  <span>{isProcessingVoice ? t.readingVoice : t.tapToTalk}</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={stopRecording}
-                  className="flex min-h-[60px] w-full animate-pulse items-center justify-center gap-3 rounded-2xl bg-[#8F1D18] px-4 text-base font-extrabold text-white shadow-sm"
-                >
-                  <Square className="h-5 w-5 fill-white" />
-                  <span>
-                    {t.listeningTapStop} ({recordSeconds}s)
+            {offlineVoiceAudio && (
+              <div className="rounded-xl bg-[#E6F7F0] p-3 text-xs font-bold text-[#0B6649]">
+                {t.voiceSavedOfflineMsg}
+              </div>
+            )}
+
+            {voiceDraft && (
+              <div className="space-y-2 rounded-xl border border-[#8FD3B4] bg-white p-3">
+                <div className="text-sm font-extrabold text-[#0E7C5B]">{t.weHeardYou}</div>
+                <p className="rounded-lg bg-[#F5F8FA] p-2 text-xs font-medium text-[#1F374A]">
+                  "{voiceTranscript}"
+                </p>
+                <div className="flex flex-wrap gap-1.5 text-[11px] font-bold text-[#0A5C8A]">
+                  <span className="rounded-full bg-[#EAF3FA] px-2.5 py-1">
+                    {voiceDraft.location}
                   </span>
-                </button>
-              )}
-
-              {offlineVoiceAudio && (
-                <div className="rounded-xl bg-[#E6F7F0] p-3 text-xs font-bold text-[#0B6649]">
-                  {t.voiceSavedOfflineMsg}
+                  <span className="rounded-full bg-[#EAF3FA] px-2.5 py-1">
+                    {voiceDraft.beneficiaries} {fieldLang === "pis" ? "pipol" : "helped"}
+                  </span>
                 </div>
-              )}
-
-              {voiceDraft && (
-                <div className="space-y-2.5 rounded-xl border border-[#8FD3B4] bg-white p-3.5">
-                  <div className="text-sm font-extrabold text-[#0E7C5B]">{t.weHeardYou}</div>
-                  <p className="rounded-lg bg-[#F5F8FA] p-2.5 text-xs font-medium text-[#1F374A]">
-                    "{voiceTranscript}"
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 text-[11px] font-bold text-[#0A5C8A]">
-                    <span className="rounded-full bg-[#EAF3FA] px-2.5 py-1">
-                      {voiceDraft.location}
-                    </span>
-                    <span className="rounded-full bg-[#EAF3FA] px-2.5 py-1">
-                      {voiceDraft.beneficiaries} helped
-                    </span>
-                    {voiceDraft.monthlyRevenueSbd ? (
-                      <span className="rounded-full bg-[#EAF3FA] px-2.5 py-1">
-                        SBD {voiceDraft.monthlyRevenueSbd}
-                      </span>
-                    ) : null}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={applyVoiceDraft}
-                    className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#0E7C5B] px-4 text-sm font-extrabold text-white"
-                  >
-                    <Check className="h-4 w-4" />
-                    <span>{t.fillMyForm}</span>
-                  </button>
-                  {voiceAppliedBanner && (
-                    <div className="rounded-lg bg-[#E6F7F0] px-3 py-2 text-xs font-bold text-[#0B6649]">
-                      {t.formUpdatedToast} ({voiceDraft.location} · {voiceDraft.beneficiaries}{" "}
-                      {fieldLang === "pis" ? "pipol" : "helped"})
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {voiceError && (
-                <div className="rounded-xl bg-[#FFF4E5] px-3 py-2 text-xs font-semibold text-[#8A4B08]">
-                  {voiceError}
-                </div>
-              )}
-
-              {/* No-microphone / Text fallback & 1-tap sample voice examples */}
-              <div>
                 <button
                   type="button"
-                  onClick={() => setShowTextVoiceHelper((v) => !v)}
-                  className="text-xs font-bold text-[#0B6649] underline"
+                  onClick={applyVoiceDraft}
+                  className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#0E7C5B] px-4 text-sm font-extrabold text-white"
                 >
-                  {t.noMicFallbackBtn}
+                  <Check className="h-4 w-4" />
+                  <span>{t.fillMyForm}</span>
                 </button>
-
-                {showTextVoiceHelper && (
-                  <div className="mt-2.5 space-y-2 rounded-xl border border-[#CBD8E3] bg-white p-3">
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const sample =
-                            "Mifala fixim wara borehole lo Auki fo 24 households. Flow hem gud tumas.";
-                          setManualVoiceText(sample);
-                          runVoiceExtract({ transcriptText: sample });
-                        }}
-                        className="min-h-[42px] rounded-lg border border-[#0E7C5B] bg-[#EDFAF4] px-2 text-xs font-bold text-[#0B6649]"
-                      >
-                        {t.tryPijinExample}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const sample =
-                            "Helped 18 students with books and uniforms in Kirakira school today.";
-                          setManualVoiceText(sample);
-                          runVoiceExtract({ transcriptText: sample });
-                        }}
-                        className="min-h-[42px] rounded-lg border border-[#0A5C8A] bg-[#EEF8FD] px-2 text-xs font-bold text-[#0A5C8A]"
-                      >
-                        {t.tryEnglishExample}
-                      </button>
-                    </div>
-                    <textarea
-                      rows={2}
-                      value={manualVoiceText}
-                      onChange={(e) => setManualVoiceText(e.target.value)}
-                      placeholder={
-                        fieldLang === "pis"
-                          ? "Eksampol: Mifala fiksim 1 baehol lo Auki fo 24 famelis..."
-                          : "e.g. Fixed 1 borehole in Auki for 24 families..."
-                      }
-                      className="w-full rounded-lg border border-[#CBD8E3] p-2.5 text-sm"
-                    />
-                    <button
-                      type="button"
-                      disabled={manualVoiceText.trim().length < 3 || isProcessingVoice}
-                      onClick={() => runVoiceExtract({ transcriptText: manualVoiceText })}
-                      className="min-h-[44px] w-full rounded-xl bg-[#0A5C8A] px-3 text-xs font-bold text-white disabled:bg-[#B2C5D4]"
-                    >
-                      {t.readThisNoteBtn}
-                    </button>
+                {voiceAppliedBanner && (
+                  <div className="rounded-lg bg-[#E6F7F0] px-3 py-2 text-xs font-bold text-[#0B6649]">
+                    {t.formUpdatedToast} ({voiceDraft.location} · {voiceDraft.beneficiaries}{" "}
+                    {fieldLang === "pis" ? "pipol" : "helped"})
                   </div>
                 )}
               </div>
-            </div>
+            )}
 
-            {/* Written Note Box */}
-            <div className="mt-4">
-              <label htmlFor="field-note" className="mb-1 block text-sm font-bold text-[#0F2C3F]">
-                {t.notesBoxLabel}
-              </label>
-              <textarea
-                id="field-note"
-                rows={3}
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder={t.notesBoxPlaceholder}
-                className="w-full rounded-2xl border-2 border-[#CBD8E3] p-3 text-sm text-[#0F2C3F]"
-              />
+            {voiceError && (
+              <div className="rounded-xl bg-[#FFF4E5] px-3 py-2 text-xs font-semibold text-[#8A4B08]">
+                {voiceError}
+              </div>
+            )}
+
+            {/* Single collapsed typing / example fallback */}
+            <div>
+              <button
+                type="button"
+                onClick={() => setShowTextVoiceHelper((v) => !v)}
+                className="text-xs font-bold text-[#0B6649] underline"
+              >
+                {t.noMicFallbackBtn}
+              </button>
+
+              {showTextVoiceHelper && (
+                <div className="mt-2.5 space-y-2 rounded-xl border border-[#CBD8E3] bg-white p-3">
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const sample =
+                          "Mifala fixim wara borehole lo Auki fo 24 households. Flow hem gud tumas.";
+                        setManualVoiceText(sample);
+                        runVoiceExtract({ transcriptText: sample });
+                      }}
+                      className="min-h-[42px] rounded-lg border border-[#0E7C5B] bg-[#EDFAF4] px-2 text-xs font-bold text-[#0B6649]"
+                    >
+                      {t.tryPijinExample}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const sample =
+                          "Helped 18 students with books and uniforms in Kirakira school today.";
+                        setManualVoiceText(sample);
+                        runVoiceExtract({ transcriptText: sample });
+                      }}
+                      className="min-h-[42px] rounded-lg border border-[#0A5C8A] bg-[#EEF8FD] px-2 text-xs font-bold text-[#0A5C8A]"
+                    >
+                      {t.tryEnglishExample}
+                    </button>
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={manualVoiceText}
+                    onChange={(e) => {
+                      setManualVoiceText(e.target.value);
+                      setNote(e.target.value);
+                    }}
+                    placeholder={
+                      fieldLang === "pis"
+                        ? "Eksampol: Mifala fiksim 1 baehol lo Auki fo 24 famelis..."
+                        : "e.g. Fixed 1 borehole in Auki for 24 families..."
+                    }
+                    className="w-full rounded-lg border border-[#CBD8E3] p-2.5 text-sm"
+                  />
+                  <button
+                    type="button"
+                    disabled={manualVoiceText.trim().length < 3 || isProcessingVoice}
+                    onClick={() => runVoiceExtract({ transcriptText: manualVoiceText })}
+                    className="min-h-[44px] w-full rounded-xl bg-[#0A5C8A] px-3 text-xs font-bold text-white disabled:bg-[#B2C5D4]"
+                  >
+                    {t.readThisNoteBtn}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
@@ -1196,9 +1173,11 @@ export function FieldEntryFormPage() {
 
             {templateType === "home_repair" && (
               <div className="mt-3">
-                <label className="flex min-h-[52px] cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#D39E5A] bg-[#FFF8EB] px-4 text-sm font-extrabold text-[#8A4B08]">
+                <label className="flex min-h-[50px] cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#D39E5A] bg-[#FFF8EB] px-4 text-sm font-extrabold text-[#8A4B08]">
                   <Camera className="h-5 w-5" />
-                  <span>{beforePhotoDataUrl ? `Before Photo (${beforePhotoKb} KB)` : t.takeBeforeBtn}</span>
+                  <span>
+                    {beforePhotoDataUrl ? `Before Photo (${beforePhotoKb} KB)` : t.takeBeforeBtn}
+                  </span>
                   <input
                     type="file"
                     accept="image/*"
@@ -1212,7 +1191,7 @@ export function FieldEntryFormPage() {
 
             <div className="mt-3">
               {!photoDataUrl ? (
-                <label className="flex min-h-[56px] cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#0A5C8A] bg-[#F0F7FC] px-4 text-sm font-extrabold text-[#0A5C8A]">
+                <label className="flex min-h-[54px] cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#0A5C8A] bg-[#F0F7FC] px-4 text-sm font-extrabold text-[#0A5C8A]">
                   <Camera className="h-5 w-5" />
                   <span>
                     {compressingPhoto
@@ -1268,228 +1247,210 @@ export function FieldEntryFormPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => setStep(1)}
-              className="min-h-[52px] rounded-2xl border-2 border-[#CBD8E3] bg-white text-sm font-extrabold text-[#0F2C3F]"
-            >
-              {t.step1Label}
-            </button>
-            <button
-              type="button"
-              onClick={() => setStep(3)}
-              className="flex min-h-[52px] items-center justify-center gap-1.5 rounded-2xl bg-[#0A5C8A] text-sm font-extrabold text-white"
-            >
-              <span>{t.nextStep}</span>
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setStep(3)}
+            className="flex min-h-[54px] w-full items-center justify-center gap-1.5 rounded-2xl bg-[#0A5C8A] text-base font-extrabold text-white shadow-xs"
+          >
+            <span>
+              {t.nextStep}: {t.step3Label}
+            </span>
+            <ChevronRight className="h-5 w-5" />
+          </button>
         </section>
       )}
 
-      {/* STEP 3: PERMISSION & SEND */}
+      {/* STEP 3: CLEAN PERMISSION & SEND */}
       {step === 3 && (
-        <section className="space-y-4">
-          <div className="rounded-3xl border border-[#D3E0EB] bg-white p-4 shadow-xs">
-            <h1 className="text-xl font-extrabold text-[#0F2C3F]">{t.step3Heading}</h1>
+        <section className="space-y-3.5 rounded-3xl border border-[#D3E0EB] bg-white p-4 shadow-xs">
+          <div className="flex items-center justify-between gap-2 rounded-xl bg-[#F4F8FB] px-3 py-2.5 text-xs">
+            <span>
+              {t.sendingAsLabel}:{" "}
+              <strong className="text-[#0F2C3F]">
+                {currentFieldAccount?.displayName || "Field Staff"}
+              </strong>
+            </span>
+            <Link to="/field/account" className="font-extrabold text-[#0A5C8A] underline">
+              {t.switchLink}
+            </Link>
+          </div>
 
-            {/* Remembered Name */}
-            <div className="mt-3">
-              <label htmlFor="recorded-by" className="mb-1 block text-sm font-bold text-[#0F2C3F]">
-                {t.yourNameLabel}
-              </label>
-              <input
-                id="recorded-by"
-                type="text"
-                value={recordedBy}
-                onChange={(e) => setRecordedBy(e.target.value)}
-                placeholder={t.yourNamePlaceholder}
-                className="min-h-[48px] w-full rounded-xl border-2 border-[#CBD8E3] px-3.5 text-base font-semibold text-[#0F2C3F]"
-              />
+          {!hasAnyPhoto ? (
+            <div className="rounded-2xl border border-[#A6DFC5] bg-[#EDFAF4] p-3.5">
+              <div className="text-sm font-extrabold text-[#0B6649]">{t.noPhotoPermissionOk}</div>
+              <p className="mt-0.5 text-xs text-[#2B5D4B]">{t.noPhotoPermissionSub}</p>
             </div>
-
-            {/* Adaptive Photo Permission */}
-            <div className="mt-4">
-              {!hasAnyPhoto ? (
-                <div className="rounded-2xl border border-[#A6DFC5] bg-[#EDFAF4] p-3.5">
-                  <div className="text-sm font-extrabold text-[#0B6649]">{t.noPhotoPermissionOk}</div>
-                  <p className="mt-0.5 text-xs text-[#2B5D4B]">{t.noPhotoPermissionSub}</p>
+          ) : (
+            <div className="space-y-3 rounded-2xl border-2 border-[#DCE6EE] bg-[#F8FAFC] p-3.5">
+              <div>
+                <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">
+                  {t.photoPersonQuestion}
                 </div>
-              ) : (
-                <div className="space-y-3 rounded-2xl border-2 border-[#DCE6EE] bg-[#F8FAFC] p-3.5">
-                  <div>
-                    <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">
-                      {t.photoPersonQuestion}
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setPersonInPhoto(true)}
-                        className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
-                          personInPhoto
-                            ? "border-[#0A5C8A] bg-[#EAF3FA] text-[#0A5C8A]"
-                            : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
-                        }`}
-                      >
-                        {t.yesLabel}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPersonInPhoto(false)}
-                        className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
-                          !personInPhoto
-                            ? "border-[#0E7C5B] bg-[#E6F7F0] text-[#0B6649]"
-                            : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
-                        }`}
-                      >
-                        {t.noLabel}
-                      </button>
-                    </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPersonInPhoto(true)}
+                    className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
+                      personInPhoto
+                        ? "border-[#0A5C8A] bg-[#EAF3FA] text-[#0A5C8A]"
+                        : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                    }`}
+                  >
+                    {t.yesLabel}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPersonInPhoto(false)}
+                    className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
+                      !personInPhoto
+                        ? "border-[#0E7C5B] bg-[#E6F7F0] text-[#0B6649]"
+                        : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                    }`}
+                  >
+                    {t.noLabel}
+                  </button>
+                </div>
+              </div>
+
+              {personInPhoto && (
+                <div>
+                  <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">
+                    {t.photoPermissionQuestion}
                   </div>
-
-                  {personInPhoto && (
-                    <div>
-                      <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">
-                        {t.photoPermissionQuestion}
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setConsentGiven(true)}
-                          className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
-                            consentGiven
-                              ? "border-[#0E7C5B] bg-[#E6F7F0] text-[#0B6649]"
-                              : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
-                          }`}
-                        >
-                          {t.yesLabel}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConsentGiven(false)}
-                          className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
-                            !consentGiven
-                              ? "border-[#C93B32] bg-[#FDECEC] text-[#9B1C1C]"
-                              : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
-                          }`}
-                        >
-                          {t.noLabel}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  <div>
-                    <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">{t.minorQuestion}</div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsMinor(true);
-                          setPersonInPhoto(true);
-                        }}
-                        className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
-                          isMinor
-                            ? "border-[#C26D10] bg-[#FFF4E5] text-[#8A4B08]"
-                            : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
-                        }`}
-                      >
-                        {t.yesLabel}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setIsMinor(false)}
-                        className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
-                          !isMinor
-                            ? "border-[#0A5C8A] bg-[#EAF3FA] text-[#0A5C8A]"
-                            : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
-                        }`}
-                      >
-                        {t.noLabel}
-                      </button>
-                    </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setConsentGiven(true)}
+                      className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
+                        consentGiven
+                          ? "border-[#0E7C5B] bg-[#E6F7F0] text-[#0B6649]"
+                          : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                      }`}
+                    >
+                      {t.yesLabel}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConsentGiven(false)}
+                      className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
+                        !consentGiven
+                          ? "border-[#C93B32] bg-[#FDECEC] text-[#9B1C1C]"
+                          : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                      }`}
+                    >
+                      {t.noLabel}
+                    </button>
                   </div>
+                </div>
+              )}
 
-                  {isMinor && (
-                    <div className="rounded-xl border-2 border-[#E3B26B] bg-[#FFF8EB] p-3">
-                      <label
-                        htmlFor="guardian-name"
-                        className="flex items-center gap-1.5 text-xs font-extrabold text-[#7A4109]"
-                      >
-                        <ShieldAlert className="h-4 w-4 shrink-0" />
-                        <span>{t.guardianLabel}</span>
-                      </label>
-                      <input
-                        id="guardian-name"
-                        type="text"
-                        value={guardianName}
-                        onChange={(e) => setGuardianName(e.target.value)}
-                        placeholder={t.guardianPlaceholder}
-                        className="mt-1.5 min-h-[46px] w-full rounded-xl border-2 border-[#D99B43] bg-white px-3 text-sm font-semibold text-[#0F2C3F]"
-                      />
-                      {needsGuardian && (
-                        <p className="mt-1 text-xs font-bold text-[#9B1C1C]">{t.guardianWarning}</p>
-                      )}
-                    </div>
+              <div>
+                <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">{t.minorQuestion}</div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMinor(true);
+                      setPersonInPhoto(true);
+                    }}
+                    className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
+                      isMinor
+                        ? "border-[#C26D10] bg-[#FFF4E5] text-[#8A4B08]"
+                        : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                    }`}
+                  >
+                    {t.yesLabel}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsMinor(false)}
+                    className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
+                      !isMinor
+                        ? "border-[#0A5C8A] bg-[#EAF3FA] text-[#0A5C8A]"
+                        : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                    }`}
+                  >
+                    {t.noLabel}
+                  </button>
+                </div>
+              </div>
+
+              {isMinor && (
+                <div className="rounded-xl border-2 border-[#E3B26B] bg-[#FFF8EB] p-3">
+                  <label
+                    htmlFor="guardian-name"
+                    className="flex items-center gap-1.5 text-xs font-extrabold text-[#7A4109]"
+                  >
+                    <ShieldAlert className="h-4 w-4 shrink-0" />
+                    <span>{t.guardianLabel}</span>
+                  </label>
+                  <input
+                    id="guardian-name"
+                    type="text"
+                    value={guardianName}
+                    onChange={(e) => setGuardianName(e.target.value)}
+                    placeholder={t.guardianPlaceholder}
+                    className="mt-1.5 min-h-[46px] w-full rounded-xl border-2 border-[#D99B43] bg-white px-3 text-sm font-semibold text-[#0F2C3F]"
+                  />
+                  {needsGuardian && (
+                    <p className="mt-1 text-xs font-bold text-[#9B1C1C]">{t.guardianWarning}</p>
                   )}
                 </div>
               )}
             </div>
+          )}
 
-            {/* Clean Summary */}
-            <div className="mt-4 rounded-2xl border border-[#DCE6EE] bg-[#F7FAFC] p-3.5 text-xs">
-              <div className="font-extrabold text-[#0F2C3F]">{t.summaryHeading}</div>
-              <dl className="mt-2 space-y-1">
-                <div className="flex justify-between">
-                  <dt className="text-[#4E5D6C]">{t.summaryPlace}:</dt>
-                  <dd className="font-bold text-[#0F2C3F]">
-                    {(siteName || province).toLowerCase().includes(province.toLowerCase())
-                      ? siteName || province
-                      : `${siteName} (${province})`}
-                  </dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-[#4E5D6C]">{t.summaryHelped}:</dt>
-                  <dd className="font-bold text-[#0F2C3F]">{peopleServed}</dd>
-                </div>
-                {templateType === "business_log" && (
-                  <div className="flex justify-between">
-                    <dt className="text-[#4E5D6C]">{t.summaryMoney}:</dt>
-                    <dd className="font-bold text-[#0F2C3F]">SBD {monthlyRevenueSbd}</dd>
-                  </div>
-                )}
-                <div className="flex justify-between">
-                  <dt className="text-[#4E5D6C]">{t.summaryPhoto}:</dt>
-                  <dd className="font-bold text-[#0F2C3F]">
-                    {hasAnyPhoto ? `${photoKb || beforePhotoKb} KB` : t.noLabel}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-
-            {submitError && (
-              <div className="mt-3 rounded-xl bg-[#FDECEC] px-3 py-2 text-xs font-bold text-[#9B1C1C]">
-                {submitError}
+          {/* 3-line Quick Summary */}
+          <div className="rounded-2xl border border-[#DCE6EE] bg-[#F7FAFC] p-3 text-xs">
+            <dl className="space-y-1">
+              <div className="flex justify-between">
+                <dt className="text-[#4E5D6C]">{t.summaryPlace}:</dt>
+                <dd className="font-bold text-[#0F2C3F]">
+                  {(siteName || province).toLowerCase().includes(province.toLowerCase())
+                    ? siteName || province
+                    : `${siteName} (${province})`}
+                </dd>
               </div>
-            )}
-
-            <button
-              type="button"
-              disabled={submitting || blockedByNoConsent || needsGuardian}
-              onClick={handleSubmit}
-              className="mt-4 flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0E7C5B] px-5 text-base font-extrabold text-white shadow-sm transition disabled:cursor-not-allowed disabled:bg-[#9FB5AD] hover:bg-[#0B674B]"
-            >
-              <Send className="h-5 w-5" />
-              <span>
-                {submitting
-                  ? t.sendingReport
-                  : isOfflineMode
-                    ? t.saveOnPhoneBtn
-                    : t.sendReportNow}
-              </span>
-            </button>
+              <div className="flex justify-between">
+                <dt className="text-[#4E5D6C]">{t.summaryHelped}:</dt>
+                <dd className="font-bold text-[#0F2C3F]">{peopleServed}</dd>
+              </div>
+              {templateType === "business_log" && (
+                <div className="flex justify-between">
+                  <dt className="text-[#4E5D6C]">{t.summaryMoney}:</dt>
+                  <dd className="font-bold text-[#0F2C3F]">SBD {monthlyRevenueSbd}</dd>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <dt className="text-[#4E5D6C]">{t.summaryPhoto}:</dt>
+                <dd className="font-bold text-[#0F2C3F]">
+                  {hasAnyPhoto ? `${photoKb || beforePhotoKb} KB` : t.noLabel}
+                </dd>
+              </div>
+            </dl>
           </div>
+
+          {submitError && (
+            <div className="rounded-xl bg-[#FDECEC] px-3 py-2 text-xs font-bold text-[#9B1C1C]">
+              {submitError}
+            </div>
+          )}
+
+          <button
+            type="button"
+            disabled={submitting || blockedByNoConsent || needsGuardian}
+            onClick={handleSubmit}
+            className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0E7C5B] px-5 text-base font-extrabold text-white shadow-sm transition disabled:cursor-not-allowed disabled:bg-[#9FB5AD] hover:bg-[#0B674B]"
+          >
+            <Send className="h-5 w-5" />
+            <span>
+              {submitting
+                ? t.sendingReport
+                : isOfflineMode
+                  ? t.saveOnPhoneBtn
+                  : t.sendReportNow}
+            </span>
+          </button>
         </section>
       )}
     </div>

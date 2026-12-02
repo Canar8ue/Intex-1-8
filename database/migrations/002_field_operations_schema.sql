@@ -67,3 +67,14 @@ CREATE TABLE IF NOT EXISTS field_conflicts (
 );
 
 CREATE INDEX IF NOT EXISTS idx_field_conflicts_entry ON field_conflicts(entry_id);
+
+CREATE TABLE IF NOT EXISTS field_accounts (
+  id TEXT PRIMARY KEY,
+  display_name TEXT NOT NULL,
+  pin_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'field',
+  default_island TEXT NOT NULL DEFAULT 'Honiara',
+  default_province TEXT NOT NULL DEFAULT 'Guadalcanal',
+  avatar_color TEXT NOT NULL DEFAULT '#0A5C8A',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

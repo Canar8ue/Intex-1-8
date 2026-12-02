@@ -15,16 +15,18 @@ import {
   StaffRole
 } from "../data/mockSrcaData";
 import {
+  DEFAULT_SEEDED_FIELD_ACCOUNTS,
   loadOfflineMeta,
   loadOfflineQueue,
   saveOfflineMeta,
   saveOfflineQueue,
+  type FieldAccount,
   type OfflineQueueItem
 } from "../lib/fieldOfflineDb";
 import type { FieldLang } from "../lib/fieldI18n";
 import { createSampleTestWebp } from "../lib/imageCompress";
 
-export type { OfflineQueueItem };
+export type { FieldAccount, OfflineQueueItem };
 
 export interface SyncOutcome {
   synced: number;
@@ -48,6 +50,16 @@ interface PrototypeContextValue {
   setFieldLang: (lang: FieldLang) => void;
   lastRecordedBy: string;
   setLastRecordedBy: (name: string) => void;
+  currentFieldAccount: FieldAccount | null;
+  fieldAccounts: FieldAccount[];
+  loginFieldAccount: (accountId: string, pin: string) => Promise<{ ok: boolean; error?: string }>;
+  registerFieldAccount: (payload: {
+    displayName: string;
+    pin: string;
+    defaultIsland: string;
+    defaultProvince: FieldEntry["province"];
+  }) => Promise<{ ok: boolean; error?: string }>;
+  logoutFieldAccount: () => void;
   totalKbSynced: number;
   lastSyncedAt: string | null;
   isSyncing: boolean;
@@ -112,6 +124,8 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
   const [wifiOnlyPhotos, setWifiOnlyPhotosState] = useState<boolean>(false);
   const [fieldLang, setFieldLangState] = useState<FieldLang>("en");
   const [lastRecordedBy, setLastRecordedByState] = useState<string>("");
+  const [currentFieldAccount, setCurrentFieldAccount] = useState<FieldAccount | null>(null);
+  const [fieldAccounts, setFieldAccounts] = useState<FieldAccount[]>(DEFAULT_SEEDED_FIELD_ACCOUNTS);
   const [totalKbSynced, setTotalKbSynced] = useState<number>(0);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
@@ -180,6 +194,12 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
         if (typeof meta.lastRecordedBy === "string") {
           setLastRecordedByState(meta.lastRecordedBy);
         }
+        if (meta.currentFieldAccount) {
+          setCurrentFieldAccount(meta.currentFieldAccount);
+        }
+        if (Array.isArray(meta.cachedAccounts) && meta.cachedAccounts.length > 0) {
+          setFieldAccounts(meta.cachedAccounts);
+        }
         if (typeof meta.isOfflineMode === "boolean") {
           setIsOfflineMode(meta.isOfflineMode);
         }
@@ -206,6 +226,18 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
             .catch(() => {
               // Ignore offline/unavailable server
             });
+
+          fetch("/api/field/accounts")
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data: { accounts?: FieldAccount[] } | null) => {
+              if (!active || !data) return;
+              if (Array.isArray(data.accounts) && data.accounts.length > 0) {
+                setFieldAccounts(data.accounts);
+              }
+            })
+            .catch(() => {
+              // Offline fallback uses cachedAccounts or defaults
+            });
         }
       });
 
@@ -228,12 +260,25 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
       isOfflineMode,
       fieldLang,
       lastRecordedBy,
+      currentFieldAccount,
+      cachedAccounts: fieldAccounts,
       totalKbSynced,
       lastSyncedAt,
       cachedEntries: fieldEntries,
       cachedConflicts: conflicts
     });
-  }, [wifiOnlyPhotos, isOfflineMode, fieldLang, lastRecordedBy, totalKbSynced, lastSyncedAt, fieldEntries, conflicts]);
+  }, [
+    wifiOnlyPhotos,
+    isOfflineMode,
+    fieldLang,
+    lastRecordedBy,
+    currentFieldAccount,
+    fieldAccounts,
+    totalKbSynced,
+    lastSyncedAt,
+    fieldEntries,
+    conflicts
+  ]);
 
   // Follow real browser online / offline events
   useEffect(() => {
@@ -258,6 +303,80 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
 
   const setLastRecordedBy = (name: string) => {
     setLastRecordedByState(name);
+  };
+
+  const loginFieldAccount = async (
+    accountId: string,
+    pin: string
+  ): Promise<{ ok: boolean; error?: string }> => {
+    if (!isOfflineMode) {
+      try {
+        const res = await fetch("/api/field/accounts/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ accountId, pin }),
+        });
+        const data = (await res.json()) as { account?: FieldAccount; error?: string };
+        if (!res.ok || !data.account) {
+          return { ok: false, error: data.error || "Wrong PIN" };
+        }
+        setCurrentFieldAccount(data.account);
+        setLastRecordedByState(data.account.displayName);
+        return { ok: true };
+      } catch {
+        // Fall through to offline demo PIN check when network unreachable
+      }
+    }
+    const found = fieldAccounts.find((a) => a.id === accountId);
+    if (found && pin === "1234") {
+      setCurrentFieldAccount(found);
+      setLastRecordedByState(found.displayName);
+      return { ok: true };
+    }
+    return { ok: false, error: "Wrong PIN" };
+  };
+
+  const registerFieldAccount = async (payload: {
+    displayName: string;
+    pin: string;
+    defaultIsland: string;
+    defaultProvince: FieldEntry["province"];
+  }): Promise<{ ok: boolean; error?: string }> => {
+    if (!isOfflineMode) {
+      try {
+        const res = await fetch("/api/field/accounts/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = (await res.json()) as { account?: FieldAccount; error?: string };
+        if (!res.ok || !data.account) {
+          return { ok: false, error: data.error || "Could not create account." };
+        }
+        setFieldAccounts((prev) => [...prev, data.account!]);
+        setCurrentFieldAccount(data.account);
+        setLastRecordedByState(data.account.displayName);
+        return { ok: true };
+      } catch {
+        // Offline local fallback creation
+      }
+    }
+    const localAcc: FieldAccount = {
+      id: makeUuid("ACC").toUpperCase(),
+      displayName: payload.displayName.trim(),
+      role: "field",
+      defaultIsland: payload.defaultIsland.trim() || "Honiara",
+      defaultProvince: payload.defaultProvince,
+      avatarColor: "#0E7C5B",
+    };
+    setFieldAccounts((prev) => [...prev, localAcc]);
+    setCurrentFieldAccount(localAcc);
+    setLastRecordedByState(localAcc.displayName);
+    return { ok: true };
+  };
+
+  const logoutFieldAccount = () => {
+    setCurrentFieldAccount(null);
   };
 
   const approveFieldEntry = async (id: string) => {
@@ -808,6 +927,11 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
         setFieldLang,
         lastRecordedBy,
         setLastRecordedBy,
+        currentFieldAccount,
+        fieldAccounts,
+        loginFieldAccount,
+        registerFieldAccount,
+        logoutFieldAccount,
         totalKbSynced,
         lastSyncedAt,
         isSyncing,

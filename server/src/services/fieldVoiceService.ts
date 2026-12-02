@@ -272,7 +272,7 @@ function detectTemplateType(text: string, hint?: FieldTemplateType): FieldTempla
 }
 
 function extractCounts(text: string): { beneficiaries: number; monthlyRevenueSbd?: number } {
-  let beneficiaries = 12;
+  let beneficiaries = 1;
   const benMatch =
     text.match(
       /\b(\d{1,4})\s+(?:people|person|households?|families|family|students?|pupils?|children|pikinini|man|pipol|famelis?|homes?|houses?|trainees?)\b/i

@@ -127,10 +127,30 @@ export interface StoredMediaAsset {
   consentWithdrawn: boolean;
 }
 
+export interface StoredFieldAccount {
+  id: string;
+  displayName: string;
+  role: "field" | "coordinator";
+  defaultIsland: string;
+  defaultProvince: FieldProvince;
+  avatarColor: string;
+  createdAt: string;
+}
+
+export interface CreateFieldAccountInput {
+  displayName: string;
+  pin: string;
+  defaultIsland: string;
+  defaultProvince: FieldProvince;
+}
+
 export interface FieldStore {
   backend: "postgres" | "sqlite";
   listEntries(): Promise<StoredFieldEntry[]>;
   listConflicts(): Promise<StoredFieldConflict[]>;
+  listAccounts(): Promise<StoredFieldAccount[]>;
+  verifyAccountLogin(accountId: string, pin: string): Promise<StoredFieldAccount | null>;
+  createAccount(input: CreateFieldAccountInput): Promise<StoredFieldAccount>;
   syncEntry(input: SyncFieldEntryInput): Promise<SyncEntryResult>;
   attachMedia(
     entryId: string,
@@ -278,6 +298,84 @@ function rowToConflict(r: Record<string, unknown>): StoredFieldConflict {
   };
 }
 
+function hashPin(pin: string): string {
+  const salt = crypto.randomBytes(12).toString("hex");
+  const hash = crypto.scryptSync(pin, salt, 32).toString("hex");
+  return `${salt}:${hash}`;
+}
+
+function verifyPin(pin: string, storedHash: string): boolean {
+  const [salt, hexHash] = String(storedHash || "").split(":");
+  if (!salt || !hexHash) return false;
+  try {
+    const derived = crypto.scryptSync(pin, salt, 32);
+    const expected = Buffer.from(hexHash, "hex");
+    if (derived.length !== expected.length) return false;
+    return crypto.timingSafeEqual(derived, expected);
+  } catch {
+    return false;
+  }
+}
+
+function rowToAccount(r: Record<string, unknown>): StoredFieldAccount {
+  return {
+    id: String(r.id),
+    displayName: String(r.display_name),
+    role: r.role === "coordinator" ? "coordinator" : "field",
+    defaultIsland: String(r.default_island || "Honiara"),
+    defaultProvince: (r.default_province as FieldProvince) || "Guadalcanal",
+    avatarColor: String(r.avatar_color || "#0A5C8A"),
+    createdAt: toIso(r.created_at)
+  };
+}
+
+const SEED_ACCOUNTS: Array<{
+  id: string;
+  displayName: string;
+  role: "field" | "coordinator";
+  defaultIsland: string;
+  defaultProvince: FieldProvince;
+  avatarColor: string;
+  pin: string;
+}> = [
+  {
+    id: "ACC-MERE",
+    displayName: "Mere T.",
+    role: "field",
+    defaultIsland: "Honiara",
+    defaultProvince: "Guadalcanal",
+    avatarColor: "#0E7C5B",
+    pin: "1234"
+  },
+  {
+    id: "ACC-SIONE",
+    displayName: "Sione K.",
+    role: "field",
+    defaultIsland: "Auki",
+    defaultProvince: "Malaita",
+    avatarColor: "#0A5C8A",
+    pin: "1234"
+  },
+  {
+    id: "ACC-LINA",
+    displayName: "Lina R.",
+    role: "field",
+    defaultIsland: "Kirakira",
+    defaultProvince: "Makira",
+    avatarColor: "#C26D10",
+    pin: "1234"
+  },
+  {
+    id: "ACC-AUSTIN",
+    displayName: "Austin Pence",
+    role: "coordinator",
+    defaultIsland: "Honiara",
+    defaultProvince: "Guadalcanal",
+    avatarColor: "#3B5B78",
+    pin: "1234"
+  }
+];
+
 function createSqliteDriver(dbFilePath: string): SqlDriver {
   fs.mkdirSync(path.dirname(dbFilePath), { recursive: true });
   const db = new DatabaseSync(dbFilePath);
@@ -346,6 +444,16 @@ function createSqliteDriver(dbFilePath: string): SqlDriver {
       created_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_field_conflicts_entry ON field_conflicts(entry_id);
+    CREATE TABLE IF NOT EXISTS field_accounts (
+      id TEXT PRIMARY KEY,
+      display_name TEXT NOT NULL,
+      pin_hash TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'field',
+      default_island TEXT NOT NULL DEFAULT 'Honiara',
+      default_province TEXT NOT NULL DEFAULT 'Guadalcanal',
+      avatar_color TEXT NOT NULL DEFAULT '#0A5C8A',
+      created_at TEXT NOT NULL
+    );
   `;
 
   return {
@@ -733,6 +841,25 @@ export async function createFieldStore(options: {
     );
   }
 
+  for (const acc of SEED_ACCOUNTS) {
+    await driver.run(
+      `INSERT INTO field_accounts (
+        id, display_name, pin_hash, role, default_island, default_province, avatar_color, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT (id) DO NOTHING`,
+      [
+        acc.id,
+        acc.displayName,
+        hashPin(acc.pin),
+        acc.role,
+        acc.defaultIsland,
+        acc.defaultProvince,
+        acc.avatarColor,
+        "2026-11-28T09:00:00.000Z"
+      ]
+    );
+  }
+
   async function saveMediaAsset(
     entryId: string,
     slot: "primary" | "before",
@@ -764,6 +891,52 @@ export async function createFieldStore(options: {
     async listConflicts() {
       const rows = await driver.all("SELECT * FROM field_conflicts ORDER BY created_at DESC");
       return rows.map(rowToConflict);
+    },
+
+    async listAccounts() {
+      const rows = await driver.all("SELECT * FROM field_accounts ORDER BY created_at ASC");
+      return rows.map(rowToAccount);
+    },
+
+    async verifyAccountLogin(accountId, pin) {
+      const row = await driver.get("SELECT * FROM field_accounts WHERE id = ?", [accountId]);
+      if (!row) return null;
+      if (!verifyPin(String(pin || ""), String(row.pin_hash || ""))) {
+        return null;
+      }
+      return rowToAccount(row);
+    },
+
+    async createAccount(input) {
+      const name = String(input.displayName || "").trim();
+      const pin = String(input.pin || "").trim();
+      if (name.length < 2 || name.length > 60) {
+        throw new FieldValidationError("Name must be 2 to 60 characters.");
+      }
+      if (!/^\d{4}$/.test(pin)) {
+        throw new FieldValidationError("PIN must be 4 digits.");
+      }
+      const id = `ACC-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+      const colors = ["#0E7C5B", "#0A5C8A", "#C26D10", "#3B5B78"];
+      const avatarColor = colors[name.charCodeAt(0) % colors.length];
+      const nowIso = new Date().toISOString();
+      await driver.run(
+        `INSERT INTO field_accounts (
+          id, display_name, pin_hash, role, default_island, default_province, avatar_color, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          id,
+          name,
+          hashPin(pin),
+          "field",
+          input.defaultIsland.trim() || "Honiara",
+          input.defaultProvince,
+          avatarColor,
+          nowIso
+        ]
+      );
+      const created = await driver.get("SELECT * FROM field_accounts WHERE id = ?", [id]);
+      return rowToAccount(created!);
     },
 
     async syncEntry(input) {

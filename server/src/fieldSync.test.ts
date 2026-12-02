@@ -367,5 +367,68 @@ describe("SRCA Field Operations & Offline Sync API", () => {
       body: JSON.stringify({ transcriptText: "Helped 8 students in Kirakira school." })
     });
     expect(viewerVoice.status).toBe(403);
+
+    // 4. Voice note with no count defaults beneficiaries to 1
+    const noCountVoice = await fetch(`${baseUrl}/api/field/voice-transcribe`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-srca-role": "editor" },
+      body: JSON.stringify({ transcriptText: "Checked water borehole in Ulawa today." })
+    });
+    expect(noCountVoice.status).toBe(200);
+    const noCountBody = (await noCountVoice.json()) as { draft: { beneficiaries: number } };
+    expect(noCountBody.draft.beneficiaries).toBe(1);
+  });
+
+  it("lists seeded worker accounts without pinHash, verifies PIN login, and registers new accounts", async () => {
+    const { baseUrl } = await makeTempEnv();
+
+    const listRes = await fetch(`${baseUrl}/api/field/accounts`);
+    expect(listRes.status).toBe(200);
+    const listBody = (await listRes.json()) as {
+      accounts: Array<Record<string, unknown>>;
+    };
+    expect(listBody.accounts.length).toBeGreaterThanOrEqual(4);
+    expect(listBody.accounts[0]).not.toHaveProperty("pinHash");
+    expect(listBody.accounts[0]).not.toHaveProperty("pin_hash");
+
+    // Wrong PIN returns 401
+    const badLogin = await fetch(`${baseUrl}/api/field/accounts/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ accountId: "ACC-MERE", pin: "9999" })
+    });
+    expect(badLogin.status).toBe(401);
+
+    // Valid PIN returns 200 with account
+    const okLogin = await fetch(`${baseUrl}/api/field/accounts/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ accountId: "ACC-MERE", pin: "1234" })
+    });
+    expect(okLogin.status).toBe(200);
+    const okBody = (await okLogin.json()) as { account: { id: string; displayName: string } };
+    expect(okBody.account.displayName).toBe("Mere T.");
+
+    // Register new account and verify login
+    const regRes = await fetch(`${baseUrl}/api/field/accounts/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        displayName: "Peter M.",
+        pin: "4321",
+        defaultIsland: "Gizo",
+        defaultProvince: "Western Province"
+      })
+    });
+    expect(regRes.status).toBe(201);
+    const regBody = (await regRes.json()) as { account: { id: string; displayName: string } };
+    expect(regBody.account.displayName).toBe("Peter M.");
+
+    const loginNew = await fetch(`${baseUrl}/api/field/accounts/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ accountId: regBody.account.id, pin: "4321" })
+    });
+    expect(loginNew.status).toBe(200);
   });
 });
