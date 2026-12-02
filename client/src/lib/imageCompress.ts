@@ -38,23 +38,35 @@ export async function compressImageFileToWebp(
     });
 
     const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || maxDim, img.naturalHeight || maxDim));
-    const width = Math.max(1, Math.round((img.naturalWidth || maxDim) * scale));
-    const height = Math.max(1, Math.round((img.naturalHeight || maxDim) * scale));
-
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) {
-      throw new Error("Canvas 2D context unavailable");
-    }
-    ctx.drawImage(img, 0, 0, width, height);
+    let width = Math.max(1, Math.round((img.naturalWidth || maxDim) * scale));
+    let height = Math.max(1, Math.round((img.naturalHeight || maxDim) * scale));
 
     let dataUrl = FALLBACK_TINY_WEBP;
-    for (const q of [0.78, 0.64, 0.5, 0.36]) {
-      const candidate = canvas.toDataURL("image/webp", q);
-      dataUrl = candidate;
-      if (dataUrlByteLength(candidate) <= maxKb * 1024) break;
+    let outExt = "webp";
+
+    // Try WebP first; fall back to JPEG if browser lacks WebP encoding; scale dimensions down if still > maxKb
+    for (let pass = 0; pass < 3; pass += 1) {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        throw new Error("Canvas 2D context unavailable");
+      }
+      ctx.drawImage(img, 0, 0, width, height);
+
+      const probe = canvas.toDataURL("image/webp", 0.72);
+      const mime = probe.startsWith("data:image/webp") ? "image/webp" : "image/jpeg";
+      outExt = mime === "image/webp" ? "webp" : "jpg";
+
+      for (const q of [0.78, 0.64, 0.5, 0.36]) {
+        const candidate = canvas.toDataURL(mime, q);
+        dataUrl = candidate;
+        if (dataUrlByteLength(candidate) <= maxKb * 1024) break;
+      }
+      if (dataUrlByteLength(dataUrl) <= maxKb * 1024) break;
+      width = Math.max(120, Math.round(width * 0.75));
+      height = Math.max(120, Math.round(height * 0.75));
     }
 
     const compressedKb = Math.max(1, Math.round(dataUrlByteLength(dataUrl) / 1024));
@@ -65,7 +77,7 @@ export async function compressImageFileToWebp(
       compressedKb,
       width,
       height,
-      fileName: `${stem}.webp`
+      fileName: `${stem}.${outExt}`
     };
   } finally {
     URL.revokeObjectURL(objectUrl);

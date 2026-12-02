@@ -73,6 +73,22 @@ function defaultProjectForTemplate(tpl: FieldTemplateType, province?: FieldProvi
   return found ? found.name : SRCA_FIELD_PROJECTS[0].name;
 }
 
+function defaultEntryTypeForTemplate(tpl: FieldTemplateType): FieldEntry["entryType"] {
+  if (tpl === "business_log") return "business metrics";
+  if (tpl === "p13_education" || tpl === "wash_build") return "people served";
+  return "visit";
+}
+
+function solomonTodayIso(): string {
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Pacific/Guadalcanal"
+    }).format(new Date());
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
 function pillarForTemplate(tpl: FieldTemplateType): PillarId {
   if (tpl === "p13_education") return "education";
   if (tpl === "business_log") return "job-creation";
@@ -101,7 +117,10 @@ function offlineFallbackExtract(text: string, hint: FieldTemplateType): VoiceExt
           : hint;
   const chip =
     ISLAND_CHIPS.find((c) => lower.includes(c.label.toLowerCase())) || ISLAND_CHIPS[0];
-  const benMatch = text.match(/\b(\d{1,4})\b/);
+  const benContextMatch = text.match(
+    /\b(\d{1,4})\s+(?:people|persons|families|famelis|students|children|kids|pikinini|pipol|households|villagers)\b/i
+  );
+  const benMatch = benContextMatch || text.match(/\b(\d{1,4})\b/);
   const sbdMatch = text.match(/\bsbd\s*(\d{2,6})|(\d{2,6})\s*sbd/i);
   const beneficiaries = benMatch ? Math.max(1, Math.min(2000, Number(benMatch[1]))) : 1;
   const sbdRaw = sbdMatch ? Number(sbdMatch[1] || sbdMatch[2]) : undefined;
@@ -161,12 +180,20 @@ export function FieldEntryFormPage() {
   const [province, setProvince] = useState<FieldProvince>(defaultProv);
   const [siteName, setSiteName] = useState<string>(defaultIsland);
 
-  // Default people count is 1 (not 12)
   const [peopleServed, setPeopleServed] = useState<number>(fixEntry?.peopleServed ?? 1);
   const [waterSystemsBuilt, setWaterSystemsBuilt] = useState<number>(
     fixEntry?.waterSystemsBuilt ?? 1
   );
   const [employeesCount, setEmployeesCount] = useState<number>(fixEntry?.employeesCount ?? 1);
+  const [hoursWorked, setHoursWorked] = useState<number>(fixEntry?.hoursWorked ?? 2);
+  const [visitDate, setVisitDate] = useState<string>(
+    fixEntry?.date && /^\d{4}-\d{2}-\d{2}/.test(fixEntry.date)
+      ? fixEntry.date.slice(0, 10)
+      : solomonTodayIso()
+  );
+  const [entryType, setEntryType] = useState<FieldEntry["entryType"]>(
+    fixEntry?.entryType || defaultEntryTypeForTemplate(fixEntry?.templateType || initialTemplate)
+  );
   const [monthlyRevenueSbd, setMonthlyRevenueSbd] = useState<number>(
     fixEntry?.monthlyRevenueUsd ? Math.round(fixEntry.monthlyRevenueUsd * 8.1) : 500
   );
@@ -206,17 +233,21 @@ export function FieldEntryFormPage() {
   const [beforePhotoKb, setBeforePhotoKb] = useState<number>(0);
   const [compressingPhoto, setCompressingPhoto] = useState(false);
 
-  // Step 3: Photo Permission
+  // Step 3: Photo Permission (affirmative opt-in by default)
   const [personInPhoto, setPersonInPhoto] = useState<boolean>(
     (fixEntry?.templateType || initialTemplate) === "p13_education"
   );
-  const [consentGiven, setConsentGiven] = useState<boolean>(true);
+  const [consentGiven, setConsentGiven] = useState<boolean>(Boolean(fixEntry?.consentPersonName));
+  const [consentPersonName, setConsentPersonName] = useState<string>(
+    fixEntry?.consentPersonName || ""
+  );
   const [isMinor, setIsMinor] = useState<boolean>(
     (fixEntry?.templateType || initialTemplate) === "p13_education"
   );
-  const [guardianName, setGuardianName] = useState<string>("");
+  const [guardianName, setGuardianName] = useState<string>(fixEntry?.guardianName || "");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [submittedResult, setSubmittedResult] = useState<{
     savedOffline: boolean;
     syncedImmediate: boolean;
@@ -224,8 +255,24 @@ export function FieldEntryFormPage() {
 
   const topRef = useRef<HTMLDivElement | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const recordTimerRef = useRef<number | null>(null);
+
+  // Clean up mic stream/recorder/timer on unmount
+  useEffect(() => {
+    return () => {
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+        mediaRecorderRef.current.stop();
+      }
+      if (mediaStreamRef.current) {
+        mediaStreamRef.current.getTracks().forEach((tr) => tr.stop());
+      }
+      if (recordTimerRef.current) {
+        window.clearInterval(recordTimerRef.current);
+      }
+    };
+  }, []);
 
   // Ensure every step switch starts cleanly at top of screen
   useEffect(() => {
@@ -252,6 +299,7 @@ export function FieldEntryFormPage() {
 
   const handleTemplateSwitch = (tpl: FieldTemplateType) => {
     setTemplateType(tpl);
+    setEntryType(defaultEntryTypeForTemplate(tpl));
     setShowCategorySwitcher(false);
     if (!projectManuallyChosen) {
       setProjectOrBusiness(defaultProjectForTemplate(tpl, province));
@@ -259,6 +307,8 @@ export function FieldEntryFormPage() {
     if (tpl === "p13_education") {
       setIsMinor(true);
       setPersonInPhoto(true);
+    } else {
+      setIsMinor(false);
     }
   };
 
@@ -284,6 +334,7 @@ export function FieldEntryFormPage() {
       }
       const res = await fetch("/api/field/voice-transcribe", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json", "x-srca-role": role },
         body: JSON.stringify({
           ...payload,
@@ -303,7 +354,10 @@ export function FieldEntryFormPage() {
           setVoiceDraft(local);
           return;
         }
-        setVoiceError(data.error || "Could not read voice note. Try typing below.");
+        if (payload.audioDataUrl) {
+          setOfflineVoiceAudio({ dataUrl: payload.audioDataUrl, mimeType: "audio/webm" });
+        }
+        setVoiceError(data.error || "Could not read voice note right now — saved on phone for sync.");
         setShowTextVoiceHelper(true);
         return;
       }
@@ -315,7 +369,10 @@ export function FieldEntryFormPage() {
         setVoiceTranscript(local.summaryNotes);
         setVoiceDraft(local);
       } else {
-        setVoiceError("Voice service unreachable right now. Try typing below.");
+        if (payload.audioDataUrl) {
+          setOfflineVoiceAudio({ dataUrl: payload.audioDataUrl, mimeType: "audio/webm" });
+        }
+        setVoiceError("Voice service unreachable right now — audio saved on phone to transcribe later.");
         setShowTextVoiceHelper(true);
       }
     } finally {
@@ -342,6 +399,7 @@ export function FieldEntryFormPage() {
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaStreamRef.current = stream;
       const preferredMime = MediaRecorder.isTypeSupported("audio/webm")
         ? "audio/webm"
         : "audio/mp4";
@@ -356,6 +414,7 @@ export function FieldEntryFormPage() {
 
       recorder.onstop = async () => {
         stream.getTracks().forEach((tr) => tr.stop());
+        mediaStreamRef.current = null;
         if (recordTimerRef.current) {
           window.clearInterval(recordTimerRef.current);
           recordTimerRef.current = null;
@@ -439,6 +498,7 @@ export function FieldEntryFormPage() {
   ) => {
     const file = ev.target.files?.[0];
     if (!file) return;
+    setPhotoError(null);
     setCompressingPhoto(true);
     try {
       const result = await compressImageFileToWebp(file, 1024, 150);
@@ -449,12 +509,15 @@ export function FieldEntryFormPage() {
         setBeforePhotoDataUrl(result.dataUrl);
         setBeforePhotoKb(result.compressedKb);
       }
+    } catch {
+      setPhotoError("Could not compress selected image. Please choose a valid JPG, PNG, or WebP photo.");
     } finally {
       setCompressingPhoto(false);
     }
   };
 
   const attachTestPhoto = async () => {
+    setPhotoError(null);
     setCompressingPhoto(true);
     try {
       const sample = await createSampleTestWebp(siteName || province);
@@ -467,6 +530,8 @@ export function FieldEntryFormPage() {
 
   const hasAnyPhoto = Boolean(photoDataUrl || beforePhotoDataUrl);
   const needsGuardian = hasAnyPhoto && isMinor && guardianName.trim().length < 2;
+  const needsConsentName =
+    hasAnyPhoto && personInPhoto && consentGiven && !isMinor && consentPersonName.trim().length < 2;
   const blockedByNoConsent = hasAnyPhoto && personInPhoto && !consentGiven;
 
   const handleSubmit = async () => {
@@ -479,6 +544,10 @@ export function FieldEntryFormPage() {
       setSubmitError(t.guardianWarning);
       return;
     }
+    if (needsConsentName) {
+      setSubmitError("Enter the name of the person giving photo consent.");
+      return;
+    }
     setSubmitting(true);
     try {
       const pillar = pillarForTemplate(templateType);
@@ -489,18 +558,13 @@ export function FieldEntryFormPage() {
         province,
         siteName: siteName.trim() || province,
         pillar,
-        entryType:
-          templateType === "business_log"
-            ? "business metrics"
-            : templateType === "p13_education"
-              ? "people served"
-              : "visit",
-        date: new Date().toISOString().slice(0, 10),
+        entryType,
+        date: visitDate || solomonTodayIso(),
         gps,
         peopleServed,
         waterSystemsBuilt: templateType === "wash_build" ? waterSystemsBuilt : 0,
         employeesCount: templateType === "business_log" ? employeesCount : 0,
-        hoursWorked: 4,
+        hoursWorked,
         monthlyRevenueSbd: templateType === "business_log" ? monthlyRevenueSbd : 0,
         monthlyRevenueUsd:
           templateType === "business_log" ? Math.round((monthlyRevenueSbd / 8.1) * 100) / 100 : 0,
@@ -525,7 +589,7 @@ export function FieldEntryFormPage() {
           hasAnyPhoto && isMinor
             ? `${guardianName.trim()} (Parent/Guardian)`
             : hasAnyPhoto && personInPhoto
-              ? "Community Member (Consent Confirmed)"
+              ? consentPersonName.trim()
               : "Site / No Face Shown",
         isMinor: hasAnyPhoto ? isMinor : false,
         guardianName: hasAnyPhoto && isMinor ? guardianName.trim() : undefined,
@@ -538,6 +602,7 @@ export function FieldEntryFormPage() {
         voiceAudioDataUrl: offlineVoiceAudio?.dataUrl,
         voiceMimeType: offlineVoiceAudio?.mimeType,
         targetEntryId: fixEntry?.id,
+        baseRevision: fixEntry?.revision
       });
       setSubmittedResult(result);
     } catch (err) {
@@ -551,6 +616,12 @@ export function FieldEntryFormPage() {
     setSubmittedResult(null);
     setStep(startedFromVoice ? 2 : 1);
     setPeopleServed(1);
+    setWaterSystemsBuilt(1);
+    setEmployeesCount(1);
+    setHoursWorked(2);
+    setVisitDate(solomonTodayIso());
+    setEntryType(defaultEntryTypeForTemplate(templateType));
+    setChildrenInHousehold(false);
     setNote("");
     setManualVoiceText("");
     setVoiceTranscript("");
@@ -561,7 +632,13 @@ export function FieldEntryFormPage() {
     setPhotoKb(0);
     setBeforePhotoDataUrl(undefined);
     setBeforePhotoKb(0);
+    setPhotoError(null);
+    setConsentGiven(false);
+    setConsentPersonName("");
     setGuardianName("");
+    if (fixEntryId) {
+      navigate(`/field/new?template=${templateType}`, { replace: true });
+    }
   };
 
   const categoryTitle =
@@ -1008,6 +1085,53 @@ export function FieldEntryFormPage() {
                     ))}
                   </select>
                 </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label htmlFor="field-visit-date" className="mb-1 block font-bold">
+                      {fieldLang === "pis" ? "Det blong wok" : "Visit Date"}
+                    </label>
+                    <input
+                      id="field-visit-date"
+                      type="date"
+                      value={visitDate}
+                      onChange={(e) => setVisitDate(e.target.value)}
+                      className="min-h-[42px] w-full rounded-xl border bg-white px-2.5 text-xs font-semibold"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="field-hours-worked" className="mb-1 block font-bold">
+                      {fieldLang === "pis" ? "Haomas aoa" : "Hours Worked"}
+                    </label>
+                    <input
+                      id="field-hours-worked"
+                      type="number"
+                      min={0}
+                      max={24}
+                      step={0.5}
+                      value={hoursWorked}
+                      onChange={(e) => setHoursWorked(Math.max(0, Number(e.target.value) || 0))}
+                      className="min-h-[42px] w-full rounded-xl border bg-white px-2.5 text-xs font-semibold"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="field-entry-type" className="mb-1 block font-bold">
+                    {fieldLang === "pis" ? "Kaen ripot" : "Report Type"}
+                  </label>
+                  <select
+                    id="field-entry-type"
+                    value={entryType}
+                    onChange={(e) => setEntryType(e.target.value as FieldEntry["entryType"])}
+                    className="min-h-[42px] w-full rounded-xl border bg-white px-2.5 text-xs font-medium"
+                  >
+                    <option value="visit">Site Visit</option>
+                    <option value="people served">People Served</option>
+                    <option value="business metrics">Business Metrics</option>
+                    <option value="story">Community Story</option>
+                  </select>
+                </div>
               </div>
             )}
           </div>
@@ -1033,6 +1157,11 @@ export function FieldEntryFormPage() {
             <h1 className="text-lg font-extrabold text-[#0B5A42]">{t.voiceTitle}</h1>
             <p className="text-xs text-[#2D5748]">
               {isOfflineMode ? t.voiceOfflineHint : t.voiceOnlineHint}
+            </p>
+            <p className="rounded-xl border border-[#CBE6D6] bg-white px-3 py-2 text-[11px] font-medium text-[#244E3F]">
+              {fieldLang === "pis"
+                ? "Sefti rul: No talemaot ful nem o praevet infomesen blong pipol taem iu toktok."
+                : "Privacy guard: Speak site names and counts only — avoid full beneficiary names or private health details."}
             </p>
 
             {!isRecording ? (
@@ -1166,6 +1295,21 @@ export function FieldEntryFormPage() {
             </div>
           </div>
 
+          {/* Written Field Note (Always Visible) */}
+          <div className="rounded-3xl border border-[#D3E0EB] bg-white p-4 shadow-xs">
+            <label htmlFor="field-written-note" className="block text-sm font-extrabold text-[#0F2C3F]">
+              {t.notesBoxLabel}
+            </label>
+            <textarea
+              id="field-written-note"
+              rows={3}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder={t.notesBoxPlaceholder}
+              className="mt-2 w-full rounded-2xl border border-[#CBD8E3] bg-[#F8FAFC] p-3 text-sm text-[#0F2C3F] placeholder:text-[#66788A]"
+            />
+          </div>
+
           {/* Photo Capture Card */}
           <div className="rounded-3xl border border-[#D3E0EB] bg-white p-4 shadow-xs">
             <div className="text-base font-extrabold text-[#0F2C3F]">{t.photoTitle}</div>
@@ -1173,19 +1317,50 @@ export function FieldEntryFormPage() {
 
             {templateType === "home_repair" && (
               <div className="mt-3">
-                <label className="flex min-h-[50px] cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#D39E5A] bg-[#FFF8EB] px-4 text-sm font-extrabold text-[#8A4B08]">
-                  <Camera className="h-5 w-5" />
-                  <span>
-                    {beforePhotoDataUrl ? `Before Photo (${beforePhotoKb} KB)` : t.takeBeforeBtn}
-                  </span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    className="sr-only"
-                    onChange={(e) => handlePhotoUpload(e, "before")}
-                  />
-                </label>
+                {!beforePhotoDataUrl ? (
+                  <label className="flex min-h-[50px] cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#D39E5A] bg-[#FFF8EB] px-4 text-sm font-extrabold text-[#8A4B08]">
+                    <Camera className="h-5 w-5" />
+                    <span>{t.takeBeforeBtn}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      className="sr-only"
+                      onChange={(e) => handlePhotoUpload(e, "before")}
+                    />
+                  </label>
+                ) : (
+                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E5C185] bg-[#FFF8EB] p-3">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={beforePhotoDataUrl}
+                        alt="Before repair preview"
+                        className="h-14 w-14 rounded-xl object-cover"
+                      />
+                      <div>
+                        <div className="text-sm font-bold text-[#8A4B08]">Before Photo Ready</div>
+                        <div className="text-xs text-[#7A5120]">{beforePhotoKb} KB</div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBeforePhotoDataUrl(undefined);
+                        setBeforePhotoKb(0);
+                      }}
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded-xl bg-white px-3 text-xs font-bold text-[#9B1C1C]"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      <span>{t.removePhoto}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {photoError && (
+              <div className="mt-2 rounded-xl bg-[#FDECEC] px-3 py-2 text-xs font-bold text-[#9B1C1C]">
+                {photoError}
               </div>
             )}
 
@@ -1300,7 +1475,10 @@ export function FieldEntryFormPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setPersonInPhoto(false)}
+                    onClick={() => {
+                      setPersonInPhoto(false);
+                      setIsMinor(false);
+                    }}
                     className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
                       !personInPhoto
                         ? "border-[#0E7C5B] bg-[#E6F7F0] text-[#0B6649]"
@@ -1313,34 +1491,61 @@ export function FieldEntryFormPage() {
               </div>
 
               {personInPhoto && (
-                <div>
-                  <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">
-                    {t.photoPermissionQuestion}
+                <div className="space-y-3">
+                  <div>
+                    <div className="mb-1.5 text-sm font-bold text-[#0F2C3F]">
+                      {t.photoPermissionQuestion}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setConsentGiven(true)}
+                        className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
+                          consentGiven
+                            ? "border-[#0E7C5B] bg-[#E6F7F0] text-[#0B6649]"
+                            : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                        }`}
+                      >
+                        {t.yesLabel}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConsentGiven(false)}
+                        className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
+                          !consentGiven
+                            ? "border-[#C93B32] bg-[#FDECEC] text-[#9B1C1C]"
+                            : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
+                        }`}
+                      >
+                        {t.noLabel}
+                      </button>
+                    </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setConsentGiven(true)}
-                      className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
-                        consentGiven
-                          ? "border-[#0E7C5B] bg-[#E6F7F0] text-[#0B6649]"
-                          : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
-                      }`}
-                    >
-                      {t.yesLabel}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setConsentGiven(false)}
-                      className={`min-h-[44px] rounded-xl border-2 text-sm font-bold ${
-                        !consentGiven
-                          ? "border-[#C93B32] bg-[#FDECEC] text-[#9B1C1C]"
-                          : "border-[#CBD8E3] bg-white text-[#4E5D6C]"
-                      }`}
-                    >
-                      {t.noLabel}
-                    </button>
-                  </div>
+
+                  {consentGiven && !isMinor && (
+                    <div>
+                      <label htmlFor="consent-person-name" className="block text-xs font-extrabold text-[#0F2C3F]">
+                        {fieldLang === "pis"
+                          ? "Nem blong man o meri wea i agri fo piksa"
+                          : "Person Giving Consent (Full Name)"}
+                      </label>
+                      <input
+                        id="consent-person-name"
+                        type="text"
+                        value={consentPersonName}
+                        onChange={(e) => setConsentPersonName(e.target.value)}
+                        placeholder={fieldLang === "pis" ? "Raetem nem..." : "e.g. Mary K. or Village Elder"}
+                        className="mt-1.5 min-h-[44px] w-full rounded-xl border-2 border-[#B9CBD9] bg-white px-3 text-sm font-semibold text-[#0F2C3F]"
+                      />
+                      {needsConsentName && (
+                        <p className="mt-1 text-xs font-bold text-[#9B1C1C]">
+                          {fieldLang === "pis"
+                            ? "Raetem nem blong man o meri wea i agri."
+                            : "Enter the name of the person who gave photo consent."}
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -1438,7 +1643,7 @@ export function FieldEntryFormPage() {
 
           <button
             type="button"
-            disabled={submitting || blockedByNoConsent || needsGuardian}
+            disabled={submitting || blockedByNoConsent || needsGuardian || needsConsentName}
             onClick={handleSubmit}
             className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0E7C5B] px-5 text-base font-extrabold text-white shadow-sm transition disabled:cursor-not-allowed disabled:bg-[#9FB5AD] hover:bg-[#0B674B]"
           >

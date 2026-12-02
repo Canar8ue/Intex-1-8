@@ -1,7 +1,8 @@
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   Archive,
+  ArrowLeft,
   Bot,
   CheckCircle2,
   Database,
@@ -169,51 +170,56 @@ export function AdminMailPage() {
     "Hello, what are your three focus pillars and where in the Solomon Islands do you operate?"
   );
   const [bannerMsg, setBannerMsg] = useState<string | null>(null);
+  const openReqRef = useRef(0);
 
   const authHeaders = useCallback(
     () => ({
       "Content-Type": "application/json",
       "X-SRCA-Role": role,
-      "X-SRCA-Actor": role === "editor" ? "Austin Pence" : "Tanner Abbott"
+      "X-SRCA-Actor": role === "editor" ? "Austin Pence" : role === "viewer" ? "Jarin Canar" : "Tanner Abbott"
     }),
     [role]
   );
 
   const refreshAll = useCallback(async () => {
-    const params = new URLSearchParams();
-    params.set("box", selectedBox);
-    if (selectedAccount !== "all") params.set("account", selectedAccount);
-    if (searchQ.trim()) params.set("q", searchQ.trim());
+    try {
+      const params = new URLSearchParams();
+      params.set("box", selectedBox);
+      if (selectedAccount !== "all") params.set("account", selectedAccount);
+      if (searchQ.trim()) params.set("q", searchQ.trim());
 
-    const [accRes, msgRes, aiRes, kbRes] = await Promise.all([
-      fetch("/api/mail/accounts"),
-      fetch(`/api/mail/messages?${params.toString()}`),
-      fetch("/api/ai/status"),
-      fetch("/api/mail/knowledge-base")
-    ]);
+      const [accRes, msgRes, aiRes, kbRes] = await Promise.all([
+        fetch("/api/mail/accounts", { credentials: "include" }),
+        fetch(`/api/mail/messages?${params.toString()}`, { credentials: "include" }),
+        fetch("/api/ai/status", { credentials: "include" }),
+        fetch("/api/mail/knowledge-base", { credentials: "include" })
+      ]);
 
-    if (accRes.ok) {
-      const d = await accRes.json();
-      setAccounts(d.accounts ?? []);
-      setCounts(d.counts ?? { byBox: {}, unreadByAccount: {} });
-    }
-    if (msgRes.ok) {
-      const d = await msgRes.json();
-      setMessages(d.messages ?? []);
-      if (d.counts) setCounts(d.counts);
-    }
-    if (aiRes.ok) {
-      const d = await aiRes.json();
-      setAiConfigured(Boolean(d.configured));
-      setAiModel(d.model || "deepseek-flash");
-      if (d.settings) setAiSettings(d.settings);
-      setAiRules(d.rules ?? []);
-      setChatHistory(d.chatHistory ?? []);
-      setAuditLogs(d.auditLogs ?? []);
-    }
-    if (kbRes.ok) {
-      const d = await kbRes.json();
-      setKbEntries(d.entries ?? []);
+      if (accRes.ok) {
+        const d = await accRes.json();
+        setAccounts(d.accounts ?? []);
+        setCounts(d.counts ?? { byBox: {}, unreadByAccount: {} });
+      }
+      if (msgRes.ok) {
+        const d = await msgRes.json();
+        setMessages(d.messages ?? []);
+        if (d.counts) setCounts(d.counts);
+      }
+      if (aiRes.ok) {
+        const d = await aiRes.json();
+        setAiConfigured(Boolean(d.configured));
+        setAiModel(d.model || "deepseek-flash");
+        if (d.settings) setAiSettings(d.settings);
+        setAiRules(d.rules ?? []);
+        setChatHistory(d.chatHistory ?? []);
+        setAuditLogs(d.auditLogs ?? []);
+      }
+      if (kbRes.ok) {
+        const d = await kbRes.json();
+        setKbEntries(d.entries ?? []);
+      }
+    } catch {
+      setBannerMsg("Could not refresh mail workspace right now.");
     }
   }, [selectedAccount, selectedBox, searchQ]);
 
@@ -222,22 +228,31 @@ export function AdminMailPage() {
   }, [refreshAll]);
 
   const openMessage = async (msg: MailMessage) => {
+    const reqId = ++openReqRef.current;
     setSelectedMsg(msg);
     setReplyText("");
     setDraftNote("");
-    const res = await fetch(`/api/mail/messages/${msg.id}`);
-    if (res.ok) {
-      const d = await res.json();
-      setSelectedMsg(d.message);
-      setThread(d.thread ?? [d.message]);
-    }
-    if (!msg.isRead && !isViewer) {
-      await fetch(`/api/mail/messages/${msg.id}/update`, {
-        method: "POST",
-        headers: authHeaders(),
-        body: JSON.stringify({ isRead: true })
-      });
-      refreshAll().catch(() => {});
+    try {
+      const res = await fetch(`/api/mail/messages/${msg.id}`, { credentials: "include" });
+      if (reqId !== openReqRef.current) return;
+      if (res.ok) {
+        const d = await res.json();
+        setSelectedMsg(d.message);
+        setThread(d.thread ?? [d.message]);
+      }
+      if (!msg.isRead && !isViewer) {
+        await fetch(`/api/mail/messages/${msg.id}/update`, {
+          method: "POST",
+          credentials: "include",
+          headers: authHeaders(),
+          body: JSON.stringify({ isRead: true })
+        });
+        refreshAll().catch(() => {});
+      }
+    } catch {
+      if (reqId === openReqRef.current) {
+        setBannerMsg("Could not load full thread.");
+      }
     }
   };
 
@@ -246,39 +261,49 @@ export function AdminMailPage() {
     patch: { box?: string; isStarred?: boolean; addTag?: string; humanReviewReason?: string }
   ) => {
     if (isViewer) return;
-    await fetch(`/api/mail/messages/${id}/update`, {
-      method: "POST",
-      headers: authHeaders(),
-      body: JSON.stringify(patch)
-    });
-    await refreshAll();
-    if (selectedMsg?.id === id) {
-      const res = await fetch(`/api/mail/messages/${id}`);
-      if (res.ok) {
-        const d = await res.json();
-        setSelectedMsg(d.message);
-        setThread(d.thread ?? [d.message]);
+    try {
+      await fetch(`/api/mail/messages/${id}/update`, {
+        method: "POST",
+        credentials: "include",
+        headers: authHeaders(),
+        body: JSON.stringify(patch)
+      });
+      await refreshAll();
+      if (selectedMsg?.id === id) {
+        const res = await fetch(`/api/mail/messages/${id}`, { credentials: "include" });
+        if (res.ok) {
+          const d = await res.json();
+          setSelectedMsg(d.message);
+          setThread(d.thread ?? [d.message]);
+        }
       }
+    } catch {
+      setBannerMsg("Failed to update message status.");
     }
   };
 
   const sendReply = async (e: FormEvent) => {
     e.preventDefault();
     if (!selectedMsg || !replyText.trim() || isViewer) return;
-    const resp = await fetch(`/api/mail/messages/${selectedMsg.id}/reply`, {
-      method: "POST",
-      headers: authHeaders(),
-      body: JSON.stringify({ bodyText: replyText.trim() })
-    });
-    const data = await resp.json();
-    if (!resp.ok) {
-      setBannerMsg(data.error || "Failed to send reply");
-      return;
+    try {
+      const resp = await fetch(`/api/mail/messages/${selectedMsg.id}/reply`, {
+        method: "POST",
+        credentials: "include",
+        headers: authHeaders(),
+        body: JSON.stringify({ bodyText: replyText.trim() })
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        setBannerMsg(data.error || "Failed to send reply");
+        return;
+      }
+      setReplyText("");
+      setBannerMsg(data.delivery?.note || "Reply saved and sent.");
+      await refreshAll();
+      await openMessage(selectedMsg);
+    } catch {
+      setBannerMsg("Network error sending reply.");
     }
-    setReplyText("");
-    setBannerMsg(data.delivery?.note || "Reply saved and sent.");
-    await refreshAll();
-    await openMessage(selectedMsg);
   };
 
   const handleDraftWithAi = async () => {
@@ -359,31 +384,37 @@ export function AdminMailPage() {
 
   const handleSimulateInbound = async (e: FormEvent) => {
     e.preventDefault();
-    const resp = await fetch("/api/mail/inbound", {
-      method: "POST",
-      headers: authHeaders(),
-      body: JSON.stringify({
-        accountAddress: simAccount,
-        fromAddress: simFrom,
-        fromName: simName,
-        subject: simSubject,
-        bodyText: simBody,
-        sourceChannel: "simulated_email"
-      })
-    });
-    const data = await resp.json();
-    if (!resp.ok) {
-      setBannerMsg(data.error || "Inbound simulation failed");
-      return;
-    }
-    setShowSimModal(false);
-    setBannerMsg(
-      `Inbound processed: ${data.aiOutcome?.action || "stored"} (${data.aiOutcome?.detail || ""})`
-    );
-    await refreshAll();
-    if (data.message) {
-      if (data.message.box) setSelectedBox(data.message.box);
-      await openMessage(data.message);
+    if (isViewer) return;
+    try {
+      const resp = await fetch("/api/mail/inbound", {
+        method: "POST",
+        credentials: "include",
+        headers: authHeaders(),
+        body: JSON.stringify({
+          accountAddress: simAccount,
+          fromAddress: simFrom,
+          fromName: simName,
+          subject: simSubject,
+          bodyText: simBody,
+          sourceChannel: "simulated_email"
+        })
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        setBannerMsg(data.error || "Inbound simulation failed");
+        return;
+      }
+      setShowSimModal(false);
+      setBannerMsg(
+        `Inbound processed: ${data.aiOutcome?.action || "stored"} (${data.aiOutcome?.detail || ""})`
+      );
+      await refreshAll();
+      if (data.message) {
+        if (data.message.box) setSelectedBox(data.message.box);
+        await openMessage(data.message);
+      }
+    } catch {
+      setBannerMsg("Could not simulate inbound email.");
     }
   };
 
@@ -443,13 +474,13 @@ export function AdminMailPage() {
   return (
     <div className="space-y-4">
       {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8EE] bg-white p-4">
+      <div className="flex flex-col gap-2.5 rounded-2xl border border-[#E2E8EE] bg-white p-3.5 sm:p-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             disabled={isViewer}
             onClick={() => setShowCompose(true)}
-            className="inline-flex items-center gap-2 rounded-full bg-[#0F4477] px-4 py-2 text-xs font-medium text-white hover:bg-[#0B335A] disabled:opacity-45 cursor-pointer"
+            className="inline-flex min-h-[38px] items-center gap-2 rounded-full bg-[#0F4477] px-4 py-2 text-xs font-medium text-white hover:bg-[#0B335A] disabled:opacity-45 cursor-pointer"
           >
             <MailPlus className="h-3.5 w-3.5" />
             Compose
@@ -457,26 +488,42 @@ export function AdminMailPage() {
 
           <button
             type="button"
+            disabled={isViewer}
             onClick={() => setShowSimModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-2 text-xs font-medium text-[#111820] hover:bg-[#EDF2F7] cursor-pointer"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-2 text-xs font-medium text-[#111820] hover:bg-[#EDF2F7] disabled:opacity-45 cursor-pointer"
           >
             <ShieldAlert className="h-3.5 w-3.5 text-[#0F4477]" />
-            Simulate Inbound / Test Injection
+            <span className="sm:hidden">Simulate</span>
+            <span className="hidden sm:inline">Simulate Inbound / Test Injection</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setView("ai")}
+            className={`lg:hidden ml-auto inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
+              aiSettings.masterEnabled
+                ? "border-[#175C3E] bg-[#E8F4EE] text-[#175C3E]"
+                : "border-[#E2E8EE] bg-[#F7F9FB] text-[#4E5D6C]"
+            }`}
+          >
+            <Bot className="h-3.5 w-3.5" />
+            <span>{aiSettings.masterEnabled ? "AI ON" : "AI OFF"}</span>
           </button>
         </div>
 
-        <div className="flex flex-1 max-w-md items-center gap-2 rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-1.5">
-          <Search className="h-3.5 w-3.5 text-[#4E5D6C]" />
+        <div className="flex w-full lg:flex-1 lg:max-w-md items-center gap-2 rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-2">
+          <Search className="h-3.5 w-3.5 text-[#4E5D6C] shrink-0" />
           <input
             type="search"
             value={searchQ}
             onChange={(e) => setSearchQ(e.target.value)}
             placeholder="Search sender, subject, summary, or tag..."
+            aria-label="Search mail messages"
             className="w-full bg-transparent text-xs text-[#111820] focus:outline-none"
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="hidden lg:flex items-center gap-2">
           <button
             type="button"
             onClick={() => setView("ai")}
@@ -490,6 +537,80 @@ export function AdminMailPage() {
             {aiSettings.masterEnabled ? "AI Agent: ACTIVE" : "AI Agent: OFF (Default)"}
           </button>
         </div>
+      </div>
+
+      {/* Compact Mobile Workspace & Folder Bar (lg:hidden) */}
+      <div className="lg:hidden space-y-2.5">
+        <div
+          className="flex overflow-x-auto no-scrollbar gap-1.5 pb-0.5"
+          role="tablist"
+          aria-label="Mail workspace views"
+        >
+          {[
+            { id: "mailbox", label: "Mailbox", icon: Inbox },
+            { id: "ai", label: "AI Assistant", icon: Bot },
+            { id: "kb", label: "Knowledge Base", icon: Database },
+            { id: "audit", label: "Security Audit", icon: ShieldAlert }
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const active = view === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setView(tab.id as WorkspaceView);
+                  if (tab.id !== "mailbox") setSelectedMsg(null);
+                }}
+                className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
+                  active
+                    ? "border-[#0F4477] bg-[#0F4477] text-white"
+                    : "border-[#E2E8EE] bg-white text-[#4E5D6C] hover:text-[#111820]"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {view === "mailbox" && !selectedMsg && (
+          <div className="grid grid-cols-2 gap-2">
+            <select
+              value={selectedAccount}
+              onChange={(e) => setSelectedAccount(e.target.value)}
+              aria-label="Filter mail account"
+              className="min-h-[40px] w-full rounded-xl border border-[#E2E8EE] bg-white px-3 py-2 text-xs font-medium text-[#111820]"
+            >
+              <option value="all">All SRCA Inboxes</option>
+              {accounts.map((acc) => {
+                const unread = counts.unreadByAccount?.[acc.address] ?? 0;
+                const short = acc.address.split("@")[0];
+                return (
+                  <option key={acc.address} value={acc.address}>
+                    {short}@ {unread > 0 ? `(${unread})` : ""}
+                  </option>
+                );
+              })}
+            </select>
+
+            <select
+              value={selectedBox}
+              onChange={(e) => setSelectedBox(e.target.value)}
+              aria-label="Filter mailbox folder"
+              className="min-h-[40px] w-full rounded-xl border border-[#E2E8EE] bg-white px-3 py-2 text-xs font-medium text-[#111820]"
+            >
+              {BOX_ITEMS.map((box) => (
+                <option key={box.id} value={box.id}>
+                  {box.label} {box.count > 0 ? `(${box.count})` : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       {bannerMsg && (
@@ -510,8 +631,8 @@ export function AdminMailPage() {
 
       {/* Main 3-Column Workspace */}
       <div className="grid gap-4 lg:grid-cols-[230px_1fr]">
-        {/* Left Mail & AI Navigation Rail */}
-        <aside className="space-y-4 rounded-2xl border border-[#E2E8EE] bg-white p-4 h-fit">
+        {/* Left Mail & AI Navigation Rail (Desktop only; compact bar handles mobile) */}
+        <aside className="hidden lg:block space-y-4 rounded-2xl border border-[#E2E8EE] bg-white p-4 h-fit">
           <div>
             <p className="px-2 text-[11px] font-semibold uppercase tracking-wider text-[#4E5D6C]">
               Workspace
@@ -645,8 +766,12 @@ export function AdminMailPage() {
         <section className="min-w-0">
           {view === "mailbox" && (
             <div className="grid gap-4 xl:grid-cols-[1fr_1.15fr]">
-              {/* Message List */}
-              <div className="rounded-2xl border border-[#E2E8EE] bg-white overflow-hidden">
+              {/* Message List (hidden on < xl when a message is open for native drill-down) */}
+              <div
+                className={`rounded-2xl border border-[#E2E8EE] bg-white overflow-hidden ${
+                  selectedMsg ? "hidden xl:block" : "block"
+                }`}
+              >
                 <div className="flex items-center justify-between border-b border-[#E2E8EE] px-4 py-3">
                   <h2 className="text-sm font-bold text-[#111820] capitalize">
                     {selectedBox.replace("_", " ")} ({messages.length})
@@ -738,14 +863,26 @@ export function AdminMailPage() {
                 )}
               </div>
 
-              {/* Thread Reader */}
-              <div className="rounded-2xl border border-[#E2E8EE] bg-white p-5">
+              {/* Thread Reader (full-width drill-down on < xl when a message is selected) */}
+              <div
+                className={`rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-5 ${
+                  selectedMsg ? "block" : "hidden xl:block"
+                }`}
+              >
                 {!selectedMsg ? (
                   <div className="py-16 text-center text-xs text-[#4E5D6C]">
                     Select a conversation to read, draft, or route.
                   </div>
                 ) : (
                   <div className="space-y-4">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedMsg(null)}
+                      className="xl:hidden inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-1.5 text-xs font-semibold text-[#0F4477] hover:bg-[#EBF2F9] cursor-pointer"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Back to Inbox</span>
+                    </button>
                     <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#E2E8EE] pb-3">
                       <div>
                         <h3 className="text-lg font-bold text-[#111820]">{selectedMsg.subject}</h3>
@@ -888,10 +1025,11 @@ export function AdminMailPage() {
                       {draftNote && <p className="text-[11px] text-[#175C3E]">{draftNote}</p>}
                       <textarea
                         rows={4}
+                        disabled={isViewer}
                         value={replyText}
                         onChange={(e) => setReplyText(e.target.value)}
                         placeholder="Write your reply..."
-                        className="w-full rounded-xl border border-[#E2E8EE] p-3 text-xs leading-relaxed"
+                        className="w-full rounded-xl border border-[#E2E8EE] p-3 text-xs leading-relaxed disabled:opacity-60"
                       />
                       <button
                         type="submit"
@@ -910,7 +1048,7 @@ export function AdminMailPage() {
           {view === "ai" && (
             <div className="grid gap-4 xl:grid-cols-[1.2fr_0.9fr]">
               {/* DeepSeek Chat Console */}
-              <div className="flex flex-col rounded-2xl border border-[#E2E8EE] bg-white p-5 h-[620px]">
+              <div className="flex flex-col rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-5 h-[520px] sm:h-[600px] lg:h-[620px]">
                 <div className="flex items-center justify-between border-b border-[#E2E8EE] pb-3">
                   <div>
                     <h2 className="text-base font-bold text-[#111820]">
@@ -1039,7 +1177,7 @@ export function AdminMailPage() {
                     },
                     {
                       key: "autoReplyEnabled",
-                      label: "Allow KB-Grounded Auto-Replies",
+                      label: "Allow KB-Grounded Auto-Replies (OFF by default — Human-in-the-Loop recommended)",
                       val: aiSettings.autoReplyEnabled
                     },
                     {
@@ -1188,29 +1326,32 @@ export function AdminMailPage() {
                   <span className="font-medium text-[#111820]">Category</span>
                   <input
                     type="text"
+                    disabled={isViewer}
                     value={kbCategory}
                     onChange={(e) => setKbCategory(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[#E2E8EE] px-3 py-2 text-xs"
+                    className="mt-1 w-full rounded-lg border border-[#E2E8EE] px-3 py-2 text-xs disabled:opacity-60"
                   />
                 </label>
                 <label className="block text-xs">
                   <span className="font-medium text-[#111820]">Title</span>
                   <input
                     type="text"
+                    disabled={isViewer}
                     value={kbTitle}
                     onChange={(e) => setKbTitle(e.target.value)}
                     placeholder="e.g. Equipment Donation Shipping"
-                    className="mt-1 w-full rounded-lg border border-[#E2E8EE] px-3 py-2 text-xs"
+                    className="mt-1 w-full rounded-lg border border-[#E2E8EE] px-3 py-2 text-xs disabled:opacity-60"
                   />
                 </label>
                 <label className="block text-xs">
                   <span className="font-medium text-[#111820]">Verified Public Fact</span>
                   <textarea
                     rows={4}
+                    disabled={isViewer}
                     value={kbContent}
                     onChange={(e) => setKbContent(e.target.value)}
                     placeholder="Factual answer the AI is permitted to share..."
-                    className="mt-1 w-full rounded-lg border border-[#E2E8EE] p-3 text-xs"
+                    className="mt-1 w-full rounded-lg border border-[#E2E8EE] p-3 text-xs disabled:opacity-60"
                   />
                 </label>
                 <button
@@ -1271,10 +1412,10 @@ export function AdminMailPage() {
 
       {/* Compose Modal */}
       {showCompose && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-3 sm:p-4">
           <form
             onSubmit={handleComposeSubmit}
-            className="w-full max-w-lg rounded-2xl border border-[#E2E8EE] bg-white p-6 space-y-4 shadow-xl"
+            className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-[#E2E8EE] bg-white p-5 sm:p-6 space-y-4 shadow-xl"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-[#111820]">New Email</h3>
@@ -1342,10 +1483,10 @@ export function AdminMailPage() {
 
       {/* Simulate Inbound / Prompt Injection Test Modal */}
       {showSimModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-3 sm:p-4">
           <form
             onSubmit={handleSimulateInbound}
-            className="w-full max-w-xl rounded-2xl border border-[#E2E8EE] bg-white p-6 space-y-4 shadow-xl"
+            className="w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-2xl border border-[#E2E8EE] bg-white p-5 sm:p-6 space-y-4 shadow-xl"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-[#111820]">

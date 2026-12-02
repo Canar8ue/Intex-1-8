@@ -1,19 +1,18 @@
-import express, { Router, type NextFunction, type Request, type Response } from "express";
+import express, { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import type { FieldStore } from "../db/fieldStore.js";
 import type { OpsStore } from "../db/opsStore.js";
+import type { PlatformStore } from "../db/platformStore.js";
+import {
+  getRequestActor,
+  requireFieldOrStaffWrite,
+  requireStaffRead,
+  requireStaffWrite
+} from "../middleware/auth.js";
 
 export type OpsPeriod = "month" | "quarter" | "ytd";
 
 const SBD_PER_USD = 8.1;
-
-function requireStaffWrite(req: Request, res: Response, next: NextFunction) {
-  const role = String(req.header("x-srca-role") || "admin").toLowerCase();
-  if (role === "viewer") {
-    return res.status(403).json({ error: "Viewer role is read-only" });
-  }
-  return next();
-}
 
 function parsePeriod(raw: unknown): OpsPeriod {
   if (raw === "quarter" || raw === "ytd") return raw;
@@ -57,14 +56,14 @@ function getPeriodStartMs(period: OpsPeriod, anchorMs: number): number {
   if (period === "ytd") {
     return Date.UTC(anchorDate.getUTCFullYear(), 0, 1);
   }
-  const daysBack = period === "quarter" ? 95 : 35;
+  const daysBack = period === "quarter" ? 95 : 45;
   return anchorMs - daysBack * 24 * 60 * 60 * 1000;
 }
 
 function numFromTemplateData(data: Record<string, unknown> | undefined, key: string): number {
   if (!data) return 0;
   const val = Number(data[key] ?? 0);
-  return Number.isFinite(val) && val > 0 ? val : 0;
+  return Number.isFinite(val) && val > 0 ? Math.min(val, 1_000_000) : 0;
 }
 
 const LedgerInputSchema = z.object({
@@ -96,11 +95,12 @@ const TimeLogInputSchema = z.object({
 
 export function createOpsRouter(
   getOpsStore: () => Promise<OpsStore>,
-  getFieldStore: () => Promise<FieldStore>
+  getFieldStore: () => Promise<FieldStore>,
+  getPlatformStore?: () => Promise<PlatformStore>
 ): Router {
   const router = Router();
 
-  router.get("/api/admin/ops-summary", async (req, res) => {
+  router.get("/api/admin/ops-summary", requireStaffRead, async (req, res) => {
     const period = parsePeriod(req.query.period);
     const [opsStore, fieldStore] = await Promise.all([getOpsStore(), getFieldStore()]);
     const maybeListAccounts = (fieldStore as { listAccounts?: () => Promise<unknown[]> })
@@ -153,17 +153,17 @@ export function createOpsRouter(
         .reduce((sum, e) => sum + e.peopleServed, 0)
     };
 
-    // 2. Clocked Hours (Crew timesheets + live Field PWA hoursWorked)
+    // 2. Clocked Hours (Crew timesheets + non-rejected Field PWA hoursWorked)
+    const activePeriodFieldEntries = periodFieldEntries.filter((e) => e.reviewStatus !== "rejected");
     const crewTimesheetHours =
       Math.round(periodTimeLogs.reduce((sum, t) => sum + t.hours, 0) * 10) / 10;
     const fieldAppHours =
-      Math.round(periodFieldEntries.reduce((sum, e) => sum + (e.hoursWorked ?? 0), 0) * 10) / 10;
+      Math.round(activePeriodFieldEntries.reduce((sum, e) => sum + (e.hoursWorked ?? 0), 0) * 10) / 10;
     const totalHours = Math.round((crewTimesheetHours + fieldAppHours) * 10) / 10;
 
-    const maxFieldEmployees = fieldEntries.reduce(
-      (max, e) => Math.max(max, e.employeesCount ?? 0),
-      0
-    );
+    const maxFieldEmployees = fieldEntries
+      .filter((e) => e.reviewStatus !== "rejected")
+      .reduce((max, e) => Math.max(max, e.employeesCount ?? 0), 0);
     const activeStaffCount = Math.max(110, maxFieldEmployees);
 
     const teamHoursMap = new Map<string, { hours: number; source: string }>();
@@ -184,7 +184,7 @@ export function createOpsRouter(
       .map(([label, meta]) => ({ label, hours: meta.hours, source: meta.source }))
       .sort((a, b) => b.hours - a.hours);
 
-    const fieldTimeRows = periodFieldEntries
+    const fieldTimeRows = activePeriodFieldEntries
       .filter((e) => (e.hoursWorked ?? 0) > 0)
       .map((e) => ({
         id: e.id,
@@ -210,10 +210,14 @@ export function createOpsRouter(
         note: t.note
       }))
     ]
-      .sort((a, b) => parseFlexibleDate(b.workDate, "") - parseFlexibleDate(a.workDate, ""))
+      .sort(
+        (a, b) =>
+          parseFlexibleDate(b.workDate, "1970-01-01T00:00:00Z") -
+          parseFlexibleDate(a.workDate, "1970-01-01T00:00:00Z")
+      )
       .slice(0, 8);
 
-    // 3. Cash Flow ($ In / $ Out = Office Ledger + live Field PWA revenue & expenses)
+    // 3. Cash Flow ($ In / $ Out = Office Ledger + non-rejected Field PWA revenue & expenses)
     const officeInUsd =
       Math.round(
         periodLedger
@@ -243,7 +247,7 @@ export function createOpsRouter(
       recordedBy: string;
     }> = [];
 
-    for (const e of periodFieldEntries) {
+    for (const e of activePeriodFieldEntries) {
       const revUsd =
         e.monthlyRevenueUsd > 0
           ? e.monthlyRevenueUsd
@@ -311,7 +315,11 @@ export function createOpsRouter(
       approvedThisPeriod > 0 ? Math.round((totalOutUsd / approvedThisPeriod) * 100) / 100 : 0;
 
     const recentLedger = [...fieldLedgerRows, ...periodLedger]
-      .sort((a, b) => parseFlexibleDate(b.entryDate, "") - parseFlexibleDate(a.entryDate, ""))
+      .sort(
+        (a, b) =>
+          parseFlexibleDate(b.entryDate, "1970-01-01T00:00:00Z") -
+          parseFlexibleDate(a.entryDate, "1970-01-01T00:00:00Z")
+      )
       .slice(0, 10);
 
     // 4. Field App Connection Metadata
@@ -381,7 +389,7 @@ export function createOpsRouter(
         details: parsed.error.flatten()
       });
     }
-    const actor = String(req.header("x-srca-actor") || "Admin");
+    const { actor, role } = getRequestActor(req);
     const opsStore = await getOpsStore();
     const entry = await opsStore.addLedgerEntry({
       entryDate: parsed.data.entryDate ?? new Date().toISOString().slice(0, 10),
@@ -394,6 +402,19 @@ export function createOpsRouter(
       source: parsed.data.source ?? "office",
       recordedBy: actor
     });
+    if (getPlatformStore) {
+      await getPlatformStore()
+        .then((ps) =>
+          ps.appendAuditLog({
+            actor,
+            role,
+            action: `Recorded ledger ${entry.direction === "in" ? "$ In" : "$ Out"} $${entry.amountUsd} (${entry.category})`,
+            entity: "ops_ledger_entries",
+            entityId: entry.id
+          })
+        )
+        .catch(() => undefined);
+    }
     return res.status(201).json({ entry });
   });
 
@@ -415,11 +436,25 @@ export function createOpsRouter(
       source: parsed.data.source ?? (req.path.startsWith("/api/field/") ? "Field PWA" : "office"),
       note: parsed.data.note
     });
+    if (getPlatformStore) {
+      const { actor, role } = getRequestActor(req);
+      await getPlatformStore()
+        .then((ps) =>
+          ps.appendAuditLog({
+            actor,
+            role,
+            action: `Logged ${timeLog.hours}h for ${timeLog.staffName} (${timeLog.teamOrSite})`,
+            entity: "ops_time_logs",
+            entityId: timeLog.id
+          })
+        )
+        .catch(() => undefined);
+    }
     return res.status(201).json({ timeLog });
   };
 
   router.post("/api/admin/time-logs", express.json(), requireStaffWrite, handleTimeLogPost);
-  router.post("/api/field/clock", express.json(), requireStaffWrite, handleTimeLogPost);
+  router.post("/api/field/clock", express.json(), requireFieldOrStaffWrite, handleTimeLogPost);
 
   return router;
 }

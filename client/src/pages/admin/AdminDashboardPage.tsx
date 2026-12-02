@@ -12,10 +12,10 @@ import {
 } from "lucide-react";
 import { BusinessStatsSection } from "../../components/admin/BusinessStatsSection";
 import { usePrototype } from "../../context/PrototypeContext";
-import { UNIVERSITY_PROBLEMS } from "../../data/mockSrcaData";
 
 export function AdminDashboardPage() {
-  const { inquiries, fieldEntries, conflicts, auditLogs, cmsPages } = usePrototype();
+  const { inquiries, fieldEntries, conflicts, auditLogs, cmsPages, universityProblems } =
+    usePrototype();
   const overdueInquiries = inquiries.filter(
     (i) => i.businessDaysOpen >= 5 && i.status === "New"
   ).length;
@@ -25,32 +25,32 @@ export function AdminDashboardPage() {
   const consentedRecords = fieldEntries.filter((e) => e.consentPersonName);
   const withdrawnCount = consentedRecords.filter((e) => e.consentWithdrawn).length;
   const activeConsentCount = consentedRecords.length - withdrawnCount;
-  const openUniversityCount = UNIVERSITY_PROBLEMS.filter((p) => p.status === "Open").length;
+  const openUniversityCount = universityProblems.filter((p) => p.status === "Open").length;
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-2xl border border-[#E2E8EE] bg-white p-6 shadow-2xs">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-5 sm:space-y-6">
+      <section className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-6 shadow-2xs">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
-            <h1 className="text-2xl font-bold tracking-tight text-[#111820]">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111820]">
               Operations Overview
             </h1>
-            <p className="mt-1 text-sm text-[#4E5D6C]">
+            <p className="mt-1 text-xs sm:text-sm text-[#4E5D6C]">
               Live executive stats connected to the Field App, Honiara crew timesheets, and cash-basis
               ledger alongside Mail, CRM, and field approvals.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5">
             <Link
               to="/admin/field-review"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8EE] bg-white px-4 py-2 text-xs font-semibold text-[#111820] hover:bg-[#F7F9FB] transition-colors"
+              className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border border-[#E2E8EE] bg-white px-4 py-2 text-xs font-semibold text-[#111820] hover:bg-[#F7F9FB] transition-colors"
             >
               <ClipboardCheck className="h-3.5 w-3.5 text-[#0F4477]" aria-hidden="true" />
               <span>Review Field Queue</span>
             </Link>
             <Link
               to="/admin/mail"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#0F4477] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0B335A] transition-colors"
+              className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full bg-[#0F4477] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0B335A] transition-colors"
             >
               <Mail className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Open Mail &amp; AI Assistant</span>
@@ -61,8 +61,8 @@ export function AdminDashboardPage() {
 
       <BusinessStatsSection />
 
-      <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-        <section className="rounded-2xl border border-[#E2E8EE] bg-white p-6 shadow-2xs">
+      <div className="grid gap-5 sm:gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+        <section className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-6 shadow-2xs">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-bold text-[#111820]">Priority Action Queue</h2>
             <Link
@@ -125,7 +125,7 @@ export function AdminDashboardPage() {
           </ul>
         </section>
 
-        <section className="rounded-2xl border border-[#E2E8EE] bg-white p-6 shadow-2xs">
+        <section className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-6 shadow-2xs">
           <div className="flex items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 text-lg font-bold text-[#111820]">
               <History className="h-4 w-4 text-[#0F4477]" aria-hidden="true" />

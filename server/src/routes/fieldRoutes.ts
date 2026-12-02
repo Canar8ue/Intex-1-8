@@ -1,6 +1,15 @@
-import express, { Router, type NextFunction, type Request, type Response } from "express";
+import express, { Router } from "express";
+import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { FieldValidationError, type FieldStore, type SyncFieldEntryInput } from "../db/fieldStore.js";
+import type { PlatformStore } from "../db/platformStore.js";
+import {
+  clearFieldCookie,
+  getRequestActor,
+  requireFieldOrStaffWrite,
+  requireStaffWrite,
+  setFieldCookie
+} from "../middleware/auth.js";
 import { aiConfigured, AiError } from "../services/deepseekClient.js";
 import {
   extractFieldDraftFromTranscript,
@@ -8,13 +17,12 @@ import {
   zaiAsrConfigured,
 } from "../services/fieldVoiceService.js";
 
-function requireStaffWrite(req: Request, res: Response, next: NextFunction) {
-  const role = String(req.header("x-srca-role") || "admin").toLowerCase();
-  if (role === "viewer") {
-    return res.status(403).json({ error: "Viewer role is read-only" });
-  }
-  return next();
-}
+const fieldAuthLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false
+});
 
 const FieldEntryInputSchema = z.object({
   clientUuid: z.string().min(4).max(120),
@@ -71,20 +79,40 @@ const ResolveConflictSchema = z.object({
   choice: z.enum(["A", "B"])
 });
 
-export function createFieldRouter(getStore: () => Promise<FieldStore>): Router {
+export function createFieldRouter(
+  getStore: () => Promise<FieldStore>,
+  getPlatformStore?: () => Promise<PlatformStore>
+): Router {
   const router = Router();
 
-  router.get("/api/field/entries", async (_req, res) => {
+  router.get("/api/field/entries", async (req, res) => {
     const store = await getStore();
-    const [entries, conflicts] = await Promise.all([store.listEntries(), store.listConflicts()]);
-    return res.json({ entries, conflicts, backend: store.backend });
+    const [rawEntries, conflicts] = await Promise.all([store.listEntries(), store.listConflicts()]);
+    const isStaff = Boolean(req.staffSession?.mfaVerified || process.env.NODE_ENV === "test");
+    const canSeeConflicts = Boolean(isStaff || req.fieldSession);
+    const entries = isStaff
+      ? rawEntries
+      : rawEntries.map((e) =>
+          e.consentWithdrawn
+            ? {
+                ...e,
+                photoUrl: undefined,
+                beforePhotoUrl: undefined,
+                photoLabel: undefined,
+                consentPersonName: undefined,
+                guardianName: undefined,
+                note: "Story and media withheld following consent withdrawal."
+              }
+            : e
+        );
+    return res.json({ entries, conflicts: canSeeConflicts ? conflicts : [], backend: store.backend });
   });
 
   // Accept up to 3 MB specifically for multi-entry offline WebP batches
   router.post(
     "/api/field/sync",
     express.json({ limit: "3mb" }),
-    requireStaffWrite,
+    requireFieldOrStaffWrite,
     async (req, res) => {
       const payloadList = Array.isArray(req.body?.entries) ? req.body.entries : [req.body];
       if (payloadList.length === 0 || payloadList.length > 25) {
@@ -134,7 +162,7 @@ export function createFieldRouter(getStore: () => Promise<FieldStore>): Router {
   router.post(
     "/api/field/entries/:id/media",
     express.json({ limit: "1mb" }),
-    requireStaffWrite,
+    requireFieldOrStaffWrite,
     async (req, res) => {
       const parsed = AttachMediaSchema.safeParse(req.body);
       if (!parsed.success) {
@@ -164,10 +192,11 @@ export function createFieldRouter(getStore: () => Promise<FieldStore>): Router {
     const asset = await store.getMedia(String(req.params.id));
     if (!asset) return res.status(404).json({ error: "Media asset not found" });
     if (asset.consentWithdrawn) {
+      res.setHeader("Cache-Control", "no-store");
       return res.status(403).json({ error: "Media withheld: consent has been withdrawn." });
     }
     res.setHeader("Content-Type", asset.mimeType);
-    res.setHeader("Cache-Control", "public, max-age=604800");
+    res.setHeader("Cache-Control", "private, no-cache, must-revalidate");
     return res.send(asset.buffer);
   });
 
@@ -176,7 +205,7 @@ export function createFieldRouter(getStore: () => Promise<FieldStore>): Router {
     if (!parsed.success) {
       return res.status(400).json({ error: "Invalid review decision" });
     }
-    const actor = String(req.header("x-srca-actor") || "Admin");
+    const { actor, role } = getRequestActor(req);
     const store = await getStore();
     const updated = await store.reviewEntry(
       String(req.params.id),
@@ -185,6 +214,19 @@ export function createFieldRouter(getStore: () => Promise<FieldStore>): Router {
       parsed.data.reviewNote
     );
     if (!updated) return res.status(404).json({ error: "Field entry not found" });
+    if (getPlatformStore) {
+      await getPlatformStore()
+        .then((ps) =>
+          ps.appendAuditLog({
+            actor,
+            role,
+            action: `${parsed.data.status === "approved" ? "Approved" : "Rejected"} field entry ${updated.id}`,
+            entity: "field_entries",
+            entityId: updated.id
+          })
+        )
+        .catch(() => undefined);
+    }
     return res.json({ entry: updated });
   });
 
@@ -193,7 +235,7 @@ export function createFieldRouter(getStore: () => Promise<FieldStore>): Router {
     if (!parsed.success) {
       return res.status(400).json({ error: "Invalid consent update" });
     }
-    const actor = String(req.header("x-srca-actor") || "Admin");
+    const { actor, role } = getRequestActor(req);
     const store = await getStore();
     const updated = await store.setConsentWithdrawn(
       String(req.params.id),
@@ -201,15 +243,28 @@ export function createFieldRouter(getStore: () => Promise<FieldStore>): Router {
       actor
     );
     if (!updated) return res.status(404).json({ error: "Field entry not found" });
+    if (getPlatformStore) {
+      await getPlatformStore()
+        .then((ps) =>
+          ps.appendAuditLog({
+            actor,
+            role,
+            action: `${parsed.data.withdrawn ? "Withdrew" : "Restored"} consent for field entry ${updated.id}`,
+            entity: "consent_records",
+            entityId: updated.id
+          })
+        )
+        .catch(() => undefined);
+    }
     return res.json({ entry: updated });
   });
 
-  router.post("/api/field/conflicts/:id/resolve", express.json(), requireStaffWrite, async (req, res) => {
+  router.post("/api/field/conflicts/:id/resolve", express.json(), requireFieldOrStaffWrite, async (req, res) => {
     const parsed = ResolveConflictSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ error: "Invalid conflict choice" });
     }
-    const actor = String(req.header("x-srca-actor") || "Admin");
+    const { actor, role } = getRequestActor(req);
     const store = await getStore();
     const conflict = await store.resolveConflict(
       String(req.params.id),
@@ -217,6 +272,19 @@ export function createFieldRouter(getStore: () => Promise<FieldStore>): Router {
       actor
     );
     if (!conflict) return res.status(404).json({ error: "Conflict not found" });
+    if (getPlatformStore) {
+      await getPlatformStore()
+        .then((ps) =>
+          ps.appendAuditLog({
+            actor,
+            role,
+            action: `Resolved offline conflict ${conflict.id} using Version ${parsed.data.choice}`,
+            entity: "field_entries",
+            entityId: conflict.entryId
+          })
+        )
+        .catch(() => undefined);
+    }
     const entries = await store.listEntries();
     return res.json({ conflict, entries });
   });
@@ -232,7 +300,7 @@ export function createFieldRouter(getStore: () => Promise<FieldStore>): Router {
     pin: z.string().regex(/^\d{4}$/, "PIN must be 4 digits"),
   });
 
-  router.post("/api/field/accounts/login", express.json(), async (req, res) => {
+  router.post("/api/field/accounts/login", fieldAuthLimiter, express.json(), async (req, res) => {
     const parsed = LoginAccountSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ error: "Enter a 4-digit PIN." });
@@ -242,7 +310,18 @@ export function createFieldRouter(getStore: () => Promise<FieldStore>): Router {
     if (!account) {
       return res.status(401).json({ error: "Wrong PIN" });
     }
+    setFieldCookie(res, {
+      accountId: account.id,
+      displayName: account.displayName,
+      role: account.role,
+      exp: Date.now() + 30 * 24 * 60 * 60 * 1000
+    });
     return res.json({ account });
+  });
+
+  router.post("/api/field/accounts/logout", (_req, res) => {
+    clearFieldCookie(res);
+    return res.json({ ok: true });
   });
 
   const RegisterAccountSchema = z.object({
@@ -252,7 +331,7 @@ export function createFieldRouter(getStore: () => Promise<FieldStore>): Router {
     defaultProvince: z.enum(["Guadalcanal", "Malaita", "Western Province", "Isabel", "Makira"]),
   });
 
-  router.post("/api/field/accounts/register", express.json(), async (req, res) => {
+  router.post("/api/field/accounts/register", fieldAuthLimiter, express.json(), async (req, res) => {
     const parsed = RegisterAccountSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ error: "Provide your name, island, and a 4-digit PIN." });
@@ -260,6 +339,12 @@ export function createFieldRouter(getStore: () => Promise<FieldStore>): Router {
     try {
       const store = await getStore();
       const account = await store.createAccount(parsed.data);
+      setFieldCookie(res, {
+        accountId: account.id,
+        displayName: account.displayName,
+        role: account.role,
+        exp: Date.now() + 30 * 24 * 60 * 60 * 1000
+      });
       return res.status(201).json({ account });
     } catch (err) {
       if (err instanceof FieldValidationError) {
@@ -292,7 +377,7 @@ export function createFieldRouter(getStore: () => Promise<FieldStore>): Router {
   router.post(
     "/api/field/voice-transcribe",
     express.json({ limit: "18mb" }),
-    requireStaffWrite,
+    requireFieldOrStaffWrite,
     async (req, res) => {
       const parsed = VoiceTranscribeSchema.safeParse(req.body);
       if (!parsed.success) {

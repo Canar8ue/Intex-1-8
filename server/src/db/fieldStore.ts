@@ -62,6 +62,10 @@ export interface ConflictVersionSnapshot {
   capturedAt: string;
   peopleServed: number;
   employeesCount: number;
+  waterSystemsBuilt?: number;
+  hoursWorked?: number;
+  monthlyRevenueSbd?: number;
+  monthlyRevenueUsd?: number;
   note: string;
 }
 
@@ -367,7 +371,7 @@ const SEED_ACCOUNTS: Array<{
   },
   {
     id: "ACC-AUSTIN",
-    displayName: "Austin Pence",
+    displayName: "David R.",
     role: "coordinator",
     defaultIsland: "Honiara",
     defaultProvince: "Guadalcanal",
@@ -511,7 +515,7 @@ function createPgDriver(pool: Pool): SqlDriver {
       await pool.query(toPgSql(sql), params);
     },
     async close() {
-      await pool.end();
+      // Shared pgPool lifecycle is managed by the server process, not per-store.
     }
   };
 }
@@ -545,7 +549,8 @@ const SEED_ENTRIES: Omit<StoredFieldEntry, "createdAt" | "updatedAt">[] = [
     photoAlt: "Solomon Islands uniformed school students with local teachers and SRCA founders Corey and Janis Lindley",
     photoPendingWifi: false,
     consentPersonName: "SR&C Education Program (Nov 2026)",
-    isMinor: false,
+    isMinor: true,
+    guardianName: "Honiara P-13 School Principal & Parent Committee (Signed Release)",
     consentWithdrawn: false,
     note: "977 students (Nursery–Form 7) supported through Church P-13 Subsidy Scholarships: fees, uniforms, books, and BYU Pathway mentoring.",
     recordedBy: "SR&C Honiara Team",
@@ -726,10 +731,10 @@ const SEED_ENTRIES: Omit<StoredFieldEntry, "createdAt" | "updatedAt">[] = [
     monthlyRevenueSbd: 0,
     monthlyRevenueUsd: 0,
     templateData: { tank: true, sink: true },
-    photoLabel: "auki-wash-pending.webp",
-    photoCompressedKb: 112,
-    photoUrl: "/images/real-wash-station.webp?v=8",
-    photoAlt: "Rainwater tank and concrete wash sink at a household WASH installation site",
+    photoLabel: "island-auki-malaita.webp",
+    photoCompressedKb: 104,
+    photoUrl: "/images/island-auki-malaita.webp",
+    photoAlt: "Auki harbor and coastal community outreach shoreline in Malaita Province",
     photoPendingWifi: false,
     consentPersonName: "SR&C Field Crew (Demo Pending Entry)",
     isMinor: false,
@@ -748,7 +753,7 @@ export async function createFieldStore(options: {
   const driver: SqlDriver = options.pgPool
     ? createPgDriver(options.pgPool)
     : createSqliteDriver(
-        options.sqlitePath ?? path.resolve(process.cwd(), "server/data/srca-field.sqlite")
+        options.sqlitePath ?? path.resolve(__dirname, "../../data/srca-field.sqlite")
       );
 
   await driver.execSchema();
@@ -817,7 +822,7 @@ export async function createFieldStore(options: {
       ON CONFLICT (id) DO NOTHING`,
       [
         "CNF-01",
-        "FE-2026-044",
+        "FE-2026-034",
         "Home WASH Station Crew · Honiara",
         "November Home Repair & Tank Installation Count",
         JSON.stringify({
@@ -841,24 +846,37 @@ export async function createFieldStore(options: {
     );
   }
 
-  for (const acc of SEED_ACCOUNTS) {
-    await driver.run(
-      `INSERT INTO field_accounts (
-        id, display_name, pin_hash, role, default_island, default_province, avatar_color, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT (id) DO NOTHING`,
-      [
-        acc.id,
-        acc.displayName,
-        hashPin(acc.pin),
-        acc.role,
-        acc.defaultIsland,
-        acc.defaultProvince,
-        acc.avatarColor,
-        "2026-11-28T09:00:00.000Z"
-      ]
-    );
+  const existingAccountsRow = await driver.get("SELECT COUNT(*) AS cnt FROM field_accounts");
+  if (Number(existingAccountsRow?.cnt ?? 0) === 0) {
+    for (const acc of SEED_ACCOUNTS) {
+      await driver.run(
+        `INSERT INTO field_accounts (
+          id, display_name, pin_hash, role, default_island, default_province, avatar_color, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT (id) DO NOTHING`,
+        [
+          acc.id,
+          acc.displayName,
+          hashPin(acc.pin),
+          acc.role,
+          acc.defaultIsland,
+          acc.defaultProvince,
+          acc.avatarColor,
+          "2026-11-28T09:00:00.000Z"
+        ]
+      );
+    }
   }
+
+  // Self-clean legacy demo names from existing SQLite or live RDS PostgreSQL databases
+  await driver.run(
+    "UPDATE field_accounts SET display_name = ? WHERE id = ? AND display_name = ?",
+    ["David R.", "ACC-AUSTIN", "Austin Pence"]
+  );
+  await driver.run(
+    "DELETE FROM field_accounts WHERE id = ? OR LOWER(TRIM(display_name)) IN (?, ?) OR LOWER(display_name) LIKE ? OR LOWER(display_name) LIKE ?",
+    ["ACC-DA299955", "joe mama", "joee moma", "%joe%mama%", "%joe%moma%"]
+  );
 
   async function saveMediaAsset(
     entryId: string,
@@ -961,63 +979,7 @@ export async function createFieldStore(options: {
         );
       }
 
-      // Conflict detection when editing an existing server entry offline
-      if (input.targetEntryId) {
-        const targetRow = await driver.get("SELECT * FROM field_entries WHERE id = ?", [
-          input.targetEntryId
-        ]);
-        if (targetRow) {
-          const existing = rowToFieldEntry(targetRow);
-          const staleRevision =
-            input.forceConflictDemo ||
-            (typeof input.baseRevision === "number" && input.baseRevision < existing.revision);
-
-          if (staleRevision) {
-            const conflictId = `CNF-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
-            const nowIso = new Date().toISOString();
-            const versionA: ConflictVersionSnapshot = {
-              editor: existing.recordedBy,
-              device: "Server Latest Revision",
-              capturedAt: existing.updatedAt.slice(0, 16).replace("T", " "),
-              peopleServed: existing.peopleServed,
-              employeesCount: existing.employeesCount,
-              note: existing.note
-            };
-            const versionB: ConflictVersionSnapshot = {
-              editor: input.recordedBy,
-              device: input.deviceLabel || "Offline Android PWA",
-              capturedAt: input.date,
-              peopleServed: Number(input.peopleServed ?? existing.peopleServed),
-              employeesCount: Number(input.employeesCount ?? existing.employeesCount),
-              note: String(input.note ?? "")
-            };
-            await driver.run(
-              `INSERT INTO field_conflicts (
-                id, entry_id, project_or_business, field_label, version_a_json, version_b_json, created_at
-              ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-              [
-                conflictId,
-                existing.id,
-                existing.projectOrBusiness,
-                `Offline edit conflict (rev ${input.baseRevision ?? 0} vs server rev ${existing.revision})`,
-                JSON.stringify(versionA),
-                JSON.stringify(versionB),
-                nowIso
-              ]
-            );
-            const conflictRow = await driver.get("SELECT * FROM field_conflicts WHERE id = ?", [
-              conflictId
-            ]);
-            return {
-              entry: existing,
-              deduplicated: false,
-              conflict: conflictRow ? rowToConflict(conflictRow) : null
-            };
-          }
-        }
-      }
-
-      // Idempotency check so airplane-mode retries never create duplicates
+      // Idempotency check FIRST so airplane-mode retries never create duplicate entries or duplicate conflicts
       const existingByUuid = await driver.get("SELECT * FROM field_entries WHERE client_uuid = ?", [
         clientUuid
       ]);
@@ -1029,7 +991,6 @@ export async function createFieldStore(options: {
         };
       }
 
-      const id = `FE-${new Date().getFullYear()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
       const nowIso = new Date().toISOString();
       const sbd = Number(input.monthlyRevenueSbd ?? 0);
       const usd =
@@ -1039,6 +1000,166 @@ export async function createFieldStore(options: {
             ? Number((sbd / 8.1).toFixed(2))
             : 0;
 
+      // Conflict detection OR in-place update when editing an existing server entry
+      if (input.targetEntryId) {
+        const targetRow = await driver.get("SELECT * FROM field_entries WHERE id = ?", [
+          input.targetEntryId
+        ]);
+        if (targetRow) {
+          const existing = rowToFieldEntry(targetRow);
+          const staleRevision =
+            input.forceConflictDemo ||
+            (typeof input.baseRevision === "number" && input.baseRevision < existing.revision);
+
+          if (staleRevision) {
+            // Avoid spawning duplicate conflict rows on retries of the same clientUuid
+            const deterministicConflictId = `CNF-${crypto
+              .createHash("sha256")
+              .update(`${existing.id}:${clientUuid}`)
+              .digest("hex")
+              .slice(0, 8)
+              .toUpperCase()}`;
+            const existingConflict = await driver.get(
+              "SELECT * FROM field_conflicts WHERE id = ?",
+              [deterministicConflictId]
+            );
+            if (existingConflict) {
+              return {
+                entry: existing,
+                deduplicated: true,
+                conflict: rowToConflict(existingConflict)
+              };
+            }
+
+            const versionA: ConflictVersionSnapshot = {
+              editor: existing.recordedBy,
+              device: "Server Latest Revision",
+              capturedAt: existing.updatedAt.slice(0, 16).replace("T", " "),
+              peopleServed: existing.peopleServed,
+              employeesCount: existing.employeesCount,
+              waterSystemsBuilt: existing.waterSystemsBuilt,
+              hoursWorked: existing.hoursWorked,
+              monthlyRevenueSbd: existing.monthlyRevenueSbd,
+              monthlyRevenueUsd: existing.monthlyRevenueUsd,
+              note: existing.note
+            };
+            const versionB: ConflictVersionSnapshot = {
+              editor: input.recordedBy,
+              device: input.deviceLabel || "Offline Android PWA",
+              capturedAt: input.date,
+              peopleServed: Number(input.peopleServed ?? existing.peopleServed),
+              employeesCount: Number(input.employeesCount ?? existing.employeesCount),
+              waterSystemsBuilt: Number(input.waterSystemsBuilt ?? existing.waterSystemsBuilt),
+              hoursWorked: Number(input.hoursWorked ?? existing.hoursWorked),
+              monthlyRevenueSbd: sbd,
+              monthlyRevenueUsd: usd,
+              note: String(input.note ?? "")
+            };
+            await driver.run(
+              `INSERT INTO field_conflicts (
+                id, entry_id, project_or_business, field_label, version_a_json, version_b_json, created_at
+              ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+              [
+                deterministicConflictId,
+                existing.id,
+                existing.projectOrBusiness,
+                `Offline edit conflict (rev ${input.baseRevision ?? 0} vs server rev ${existing.revision})`,
+                JSON.stringify(versionA),
+                JSON.stringify(versionB),
+                nowIso
+              ]
+            );
+            const conflictRow = await driver.get("SELECT * FROM field_conflicts WHERE id = ?", [
+              deterministicConflictId
+            ]);
+            return {
+              entry: existing,
+              deduplicated: false,
+              conflict: conflictRow ? rowToConflict(conflictRow) : null
+            };
+          }
+
+          // Non-stale edit (e.g., Field worker fixing a rejected entry): update existing row in place
+          if (!input.photoPendingWifi && input.photoDataUrl) {
+            parseImageDataUrl(input.photoDataUrl);
+          }
+          if (!input.photoPendingWifi && input.beforePhotoDataUrl) {
+            parseImageDataUrl(input.beforePhotoDataUrl);
+          }
+
+          let nextPhotoUrl = existing.photoUrl ?? null;
+          let nextBeforeUrl = existing.beforePhotoUrl ?? null;
+          let nextKb = input.photoCompressedKb ?? existing.photoCompressedKb ?? null;
+
+          if (!input.photoPendingWifi && input.photoDataUrl) {
+            const saved = await saveMediaAsset(existing.id, "primary", input.photoDataUrl);
+            nextPhotoUrl = saved.url;
+            nextKb = saved.kb;
+          }
+          if (!input.photoPendingWifi && input.beforePhotoDataUrl) {
+            const savedBefore = await saveMediaAsset(existing.id, "before", input.beforePhotoDataUrl);
+            nextBeforeUrl = savedBefore.url;
+          }
+
+          const nextRev = existing.revision + 1;
+          await driver.run(
+            `UPDATE field_entries SET
+              template_type = ?, project_or_business = ?, province = ?, site_name = ?,
+              pillar = ?, entry_type = ?, entry_date = ?, gps = ?,
+              people_served = ?, water_systems_built = ?, employees_count = ?, hours_worked = ?,
+              monthly_revenue_sbd = ?, monthly_revenue_usd = ?, template_data_json = ?,
+              photo_label = COALESCE(?, photo_label), photo_compressed_kb = ?,
+              photo_url = ?, photo_alt = COALESCE(?, photo_alt), before_photo_url = ?,
+              photo_pending_wifi = ?, consent_person_name = COALESCE(?, consent_person_name),
+              is_minor = ?, guardian_name = COALESCE(?, guardian_name),
+              note = ?, recorded_by = ?, review_status = 'pending', review_note = NULL,
+              revision = ?, updated_at = ?
+             WHERE id = ?`,
+            [
+              input.templateType ?? existing.templateType,
+              input.projectOrBusiness.trim(),
+              input.province,
+              input.siteName.trim(),
+              input.pillar,
+              input.entryType,
+              input.date,
+              input.gps || existing.gps,
+              Number(input.peopleServed ?? existing.peopleServed),
+              Number(input.waterSystemsBuilt ?? existing.waterSystemsBuilt),
+              Number(input.employeesCount ?? existing.employeesCount),
+              Number(input.hoursWorked ?? existing.hoursWorked),
+              sbd,
+              usd,
+              JSON.stringify(input.templateData ?? existing.templateData),
+              input.photoLabel ?? null,
+              nextKb,
+              nextPhotoUrl,
+              input.photoAlt ?? null,
+              nextBeforeUrl,
+              boolParam(driver, Boolean(input.photoPendingWifi)),
+              input.consentPersonName?.trim() || null,
+              boolParam(driver, Boolean(input.isMinor)),
+              input.guardianName?.trim() || null,
+              String(input.note ?? "").trim(),
+              input.recordedBy.trim(),
+              nextRev,
+              nowIso,
+              existing.id
+            ]
+          );
+          const updatedRow = await driver.get("SELECT * FROM field_entries WHERE id = ?", [
+            existing.id
+          ]);
+          return {
+            entry: rowToFieldEntry(updatedRow!),
+            deduplicated: false,
+            conflict: null
+          };
+        }
+      }
+
+      const id = `FE-${new Date().getFullYear()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
+
       // Validate inline photos up-front before inserting the entry row
       if (!input.photoPendingWifi && input.photoDataUrl) {
         parseImageDataUrl(input.photoDataUrl);
@@ -1047,66 +1168,86 @@ export async function createFieldStore(options: {
         parseImageDataUrl(input.beforePhotoDataUrl);
       }
 
-      await driver.run(
-        `INSERT INTO field_entries (
-          id, client_uuid, template_type, project_or_business, province, site_name,
-          pillar, entry_type, entry_date, gps, people_served, water_systems_built,
-          employees_count, hours_worked, monthly_revenue_sbd, monthly_revenue_usd,
-          template_data_json, photo_label, photo_compressed_kb, photo_url, photo_alt,
-          before_photo_url, photo_pending_wifi, consent_person_name, is_minor,
-          guardian_name, consent_withdrawn, note, recorded_by, review_status,
-          review_note, revision, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          id,
-          clientUuid,
-          input.templateType ?? "general",
-          input.projectOrBusiness.trim(),
-          input.province,
-          input.siteName.trim(),
-          input.pillar,
-          input.entryType,
-          input.date,
-          input.gps || "-9.4456, 159.9729",
-          Number(input.peopleServed ?? 0),
-          Number(input.waterSystemsBuilt ?? 0),
-          Number(input.employeesCount ?? 0),
-          Number(input.hoursWorked ?? 0),
-          sbd,
-          usd,
-          JSON.stringify(input.templateData ?? {}),
-          input.photoLabel ?? null,
-          input.photoCompressedKb ?? null,
-          null,
-          input.photoAlt ?? `${input.projectOrBusiness} field capture`,
-          null,
-          boolParam(driver, Boolean(input.photoPendingWifi)),
-          input.consentPersonName?.trim() || null,
-          boolParam(driver, Boolean(input.isMinor)),
-          input.guardianName?.trim() || null,
-          boolParam(driver, false),
-          String(input.note ?? "").trim(),
-          input.recordedBy.trim(),
-          "pending",
-          null,
-          1,
-          nowIso,
-          nowIso
-        ]
-      );
+      try {
+        await driver.run(
+          `INSERT INTO field_entries (
+            id, client_uuid, template_type, project_or_business, province, site_name,
+            pillar, entry_type, entry_date, gps, people_served, water_systems_built,
+            employees_count, hours_worked, monthly_revenue_sbd, monthly_revenue_usd,
+            template_data_json, photo_label, photo_compressed_kb, photo_url, photo_alt,
+            before_photo_url, photo_pending_wifi, consent_person_name, is_minor,
+            guardian_name, consent_withdrawn, note, recorded_by, review_status,
+            review_note, revision, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            id,
+            clientUuid,
+            input.templateType ?? "general",
+            input.projectOrBusiness.trim(),
+            input.province,
+            input.siteName.trim(),
+            input.pillar,
+            input.entryType,
+            input.date,
+            input.gps || "-9.4456, 159.9729",
+            Number(input.peopleServed ?? 0),
+            Number(input.waterSystemsBuilt ?? 0),
+            Number(input.employeesCount ?? 0),
+            Number(input.hoursWorked ?? 0),
+            sbd,
+            usd,
+            JSON.stringify(input.templateData ?? {}),
+            input.photoLabel ?? null,
+            input.photoCompressedKb ?? null,
+            null,
+            input.photoAlt ?? `${input.projectOrBusiness} field capture`,
+            null,
+            boolParam(driver, Boolean(input.photoPendingWifi)),
+            input.consentPersonName?.trim() || null,
+            boolParam(driver, Boolean(input.isMinor)),
+            input.guardianName?.trim() || null,
+            boolParam(driver, false),
+            String(input.note ?? "").trim(),
+            input.recordedBy.trim(),
+            "pending",
+            null,
+            1,
+            nowIso,
+            nowIso
+          ]
+        );
+      } catch (err) {
+        // Concurrent double-submit on the same clientUuid -> return deduplicated existing record
+        const raceRow = await driver.get("SELECT * FROM field_entries WHERE client_uuid = ?", [
+          clientUuid
+        ]);
+        if (raceRow) {
+          return {
+            entry: rowToFieldEntry(raceRow),
+            deduplicated: true,
+            conflict: null
+          };
+        }
+        throw err;
+      }
 
       let photoUrl: string | null = null;
       let beforePhotoUrl: string | null = null;
       let compressedKb = input.photoCompressedKb ?? null;
 
-      if (!input.photoPendingWifi && input.photoDataUrl) {
-        const saved = await saveMediaAsset(id, "primary", input.photoDataUrl);
-        photoUrl = saved.url;
-        compressedKb = saved.kb;
-      }
-      if (!input.photoPendingWifi && input.beforePhotoDataUrl) {
-        const savedBefore = await saveMediaAsset(id, "before", input.beforePhotoDataUrl);
-        beforePhotoUrl = savedBefore.url;
+      try {
+        if (!input.photoPendingWifi && input.photoDataUrl) {
+          const saved = await saveMediaAsset(id, "primary", input.photoDataUrl);
+          photoUrl = saved.url;
+          compressedKb = saved.kb;
+        }
+        if (!input.photoPendingWifi && input.beforePhotoDataUrl) {
+          const savedBefore = await saveMediaAsset(id, "before", input.beforePhotoDataUrl);
+          beforePhotoUrl = savedBefore.url;
+        }
+      } catch (err) {
+        await driver.run("DELETE FROM field_entries WHERE id = ?", [id]).catch(() => undefined);
+        throw err;
       }
 
       if (photoUrl || beforePhotoUrl) {
@@ -1127,12 +1268,27 @@ export async function createFieldStore(options: {
     async attachMedia(entryId, slot, dataUrl, label) {
       const existing = await driver.get("SELECT * FROM field_entries WHERE id = ?", [entryId]);
       if (!existing) return null;
+      const entry = rowToFieldEntry(existing);
+      if (entry.consentWithdrawn) {
+        throw new FieldValidationError("Cannot attach media: consent has been withdrawn for this entry.");
+      }
+      if (!String(entry.consentPersonName || "").trim()) {
+        throw new FieldValidationError(
+          "Consent record (person name) is required whenever attaching a photo."
+        );
+      }
+      if (entry.isMinor && !String(entry.guardianName || "").trim()) {
+        throw new FieldValidationError(
+          "Guardian full name is mandatory when attaching a photo involving a minor."
+        );
+      }
       const saved = await saveMediaAsset(entryId, slot, dataUrl);
       const nowIso = new Date().toISOString();
       if (slot === "before") {
+        const stillWaitingPrimary = entry.photoPendingWifi && !entry.photoUrl;
         await driver.run(
           "UPDATE field_entries SET before_photo_url = ?, photo_pending_wifi = ?, updated_at = ? WHERE id = ?",
-          [saved.url, boolParam(driver, false), nowIso, entryId]
+          [saved.url, boolParam(driver, stillWaitingPrimary), nowIso, entryId]
         );
       } else {
         await driver.run(
@@ -1203,26 +1359,34 @@ export async function createFieldStore(options: {
         [choice, actor, nowIso, conflictId]
       );
 
-      if (choice === "B") {
-        const entryRow = await driver.get("SELECT * FROM field_entries WHERE id = ?", [
-          conflict.entryId
-        ]);
-        if (entryRow) {
-          const nextRev = Number(entryRow.revision ?? 1) + 1;
-          await driver.run(
-            `UPDATE field_entries
-             SET people_served = ?, employees_count = ?, note = ?, revision = ?, updated_at = ?
-             WHERE id = ?`,
-            [
-              conflict.versionB.peopleServed,
-              conflict.versionB.employeesCount,
-              conflict.versionB.note,
-              nextRev,
-              nowIso,
-              conflict.entryId
-            ]
-          );
-        }
+      const chosen = choice === "B" ? conflict.versionB : conflict.versionA;
+      const entryRow = await driver.get("SELECT * FROM field_entries WHERE id = ?", [
+        conflict.entryId
+      ]);
+      if (entryRow && chosen) {
+        const nextRev = Number(entryRow.revision ?? 1) + 1;
+        await driver.run(
+          `UPDATE field_entries
+           SET people_served = ?, employees_count = ?,
+               water_systems_built = COALESCE(?, water_systems_built),
+               hours_worked = COALESCE(?, hours_worked),
+               monthly_revenue_sbd = COALESCE(?, monthly_revenue_sbd),
+               monthly_revenue_usd = COALESCE(?, monthly_revenue_usd),
+               note = ?, revision = ?, updated_at = ?
+           WHERE id = ?`,
+          [
+            chosen.peopleServed,
+            chosen.employeesCount,
+            chosen.waterSystemsBuilt ?? null,
+            chosen.hoursWorked ?? null,
+            chosen.monthlyRevenueSbd ?? null,
+            chosen.monthlyRevenueUsd ?? null,
+            chosen.note,
+            nextRev,
+            nowIso,
+            conflict.entryId
+          ]
+        );
       }
 
       const updated = await driver.get("SELECT * FROM field_conflicts WHERE id = ?", [conflictId]);

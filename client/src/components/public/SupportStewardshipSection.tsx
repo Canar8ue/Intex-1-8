@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import { usePrototype } from "../../context/PrototypeContext";
 import { FieldEntry } from "../../data/mockSrcaData";
-import { ORCHARD_CHARITIES_990PF, SRCA_PROGRAM_BASELINE } from "../../data/solomonStatsData";
+import { ORCHARD_CHARITIES_990PF } from "../../data/solomonStatsData";
 
 interface SupportStewardshipSectionProps {
   entries: FieldEntry[];
@@ -10,41 +11,42 @@ interface SupportStewardshipSectionProps {
 const LATEST_FILING = ORCHARD_CHARITIES_990PF.filings[0]; // FY2024
 const ADMIN_PCT = Number((100 - LATEST_FILING.directGrantPct).toFixed(1));
 
-const REAL_PROGRAM_AVENUES = [
-  {
-    headline: `${SRCA_PROGRAM_BASELINE.childrenInSchool} Students`,
-    pillar: "Education",
-    pillarColor: "text-[#0F4477]",
-    outcome: "Fees, uniforms, books, and BYU Pathway mentoring (Nursery–Form 7).",
-    cta: "Education",
-    to: "/work/education"
-  },
-  {
-    headline: `${SRCA_PROGRAM_BASELINE.washStationsBuilt} Stations`,
-    pillar: "Water & Homes",
-    pillarColor: "text-[#175C3E]",
-    outcome: `Home WASH stations for ${SRCA_PROGRAM_BASELINE.washPeopleServedMin}+ people, storm repairs, and food for ${SRCA_PROGRAM_BASELINE.widowsAndMothersFed} widows.`,
-    cta: "Water & homes",
-    to: "/work/basic-human-needs"
-  },
-  {
-    headline: `${SRCA_PROGRAM_BASELINE.localEmployees} Staff`,
-    pillar: "Local Jobs",
-    pillarColor: "text-[#0F4477]",
-    outcome:
-      "Jobs first, then businesses: local crews plus Café, Farming, and Makira pilots.",
-    cta: "Business pilots",
-    to: "/businesses"
-  }
-];
-
 /**
  * Evidence-backed stewardship band anchored in verified IRS Form 990-PF filings
- * for primary funder Orchard Charities (EIN 87-1167341) and official Nov 2026 SR&C
- * program data, visually separated from one consented SR&C team spotlight.
+ * for primary funder Orchard Charities (EIN 87-1167341) and live approved SR&C
+ * field data, visually separated from one consented SR&C team spotlight.
  */
 export function SupportStewardshipSection({ entries }: SupportStewardshipSectionProps) {
+  const { metrics } = usePrototype();
   const spotlight = entries.find((e) => e.entryType === "story") ?? entries[0];
+
+  const avenues = [
+    {
+      headline: `${metrics.childrenInSchool} Students`,
+      pillar: "Education",
+      pillarColor: "text-[#0F4477]",
+      outcome: "Fees, uniforms, books, and BYU Pathway mentoring (Nursery–Form 7).",
+      cta: "Education",
+      to: "/work/education"
+    },
+    {
+      headline: `${metrics.washStationsBuilt} Stations`,
+      pillar: "Water & Homes",
+      pillarColor: "text-[#175C3E]",
+      outcome: `Home WASH stations for ${metrics.washPeopleServed}+ people, storm repairs, and food for ${metrics.widowsAndMothersFed} widows.`,
+      cta: "Water & homes",
+      to: "/work/basic-human-needs"
+    },
+    {
+      headline: `${metrics.localEmployees} Staff`,
+      pillar: "Local Jobs",
+      pillarColor: "text-[#0F4477]",
+      outcome:
+        "Jobs first, then businesses: local crews plus Café, Farming, and Makira pilots.",
+      cta: "Business pilots",
+      to: "/businesses"
+    }
+  ];
 
   return (
     <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8 xl:px-12">
@@ -61,7 +63,7 @@ export function SupportStewardshipSection({ entries }: SupportStewardshipSection
                 {ORCHARD_CHARITIES_990PF.name}
               </strong>{" "}
               (EIN {ORCHARD_CHARITIES_990PF.ein}):{" "}
-              <strong className="font-semibold text-[#0F4477]">
+              <strong className="font-semibold text-[#111820]">
                 {LATEST_FILING.directGrantPct}%
               </strong>{" "}
               of {LATEST_FILING.taxYear} expenses went directly to grants (
@@ -118,9 +120,9 @@ export function SupportStewardshipSection({ entries }: SupportStewardshipSection
           </div>
         </div>
 
-        {/* 3 Verified SR&C Program Avenues (No Invented Dollar Price Tags) */}
+        {/* 3 Verified SR&C Program Avenues */}
         <div className="mt-8 grid gap-5 xl:gap-7 md:grid-cols-3">
-          {REAL_PROGRAM_AVENUES.map((item) => (
+          {avenues.map((item) => (
             <article
               key={item.headline}
               className="flex flex-col justify-between rounded-2xl border border-[#E2E8EE] bg-white p-6 xl:p-8"

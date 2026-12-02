@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
+import { usePrototype } from "../../context/PrototypeContext";
 import {
   ORCHARD_CHARITIES_990PF,
   SRCA_ORGANIZATION,
@@ -7,6 +8,8 @@ import {
 } from "../../data/solomonStatsData";
 
 export function AccountabilityPage() {
+  const { cmsPages, metrics } = usePrototype();
+  const accCms = cmsPages.find((p) => p.id === "CMS-ACCOUNTABILITY");
   const latest = ORCHARD_CHARITIES_990PF.filings[0];
   const latestAdminPct = Number((100 - latest.directGrantPct).toFixed(1));
 
@@ -26,16 +29,16 @@ export function AccountabilityPage() {
       external: true
     },
     {
-      title: "SR&C Nov 2026 Program Briefing",
-      format: `${SRCA_PROGRAM_BASELINE.childrenInSchool} students · ${SRCA_PROGRAM_BASELINE.washStationsBuilt} WASH · ${SRCA_PROGRAM_BASELINE.localEmployees} staff`,
-      updated: SRCA_PROGRAM_BASELINE.asOfLabel,
+      title: `SR&C ${metrics.asOfDate} Program Briefing`,
+      format: `${metrics.childrenInSchool} students · ${metrics.washStationsBuilt} WASH · ${metrics.localEmployees} staff`,
+      updated: metrics.asOfDate,
       href: "/impact-map#field-reports",
       external: false
     },
     {
       title: "Consent & Privacy Standard",
       format: "Consent-First Architecture",
-      updated: "Nov 2026",
+      updated: metrics.asOfDate,
       href: "/privacy",
       external: false
     }
@@ -46,14 +49,24 @@ export function AccountabilityPage() {
       <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-14 sm:px-6 lg:px-8 xl:px-12 xl:py-16 space-y-14">
         <header className="mx-auto max-w-2xl text-center">
           <h1 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
-            Stewardship &amp; Public Filings
+            {accCms?.publishedHeadline && accCms.publishedHeadline !== "Verified stewardship & public filings."
+              ? accCms.publishedHeadline
+              : "Stewardship & Public Filings"}
           </h1>
           <p className="mt-3 text-base text-[#4E5D6C]">
-            <strong className="font-semibold text-[#111820]">Primary funder filings.</strong> SRCA
-            (est. {SRCA_PROGRAM_BASELINE.foundedYear}) is primarily funded by{" "}
-            <strong className="font-semibold text-[#111820]">{ORCHARD_CHARITIES_990PF.name}</strong>{" "}
-            (501(c)(3), {ORCHARD_CHARITIES_990PF.cityState}). Public IRS Form 990-PF records are
-            below.
+            {accCms?.publishedSummary &&
+            accCms.publishedSummary !==
+              "Public Orchard Charities IRS 990-PF filings (EIN 87-1167341) and SRCA field records." ? (
+              accCms.publishedSummary
+            ) : (
+              <>
+                <strong className="font-semibold text-[#111820]">Primary funder filings.</strong> SRCA
+                (est. {SRCA_PROGRAM_BASELINE.foundedYear}) is primarily funded by{" "}
+                <strong className="font-semibold text-[#111820]">{ORCHARD_CHARITIES_990PF.name}</strong>{" "}
+                (501(c)(3), {ORCHARD_CHARITIES_990PF.cityState}). Public IRS Form 990-PF records are
+                below.
+              </>
+            )}
           </p>
         </header>
 

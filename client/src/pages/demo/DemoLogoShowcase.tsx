@@ -151,8 +151,8 @@ export function SlideLogoCraft({
 
         {/* Stage 0 — Early Rejected Drafts */}
         {stageIdx === 0 && (
-          <div className="mt-8 grid gap-6 md:grid-cols-3 demo-slide-enter">
-            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-7">
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
+            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-7 demo-fade-up">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#4E5D6C]">Initial Draft</span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3F2] px-3 py-1 text-[11px] font-semibold text-[#B42318]">
@@ -173,7 +173,7 @@ export function SlideLogoCraft({
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-7">
+            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-7 demo-fade-up demo-stagger-1">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#4E5D6C]">Exploration</span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3F2] px-3 py-1 text-[11px] font-semibold text-[#B42318]">
@@ -194,7 +194,7 @@ export function SlideLogoCraft({
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-7">
+            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-7 demo-fade-up demo-stagger-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#4E5D6C]">Exploration</span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3F2] px-3 py-1 text-[11px] font-semibold text-[#B42318]">
@@ -219,8 +219,8 @@ export function SlideLogoCraft({
 
         {/* Stage 1 — Kapkap Heritage & Bilateral Island Studies */}
         {stageIdx === 1 && (
-          <div className="mt-8 grid gap-6 md:grid-cols-3 demo-slide-enter">
-            <div className="flex flex-col justify-between rounded-3xl border border-[#D2E0EE] bg-white p-7 shadow-2xs">
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
+            <div className="flex flex-col justify-between rounded-3xl border border-[#D2E0EE] bg-white p-7 shadow-2xs demo-fade-up">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#0F4477]">Preserved Alternate</span>
                 <span className="rounded-full bg-[#EBF2F9] px-3 py-1 text-[11px] font-semibold text-[#0F4477]">
@@ -240,7 +240,7 @@ export function SlideLogoCraft({
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-7">
+            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-7 demo-fade-up demo-stagger-1">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#175C3E]">Hybrid Study</span>
                 <span className="rounded-full bg-[#E8F4EE] px-3 py-1 text-[11px] font-semibold text-[#175C3E]">
@@ -260,7 +260,7 @@ export function SlideLogoCraft({
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-7">
+            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-7 demo-fade-up demo-stagger-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#946208]">Geometric Study</span>
                 <span className="rounded-full bg-[#FBF5E6] px-3 py-1 text-[11px] font-semibold text-[#946208]">
@@ -284,8 +284,8 @@ export function SlideLogoCraft({
 
         {/* Stage 2 — Final Selected Mark: Archipelago Crest Anatomy */}
         {stageIdx === 2 && (
-          <div className="mt-8 grid items-center gap-8 lg:grid-cols-[0.95fr_1.05fr] demo-slide-enter">
-            <div className="relative flex flex-col items-center justify-center rounded-3xl border-2 border-[#0F4477] bg-white p-8 shadow-md">
+          <div className="mt-8 grid items-center gap-8 lg:grid-cols-[0.95fr_1.05fr]">
+            <div className="relative flex flex-col items-center justify-center rounded-3xl border-2 border-[#0F4477] bg-white p-8 shadow-md demo-scale-in">
               <span className="absolute top-4 right-4 inline-flex items-center gap-1 rounded-full bg-[#E8F4EE] px-3.5 py-1 text-xs font-semibold text-[#175C3E]">
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Selected Live Mark</span>
@@ -333,7 +333,7 @@ export function SlideLogoCraft({
             </div>
 
             <div className="grid gap-4">
-              <div className="flex items-center gap-4 rounded-2xl border border-[#E2E8EE] bg-white p-5">
+              <div className="flex items-center gap-4 rounded-2xl border border-[#E2E8EE] bg-white p-5 demo-fade-up demo-stagger-1">
                 <span className="h-10 w-10 shrink-0 rounded-xl bg-[#D49A22]" aria-hidden="true" />
                 <div>
                   <p className="font-serif-display text-xl font-bold text-[#111820]">Rising Sun Circle</p>
@@ -341,7 +341,7 @@ export function SlideLogoCraft({
                 </div>
               </div>
 
-              <div className="flex items-center gap-4 rounded-2xl border border-[#E2E8EE] bg-white p-5">
+              <div className="flex items-center gap-4 rounded-2xl border border-[#E2E8EE] bg-white p-5 demo-fade-up demo-stagger-2">
                 <span className="h-10 w-10 shrink-0 rounded-xl bg-[#175C3E]" aria-hidden="true" />
                 <div>
                   <p className="font-serif-display text-xl font-bold text-[#111820]">Three Emerald Peaks</p>
@@ -349,7 +349,7 @@ export function SlideLogoCraft({
                 </div>
               </div>
 
-              <div className="flex items-center gap-4 rounded-2xl border border-[#E2E8EE] bg-white p-5">
+              <div className="flex items-center gap-4 rounded-2xl border border-[#E2E8EE] bg-white p-5 demo-fade-up demo-stagger-3">
                 <span className="h-10 w-10 shrink-0 rounded-xl bg-[#0F4477]" aria-hidden="true" />
                 <div>
                   <p className="font-serif-display text-xl font-bold text-[#111820]">Layered Pacific Swells</p>
@@ -357,7 +357,7 @@ export function SlideLogoCraft({
                 </div>
               </div>
 
-              <div className="flex items-center gap-4 rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-5">
+              <div className="flex items-center gap-4 rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-5 demo-fade-up demo-stagger-4">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-xs font-bold text-[#111820] tabular-nums">
                   2.6px
                 </span>
@@ -372,8 +372,8 @@ export function SlideLogoCraft({
 
         {/* Stage 3 — Color Lockup, 1-Color Print & Scale Stress Test */}
         {stageIdx === 3 && (
-          <div className="mt-8 grid gap-6 lg:grid-cols-[1.15fr_0.85fr] demo-slide-enter">
-            <div className="space-y-4">
+          <div className="mt-8 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+            <div className="space-y-4 demo-fade-up">
               <div className="flex items-center justify-between rounded-3xl border border-[#E2E8EE] bg-white px-7 py-6">
                 <SrcaLogo variant="full" tone="color" mark="island" className="h-12 w-auto" />
                 <span className="text-xs font-semibold text-[#0F4477]">Full Color</span>
@@ -396,7 +396,7 @@ export function SlideLogoCraft({
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-7">
+            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-7 demo-fade-up demo-stagger-1">
               <div>
                 <p className="text-xs font-semibold text-[#0F4477]">Scale Legibility Test</p>
                 <div className="mt-6 flex items-end justify-between gap-4 border-b border-[#E2E8EE] pb-7">

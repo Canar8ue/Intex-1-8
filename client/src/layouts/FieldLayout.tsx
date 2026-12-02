@@ -42,6 +42,28 @@ export function FieldLayout() {
   const { pathname, search } = useLocation();
   const t = FIELD_STRINGS[fieldLang];
   const pendingCount = offlineQueue.length;
+  const [unreadChats, setUnreadChats] = useState(0);
+
+  useEffect(() => {
+    if (!currentFieldAccount || isOfflineMode) {
+      setUnreadChats(0);
+      return;
+    }
+    let active = true;
+    fetch("/api/mail/messages?account=field@solomonriseandcare.com&box=inbox", {
+      credentials: "include"
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { messages?: Array<{ direction?: string; isRead?: boolean }> } | null) => {
+        if (!active || !d?.messages) return;
+        const count = d.messages.filter((m) => m.direction !== "out" && m.isRead === false).length;
+        setUnreadChats(count);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [currentFieldAccount, isOfflineMode, pathname]);
 
   const [authTab, setAuthTab] = useState<"signin" | "create">("signin");
   const [selectedAccountId, setSelectedAccountId] = useState<string>("");
@@ -389,7 +411,7 @@ export function FieldLayout() {
               }`}
             >
               {isOfflineMode ? <WifiOff className="h-3.5 w-3.5" /> : <Wifi className="h-3.5 w-3.5" />}
-              <span>{isOfflineMode ? "Offline" : t.online}</span>
+              <span>{isOfflineMode ? t.offlineStatus : t.online}</span>
             </button>
           </div>
         </div>
@@ -440,13 +462,18 @@ export function FieldLayout() {
           <NavLink
             to="/field/inbox"
             className={({ isActive }) =>
-              `flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-bold transition ${
+              `relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-bold transition ${
                 isActive ? "bg-[#E7F3FA] text-[#0084FF]" : "text-[#4E5D6C] hover:bg-[#F3F6F9]"
               }`
             }
           >
             <MessageCircle className="h-5 w-5" />
             <span>{t.navMessages}</span>
+            {unreadChats > 0 && (
+              <span className="absolute right-4 top-1.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#0084FF] px-1 text-[10px] font-bold text-white">
+                {unreadChats}
+              </span>
+            )}
           </NavLink>
         </div>
       </nav>

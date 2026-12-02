@@ -20,6 +20,6 @@ Founded in 2025, **Solomon Rise & Care Association (SRCA)** is a charitable asso
 4. **Offline-First Field PWA** (`/field`): Strict **`< 1 MB` initial load**, readable in `<= 5s` on slow 3G, IndexedDB offline queue, automatic client-side photo compression (`<= 150 KB` WebP), resumable upload, Z.ai `glm-asr` voice dictation.
 
 ## 4. AI Guardrails (Human-in-the-Loop)
-- **DeepSeek (`deepseek-chat`):** Inquiry triage (with logged staff overrides & >=30-inquiry benchmark), draft replies (never auto-sent), and donor updates linked to source `field_entry` IDs.
+- **DeepSeek (`deepseek-flash` / DeepSeek-V4.1-Flash):** Inquiry triage (with logged staff overrides & >=30-inquiry benchmark), draft replies (never auto-sent), and donor updates linked to source `field_entry` IDs.
 - **Z.ai (`glm-asr`):** Voice-to-field-entry transcription queued offline when disconnected.
 - Zero beneficiary PII or unconsented photos are ever sent to an external AI API.

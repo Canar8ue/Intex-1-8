@@ -74,13 +74,19 @@ const PILLAR_DETAILS: Record<
 
 export function OurWorkPage() {
   const { pillar } = useParams<{ pillar?: string }>();
-  const { fieldEntries } = usePrototype();
+  const { fieldEntries, metrics } = usePrototype();
 
   const activePillar: PillarId =
     pillar === "basic-human-needs" || pillar === "job-creation" ? pillar : "education";
 
   const entries = fieldEntries.filter(
     (e) => e.reviewStatus === "approved" && !e.consentWithdrawn && e.pillar === activePillar
+  );
+  const allPillarApprovedWithheld =
+    fieldEntries.some((e) => e.reviewStatus === "approved" && e.pillar === activePillar) &&
+    entries.length === 0;
+  const homeRepairWithheld = fieldEntries.some(
+    (e) => e.id === "FE-2026-037" && e.consentWithdrawn
   );
   const totalServed = entries.reduce((sum, e) => sum + e.peopleServed, 0);
   const details = PILLAR_DETAILS[activePillar];
@@ -93,20 +99,18 @@ export function OurWorkPage() {
             Our Work
           </h1>
           <p className="mt-3 text-base text-[#4E5D6C]">
-            Verified programs and field records by focus area (Nov 2026 data).
+            Verified programs and field records by focus area ({metrics.asOfDate} data).
           </p>
 
-          <div
+          <nav
             className="mt-8 inline-flex flex-wrap justify-center gap-2"
-            role="tablist"
             aria-label="Program pillars"
           >
             {(["education", "basic-human-needs", "job-creation"] as PillarId[]).map((id) => (
               <Link
                 key={id}
                 to={`/work/${id}`}
-                role="tab"
-                aria-selected={activePillar === id}
+                aria-current={activePillar === id ? "page" : undefined}
                 className={`rounded-full border px-5 py-2 text-sm font-medium transition-colors ${
                   activePillar === id
                     ? "border-[#0F4477] bg-[#0F4477] text-white"
@@ -116,20 +120,26 @@ export function OurWorkPage() {
                 {PILLAR_LABELS[id]}
               </Link>
             ))}
-          </div>
+          </nav>
         </header>
 
         <section className="mt-14 grid items-center gap-10 border-y border-[#E2E8EE] py-12 lg:grid-cols-2 lg:gap-14 xl:gap-20">
-          <img
-            src={details.image}
-            alt={details.alt}
-            width={800}
-            height={598}
-            loading="eager"
-            decoding="async"
-            fetchPriority="high"
-            className="aspect-[4/3] w-full rounded-2xl object-cover shadow-xs"
-          />
+          {!allPillarApprovedWithheld ? (
+            <img
+              src={details.image}
+              alt={details.alt}
+              width={800}
+              height={598}
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
+              className="aspect-[4/3] w-full rounded-2xl object-cover shadow-xs"
+            />
+          ) : (
+            <div className="flex aspect-[4/3] w-full items-center justify-center rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 text-center text-sm text-[#4E5D6C]">
+              Photos for this focus area are currently withheld following consent withdrawal.
+            </div>
+          )}
 
           <div className="space-y-6">
             <div>
@@ -157,7 +167,7 @@ export function OurWorkPage() {
               </div>
               <div>
                 <p className="text-xs font-medium uppercase tracking-wider text-[#4E5D6C]">
-                  People served / active
+                  People served
                 </p>
                 <p className="mt-1 text-3xl font-bold font-serif-display tabular-nums text-[#0F4477]">
                   {totalServed}
@@ -167,7 +177,7 @@ export function OurWorkPage() {
           </div>
         </section>
 
-        {activePillar === "basic-human-needs" && (
+        {activePillar === "basic-human-needs" && !homeRepairWithheld && (
           <section className="mt-12 rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 sm:p-8">
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
               <div>
@@ -216,11 +226,19 @@ export function OurWorkPage() {
         <section className="mt-14">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <h2 className="text-2xl font-bold text-[#111820]">Field Records</h2>
-            <Link to="/contact" className="text-sm font-medium text-[#0F4477] hover:underline">
+            <Link
+              to={`/contact?pillar=${activePillar}&source=/work/${activePillar}`}
+              className="text-sm font-medium text-[#0F4477] hover:underline"
+            >
               Support this pillar
             </Link>
           </div>
 
+          {entries.length === 0 ? (
+            <div className="mt-6 rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-8 text-center text-sm text-[#4E5D6C]">
+              No public field records are currently visible for this pillar.
+            </div>
+          ) : (
           <div
             className={`mt-8 grid gap-6 xl:gap-8 ${
               entries.length >= 3
@@ -275,6 +293,7 @@ export function OurWorkPage() {
               </article>
             ))}
           </div>
+          )}
         </section>
 
         <section className="mt-14 border-t border-[#E2E8EE] pt-12">

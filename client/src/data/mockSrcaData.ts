@@ -177,6 +177,15 @@ export interface CrmInquiry {
   draftReply: string;
   replySentByHuman?: boolean;
   notes: string[];
+  additionalContacts?: { name: string; role: string; email: string }[];
+  repeatCount?: number;
+}
+
+export interface RubricScores {
+  localFit: number;
+  feasibility: number;
+  impact: number;
+  sustainability: number;
 }
 
 export interface UniversityProblem {
@@ -185,34 +194,99 @@ export interface UniversityProblem {
   pillar: PillarId;
   sponsorLead: string;
   budgetLabel: string;
-  milestoneBudgetUsd?: number;
-  timelineWeeks?: number;
+  milestoneBudgetUsd: number;
+  timelineWeeks: number;
   summary: string;
   milestones: string[];
+  rubricWeights?: Record<string, number>;
   applicantsCount?: number;
   rubricScore?: number;
-  status: "Open" | "Under Review" | "Funded";
+  status: "Open" | "Under Review" | "Funded" | "Completed";
+}
+
+export interface UniversityApplication {
+  id: string;
+  problemId: string;
+  universityName: string;
+  programName: string;
+  teamName: string;
+  teamSize: number;
+  contactName: string;
+  contactEmail: string;
+  facultyAdvisor: string;
+  semesterTerm: string;
+  proposalSummary: string;
+  proposalUrl: string;
+  requestedBudgetUsd: number;
+  rubricScores: RubricScores;
+  totalScore: number;
+  reviewerNotes: string;
+  decisionStatus: "submitted" | "under_review" | "accepted" | "declined";
+  reviewedBy?: string;
+  reviewedAt?: string;
+  createdAt: string;
+}
+
+export interface UniversityMilestone {
+  id: string;
+  applicationId: string;
+  problemId: string;
+  milestoneNo: number;
+  title: string;
+  fundingAmountUsd: number;
+  progressReportText: string;
+  reportUrl: string;
+  reportedAt?: string;
+  status: "pending" | "report_submitted" | "verified" | "funded";
+  verifiedBy?: string;
+  releasedAt?: string;
+  createdAt: string;
+}
+
+export interface DonorUpdateDraft {
+  id: string;
+  periodLabel: string;
+  title: string;
+  draftMarkdown: string;
+  sourceEntryIds: string[];
+  modelUsed: string;
+  status: "draft" | "approved";
+  approvedBy?: string;
+  approvedAt?: string;
+  createdAt: string;
+}
+
+export interface CmsPageVersion {
+  version: number;
+  headline: string;
+  summary: string;
+  status: "Published" | "Draft";
+  updatedBy: string;
+  updatedAt: string;
 }
 
 export interface CmsPageItem {
   id: string;
   slug: string;
   title: string;
+  publishedHeadline: string;
+  publishedSummary: string;
   headline: string;
   summary: string;
   status: "Published" | "Draft";
   version: number;
   updatedBy: string;
   updatedAt: string;
-  history: { version: number; updatedBy: string; updatedAt: string; headline: string }[];
+  history: CmsPageVersion[];
 }
 
 export interface AuditLogEntry {
   id: string;
   actor: string;
-  role: StaffRole;
+  role: StaffRole | "field" | "system";
   action: string;
   entity: string;
+  entityId?: string;
   timestamp: string;
 }
 
@@ -238,7 +312,8 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     photoUrl: "/images/pillar-education.webp?v=8",
     photoAlt: "Solomon Islands uniformed school students with local teachers and SRCA founders Corey and Janis Lindley",
     consentPersonName: "SR&C Education Program (Nov 2026)",
-    isMinor: false,
+    isMinor: true,
+    guardianName: "Honiara P-13 School Principal & Parent Committee (Signed Release)",
     note: "977 students (Nursery–Form 7) supported through Church P-13 Subsidy Scholarships: fees, uniforms, books, and BYU Pathway mentoring.",
     recordedBy: "SR&C Honiara Team",
     reviewStatus: "approved"
@@ -356,10 +431,10 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
     gps: "-8.7712, 160.7089",
     peopleServed: 24,
     waterSystemsBuilt: 3,
-    photoLabel: "auki-wash-pending.webp",
-    photoCompressedKb: 112,
-    photoUrl: "/images/real-wash-station.webp?v=8",
-    photoAlt: "Rainwater tank and concrete wash sink at a household WASH installation site",
+    photoLabel: "island-auki-malaita.webp",
+    photoCompressedKb: 104,
+    photoUrl: "/images/island-auki-malaita.webp",
+    photoAlt: "Auki harbor and coastal community outreach shoreline in Malaita Province",
     consentPersonName: "SR&C Field Crew (Demo Pending Entry)",
     isMinor: false,
     note: "Prototype demo entry queued offline after 36 hours without signal. Ready for admin verification in Field Review.",
@@ -371,7 +446,7 @@ export const INITIAL_FIELD_ENTRIES: FieldEntry[] = [
 export const INITIAL_CONFLICTS: OfflineConflict[] = [
   {
     id: "CNF-01",
-    entryId: "FE-2026-044",
+    entryId: "FE-2026-034",
     projectOrBusiness: "Home WASH Station Crew · Honiara",
     fieldLabel: "November Home Repair & Tank Installation Count",
     versionA: {
@@ -512,48 +587,168 @@ export const INITIAL_INQUIRIES: CrmInquiry[] = [
 export const UNIVERSITY_PROBLEMS: UniversityProblem[] = [
   {
     id: "UNI-01",
-    title: "Offline Café & Shave Ice Forecast & Inventory Ledger",
+    title: "Honiara Café Cash & Inventory Tracker",
     pillar: "job-creation",
     sponsorLead: "SR&C Women's Team (Honiara)",
-    budgetLabel: "Set on review",
+    budgetLabel: "$3,500 milestone pool",
+    milestoneBudgetUsd: 3500,
+    timelineWeeks: 12,
     summary:
-      "Offline Android cash, rent-break-even, and stock tracker for the Honiara Café & Shave Ice pilot.",
+      "Offline phone app to track daily cash sales, rent costs, and supplies for the Honiara café pilot.",
     milestones: [
-      "M1: Unit-economics & rent template",
-      "M2: Offline 3G POS & expense ledger",
-      "M3: Honiara 6-month pilot launch"
+      "1. Cost and rent break-even sheet",
+      "2. Offline daily sales and expense tracker",
+      "3. Ready for Honiara pilot launch"
     ],
+    applicantsCount: 1,
     status: "Open"
   },
   {
     id: "UNI-02",
-    title: "Poultry, Pig & Market Garden Supply Planner",
+    title: "Farm Feed & Harvest Planner",
     pillar: "job-creation",
     sponsorLead: "SR&C Agriculture Team",
-    budgetLabel: "Set on review",
+    budgetLabel: "$3,000 milestone pool",
+    milestoneBudgetUsd: 3000,
+    timelineWeeks: 12,
     summary:
-      "Offline feed, hatch-cycle, and Honiara market planner for poultry, pig, and garden crews.",
+      "Offline schedule to track chick deliveries, feed stock, and harvest dates for local poultry, pig, and garden crews.",
     milestones: [
-      "M1: Chick import & feed mapping",
-      "M2: Offline batch & harvest calendar",
-      "M3: Crew lead handoff"
+      "1. Feed and chick delivery tracker",
+      "2. Offline batch and harvest calendar",
+      "3. Field handoff with farm leads"
     ],
+    applicantsCount: 0,
     status: "Open"
   },
   {
     id: "UNI-03",
-    title: "Low-Bandwidth WASH & Church P-13 Field Sync App",
+    title: "Offline Field Sync App for Water & School Aid",
     pillar: "basic-human-needs",
     sponsorLead: "SR&C Field Operations",
-    budgetLabel: "Set on review",
+    budgetLabel: "$4,000 milestone pool",
+    milestoneBudgetUsd: 4000,
+    timelineWeeks: 14,
     summary:
-      "Offline Android capture for WASH builds, home repairs, widow food aid, and P-13 school receipts.",
+      "Android field app that works offline to log home water stations, repairs, food aid, and school receipts.",
     milestones: [
-      "M1: Consent & P-13 checklist",
-      "M2: Offline queue (<1 MB) verified",
-      "M3: Admin conflict-resolver sign-off"
+      "1. Consent checklist and visit form",
+      "2. Reliable offline save and sync",
+      "3. Final staff review and handoff"
     ],
+    applicantsCount: 1,
+    rubricScore: 94,
+    status: "Funded"
+  },
+  {
+    id: "UNI-04",
+    title: "School Fees & Supplies Tracker",
+    pillar: "education",
+    sponsorLead: "SR&C Education Coordinators",
+    budgetLabel: "$2,500 milestone pool",
+    milestoneBudgetUsd: 2500,
+    timelineWeeks: 10,
+    summary:
+      "Offline checklist for Honiara coordinators to track school fee vouchers, uniforms, and books for 977 students.",
+    milestones: [
+      "1. Fee voucher and supply checklist",
+      "2. Offline sync with parent privacy safeguards",
+      "3. Term trial and staff training"
+    ],
+    applicantsCount: 0,
     status: "Open"
+  }
+];
+
+export const INITIAL_UNIVERSITY_APPLICATIONS: UniversityApplication[] = [
+  {
+    id: "APP-01",
+    problemId: "UNI-03",
+    universityName: "Brigham Young University",
+    programName: "Information Systems Capstone (Section 1-08)",
+    teamName: "Team 1-08 — Wantok Builders",
+    teamSize: 3,
+    contactName: "Tanner Abbott",
+    contactEmail: "team108@byu.edu",
+    facultyAdvisor: "Prof. Ryan Schuetzler",
+    semesterTerm: "Fall 2026",
+    proposalSummary:
+      "Built the offline-first Field PWA (<300 KB), IndexedDB queue, WebP compression, guardian consent gating, and side-by-side Admin conflict resolver verified on AWS RDS.",
+    proposalUrl: "https://github.com/Canar8ue/Intex-1-8",
+    requestedBudgetUsd: 4000,
+    rubricScores: { localFit: 29, feasibility: 24, impact: 23, sustainability: 18 },
+    totalScore: 94,
+    reviewerNotes: "Verified <1 MB slow-3G payload and Pijin localization in Honiara simulation.",
+    decisionStatus: "accepted",
+    reviewedBy: "Devin Lindley",
+    reviewedAt: "2026-11-28",
+    createdAt: "2026-11-25"
+  },
+  {
+    id: "APP-02",
+    problemId: "UNI-01",
+    universityName: "University of the South Pacific",
+    programName: "School of Business & Computing — Honiara Campus",
+    teamName: "USP Pacific Enterprise Team",
+    teamSize: 4,
+    contactName: "Lina R.",
+    contactEmail: "pacific.enterprise@usp.ac.fj",
+    facultyAdvisor: "Dr. M. Tavo",
+    semesterTerm: "Spring 2027",
+    proposalSummary:
+      "Designing an SBD-native daily till ledger and break-even tracker for Pematina Plaza Café & Shave Ice shifts with offline SMS backup.",
+    proposalUrl: "",
+    requestedBudgetUsd: 3500,
+    rubricScores: { localFit: 0, feasibility: 0, impact: 0, sustainability: 0 },
+    totalScore: 0,
+    reviewerNotes: "",
+    decisionStatus: "submitted",
+    createdAt: "2026-12-01"
+  }
+];
+
+export const INITIAL_UNIVERSITY_MILESTONES: UniversityMilestone[] = [
+  {
+    id: "MS-01",
+    applicationId: "APP-01",
+    problemId: "UNI-03",
+    milestoneNo: 1,
+    title: "1. Consent checklist and visit form",
+    fundingAmountUsd: 1200,
+    progressReportText:
+      "Built parent consent checks for minors, consent withdrawal controls, and school visit fields.",
+    reportUrl: "https://github.com/Canar8ue/Intex-1-8",
+    reportedAt: "2026-11-29",
+    status: "funded",
+    verifiedBy: "Tanner Abbott",
+    releasedAt: "2026-11-30",
+    createdAt: "2026-11-28"
+  },
+  {
+    id: "MS-02",
+    applicationId: "APP-01",
+    problemId: "UNI-03",
+    milestoneNo: 2,
+    title: "2. Reliable offline save and sync",
+    fundingAmountUsd: 1400,
+    progressReportText:
+      "Verified 10 offline entries with compressed photos syncing cleanly to the database.",
+    reportUrl: "https://solomonriseandcare.com/field",
+    reportedAt: "2026-12-01",
+    status: "report_submitted",
+    createdAt: "2026-11-28"
+  },
+  {
+    id: "MS-03",
+    applicationId: "APP-01",
+    problemId: "UNI-03",
+    milestoneNo: 3,
+    title: "3. Final staff review and handoff",
+    fundingAmountUsd: 1400,
+    progressReportText: "",
+    reportUrl: "",
+    status: "pending",
+    createdAt: "2026-11-28"
   }
 ];
 
@@ -562,6 +757,9 @@ export const INITIAL_CMS_PAGES: CmsPageItem[] = [
     id: "CMS-HOME",
     slug: "/",
     title: "Public Home — Mission & Verified Results",
+    publishedHeadline: "Help Communities Rise Across the Islands",
+    publishedSummary:
+      "School fees, clean water, safe homes, and local jobs across the Solomon Islands.",
     headline: "Help Communities Rise Across the Islands",
     summary:
       "School fees, clean water, safe homes, and local jobs across the Solomon Islands.",
@@ -574,13 +772,17 @@ export const INITIAL_CMS_PAGES: CmsPageItem[] = [
         version: 4,
         updatedBy: "Tanner Abbott",
         updatedAt: "2026-11-30 22:00",
-        headline: "Help Communities Rise Across the Islands"
+        headline: "Help Communities Rise Across the Islands",
+        summary: "School fees, clean water, safe homes, and local jobs across the Solomon Islands.",
+        status: "Published"
       },
       {
         version: 3,
         updatedBy: "Austin Pence",
         updatedAt: "2026-11-24 09:30",
-        headline: "Bridging the gap between need and opportunity with dignity, faith, and self-reliance."
+        headline: "Bridging the gap between need and opportunity with dignity, faith, and self-reliance.",
+        summary: "Education, clean water, and local jobs led by Solomon Islanders.",
+        status: "Published"
       }
     ]
   },
@@ -588,6 +790,9 @@ export const INITIAL_CMS_PAGES: CmsPageItem[] = [
     id: "CMS-ACCOUNTABILITY",
     slug: "/accountability",
     title: "Accountability & Governance",
+    publishedHeadline: "Verified stewardship & public filings.",
+    publishedSummary:
+      "Public Orchard Charities IRS 990-PF filings (EIN 87-1167341) and SRCA field records.",
     headline: "Verified stewardship & public filings.",
     summary:
       "Public Orchard Charities IRS 990-PF filings (EIN 87-1167341) and SRCA field records.",
@@ -600,7 +805,9 @@ export const INITIAL_CMS_PAGES: CmsPageItem[] = [
         version: 3,
         updatedBy: "Jarin Canar",
         updatedAt: "2026-11-30 22:00",
-        headline: "Verified stewardship & public filings."
+        headline: "Verified stewardship & public filings.",
+        summary: "Public Orchard Charities IRS 990-PF filings (EIN 87-1167341) and SRCA field records.",
+        status: "Published"
       }
     ]
   }
@@ -633,8 +840,19 @@ export const INITIAL_AUDIT_LOGS: AuditLogEntry[] = [
   }
 ];
 
+function formatAsOfMonthYear(dates: string[]): string {
+  const isoDates = dates
+    .map((d) => String(d || "").trim())
+    .filter((d) => /^\d{4}-\d{2}-\d{2}/.test(d))
+    .sort();
+  if (isoDates.length === 0) return SRCA_PROGRAM_BASELINE.asOfLabel;
+  const latest = new Date(isoDates[isoDates.length - 1].slice(0, 10) + "T12:00:00Z");
+  if (Number.isNaN(latest.getTime())) return SRCA_PROGRAM_BASELINE.asOfLabel;
+  return latest.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+}
+
 export function computePublicMetrics(entries: FieldEntry[]) {
-  const approved = entries.filter((e) => e.reviewStatus === "approved");
+  const approved = entries.filter((e) => e.reviewStatus === "approved" && !e.consentWithdrawn);
   const peopleServed = approved.reduce((sum, e) => sum + e.peopleServed, 0);
   const computersPlaced = approved.reduce((sum, e) => sum + (e.computersPlaced ?? 0), 0);
   const waterSystemsBuilt = approved.reduce((sum, e) => sum + (e.waterSystemsBuilt ?? 0), 0);
@@ -649,7 +867,13 @@ export function computePublicMetrics(entries: FieldEntry[]) {
     .filter((e) => (e.waterSystemsBuilt ?? 0) > 0)
     .reduce((sum, e) => sum + e.peopleServed, 0);
   const widowsAndMothersFed = approved
-    .filter((e) => e.pillar === "basic-human-needs" && !(e.waterSystemsBuilt ?? 0))
+    .filter(
+      (e) =>
+        e.pillar === "basic-human-needs" &&
+        !(e.waterSystemsBuilt ?? 0) &&
+        e.templateType !== "home_repair" &&
+        (/widow|food/i.test(e.projectOrBusiness) || /widow|food/i.test(e.note))
+    )
     .reduce((sum, e) => sum + e.peopleServed, 0);
   const localEmployees = Math.max(
     SRCA_PROGRAM_BASELINE.localEmployees,
@@ -670,6 +894,6 @@ export function computePublicMetrics(entries: FieldEntry[]) {
     totalStaffApprox: localEmployees,
     microloansIssuedMin: SRCA_PROGRAM_BASELINE.microloansIssuedMin,
     provincesReached,
-    asOfDate: SRCA_PROGRAM_BASELINE.asOfLabel
+    asOfDate: formatAsOfMonthYear(approved.map((e) => e.date))
   };
 }

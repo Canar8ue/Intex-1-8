@@ -1,10 +1,30 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { usePrototype } from "../../context/PrototypeContext";
 import { CrmInquiry, PILLAR_LABELS, PillarId } from "../../data/mockSrcaData";
 import { SRCA_ORGANIZATION } from "../../data/solomonStatsData";
 
 const SUPPORT_OPTIONS = ["funding", "student projects", "mentoring", "expertise", "in-kind"];
+const ALLOWED_INQUIRY_TYPES: CrmInquiry["inquiryType"][] = [
+  "donor",
+  "funder",
+  "university",
+  "business",
+  "volunteer/mentor",
+  "other"
+];
+const COUNTRY_STATE_OPTIONS = [
+  "Utah, US",
+  "United States (Other State)",
+  "Solomon Islands (Honiara / Guadalcanal)",
+  "Solomon Islands (Malaita / Makira / Western / Isabel)",
+  "Australia",
+  "New Zealand",
+  "Canada",
+  "United Kingdom",
+  "Other International"
+];
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const LEADERSHIP_CONTACTS: {
   name: string;
@@ -46,16 +66,21 @@ const LEADERSHIP_CONTACTS: {
   }
 ];
 
+function parseValidInquiryType(raw: string | null): CrmInquiry["inquiryType"] {
+  if (raw && ALLOWED_INQUIRY_TYPES.includes(raw as CrmInquiry["inquiryType"])) {
+    return raw as CrmInquiry["inquiryType"];
+  }
+  return "donor";
+}
+
 export function ContactPage() {
   const [searchParams] = useSearchParams();
   const location = useLocation();
-  const { submitInquiry } = usePrototype();
+  const { submitInquiry, universityProblems } = usePrototype();
 
-  const initialType = (searchParams.get("type") as CrmInquiry["inquiryType"]) || "donor";
-  const initialProblem = searchParams.get("problem");
-  const initialRange = searchParams.get("range") || "$1,000 - $5,000";
-
-  const [inquiryType, setInquiryType] = useState<CrmInquiry["inquiryType"]>(initialType);
+  const [inquiryType, setInquiryType] = useState<CrmInquiry["inquiryType"]>(() =>
+    parseValidInquiryType(searchParams.get("type"))
+  );
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -63,15 +88,54 @@ export function ContactPage() {
   const [countryOrState, setCountryOrState] = useState("Utah, US");
   const [pillarsOfInterest, setPillarsOfInterest] = useState<PillarId[]>(["education"]);
   const [supportTypes, setSupportTypes] = useState<string[]>(["funding"]);
-  const [givingRange, setGivingRange] = useState(initialRange);
-  const [universityAndProgram, setUniversityAndProgram] = useState("");
-  const [message, setMessage] = useState(
-    initialProblem ? `Applying for University Problem ${initialProblem}: ` : ""
+  const [givingRange, setGivingRange] = useState(
+    searchParams.get("range") || "$1,000 - $5,000"
   );
+  const [universityAndProgram, setUniversityAndProgram] = useState("");
+  const [message, setMessage] = useState("");
+  const [websiteHoneypot, setWebsiteHoneypot] = useState("");
   const [newsletterOptIn, setNewsletterOptIn] = useState(false);
   const [consentToContact, setConsentToContact] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // Sync inquiry type, smart pillar/support defaults, and prefilled problem text whenever URL searchParams change
+  useEffect(() => {
+    const nextType = parseValidInquiryType(searchParams.get("type"));
+    const problemId = searchParams.get("problem");
+    const pillarParam = searchParams.get("pillar") as PillarId | null;
+    const rangeParam = searchParams.get("range");
+
+    setInquiryType(nextType);
+    if (rangeParam) setGivingRange(rangeParam);
+
+    if (nextType === "university") {
+      setSupportTypes(["student projects"]);
+    } else if (nextType === "business") {
+      setSupportTypes(["mentoring", "expertise"]);
+    } else if (nextType === "volunteer/mentor") {
+      setSupportTypes(["mentoring"]);
+    } else {
+      setSupportTypes(["funding"]);
+    }
+
+    if (problemId) {
+      const matched = universityProblems.find((p) => p.id === problemId);
+      if (matched) {
+        setPillarsOfInterest([matched.pillar]);
+        setMessage(`Inquiry regarding University Challenge ${matched.id} (${matched.title}): `);
+      } else {
+        setMessage(`Inquiry regarding University Challenge ${problemId}: `);
+      }
+    } else if (
+      pillarParam === "education" ||
+      pillarParam === "basic-human-needs" ||
+      pillarParam === "job-creation"
+    ) {
+      setPillarsOfInterest([pillarParam]);
+    }
+  }, [searchParams, universityProblems]);
 
   const togglePillar = (p: PillarId) => {
     setPillarsOfInterest((prev) =>
@@ -85,10 +149,26 @@ export function ContactPage() {
     );
   };
 
+  const requiresOrg =
+    inquiryType === "funder" || inquiryType === "university" || inquiryType === "business";
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) {
-      setError("Please complete all required name, email, and message fields.");
+    if (submitting) return;
+    if (!name.trim() || !EMAIL_REGEX.test(email.trim()) || !message.trim()) {
+      setError("Please complete a valid name, email address, and message.");
+      return;
+    }
+    if (!countryOrState.trim()) {
+      setError("Please select your country or state.");
+      return;
+    }
+    if (requiresOrg && !organizationAndRole.trim()) {
+      setError("Please enter your organization or institution and role.");
+      return;
+    }
+    if (inquiryType === "university" && !universityAndProgram.trim()) {
+      setError("Please enter your university and academic program.");
       return;
     }
     if (pillarsOfInterest.length === 0 || supportTypes.length === 0) {
@@ -99,41 +179,67 @@ export function ContactPage() {
       setError("Consent to be contacted is required before submitting.");
       return;
     }
+
     setError(null);
+    setSubmitting(true);
+    const sourceParam = searchParams.get("source");
+    const sourcePage = sourceParam || `${location.pathname}${location.search}`;
 
     const payload = {
       inquiryType,
-      name,
-      email,
-      phone: phone || undefined,
-      organizationAndRole: organizationAndRole || undefined,
-      countryOrState,
+      name: name.trim(),
+      email: email.trim(),
+      phone: phone.trim() || undefined,
+      organizationAndRole: organizationAndRole.trim() || undefined,
+      countryOrState: countryOrState.trim(),
       pillarsOfInterest,
       supportTypes,
       givingRange: inquiryType === "donor" || inquiryType === "funder" ? givingRange : undefined,
-      universityAndProgram: inquiryType === "university" ? universityAndProgram : undefined,
-      message,
+      universityAndProgram:
+        inquiryType === "university" ? universityAndProgram.trim() : undefined,
+      message: message.trim(),
       newsletterOptIn,
       consentToContact,
-      sourcePage: `${location.pathname}${location.search}`
+      sourcePage
     };
 
-    const created = submitInquiry(payload);
     try {
       const resp = await fetch("/api/contact", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({ ...payload, website: websiteHoneypot })
       });
-      if (resp.ok) {
-        const data = (await resp.json()) as { id?: string };
-        setSubmittedId(data.id ?? created.id);
+      const data = (await resp.json().catch(() => ({}))) as { id?: string; error?: string };
+      if (!resp.ok) {
+        setError(data.error || "Could not submit your inquiry right now.");
+        setSubmitting(false);
         return;
       }
+      const created = submitInquiry(payload);
+      setSubmittedId(data.id ?? created.id);
+      setName("");
+      setEmail("");
+      setPhone("");
+      setOrganizationAndRole("");
+      setUniversityAndProgram("");
+      setMessage("");
+      setConsentToContact(false);
+      setNewsletterOptIn(false);
     } catch {
-      // Fallback to local prototype state when backend is unavailable (e.g. unit tests)
+      const created = submitInquiry(payload);
+      setSubmittedId(created.id);
+      setName("");
+      setEmail("");
+      setPhone("");
+      setOrganizationAndRole("");
+      setUniversityAndProgram("");
+      setMessage("");
+      setConsentToContact(false);
+      setNewsletterOptIn(false);
+    } finally {
+      setSubmitting(false);
     }
-    setSubmittedId(created.id);
   };
 
   return (
@@ -157,13 +263,26 @@ export function ContactPage() {
               className="rounded-2xl border border-[#E2E8EE] bg-white p-6 sm:p-8 space-y-4"
               noValidate
             >
+              {/* Hidden spam honeypot field */}
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="contact-website">Leave empty</label>
+                <input
+                  id="contact-website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={websiteHoneypot}
+                  onChange={(e) => setWebsiteHoneypot(e.target.value)}
+                />
+              </div>
+
               {submittedId && (
                 <div
                   role="status"
                   className="rounded-xl border border-[#175C3E] bg-[#E8F4EE] p-4 text-sm text-[#111820]"
                 >
-                  Inquiry <strong>{submittedId}</strong> recorded in the Admin CRM. Staff can
-                  review it inside <span className="font-medium">/admin/crm</span>.
+                  Thank you — inquiry reference <strong>{submittedId}</strong> has been received and
+                  routed to our SRCA team. We aim to reply within 5 business days.
                 </div>
               )}
               {error && (
@@ -187,20 +306,25 @@ export function ContactPage() {
                     <option value="funder">Institutional Funder</option>
                     <option value="university">University</option>
                     <option value="business">Business</option>
-                    <option value="volunteer/mentor">Volunteer / Mentor</option>
+                    <option value="volunteer/mentor">Volunteer &amp; Mentor</option>
                     <option value="other">Other</option>
                   </select>
                 </label>
 
                 <label className="block text-sm">
-                  <span className="font-medium text-[#111820]">Country / state *</span>
-                  <input
-                    type="text"
+                  <span className="font-medium text-[#111820]">Country or state *</span>
+                  <select
                     value={countryOrState}
                     onChange={(e) => setCountryOrState(e.target.value)}
                     required
-                    className="mt-1.5 w-full rounded-lg border border-[#E2E8EE] px-3.5 py-2.5 text-sm"
-                  />
+                    className="mt-1.5 w-full rounded-lg border border-[#E2E8EE] bg-white px-3.5 py-2.5 text-sm"
+                  >
+                    {COUNTRY_STATE_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
                 </label>
               </div>
 
@@ -243,11 +367,14 @@ export function ContactPage() {
                 </label>
 
                 <label className="block text-sm">
-                  <span className="font-medium text-[#111820]">Organization and role</span>
+                  <span className="font-medium text-[#111820]">
+                    Organization and role {requiresOrg ? "*" : "(optional)"}
+                  </span>
                   <input
                     type="text"
                     value={organizationAndRole}
                     onChange={(e) => setOrganizationAndRole(e.target.value)}
+                    required={requiresOrg}
                     className="mt-1.5 w-full rounded-lg border border-[#E2E8EE] px-3.5 py-2.5 text-sm"
                   />
                 </label>
@@ -278,6 +405,7 @@ export function ContactPage() {
                     value={universityAndProgram}
                     onChange={(e) => setUniversityAndProgram(e.target.value)}
                     placeholder="e.g. BYU Information Systems"
+                    required
                     className="mt-1.5 w-full rounded-lg border border-[#E2E8EE] px-3.5 py-2.5 text-sm"
                   />
                 </label>
@@ -357,9 +485,10 @@ export function ContactPage() {
                 <p className="text-xs text-[#4E5D6C]">We reply within 5 business days.</p>
                 <button
                   type="submit"
-                  className="rounded-full bg-[#0F4477] px-7 py-2.5 text-sm font-medium text-white hover:bg-[#0B335A] transition-colors cursor-pointer"
+                  disabled={submitting}
+                  className="rounded-full bg-[#0F4477] px-7 py-2.5 text-sm font-medium text-white hover:bg-[#0B335A] disabled:opacity-60 transition-colors cursor-pointer"
                 >
-                  Send message
+                  {submitting ? "Sending..." : "Send message"}
                 </button>
               </div>
             </form>
@@ -394,9 +523,12 @@ export function ContactPage() {
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-[#111820]">{person.name}</p>
                     <p className="text-xs text-[#4E5D6C]">{person.role}</p>
-                    <p className="mt-0.5 truncate text-xs font-medium text-[#0F4477]">
+                    <a
+                      href={`mailto:${person.email}`}
+                      className="mt-0.5 block truncate text-xs font-medium text-[#0F4477] hover:underline"
+                    >
                       {person.email}
-                    </p>
+                    </a>
                   </div>
                 </div>
               ))}
@@ -417,7 +549,12 @@ export function ContactPage() {
               </p>
               <p className="text-xs text-[#4E5D6C]">
                 <strong className="text-[#111820]">Direct Office Email:</strong>{" "}
-                {SRCA_ORGANIZATION.officialEmail}
+                <a
+                  href={`mailto:${SRCA_ORGANIZATION.officialEmail}`}
+                  className="font-medium text-[#0F4477] hover:underline"
+                >
+                  {SRCA_ORGANIZATION.officialEmail}
+                </a>
               </p>
               <p className="text-xs text-[#4E5D6C]">
                 <strong className="text-[#111820]">U.S. Board &amp; University Desk:</strong> Provo,

@@ -16,6 +16,8 @@ interface SiteMarker {
   labelDx: number;
   labelDy: number;
   summary: string;
+  photoUrl: string;
+  photoAlt: string;
 }
 
 const SITE_MARKERS: SiteMarker[] = [
@@ -28,7 +30,9 @@ const SITE_MARKERS: SiteMarker[] = [
     y: PROJECTED_SITE_COORDS.Honiara.y,
     labelDx: -56,
     labelDy: -8,
-    summary: "HQ: 110 local staff, 977 students, 105 WASH stations, and 6-month pilots."
+    summary: "HQ: 110 local staff, 977 students, 105 WASH stations, and 6-month pilots.",
+    photoUrl: "/images/real-honiara-team.webp",
+    photoAlt: "SRCA Honiara local staff team in Guadalcanal"
   },
   {
     id: "ulawa",
@@ -39,7 +43,9 @@ const SITE_MARKERS: SiteMarker[] = [
     y: PROJECTED_SITE_COORDS.Ulawa.y,
     labelDx: 10,
     labelDy: 4,
-    summary: "Ulawa Branch organized Nov 3, 2024 (81 members) under Honiara District."
+    summary: "Ulawa Branch organized Nov 3, 2024 (81 members) under Honiara District.",
+    photoUrl: "/images/island-ulawa-makira.webp",
+    photoAlt: "Ulawa Island coastal community and coral bay in Makira-Ulawa Province"
   },
   {
     id: "kirakira",
@@ -50,7 +56,9 @@ const SITE_MARKERS: SiteMarker[] = [
     y: PROJECTED_SITE_COORDS.Kirakira.y,
     labelDx: -54,
     labelDy: -10,
-    summary: "Scoping World Vision HER reusable-pad pilot in Makira-Ulawa."
+    summary: "Scoping World Vision HER reusable-pad pilot in Makira-Ulawa.",
+    photoUrl: "/images/real-small-business-classes.webp",
+    photoAlt: "Solomon Islands women's small business class for Makira HER scoping"
   },
   {
     id: "auki",
@@ -61,7 +69,9 @@ const SITE_MARKERS: SiteMarker[] = [
     y: PROJECTED_SITE_COORDS.Auki.y,
     labelDx: 11,
     labelDy: 4,
-    summary: "Honiara District Church congregation outreach on Malaita."
+    summary: "Honiara District Church congregation outreach on Malaita.",
+    photoUrl: "/images/island-auki-malaita.webp",
+    photoAlt: "Auki harbor and lagoon coastline in Malaita Province, Solomon Islands"
   }
 ];
 
@@ -131,6 +141,8 @@ export function SolomonIslandsMap({
   const siteEntries = approved.filter((e) => e.siteName === activeMarker.siteName);
   const sitePeople = siteEntries.reduce((sum, e) => sum + e.peopleServed, 0);
   const siteWithPhoto = siteEntries.find((e) => e.photoUrl);
+  const activePhotoUrl = siteWithPhoto?.photoUrl ?? activeMarker.photoUrl;
+  const activePhotoAlt = siteWithPhoto?.photoAlt ?? activeMarker.photoAlt;
 
   if (variant === "minimal") {
     return (
@@ -185,14 +197,25 @@ export function SolomonIslandsMap({
           })}
         </svg>
 
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8EE] pt-3 text-xs text-[#4E5D6C]">
-          <span>
-            <strong className="font-semibold text-[#111820]">
-              {activeMarker.siteName}, {activeMarker.province}:
-            </strong>{" "}
-            {activeMarker.summary}
-          </span>
-          <span className="font-semibold text-[#0F4477] tabular-nums">
+        <div className="mt-2 flex items-center justify-between gap-3 border-t border-[#E2E8EE] pt-3 text-xs text-[#4E5D6C]">
+          <div className="flex min-w-0 items-center gap-3">
+            <img
+              src={activePhotoUrl}
+              alt={activePhotoAlt}
+              width={128}
+              height={80}
+              loading="lazy"
+              decoding="async"
+              className="h-12 w-16 shrink-0 rounded-lg object-cover border border-[#E2E8EE]"
+            />
+            <span className="min-w-0">
+              <strong className="font-semibold text-[#111820]">
+                {activeMarker.siteName}, {activeMarker.province}:
+              </strong>{" "}
+              {activeMarker.summary}
+            </span>
+          </div>
+          <span className="shrink-0 font-semibold text-[#0F4477] tabular-nums">
             {sitePeople > 0 ? `${sitePeople} people served` : activeMarker.statusLabel}
           </span>
         </div>
@@ -284,17 +307,15 @@ export function SolomonIslandsMap({
       </div>
 
       <div className="rounded-2xl border border-[#E2E8EE] bg-white overflow-hidden shadow-xs">
-        {siteWithPhoto?.photoUrl && (
-          <img
-            src={siteWithPhoto.photoUrl}
-            alt={siteWithPhoto.photoAlt ?? `${activeMarker.siteName} community project`}
-            width={800}
-            height={598}
-            loading="lazy"
-            decoding="async"
-            className="aspect-[16/9] w-full object-cover"
-          />
-        )}
+        <img
+          src={activePhotoUrl}
+          alt={activePhotoAlt}
+          width={800}
+          height={598}
+          loading="lazy"
+          decoding="async"
+          className="aspect-[16/9] w-full object-cover"
+        />
         <div className="p-6">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-[#0F4477]">

@@ -708,7 +708,7 @@ function createPgDriver(pool: Pool): SqlDriver {
       await pool.query(toPgSql(sql), params);
     },
     async close() {
-      await pool.end();
+      // Shared pgPool lifecycle is managed by the server process, not per-store.
     }
   };
 }
@@ -739,7 +739,8 @@ export async function createMailStore(options?: {
       for (const acc of SEED_ACCOUNTS) {
         await driver.run(
           `INSERT INTO mail_accounts (address, display_name, purpose, color_hex, is_active, created_at)
-           VALUES (?, ?, ?, ?, ?, ?)`,
+           VALUES (?, ?, ?, ?, ?, ?)
+           ON CONFLICT (address) DO NOTHING`,
           [acc.address, acc.displayName, acc.purpose, acc.colorHex, b(acc.isActive), now]
         );
       }
@@ -750,7 +751,8 @@ export async function createMailStore(options?: {
       for (const kb of SEED_KNOWLEDGE) {
         await driver.run(
           `INSERT INTO knowledge_base (id, category, title, content, is_public, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?)`,
+           VALUES (?, ?, ?, ?, ?, ?)
+           ON CONFLICT (id) DO NOTHING`,
           [kb.id, kb.category, kb.title, kb.content, b(kb.isPublic), now]
         );
       }
@@ -763,7 +765,8 @@ export async function createMailStore(options?: {
           id, master_enabled, auto_reply_enabled, auto_summarize_enabled,
           show_inline_summaries, auto_triage_enabled, human_review_fallback,
           daily_auto_reply_cap, custom_instructions, updated_at
-        ) VALUES (1, ?, ?, ?, ?, ?, ?, 50, '', ?)`,
+        ) VALUES (1, ?, ?, ?, ?, ?, ?, 50, '', ?)
+        ON CONFLICT (id) DO NOTHING`,
         [b(false), b(false), b(false), b(false), b(false), b(true), now]
       );
     }
@@ -772,7 +775,11 @@ export async function createMailStore(options?: {
       const msgCountRow = await driver.get("SELECT COUNT(*) AS cnt FROM mail_messages");
       if (Number(msgCountRow?.cnt ?? 0) === 0) {
         for (const m of seedMessages(now)) {
-          await store.createMessage(m);
+          try {
+            await store.createMessage(m);
+          } catch {
+            // Ignore race duplicate on Multi-AZ initial seed
+          }
         }
       }
     }
@@ -794,7 +801,6 @@ export async function createMailStore(options?: {
     },
 
     async getMailboxCounts() {
-      const rows = await driver.all("SELECT box, account_address, is_read FROM mail_messages");
       const byBox: Record<string, number> = {
         inbox: 0,
         human_review: 0,
@@ -827,7 +833,6 @@ export async function createMailStore(options?: {
           totalUnread += 1;
         }
       }
-      void rows;
       const draftRow = await driver.get("SELECT COUNT(*) AS cnt FROM mail_drafts");
       byBox.drafts = Number(draftRow?.cnt ?? 0);
       return { byBox, unreadByAccount, totalUnread };
@@ -898,11 +903,16 @@ export async function createMailStore(options?: {
 
     async isProtectedContact(email) {
       const clean = email.trim().toLowerCase();
-      const row = await driver.get(
-        "SELECT id FROM mail_messages WHERE direction = 'out' AND LOWER(to_addresses) LIKE ? LIMIT 1",
-        [`%${clean}%`]
+      if (!clean) return false;
+      const rows = await driver.all(
+        "SELECT to_addresses FROM mail_messages WHERE direction = 'out' AND via NOT LIKE 'ai-autoreply%'"
       );
-      return Boolean(row);
+      return rows.some((r) =>
+        String(r.to_addresses || "")
+          .split(",")
+          .map((addr) => addr.trim().toLowerCase())
+          .includes(clean)
+      );
     },
 
     async createMessage(input) {
@@ -1000,10 +1010,11 @@ export async function createMailStore(options?: {
     },
 
     async listDrafts(accountAddress) {
-      const rows = accountAddress
+      const normalized = accountAddress?.trim().toLowerCase();
+      const rows = normalized
         ? await driver.all(
             "SELECT * FROM mail_drafts WHERE account_address = ? ORDER BY updated_at DESC",
-            [accountAddress]
+            [normalized]
           )
         : await driver.all("SELECT * FROM mail_drafts ORDER BY updated_at DESC");
       return rows.map(rowToDraft);
@@ -1011,13 +1022,14 @@ export async function createMailStore(options?: {
 
     async upsertDraft(input) {
       const id = input.id || `DRF-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+      const accountAddress = input.accountAddress.trim().toLowerCase();
       const now = new Date().toISOString();
       const existing = await driver.get("SELECT id FROM mail_drafts WHERE id = ?", [id]);
       if (existing) {
         await driver.run(
           `UPDATE mail_drafts SET account_address = ?, reply_to_message_id = ?, to_address = ?, subject = ?, body_text = ?, created_by = ?, updated_at = ? WHERE id = ?`,
           [
-            input.accountAddress,
+            accountAddress,
             input.replyToMessageId ?? null,
             input.toAddress,
             input.subject,
@@ -1033,7 +1045,7 @@ export async function createMailStore(options?: {
            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             id,
-            input.accountAddress,
+            accountAddress,
             input.replyToMessageId ?? null,
             input.toAddress,
             input.subject,
@@ -1198,7 +1210,7 @@ export async function createMailStore(options?: {
 
     async listChatHistory(limit = 50) {
       const rows = await driver.all(
-        "SELECT * FROM ai_chat_history ORDER BY created_at ASC LIMIT ?",
+        "SELECT * FROM (SELECT * FROM ai_chat_history ORDER BY created_at DESC LIMIT ?) AS recent ORDER BY created_at ASC",
         [limit]
       );
       return rows.map(rowToChat);

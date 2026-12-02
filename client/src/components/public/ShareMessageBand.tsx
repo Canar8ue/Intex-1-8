@@ -3,6 +3,10 @@ import { Check, Link2, Mail, Share2 } from "lucide-react";
 
 interface ShareMessageBandProps {
   variant?: "section" | "card";
+  eyebrow?: string;
+  heading?: string;
+  lead?: string;
+  body?: string;
 }
 
 const SHARE_URL = "https://solomonriseandcare.com/";
@@ -42,7 +46,13 @@ const SHARE_LINKS = [
  * Compact zero-cost advocacy band allowing visitors to copy SRCA's canonical URL
  * or open native share intents without third-party tracking scripts or cookies.
  */
-export function ShareMessageBand({ variant = "section" }: ShareMessageBandProps) {
+export function ShareMessageBand({
+  variant = "section",
+  eyebrow = "Spread the Word",
+  heading = "Share Our Message",
+  lead = "No budget? Help for free.",
+  body = "Share SRCA's work with friends, donors, or student teams."
+}: ShareMessageBandProps) {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
 
@@ -81,14 +91,14 @@ export function ShareMessageBand({ variant = "section" }: ShareMessageBandProps)
       <div className="max-w-xl">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#175C3E]">
           <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Spread the Word</span>
+          <span>{eyebrow}</span>
         </div>
         <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#111820] sm:text-3xl">
-          Share Our Message
+          {heading}
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-[#4E5D6C]">
-          <strong className="font-semibold text-[#111820]">No budget? Help for free.</strong>{" "}
-          Share SRCA&apos;s work with friends, donors, or student teams.
+          <strong className="font-semibold text-[#111820]">{lead}</strong>{" "}
+          {body}
         </p>
       </div>
 

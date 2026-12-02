@@ -13,9 +13,16 @@ import {
   X
 } from "lucide-react";
 import { SrcaLogo } from "../../components/brand/SrcaLogo";
-import { ActiveDemoSlide, DEMO_SLIDES } from "./DemoSlides";
+import {
+  ActiveDemoSlide,
+  DEMO_ALL_IMAGE_URLS,
+  DEMO_SLIDES,
+  type DemoTransitionKind
+} from "./DemoSlides";
 import { MiniBambooEqualizer } from "./DemoVisuals";
 import { type PipeNoteEvent, solomonAudio } from "./solomonAudio";
+
+const SLIDE_TRANSITION_MS = 720;
 
 function readSlideIndexFromHash(): number {
   if (typeof window === "undefined") return 0;
@@ -30,6 +37,10 @@ function readSlideIndexFromHash(): number {
 export function DemoPage() {
   const [slideIdx, setSlideIdx] = useState<number>(readSlideIndexFromHash);
   const [step, setStep] = useState<number>(0);
+  const [leavingIdx, setLeavingIdx] = useState<number | null>(null);
+  const [leavingStep, setLeavingStep] = useState<number>(0);
+  const [transitionKind, setTransitionKind] = useState<DemoTransitionKind>("iris");
+  const [navDirection, setNavDirection] = useState<"forward" | "backward">("forward");
   const [isAudioPlaying, setIsAudioPlaying] = useState<boolean>(false);
   const [volume, setVolume] = useState<number>(0.42);
   const [lastNote, setLastNote] = useState<PipeNoteEvent | null>(null);
@@ -39,19 +50,67 @@ export function DemoPage() {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
   const stageRef = useRef<HTMLDivElement>(null);
+  const transitionTimerRef = useRef<number | null>(null);
+  const slideIdxRef = useRef<number>(slideIdx);
+  const stepRef = useRef<number>(step);
+
+  useEffect(() => {
+    slideIdxRef.current = slideIdx;
+  }, [slideIdx]);
+
+  useEffect(() => {
+    stepRef.current = step;
+  }, [step]);
+
   const totalSlides = DEMO_SLIDES.length;
   const currentMeta = DEMO_SLIDES[slideIdx];
   const isDark = currentMeta.darkSurface;
 
-  const goToSlide = useCallback(
+  const transitionToSlide = useCallback(
     (nextIndex: number, initialStep = 0) => {
+      const currIdx = slideIdxRef.current;
       const clamped = Math.max(0, Math.min(totalSlides - 1, nextIndex));
       const maxS = DEMO_SLIDES[clamped].maxStep;
-      setSlideIdx(clamped);
-      setStep(Math.max(0, Math.min(maxS, initialStep)));
+      const clampedStep = Math.max(0, Math.min(maxS, initialStep));
+
       setGridOpen(false);
+
+      if (clamped === currIdx) {
+        setStep(clampedStep);
+        return;
+      }
+
+      const dir: "forward" | "backward" = clamped < currIdx ? "backward" : "forward";
+      const kind: DemoTransitionKind =
+        dir === "forward" ? DEMO_SLIDES[clamped].transition : DEMO_SLIDES[currIdx].transition;
+
+      if (transitionTimerRef.current !== null) {
+        window.clearTimeout(transitionTimerRef.current);
+        transitionTimerRef.current = null;
+      }
+
+      setLeavingIdx(currIdx);
+      setLeavingStep(stepRef.current);
+      setNavDirection(dir);
+      setTransitionKind(kind);
+      setSlideIdx(clamped);
+      setStep(clampedStep);
+
+      if (typeof window !== "undefined") {
+        transitionTimerRef.current = window.setTimeout(() => {
+          setLeavingIdx(null);
+          transitionTimerRef.current = null;
+        }, SLIDE_TRANSITION_MS);
+      }
     },
     [totalSlides]
+  );
+
+  const goToSlide = useCallback(
+    (nextIndex: number, initialStep = 0) => {
+      transitionToSlide(nextIndex, initialStep);
+    },
+    [transitionToSlide]
   );
 
   /**
@@ -75,10 +134,9 @@ export function DemoPage() {
     }
 
     if (slideIdx < totalSlides - 1) {
-      setSlideIdx((i) => i + 1);
-      setStep(0);
+      transitionToSlide(slideIdx + 1, 0);
     }
-  }, [slideIdx, step, totalSlides]);
+  }, [slideIdx, step, totalSlides, transitionToSlide]);
 
   /**
    * Clicker-first Back action:
@@ -91,10 +149,9 @@ export function DemoPage() {
     }
     if (slideIdx > 0) {
       const prevIdx = slideIdx - 1;
-      setSlideIdx(prevIdx);
-      setStep(DEMO_SLIDES[prevIdx].maxStep);
+      transitionToSlide(prevIdx, DEMO_SLIDES[prevIdx].maxStep);
     }
-  }, [slideIdx, step]);
+  }, [slideIdx, step, transitionToSlide]);
 
   const handleToggleAudio = useCallback(() => {
     const playing = solomonAudio.toggle(DEMO_SLIDES[slideIdx].mood);
@@ -106,12 +163,12 @@ export function DemoPage() {
       solomonAudio.start(DEMO_SLIDES[0].mood);
       setIsAudioPlaying(true);
     }
-    goToSlide(1, 0);
-  }, [goToSlide]);
+    transitionToSlide(1, 0);
+  }, [transitionToSlide]);
 
   const handleContinueSilently = useCallback(() => {
-    goToSlide(1, 0);
-  }, [goToSlide]);
+    transitionToSlide(1, 0);
+  }, [transitionToSlide]);
 
   const handleToggleFullscreen = useCallback(() => {
     if (typeof document === "undefined") return;
@@ -141,11 +198,19 @@ export function DemoPage() {
     if (typeof window === "undefined") return;
     const onHashChange = () => {
       const nextIdx = readSlideIndexFromHash();
-      setSlideIdx(nextIdx);
-      setStep(0);
+      transitionToSlide(nextIdx, 0);
     };
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
+  }, [transitionToSlide]);
+
+  // Clean up slide transition timer on unmount
+  useEffect(() => {
+    return () => {
+      if (transitionTimerRef.current !== null) {
+        window.clearTimeout(transitionTimerRef.current);
+      }
+    };
   }, []);
 
   // Adapt Solomon bamboo panpipe soundscape mood as slides transition
@@ -164,13 +229,23 @@ export function DemoPage() {
     };
   }, []);
 
-  // Preload next slide image for instantaneous transitions
+  // Frontload & decode EVERY image in the entire presentation at mount to eliminate lag
   useEffect(() => {
-    const nextMeta = DEMO_SLIDES[slideIdx + 1];
-    if (!nextMeta || typeof Image === "undefined") return;
-    const img = new Image();
-    img.src = nextMeta.thumbnail;
-  }, [slideIdx]);
+    if (typeof Image === "undefined") return;
+    const preloaded: HTMLImageElement[] = [];
+    for (const url of DEMO_ALL_IMAGE_URLS) {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = url;
+      img.decode?.().catch(() => {
+        // Ignore decode rejection in environments without full image decoding
+      });
+      preloaded.push(img);
+    }
+    return () => {
+      preloaded.length = 0;
+    };
+  }, []);
 
   // Track native fullscreen changes
   useEffect(() => {
@@ -388,21 +463,57 @@ export function DemoPage() {
         </button>
       )}
 
-      {/* Active Slide Stage */}
+      {/* Frontloaded Persistent Slide Stage with Two-Layer Keynote Transitions */}
       <main
-        key={currentMeta.id}
         aria-label={`Slide ${slideIdx + 1} of ${totalSlides}: ${currentMeta.title}`}
-        className="h-full w-full demo-slide-enter"
+        className="relative h-full w-full overflow-hidden"
       >
-        <ActiveDemoSlide
-          index={slideIdx}
-          step={step}
-          onSetStep={setStep}
-          onNext={handleContinueSilently}
-          onStartWithAudio={handleStartWithAudio}
-          isAudioPlaying={isAudioPlaying}
-          lastNote={lastNote}
-        />
+        {DEMO_SLIDES.map((meta, idx) => {
+          const isActive = idx === slideIdx;
+          const isLeaving = idx === leavingIdx;
+          const isVisible = isActive || isLeaving;
+          const dirShort = navDirection === "backward" ? "bwd" : "fwd";
+          const peelLeavingOnTop =
+            dirShort === "bwd" &&
+            (transitionKind === "iris" ||
+              transitionKind === "wave" ||
+              transitionKind === "curtain" ||
+              transitionKind === "lift");
+
+          let zClass = "z-0 pointer-events-none";
+          let animClass = "";
+
+          if (isActive && leavingIdx !== null) {
+            zClass = peelLeavingOnTop ? "z-10" : "z-20";
+            animClass = `demo-tr-${transitionKind}-in-${dirShort}`;
+          } else if (isActive) {
+            zClass = "z-20";
+          } else if (isLeaving) {
+            zClass = `${peelLeavingOnTop ? "z-20" : "z-10"} pointer-events-none`;
+            animClass = `demo-tr-${transitionKind}-out-${dirShort}`;
+          }
+
+          return (
+            <section
+              key={meta.id}
+              aria-label={`Slide ${idx + 1}: ${meta.title}`}
+              aria-hidden={!isActive}
+              style={{ visibility: isVisible ? "visible" : "hidden" }}
+              className={`absolute inset-0 h-full w-full overflow-hidden ${zClass} ${animClass}`}
+            >
+              <ActiveDemoSlide
+                index={idx}
+                isActive={isActive}
+                step={isActive ? step : isLeaving ? leavingStep : 0}
+                onSetStep={setStep}
+                onNext={handleContinueSilently}
+                onStartWithAudio={handleStartWithAudio}
+                isAudioPlaying={isAudioPlaying}
+                lastNote={lastNote}
+              />
+            </section>
+          );
+        })}
       </main>
 
       {/* Sleek Floating Bottom Navigation Pill with Subtle Interactive Cue Pips */}

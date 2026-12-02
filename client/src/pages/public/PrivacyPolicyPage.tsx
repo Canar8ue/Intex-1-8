@@ -36,6 +36,16 @@ export function PrivacyPolicyPage() {
             staff review all replies before delivery.
           </p>
         </section>
+
+        <section className="space-y-2 text-sm leading-relaxed text-[#4E5D6C]">
+          <h2 className="text-lg font-bold text-[#111820]">Essential &amp; Preference Cookies</h2>
+          <p>
+            SRCA uses HttpOnly, SameSite=Lax session cookies (<code>srca_session</code> and{" "}
+            <code>srca_field_session</code>) strictly for staff and field authentication, plus an
+            optional preference cookie (<code>srca_cookie_consent</code>) to remember your banner
+            choice. No advertising or third-party tracking cookies are used.
+          </p>
+        </section>
       </div>
     </div>
   );

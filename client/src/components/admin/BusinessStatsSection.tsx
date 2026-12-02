@@ -129,7 +129,7 @@ export function buildFallbackOpsSummary(
   const pendingThisPeriod = pending.reduce((sum, e) => sum + e.peopleServed, 0);
 
   const fieldAppHours =
-    Math.round(fieldEntries.reduce((sum, e) => sum + (e.hoursWorked ?? 0), 0) * 10) / 10;
+    Math.round(approved.reduce((sum, e) => sum + (e.hoursWorked ?? 0), 0) * 10) / 10;
   const baseHours = period === "ytd" ? 17000 : period === "quarter" ? 8580 : 4400;
   const totalHours = Math.round((baseHours + fieldAppHours) * 10) / 10;
 
@@ -138,7 +138,7 @@ export function buildFallbackOpsSummary(
 
   const fieldRevenueInUsd =
     Math.round(
-      fieldEntries.reduce((sum, e) => {
+      approved.reduce((sum, e) => {
         if ((e.monthlyRevenueUsd ?? 0) > 0) return sum + (e.monthlyRevenueUsd ?? 0);
         if ((e.monthlyRevenueSbd ?? 0) > 0) return sum + (e.monthlyRevenueSbd ?? 0) / sbdRate;
         return sum;
@@ -147,7 +147,7 @@ export function buildFallbackOpsSummary(
 
   const fieldExpensesOutUsd =
     Math.round(
-      fieldEntries.reduce((sum, e) => {
+      approved.reduce((sum, e) => {
         const expUsd = Number(e.templateData?.expensesUsd ?? 0);
         const expSbd = Number(e.templateData?.expensesSbd ?? 0);
         if (Number.isFinite(expUsd) && expUsd > 0) return sum + expUsd;
@@ -367,11 +367,19 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
 
   const approvedCount = fieldEntries.filter((e) => e.reviewStatus === "approved").length;
 
+  useEffect(() => {
+    if (role === "viewer" && activeForm !== null) {
+      setActiveForm(null);
+    }
+  }, [role, activeForm]);
+
   const fetchOpsSummary = useCallback(
     async (targetPeriod: OpsPeriod) => {
       setLoading(true);
       try {
-        const resp = await fetch(`/api/admin/ops-summary?period=${targetPeriod}`);
+        const resp = await fetch(`/api/admin/ops-summary?period=${targetPeriod}`, {
+          credentials: "include"
+        });
         if (resp.ok) {
           const data = (await resp.json()) as OpsSummaryResponse;
           setSummary(data);
@@ -400,6 +408,7 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
 
   const handleLedgerSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (role === "viewer") return;
     const amount = Number(ledgerAmountUsd);
     if (!ledgerCategory.trim() || !ledgerDesc.trim() || !Number.isFinite(amount) || amount <= 0) {
       return;
@@ -409,6 +418,7 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
     try {
       const resp = await fetch("/api/admin/ledger", {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
           "x-srca-role": role,
@@ -422,13 +432,18 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
           isProgram: ledgerIsProgram
         })
       });
-      if (resp.ok) {
-        setLedgerCategory("");
-        setLedgerDesc("");
-        setActiveForm(null);
-        setFormNotice(`Recorded $${amount.toLocaleString()} ${ledgerDir === "in" ? "inflow" : "outflow"} to ledger.`);
-        await fetchOpsSummary(period);
+      if (!resp.ok) {
+        const d = (await resp.json().catch(() => ({}))) as { error?: string };
+        setFormNotice(d.error || "Could not record ledger entry.");
+        return;
       }
+      setLedgerCategory("");
+      setLedgerDesc("");
+      setActiveForm(null);
+      setFormNotice(`Recorded $${amount.toLocaleString()} ${ledgerDir === "in" ? "inflow" : "outflow"} to ledger.`);
+      await fetchOpsSummary(period);
+    } catch {
+      setFormNotice("Network error saving ledger entry.");
     } finally {
       setFormBusy(false);
     }
@@ -436,6 +451,7 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
 
   const handleTimeSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (role === "viewer") return;
     const hrs = Number(timeHours);
     if (!timeStaff.trim() || !timeTeam.trim() || !Number.isFinite(hrs) || hrs <= 0) {
       return;
@@ -445,6 +461,7 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
     try {
       const resp = await fetch("/api/admin/time-logs", {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
           "x-srca-role": role
@@ -456,12 +473,17 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
           note: timeNote.trim()
         })
       });
-      if (resp.ok) {
-        setTimeNote("");
-        setActiveForm(null);
-        setFormNotice(`Logged ${hrs} clocked hours for ${timeStaff.trim()}.`);
-        await fetchOpsSummary(period);
+      if (!resp.ok) {
+        const d = (await resp.json().catch(() => ({}))) as { error?: string };
+        setFormNotice(d.error || "Could not save clocked hours.");
+        return;
       }
+      setTimeNote("");
+      setActiveForm(null);
+      setFormNotice(`Logged ${hrs} clocked hours for ${timeStaff.trim()}.`);
+      await fetchOpsSummary(period);
+    } catch {
+      setFormNotice("Network error saving clocked hours.");
     } finally {
       setFormBusy(false);
     }
@@ -481,15 +503,19 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
   return (
     <section aria-label="Business Owner Performance & Field Sync Metrics" className="space-y-5">
       {/* Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8EE] bg-white px-5 py-3.5 shadow-2xs">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-full border border-[#E2E8EE] bg-[#F7F9FB] p-0.5" role="group" aria-label="Reporting period">
+      <div className="flex flex-col gap-3 rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:px-5 sm:py-3.5 shadow-2xs lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
+          <div
+            className="grid grid-cols-3 w-full sm:w-auto sm:inline-flex rounded-full border border-[#E2E8EE] bg-[#F7F9FB] p-0.5"
+            role="group"
+            aria-label="Reporting period"
+          >
             {PERIOD_LABELS.map((p) => (
               <button
                 key={p.id}
                 type="button"
                 onClick={() => setPeriod(p.id)}
-                className={`rounded-full px-3 py-1 text-xs font-semibold cursor-pointer transition-colors ${
+                className={`min-h-[34px] rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold cursor-pointer transition-colors truncate ${
                   period === p.id
                     ? "bg-[#0F4477] text-white"
                     : "text-[#4E5D6C] hover:text-[#111820]"
@@ -500,30 +526,32 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
             ))}
           </div>
 
-          <div className="inline-flex rounded-full border border-[#E2E8EE] bg-[#F7F9FB] p-0.5" role="group" aria-label="Display currency">
-            {(["USD", "SBD"] as CurrencyCode[]).map((code) => (
-              <button
-                key={code}
-                type="button"
-                onClick={() => setCurrency(code)}
-                className={`rounded-full px-2.5 py-1 text-xs font-semibold cursor-pointer transition-colors ${
-                  currency === code
-                    ? "bg-white text-[#111820] shadow-2xs"
-                    : "text-[#4E5D6C] hover:text-[#111820]"
-                }`}
-              >
-                {code}
-              </button>
-            ))}
-          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start">
+            <div className="inline-flex rounded-full border border-[#E2E8EE] bg-[#F7F9FB] p-0.5" role="group" aria-label="Display currency">
+              {(["USD", "SBD"] as CurrencyCode[]).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setCurrency(code)}
+                  className={`min-h-[32px] rounded-full px-3 py-1 text-xs font-semibold cursor-pointer transition-colors ${
+                    currency === code
+                      ? "bg-white text-[#111820] shadow-2xs"
+                      : "text-[#4E5D6C] hover:text-[#111820]"
+                  }`}
+                >
+                  {code}
+                </button>
+              ))}
+            </div>
 
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F4EE] px-2.5 py-1 text-[11px] font-semibold text-[#175C3E]">
-            <Smartphone className="h-3 w-3" aria-hidden="true" />
-            <span>
-              {liveConnected ? "Field App Connected" : "Field State Synced"} ·{" "}
-              {summary.fieldConnection.totalEntries} reports
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F4EE] px-2.5 py-1 text-[11px] font-semibold text-[#175C3E]">
+              <Smartphone className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span>
+                {liveConnected ? "Field App Connected" : "Field State Synced"} ·{" "}
+                {summary.fieldConnection.totalEntries} reports
+              </span>
             </span>
-          </span>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -533,7 +561,7 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
                 type="button"
                 disabled={role === "viewer"}
                 onClick={() => setActiveForm((f) => (f === "ledger" ? null : "ledger"))}
-                className="inline-flex items-center gap-1 rounded-full border border-[#E2E8EE] bg-white px-3 py-1.5 text-xs font-semibold text-[#111820] hover:bg-[#F7F9FB] disabled:opacity-45 cursor-pointer"
+                className="inline-flex min-h-[38px] flex-1 sm:flex-none items-center justify-center gap-1 rounded-full border border-[#E2E8EE] bg-white px-3 py-1.5 text-xs font-semibold text-[#111820] hover:bg-[#F7F9FB] disabled:opacity-45 cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5 text-[#0F4477]" aria-hidden="true" />
                 <span>Log $ In / Out</span>
@@ -542,7 +570,7 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
                 type="button"
                 disabled={role === "viewer"}
                 onClick={() => setActiveForm((f) => (f === "hours" ? null : "hours"))}
-                className="inline-flex items-center gap-1 rounded-full border border-[#E2E8EE] bg-white px-3 py-1.5 text-xs font-semibold text-[#111820] hover:bg-[#F7F9FB] disabled:opacity-45 cursor-pointer"
+                className="inline-flex min-h-[38px] flex-1 sm:flex-none items-center justify-center gap-1 rounded-full border border-[#E2E8EE] bg-white px-3 py-1.5 text-xs font-semibold text-[#111820] hover:bg-[#F7F9FB] disabled:opacity-45 cursor-pointer"
               >
                 <Clock className="h-3.5 w-3.5 text-[#0F4477]" aria-hidden="true" />
                 <span>Log Hours</span>
@@ -552,7 +580,7 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
           <button
             type="button"
             onClick={handleRefresh}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-3 py-1.5 text-xs font-semibold text-[#111820] hover:bg-[#EDF2F7] cursor-pointer"
+            className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-3 py-1.5 text-xs font-semibold text-[#111820] hover:bg-[#EDF2F7] cursor-pointer"
           >
             <RefreshCw className={`h-3.5 w-3.5 text-[#0F4477] ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
             <span>Refresh Sync</span>
@@ -560,7 +588,7 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
           {compact && (
             <Link
               to="/admin"
-              className="inline-flex items-center gap-1 rounded-full bg-[#EBF2F9] px-3 py-1.5 text-xs font-semibold text-[#0F4477] hover:bg-[#DCE8F5]"
+              className="inline-flex min-h-[38px] items-center gap-1 rounded-full bg-[#EBF2F9] px-3.5 py-1.5 text-xs font-semibold text-[#0F4477] hover:bg-[#DCE8F5]"
             >
               <span>Full Ops Ledger</span>
             </Link>
@@ -577,87 +605,87 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
         </div>
       )}
 
-      {/* 4 Executive Owner KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-2xl border border-[#E2E8EE] bg-white p-5 shadow-2xs">
-          <div className="flex items-start justify-between gap-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#4E5D6C]">
+      {/* 4 Executive Owner KPI Cards (2-up glanceable grid on mobile) */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <div className="rounded-2xl border border-[#E2E8EE] bg-white p-3.5 sm:p-5 shadow-2xs">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#4E5D6C]">
               People Helped
             </p>
-            <span className="rounded-xl bg-[#EBF2F9] p-2 text-[#0F4477]">
+            <span className="hidden sm:inline-flex rounded-xl bg-[#EBF2F9] p-2 text-[#0F4477]">
               <Users className="h-4 w-4" aria-hidden="true" />
             </span>
           </div>
-          <p className="mt-2 text-3xl font-bold font-serif-display tabular-nums text-[#111820]">
+          <p className="mt-1.5 sm:mt-2 text-2xl sm:text-3xl font-bold font-serif-display tabular-nums text-[#111820]">
             {summary.peopleHelped.approvedThisPeriod.toLocaleString()}
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+          <div className="mt-1.5 sm:mt-2 flex flex-wrap items-center gap-2 text-[11px] sm:text-xs">
             {summary.peopleHelped.pendingThisPeriod > 0 ? (
               <Link
                 to="/admin/field-review"
-                className="rounded-full bg-[#FBF5E6] px-2.5 py-0.5 font-semibold text-[#946208] hover:underline tabular-nums"
+                className="rounded-full bg-[#FBF5E6] px-2 py-0.5 font-semibold text-[#946208] hover:underline tabular-nums"
               >
-                +{summary.peopleHelped.pendingThisPeriod.toLocaleString()} pending from Field App
+                +{summary.peopleHelped.pendingThisPeriod.toLocaleString()} pending
               </Link>
             ) : (
               <span className="text-[#4E5D6C] tabular-nums">
-                {summary.peopleHelped.fieldReportsThisPeriod} verified reports in period
+                {summary.peopleHelped.fieldReportsThisPeriod} verified reports
               </span>
             )}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#E2E8EE] bg-white p-5 shadow-2xs">
-          <div className="flex items-start justify-between gap-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#4E5D6C]">
+        <div className="rounded-2xl border border-[#E2E8EE] bg-white p-3.5 sm:p-5 shadow-2xs">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#4E5D6C]">
               Clocked Hours
             </p>
-            <span className="rounded-xl bg-[#EBF2F9] p-2 text-[#0F4477]">
+            <span className="hidden sm:inline-flex rounded-xl bg-[#EBF2F9] p-2 text-[#0F4477]">
               <Clock className="h-4 w-4" aria-hidden="true" />
             </span>
           </div>
-          <p className="mt-2 text-3xl font-bold font-serif-display tabular-nums text-[#111820]">
+          <p className="mt-1.5 sm:mt-2 text-2xl sm:text-3xl font-bold font-serif-display tabular-nums text-[#111820]">
             {summary.clockedHours.totalHours.toLocaleString()} hrs
           </p>
-          <p className="mt-2 text-xs text-[#4E5D6C] tabular-nums">
+          <p className="mt-1.5 sm:mt-2 text-[11px] sm:text-xs text-[#4E5D6C] tabular-nums">
             <strong className="text-[#0F4477]">{summary.clockedHours.fieldAppHours} hrs</strong>{" "}
-            from Field PWA · {summary.clockedHours.activeStaffCount} staff
+            Field PWA · {summary.clockedHours.activeStaffCount} staff
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#E2E8EE] bg-white p-5 shadow-2xs">
-          <div className="flex items-start justify-between gap-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#4E5D6C]">
+        <div className="rounded-2xl border border-[#E2E8EE] bg-white p-3.5 sm:p-5 shadow-2xs">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#4E5D6C]">
               Cash In ($ In)
             </p>
-            <span className="rounded-xl bg-[#E8F4EE] p-2 text-[#175C3E]">
+            <span className="hidden sm:inline-flex rounded-xl bg-[#E8F4EE] p-2 text-[#175C3E]">
               <ArrowDownLeft className="h-4 w-4" aria-hidden="true" />
             </span>
           </div>
-          <p className="mt-2 text-3xl font-bold font-serif-display tabular-nums text-[#175C3E]">
+          <p className="mt-1.5 sm:mt-2 text-2xl sm:text-3xl font-bold font-serif-display tabular-nums text-[#175C3E]">
             {formatMoney(summary.cashFlow.totalInUsd, currency, rate)}
           </p>
-          <p className="mt-2 text-xs text-[#4E5D6C] tabular-nums">
-            Grants {formatMoney(summary.cashFlow.officeInUsd, currency, rate)} · Field sales{" "}
+          <p className="mt-1.5 sm:mt-2 text-[11px] sm:text-xs text-[#4E5D6C] tabular-nums">
+            Grants {formatMoney(summary.cashFlow.officeInUsd, currency, rate)} · Sales{" "}
             <strong className="text-[#175C3E]">
               {formatMoney(summary.cashFlow.fieldRevenueInUsd, currency, rate)}
             </strong>
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#E2E8EE] bg-white p-5 shadow-2xs">
-          <div className="flex items-start justify-between gap-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#4E5D6C]">
+        <div className="rounded-2xl border border-[#E2E8EE] bg-white p-3.5 sm:p-5 shadow-2xs">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#4E5D6C]">
               Cash Out ($ Out) &amp; Net
             </p>
-            <span className="rounded-xl bg-[#F7F9FB] p-2 text-[#111820]">
+            <span className="hidden sm:inline-flex rounded-xl bg-[#F7F9FB] p-2 text-[#111820]">
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </span>
           </div>
-          <p className="mt-2 text-3xl font-bold font-serif-display tabular-nums text-[#111820]">
+          <p className="mt-1.5 sm:mt-2 text-2xl sm:text-3xl font-bold font-serif-display tabular-nums text-[#111820]">
             {formatMoney(summary.cashFlow.totalOutUsd, currency, rate)}
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs tabular-nums">
+          <div className="mt-1.5 sm:mt-2 flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs tabular-nums">
             <span
               className={`rounded-full px-2 py-0.5 font-semibold ${
                 summary.cashFlow.netUsd >= 0
@@ -811,9 +839,9 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
 
       {/* Full Mode: Cash Flow Ledger + Live Field App Sync & Clocked Hours */}
       {!compact && (
-        <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+        <div className="grid gap-5 sm:gap-6 xl:grid-cols-[1.15fr_0.85fr]">
           {/* Cash Flow & Recent Ledger */}
-          <div className="rounded-2xl border border-[#E2E8EE] bg-white p-6 shadow-2xs space-y-5">
+          <div className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-6 shadow-2xs space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Wallet className="h-4 w-4 text-[#0F4477]" aria-hidden="true" />
@@ -888,54 +916,53 @@ export function BusinessStatsSection({ compact = false }: BusinessStatsSectionPr
               </Link>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#E2E8EE] text-[11px] uppercase tracking-wider text-[#4E5D6C]">
-                  <tr>
-                    <th className="pb-2">Date</th>
-                    <th className="pb-2">Category &amp; Memo</th>
-                    <th className="pb-2">Source</th>
-                    <th className="pb-2 text-right">Amount</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E2E8EE]">
-                  {summary.cashFlow.recentLedger.slice(0, 6).map((item) => (
-                    <tr key={item.id}>
-                      <td className="py-2.5 pr-3 tabular-nums text-[#4E5D6C] whitespace-nowrap">
-                        {item.entryDate}
-                      </td>
-                      <td className="py-2.5 pr-3">
-                        <p className="font-semibold text-[#111820]">{item.category}</p>
-                        <p className="text-[#4E5D6C] line-clamp-1">{item.description}</p>
-                      </td>
-                      <td className="py-2.5 pr-3 whitespace-nowrap">
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                            item.source === "Field PWA"
-                              ? "bg-[#EBF2F9] text-[#0F4477]"
-                              : "bg-[#F7F9FB] text-[#4E5D6C]"
-                          }`}
-                        >
-                          {item.source === "Field PWA" ? "Field PWA" : "Office"}
-                        </span>
-                      </td>
-                      <td
-                        className={`py-2.5 text-right font-semibold tabular-nums whitespace-nowrap ${
-                          item.direction === "in" ? "text-[#175C3E]" : "text-[#111820]"
+            <div className="text-xs">
+              <div className="hidden md:grid md:grid-cols-[88px_1fr_84px_92px] gap-3 border-b border-[#E2E8EE] pb-2 text-[11px] font-semibold uppercase tracking-wider text-[#4E5D6C]">
+                <span>Date</span>
+                <span>Category &amp; Memo</span>
+                <span>Source</span>
+                <span className="text-right">Amount</span>
+              </div>
+              <ul className="divide-y divide-[#E2E8EE]">
+                {summary.cashFlow.recentLedger.slice(0, 6).map((item) => (
+                  <li
+                    key={item.id}
+                    className="py-3 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 md:grid-cols-[88px_1fr_84px_92px] md:items-center"
+                  >
+                    <span className="tabular-nums text-[#4E5D6C] whitespace-nowrap order-3 md:order-1">
+                      {item.entryDate}
+                    </span>
+                    <div className="min-w-0 col-span-1 order-1 md:order-2">
+                      <p className="font-semibold text-[#111820]">{item.category}</p>
+                      <p className="text-[#4E5D6C] line-clamp-1">{item.description}</p>
+                    </div>
+                    <div className="order-4 md:order-3 text-right md:text-left">
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          item.source === "Field PWA"
+                            ? "bg-[#EBF2F9] text-[#0F4477]"
+                            : "bg-[#F7F9FB] text-[#4E5D6C]"
                         }`}
                       >
-                        {item.direction === "in" ? "+" : "-"}
-                        {formatMoney(item.amountUsd, currency, rate)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                        {item.source === "Field PWA" ? "Field PWA" : "Office"}
+                      </span>
+                    </div>
+                    <span
+                      className={`text-right font-semibold tabular-nums whitespace-nowrap order-2 md:order-4 ${
+                        item.direction === "in" ? "text-[#175C3E]" : "text-[#111820]"
+                      }`}
+                    >
+                      {item.direction === "in" ? "+" : "-"}
+                      {formatMoney(item.amountUsd, currency, rate)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
 
           {/* Live Field App Sync & Clocked Hours Breakdown */}
-          <div className="rounded-2xl border border-[#E2E8EE] bg-white p-6 shadow-2xs space-y-5">
+          <div className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-6 shadow-2xs space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <DollarSign className="h-4 w-4 text-[#0F4477]" aria-hidden="true" />

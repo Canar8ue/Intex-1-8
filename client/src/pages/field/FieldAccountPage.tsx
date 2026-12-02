@@ -143,8 +143,8 @@ export function FieldAccountPage() {
             <span>{t.conflictTitle}</span>
           </div>
           <p className="mt-1 text-xs text-[#5B4125]">{t.conflictExplain}</p>
-          {openConflicts.slice(0, 1).map((c) => (
-            <div key={c.id} className="mt-2.5 space-y-2 text-xs text-[#4A3219]">
+          {openConflicts.map((c) => (
+            <div key={c.id} className="mt-2.5 space-y-2 rounded-xl border border-[#ECCEA8] bg-white/70 p-2.5 text-xs text-[#4A3219]">
               <p className="font-semibold">
                 {c.projectOrBusiness} — {c.fieldLabel}
               </p>
@@ -152,16 +152,26 @@ export function FieldAccountPage() {
                 <button
                   type="button"
                   onClick={() => resolveConflict(c.id, "A")}
-                  className="min-h-[46px] rounded-xl border border-[#CBD8E3] bg-white p-2 text-left font-bold"
+                  className="min-h-[46px] rounded-xl border border-[#CBD8E3] bg-white p-2 text-left"
                 >
-                  {t.conflictKeepOffice} ({c.versionA.peopleServed})
+                  <div className="font-bold">
+                    {t.conflictKeepOffice} ({c.versionA.peopleServed} served, {c.versionA.employeesCount} staff)
+                  </div>
+                  <div className="mt-1 line-clamp-2 text-[11px] font-normal text-[#4E5D6C]">
+                    {c.versionA.note}
+                  </div>
                 </button>
                 <button
                   type="button"
                   onClick={() => resolveConflict(c.id, "B")}
-                  className="min-h-[46px] rounded-xl border border-[#0E7C5B] bg-[#E8F6EF] p-2 text-left font-bold text-[#0B6649]"
+                  className="min-h-[46px] rounded-xl border border-[#0E7C5B] bg-[#E8F6EF] p-2 text-left text-[#0B6649]"
                 >
-                  {t.conflictKeepYours} ({c.versionB.peopleServed})
+                  <div className="font-bold">
+                    {t.conflictKeepYours} ({c.versionB.peopleServed} served, {c.versionB.employeesCount} staff)
+                  </div>
+                  <div className="mt-1 line-clamp-2 text-[11px] font-normal text-[#2D5748]">
+                    {c.versionB.note}
+                  </div>
                 </button>
               </div>
             </div>

@@ -1,3 +1,4 @@
+import { usePrototype } from "../../context/PrototypeContext";
 import {
   ORCHARD_CHARITIES_990PF,
   SRCA_ORGANIZATION,
@@ -15,6 +16,7 @@ interface LeaderCard {
 }
 
 export function AboutPage() {
+  const { metrics } = usePrototype();
   const leaders: LeaderCard[] = [
     {
       name: "Corey & Janis Lindley",
@@ -37,7 +39,7 @@ export function AboutPage() {
     },
     {
       name: "Honiara Operations Team",
-      role: `${SRCA_PROGRAM_BASELINE.localEmployees} Local Employees · Guadalcanal`,
+      role: `${metrics.localEmployees} Local Employees · Guadalcanal`,
       email: "field@solomonriseandcare.com",
       detail: "Local Church members and field officers running WASH builds, school aid, and home repair crews.",
       photo: "/images/team-honiara-officers.webp",
@@ -177,9 +179,12 @@ export function AboutPage() {
                   <p className="font-bold text-[#111820]">{leader.name}</p>
                   <p className="text-xs font-medium text-[#0F4477]">{leader.role}</p>
                   <p className="mt-1.5 text-xs leading-relaxed text-[#4E5D6C]">{leader.detail}</p>
-                  <p className="mt-1.5 truncate text-xs font-medium text-[#0F4477]">
+                  <a
+                    href={`mailto:${leader.email}`}
+                    className="mt-1.5 block truncate text-xs font-medium text-[#0F4477] hover:underline"
+                  >
                     {leader.email}
-                  </p>
+                  </a>
                 </div>
               </div>
             ))}

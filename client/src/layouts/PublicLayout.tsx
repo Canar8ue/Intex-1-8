@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { SrcaLogo } from "../components/brand/SrcaLogo";
 import { CookieConsentBanner } from "../components/public/CookieConsentBanner";
@@ -9,17 +9,11 @@ const PUBLIC_NAV = [
   { to: "/work", label: "Our Work", end: false },
   { to: "/accountability", label: "Accountability", end: false },
   { to: "/about", label: "About", end: false },
-  { to: "/contact?type=donor", label: "Donate", end: false }
+  { to: "/donate", label: "Donate", end: false }
 ];
 
 export function PublicLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const { search } = useLocation();
-  const contactType = new URLSearchParams(search).get("type");
-  const isNavActive = (to: string, isActive: boolean) =>
-    to === "/contact?type=donor"
-      ? isActive && (!contactType || contactType === "donor")
-      : isActive;
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#111820]">
@@ -45,7 +39,7 @@ export function PublicLayout() {
                   end={item.end}
                   className={({ isActive }) =>
                     `text-sm font-medium transition-colors pb-1 border-b-2 ${
-                      isNavActive(item.to, isActive)
+                      isActive
                         ? "border-[#0F4477] text-[#111820]"
                         : "border-transparent text-[#4E5D6C] hover:text-[#111820]"
                     }`
@@ -90,7 +84,7 @@ export function PublicLayout() {
                 onClick={() => setMenuOpen(false)}
                 className={({ isActive }) =>
                   `block rounded-lg px-3.5 py-2.5 text-sm font-medium ${
-                    isNavActive(item.to, isActive)
+                    isActive
                       ? "bg-[#EBF2F9] text-[#0F4477]"
                       : "text-[#111820] hover:bg-[#F7F9FB]"
                   }`
@@ -130,6 +124,7 @@ export function PublicLayout() {
               <Link to="/university-board" className="hover:text-[#111820] transition-colors">Universities</Link>
               <Link to="/accountability" className="hover:text-[#111820] transition-colors">Accountability</Link>
               <Link to="/about" className="hover:text-[#111820] transition-colors">About</Link>
+              <Link to="/donate" className="hover:text-[#111820] transition-colors">Donate</Link>
               <Link to="/contact" className="hover:text-[#111820] transition-colors">Contact</Link>
               <Link to="/privacy" className="hover:text-[#111820] transition-colors">Privacy</Link>
               <span className="hidden sm:inline-block h-4 w-px bg-[#E2E8EE]" aria-hidden="true" />

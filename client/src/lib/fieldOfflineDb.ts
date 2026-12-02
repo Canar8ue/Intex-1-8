@@ -37,13 +37,23 @@ export const DEFAULT_SEEDED_FIELD_ACCOUNTS: FieldAccount[] = [
   },
   {
     id: "ACC-AUSTIN",
-    displayName: "Austin Pence",
+    displayName: "David R.",
     role: "coordinator",
     defaultIsland: "Honiara",
     defaultProvince: "Guadalcanal",
     avatarColor: "#3B5B78",
   },
 ];
+
+export function sanitizeFieldAccounts(accounts: FieldAccount[]): FieldAccount[] {
+  return accounts
+    .filter((acc) => !/joe+\s*m[ao]ma/i.test(acc.displayName.trim()))
+    .map((acc) =>
+      acc.id === "ACC-AUSTIN" || acc.displayName.trim().toLowerCase() === "austin pence"
+        ? { ...acc, displayName: "David R." }
+        : acc
+    );
+}
 
 export interface OfflineQueueItem extends FieldEntry {
   clientUuid: string;
@@ -63,6 +73,14 @@ export interface OfflineQueueItem extends FieldEntry {
   forceConflictDemo?: boolean;
 }
 
+export interface PendingOfflineAccount {
+  localId: string;
+  displayName: string;
+  pin: string;
+  defaultIsland: string;
+  defaultProvince: FieldEntry["province"];
+}
+
 export interface FieldOfflineMeta {
   wifiOnlyPhotos: boolean;
   isOfflineMode?: boolean;
@@ -70,10 +88,24 @@ export interface FieldOfflineMeta {
   lastRecordedBy?: string;
   currentFieldAccount?: FieldAccount | null;
   cachedAccounts?: FieldAccount[];
+  offlinePinHashes?: Record<string, string>;
+  pendingAccounts?: PendingOfflineAccount[];
   totalKbSynced: number;
   lastSyncedAt: string | null;
   cachedEntries?: FieldEntry[];
   cachedConflicts?: OfflineConflict[];
+}
+
+export async function hashOfflinePin(pin: string): Promise<string> {
+  const input = `srca-pin-v1:${pin}`;
+  if (typeof crypto !== "undefined" && crypto.subtle) {
+    const buf = new TextEncoder().encode(input);
+    const digest = await crypto.subtle.digest("SHA-256", buf);
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+  return `plain:${pin}`;
 }
 
 const DB_NAME = "srca_field_offline_v1";
@@ -88,8 +120,11 @@ function hasIndexedDb(): boolean {
   return typeof window !== "undefined" && typeof window.indexedDB !== "undefined";
 }
 
+let sharedDbPromise: Promise<IDBDatabase> | null = null;
+
 function openDb(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
+  if (sharedDbPromise) return sharedDbPromise;
+  sharedDbPromise = new Promise<IDBDatabase>((resolve, reject) => {
     const req = window.indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
@@ -100,9 +135,20 @@ function openDb(): Promise<IDBDatabase> {
         db.createObjectStore(META_STORE);
       }
     };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onversionchange = () => {
+        db.close();
+        sharedDbPromise = null;
+      };
+      resolve(db);
+    };
+    req.onerror = () => {
+      sharedDbPromise = null;
+      reject(req.error);
+    };
   });
+  return sharedDbPromise;
 }
 
 function readFallbackQueue(): OfflineQueueItem[] {
@@ -142,11 +188,13 @@ export async function loadOfflineQueue(): Promise<OfflineQueueItem[]> {
 }
 
 export async function saveOfflineQueue(items: OfflineQueueItem[]): Promise<void> {
-  writeFallbackQueue(items);
-  if (!hasIndexedDb()) return;
+  if (!hasIndexedDb()) {
+    writeFallbackQueue(items);
+    return;
+  }
   try {
     const db = await openDb();
-    await new Promise<void>((resolve) => {
+    await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(QUEUE_STORE, "readwrite");
       const store = tx.objectStore(QUEUE_STORE);
       store.clear();
@@ -154,10 +202,10 @@ export async function saveOfflineQueue(items: OfflineQueueItem[]): Promise<void>
         store.put(item);
       }
       tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
+      tx.onerror = () => reject(tx.error);
     });
   } catch {
-    // Fallback already saved to localStorage
+    writeFallbackQueue(items);
   }
 }
 
@@ -190,21 +238,27 @@ export async function loadOfflineMeta(): Promise<FieldOfflineMeta> {
 }
 
 export async function saveOfflineMeta(meta: FieldOfflineMeta): Promise<void> {
-  try {
-    window.localStorage.setItem(FALLBACK_META_KEY, JSON.stringify(meta));
-  } catch {
-    // Ignore storage quota errors
+  if (!hasIndexedDb()) {
+    try {
+      window.localStorage.setItem(FALLBACK_META_KEY, JSON.stringify(meta));
+    } catch {
+      // Ignore storage quota errors
+    }
+    return;
   }
-  if (!hasIndexedDb()) return;
   try {
     const db = await openDb();
-    await new Promise<void>((resolve) => {
+    await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(META_STORE, "readwrite");
       tx.objectStore(META_STORE).put(meta, META_KEY);
       tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
+      tx.onerror = () => reject(tx.error);
     });
   } catch {
-    // Ignore IDB errors
+    try {
+      window.localStorage.setItem(FALLBACK_META_KEY, JSON.stringify(meta));
+    } catch {
+      // Ignore storage quota errors
+    }
   }
 }

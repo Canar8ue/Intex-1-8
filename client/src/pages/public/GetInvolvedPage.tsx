@@ -1,125 +1,167 @@
 import { Link } from "react-router-dom";
+import { Mail } from "lucide-react";
+import { usePrototype } from "../../context/PrototypeContext";
 import {
   MEHRD_SCHOOL_FEE_CAPS,
-  ORCHARD_CHARITIES_990PF,
-  SRCA_PROGRAM_BASELINE
+  ORCHARD_CHARITIES_990PF
 } from "../../data/solomonStatsData";
 import { ShareMessageBand } from "../../components/public/ShareMessageBand";
 
 export function GetInvolvedPage() {
+  const { metrics } = usePrototype();
+
   const paths = [
     {
-      title: "Donors & Foundations",
-      description: `Join ${ORCHARD_CHARITIES_990PF.name} in backing 977 students, 105 WASH stations, and 110 local jobs.`,
-      cta: "Donor inquiry",
-      to: "/contact?type=donor"
+      title: "Individual Donors",
+      description: `Fund school fees for ${metrics.childrenInSchool} students, home water stations (${metrics.washStationsBuilt} built), and local paychecks.`,
+      contactName: "Corey & Janis Lindley",
+      contactEmail: "partnerships@solomonriseandcare.com",
+      primaryCta: "Donate",
+      primaryTo: "/donate",
+      secondaryCta: "Ask a question",
+      secondaryTo: "/contact?type=donor&source=/get-involved"
     },
     {
-      title: "Universities",
+      title: "Foundations & Grantmakers",
+      description: `Review Orchard Charities IRS 990-PF filings (${ORCHARD_CHARITIES_990PF.threeYearSummary.directGrantPct}% direct grants) or discuss a grant.`,
+      contactName: "Devin Lindley",
+      contactEmail: "contact@solomonriseandcare.com",
+      primaryCta: "View 990-PF Filings",
+      primaryTo: "/accountability",
+      secondaryCta: "Submit a grant inquiry",
+      secondaryTo: "/contact?type=funder&source=/get-involved"
+    },
+    {
+      title: "Universities & Student Teams",
       description:
-        "Submit low-bandwidth tech or enterprise concepts for the Anyone, Anywhere challenge.",
-      cta: "University inquiry",
-      to: "/contact?type=university"
+        "Apply to build a real Solomon Islands field project with a local lead and milestone funding.",
+      contactName: "Austin Pence & Tanner Abbott",
+      contactEmail: "universities@solomonriseandcare.com",
+      primaryCta: "Browse open projects",
+      primaryTo: "/university-board",
+      secondaryCta: "Contact our team",
+      secondaryTo: "/contact?type=university&source=/get-involved"
     },
     {
-      title: "Business & Pilot Partners",
-      description: "Mentor our Café/Shave Ice, agricultural, or Makira HER pilot teams.",
-      cta: "Business inquiry",
-      to: "/contact?type=business"
+      title: "Businesses, Mentors & Volunteers",
+      description: `Mentor our ${metrics.localEmployees} local staff or partner with our Honiara café, farming, and women's pilots.`,
+      contactName: "SR&C Honiara Office",
+      contactEmail: "field@solomonriseandcare.com",
+      primaryCta: "Explore our businesses",
+      primaryTo: "/businesses",
+      secondaryCta: "Partner as a business",
+      secondaryTo: "/contact?type=business&source=/get-involved",
+      tertiaryCta: "Volunteer or mentor",
+      tertiaryTo: "/contact?type=volunteer%2Fmentor&source=/get-involved"
     }
   ];
 
   return (
     <div className="bg-white">
-      <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-14 sm:px-6 lg:px-8 xl:px-12 xl:py-16 space-y-14">
+      <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-14 sm:px-6 lg:px-8 xl:px-12 xl:py-16 space-y-12">
         <header className="mx-auto max-w-2xl text-center">
           <h1 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
-            Partner With SRCA
+            Get Involved
           </h1>
           <p className="mt-3 text-base text-[#4E5D6C]">
-            <strong className="font-semibold text-[#111820]">Support work that lasts.</strong>{" "}
-            Stand behind {SRCA_PROGRAM_BASELINE.localEmployees} local staff,{" "}
-            {SRCA_PROGRAM_BASELINE.childrenInSchool} students, and{" "}
-            {SRCA_PROGRAM_BASELINE.washStationsBuilt} WASH stations.
+            Choose how you want to support education, clean water, and local jobs in the Solomon Islands.
           </p>
         </header>
 
-        {/* Verified Local Education Cost Context + Direct Partnership CTA */}
-        <section className="rounded-2xl border border-[#D2E0EE] bg-[#E8F0F8]/60 p-7 sm:p-10">
-          <div className="grid gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:items-center">
-            <div>
-              <h2 className="text-2xl font-bold text-[#111820]">Official Honiara School Fee Caps</h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#4E5D6C]">
-                Verified Solomon Islands annual tuition limits (
-                <span className="tabular-nums">{MEHRD_SCHOOL_FEE_CAPS.exchangeRateNote}</span>):
-              </p>
-
-              <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                {MEHRD_SCHOOL_FEE_CAPS.caps.map((cap) => (
-                  <div
-                    key={cap.level}
-                    className="rounded-xl border border-[#D2E0EE] bg-white p-4"
-                  >
-                    <p className="text-xs font-medium text-[#4E5D6C]">{cap.level}</p>
-                    <p className="mt-1 text-2xl font-bold font-serif-display tabular-nums text-[#0F4477]">
-                      ~${cap.approxUsdPerYear} USD
-                    </p>
-                    <p className="mt-0.5 text-xs text-[#4E5D6C] tabular-nums">
-                      SBD ${cap.sbdPerYear.toLocaleString()}/yr · {cap.mode}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              <p className="mt-4 text-xs text-[#4E5D6C]">
-                {MEHRD_SCHOOL_FEE_CAPS.note} Source: {MEHRD_SCHOOL_FEE_CAPS.sourceLabel}.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-[#E2E8EE] bg-white p-6 space-y-4">
-              <h2 className="text-lg font-bold text-[#111820]">Start a Direct Partnership</h2>
-              <p className="text-xs leading-relaxed text-[#4E5D6C]">
-                Exact WASH station, home-repair, and pilot budgets are confirmed directly with
-                SR&amp;C Honiara and {ORCHARD_CHARITIES_990PF.name} (EIN{" "}
-                {ORCHARD_CHARITIES_990PF.ein}).
-              </p>
-              <Link
-                to="/contact?type=donor"
-                className="block w-full rounded-full bg-[#0F4477] px-5 py-3 text-center text-sm font-medium text-white hover:bg-[#0B335A] transition-colors"
-              >
-                Start a donor inquiry
-              </Link>
-              <Link
-                to="/accountability"
-                className="block text-center text-xs font-medium text-[#0F4477] hover:underline"
-              >
-                Inspect Orchard Charities IRS 990-PF
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* Three Tailored Pathways */}
-        <section className="grid gap-6 lg:grid-cols-3 xl:gap-8">
+        <section aria-label="Ways to get involved" className="grid gap-6 md:grid-cols-2 xl:gap-8">
           {paths.map((item) => (
-            <div
+            <article
               key={item.title}
               className="flex flex-col justify-between rounded-2xl border border-[#E2E8EE] bg-white p-6 xl:p-8"
             >
               <div>
                 <h2 className="text-xl font-bold text-[#111820]">{item.title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-[#4E5D6C]">{item.description}</p>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#4E5D6C]">{item.description}</p>
+                <p className="mt-4 text-xs text-[#4E5D6C]">
+                  <span className="font-semibold text-[#111820]">Contact:</span>{" "}
+                  {item.contactName} ·{" "}
+                  <a
+                    href={`mailto:${item.contactEmail}`}
+                    className="inline-flex items-center gap-1 font-medium text-[#0F4477] hover:underline"
+                  >
+                    <Mail className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span>{item.contactEmail}</span>
+                  </a>
+                </p>
               </div>
-              <div className="mt-6 pt-4 border-t border-[#E2E8EE]">
+
+              <div className="mt-6 flex flex-wrap items-center gap-3 pt-4 border-t border-[#E2E8EE]">
                 <Link
-                  to={item.to}
-                  className="inline-flex rounded-full bg-[#0F4477] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#0B335A] transition-colors"
+                  to={item.primaryTo}
+                  className="inline-flex rounded-full bg-[#0F4477] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0B335A] transition-colors"
                 >
-                  {item.cta}
+                  {item.primaryCta}
                 </Link>
+                <Link
+                  to={item.secondaryTo}
+                  className="inline-flex rounded-full border border-[#E2E8EE] bg-white px-5 py-2.5 text-xs font-semibold text-[#111820] hover:bg-[#F7F9FB] transition-colors"
+                >
+                  {item.secondaryCta}
+                </Link>
+                {"tertiaryTo" in item && item.tertiaryTo && (
+                  <Link
+                    to={item.tertiaryTo}
+                    className="text-xs font-semibold text-[#0F4477] hover:underline"
+                  >
+                    {item.tertiaryCta}
+                  </Link>
+                )}
               </div>
-            </div>
+            </article>
           ))}
+        </section>
+
+        <section className="rounded-2xl border border-[#D2E0EE] bg-[#F7F9FB] p-7 sm:p-9 space-y-5">
+          <div>
+            <h2 className="text-2xl font-bold text-[#111820]">
+              What a Year of School Costs in Honiara
+            </h2>
+            <p className="mt-1.5 text-sm text-[#4E5D6C]">
+              Official Solomon Islands government school fee limits ({MEHRD_SCHOOL_FEE_CAPS.exchangeRateNote}).
+            </p>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            {MEHRD_SCHOOL_FEE_CAPS.caps.map((cap) => (
+              <div
+                key={cap.level}
+                className="rounded-xl border border-[#D2E0EE] bg-white p-4"
+              >
+                <p className="text-xs font-medium text-[#4E5D6C]">{cap.level}</p>
+                <p className="mt-1 text-2xl font-bold font-serif-display tabular-nums text-[#0F4477]">
+                  ~${cap.approxUsdPerYear} USD
+                </p>
+                <p className="mt-0.5 text-xs text-[#4E5D6C] tabular-nums">
+                  SBD ${cap.sbdPerYear.toLocaleString()} per year
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-col gap-3 border-t border-[#D2E0EE] pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs text-[#4E5D6C]">
+              Source: {MEHRD_SCHOOL_FEE_CAPS.sourceLabel}
+            </p>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link
+                to="/donate"
+                className="inline-flex rounded-full bg-[#0F4477] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0B335A] transition-colors"
+              >
+                Donate now
+              </Link>
+              <Link
+                to="/accountability"
+                className="text-xs font-semibold text-[#0F4477] hover:underline"
+              >
+                990-PF Filings
+              </Link>
+            </div>
+          </div>
         </section>
 
         <ShareMessageBand variant="card" />

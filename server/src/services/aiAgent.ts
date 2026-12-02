@@ -152,6 +152,27 @@ export async function processInboundMessage(
   const sendMail = deps.sendMail ?? defaultSendMail;
 
   for (const rule of matchingRules) {
+    if (rule.actionType === "tag_and_route") {
+      const targetBox = settings.humanReviewFallback ? "human_review" : "inbox";
+      await store.updateMessage(msg.id, {
+        box: targetBox,
+        aiTriageLabel: rule.name,
+        humanReviewReason:
+          targetBox === "human_review"
+            ? rule.description || `Routed for review by rule "${rule.name}"`
+            : msg.humanReviewReason,
+        tags: addTag(msg.tags, `routed:${rule.id.toLowerCase()}`)
+      });
+      await store.appendAuditLog({
+        eventType: "triaged_and_routed",
+        actor: "ai_agent",
+        messageId: msg.id,
+        ruleId: rule.id,
+        detail: `Tagged and routed to ${targetBox} by rule "${rule.name}"`
+      });
+      return { action: "triaged", detail: `Tagged & routed by ${rule.name}` };
+    }
+
     if (rule.actionType === "mark_human_review") {
       await store.updateMessage(msg.id, {
         box: "human_review",
@@ -173,6 +194,15 @@ export async function processInboundMessage(
         continue;
       }
 
+      // Prevent duplicate auto-replies/drafts when rules are re-run on inbox
+      if (msg.tags.includes("ai-replied")) {
+        return { action: "triaged", detail: "Already auto-replied; skipping duplicate run" };
+      }
+      const existingThread = await store.getThread(msg.threadKey);
+      if (existingThread.some((m) => m.direction === "out")) {
+        return { action: "triaged", detail: "Thread already has an outbound reply" };
+      }
+
       // Loop & spam guard
       const safeTarget = isSafeReplyTarget(msg.fromAddress, msg.accountAddress, ownAddresses, msg.box);
       if (!safeTarget.safe) {
@@ -186,16 +216,21 @@ export async function processInboundMessage(
         continue;
       }
 
-      // Daily cap check
-      const today = new Date().toISOString().slice(0, 10);
-      const ruleRunsToday = rule.runsDay === today ? rule.runsToday : 0;
-      const cap = Math.min(settings.dailyAutoReplyCap, rule.dailyCap);
-      if (ruleRunsToday >= cap) {
-        await store.updateMessage(msg.id, {
-          box: "human_review",
-          humanReviewReason: `Daily auto-reply cap (${cap}) reached`
-        });
-        return { action: "escalated_human_review", detail: "Daily cap reached" };
+      // Daily cap check (global + per-rule, only enforced for autonomous auto-replies)
+      if (rule.actionType === "auto_reply_from_kb") {
+        const today = new Date().toISOString().slice(0, 10);
+        const ruleRunsToday = rule.runsDay === today ? rule.runsToday : 0;
+        const globalRunsToday = rules.reduce(
+          (sum, r) => sum + (r.runsDay === today ? r.runsToday : 0),
+          0
+        );
+        if (globalRunsToday >= settings.dailyAutoReplyCap || ruleRunsToday >= rule.dailyCap) {
+          await store.updateMessage(msg.id, {
+            box: "human_review",
+            humanReviewReason: `Daily auto-reply cap reached (${Math.min(settings.dailyAutoReplyCap, rule.dailyCap)})`
+          });
+          return { action: "escalated_human_review", detail: "Daily cap reached" };
+        }
       }
 
       // Layer 2 & 3: Zero-tool isolated LLM call with cryptographic nonce delimiter
@@ -348,6 +383,23 @@ export async function processInboundMessage(
         referencesHeader: refs,
         isAutoReply: true
       });
+
+      if (sendRes.mode === "stored_sandbox") {
+        await store.updateMessage(msg.id, {
+          box: "human_review",
+          humanReviewReason: `SES delivery failed (${sendRes.note}); draft saved to Sent for manual follow-up.`,
+          aiTriageLabel: "SES Delivery Failed",
+          tags: addTag(msg.tags, "needs-human")
+        });
+        await store.appendAuditLog({
+          eventType: "auto_reply_delivery_failed",
+          actor: "ai_agent",
+          messageId: msg.id,
+          ruleId: rule.id,
+          detail: sendRes.note
+        });
+        return { action: "escalated_human_review", detail: sendRes.note };
+      }
 
       await store.createMessage({
         threadKey: msg.threadKey,
@@ -804,12 +856,14 @@ async function executeAdminTool(
           id: m.id,
           box: m.box,
           accountAddress: m.accountAddress,
-          fromAddress: m.fromAddress,
-          subject: sanitizeUntrustedText(m.subject, 120),
-          preview: sanitizeUntrustedText(m.preview, 120),
           injectionRisk: m.injectionRisk,
-          aiSummary: m.aiSummary,
-          createdAt: m.createdAt
+          createdAt: m.createdAt,
+          untrustedData: wrapUntrustedEmail({
+            fromAddress: m.fromAddress,
+            fromName: m.fromName,
+            subject: m.subject,
+            bodyText: `${m.preview}${m.aiSummary ? `\nSummary: ${m.aiSummary}` : ""}`
+          }).block
         })),
         summary: `Listed ${msgs.length} messages`
       };

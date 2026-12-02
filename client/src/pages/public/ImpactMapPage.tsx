@@ -65,12 +65,13 @@ export function ImpactMapPage() {
               Impact Map
             </h1>
             <p className="mt-2 text-sm text-[#4E5D6C]">
-              Honiara operations and outer-island pilot scoping (Nov 2026).
+              Honiara operations and outer-island pilot scoping ({metrics.asOfDate}).
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
+              aria-pressed={filter === "all"}
               onClick={() => setFilter("all")}
               className={`rounded-full border px-4 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
                 filter === "all"
@@ -84,6 +85,7 @@ export function ImpactMapPage() {
               <button
                 key={p}
                 type="button"
+                aria-pressed={filter === p}
                 onClick={() => setFilter(p)}
                 className={`rounded-full border px-4 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
                   filter === p
@@ -101,7 +103,7 @@ export function ImpactMapPage() {
       </section>
 
       {/* Verified Field Reports Grid */}
-      <section className="border-y border-[#E2E8EE] bg-[#F7F9FB] py-16">
+      <section id="field-reports" className="scroll-mt-20 border-y border-[#E2E8EE] bg-[#F7F9FB] py-16">
         <VerifiedFieldReportsGrid entries={filteredApprovedStories} />
       </section>
 

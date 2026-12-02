@@ -2,12 +2,21 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Check,
+  CheckCircle2,
+  ClipboardCheck,
   Cloud,
+  Code2,
   Database,
+  Download,
   ExternalLink,
   EyeOff,
+  FileSpreadsheet,
   Globe,
+  GraduationCap,
+  KeyRound,
   Lock,
+  Mail,
+  MessageCircle,
   Mic,
   Monitor,
   RefreshCw,
@@ -15,22 +24,47 @@ import {
   Server,
   ShieldCheck,
   Smartphone,
+  Sparkles,
+  Users,
   Volume2,
-  WifiOff
+  WifiOff,
+  X
 } from "lucide-react";
 import { SrcaLogo } from "../../components/brand/SrcaLogo";
 import { usePrototype } from "../../context/PrototypeContext";
 import { DIGITAL_GAP_SERIES, NATIONAL_CONTEXT, ORCHARD_CHARITIES_990PF } from "../../data/solomonStatsData";
-import { PILLAR_LABELS, SRCA_BUSINESSES } from "../../data/mockSrcaData";
+import { SRCA_BUSINESSES } from "../../data/mockSrcaData";
 import { SlideLogoCraft } from "./DemoLogoShowcase";
 import {
   AnimatedStatNumber,
   ArchipelagoStageMap,
   BambooBreathVisual,
-  BeforeAfterSlider,
-  DEMO_SITE_PINS
+  BeforeAfterSlider
 } from "./DemoVisuals";
 import { type DemoAudioMood, type PipeNoteEvent, solomonAudio } from "./solomonAudio";
+
+export type DemoTransitionKind = "iris" | "book" | "wave" | "zoom" | "curtain" | "lift";
+
+export const DEMO_ALL_IMAGE_URLS: string[] = [
+  "/images/demo/wantok-cover.webp",
+  "/images/demo/bamboo-panpipes.webp",
+  "/images/demo/islands-dusk.webp",
+  "/images/demo/sunrise-finale.webp",
+  "/images/demo/qr-srca.svg",
+  "/images/hero-solomon-community.webp",
+  "/images/real-honiara-team.webp",
+  "/images/team-corey-janis.webp",
+  "/images/team-honiara-officers.webp",
+  "/images/real-construction-crew.webp",
+  "/images/real-home-repair-before.webp",
+  "/images/real-home-repair-after.webp",
+  "/images/pillar-education.webp",
+  "/images/real-wash-station.webp",
+  "/images/real-womens-cafe-team.webp",
+  "/images/real-small-business-classes.webp",
+  "/images/island-auki-malaita.webp",
+  "/images/island-ulawa-makira.webp"
+];
 
 export interface DemoSlideMeta {
   id: string;
@@ -38,6 +72,7 @@ export interface DemoSlideMeta {
   title: string;
   darkSurface: boolean;
   mood: DemoAudioMood;
+  transition: DemoTransitionKind;
   maxStep: number;
   thumbnail: string;
 }
@@ -49,6 +84,7 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Wantok",
     darkSurface: true,
     mood: "hook",
+    transition: "iris",
     maxStep: 1,
     thumbnail: "/images/demo/wantok-cover.webp"
   },
@@ -58,24 +94,27 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Shared breath",
     darkSurface: false,
     mood: "hook",
+    transition: "iris",
     maxStep: 2,
     thumbnail: "/images/demo/bamboo-panpipes.webp"
   },
   {
     id: "the-barriers",
     chapter: "The Challenge",
-    title: "Where resilience meets barriers",
+    title: "The challenges of Wantok",
     darkSurface: false,
     mood: "tension",
+    transition: "book",
     maxStep: 1,
     thumbnail: "/images/hero-solomon-community.webp"
   },
   {
     id: "the-distance",
     chapter: "The Challenge",
-    title: "900 islands. Zero web presence.",
+    title: "900 islands with almost no web presence",
     darkSurface: true,
     mood: "tension",
+    transition: "wave",
     maxStep: 1,
     thumbnail: "/images/demo/islands-dusk.webp"
   },
@@ -85,6 +124,7 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Solomon Rise & Care",
     darkSurface: false,
     mood: "rising",
+    transition: "zoom",
     maxStep: 0,
     thumbnail: "/images/real-honiara-team.webp"
   },
@@ -94,6 +134,7 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Dignity you can see",
     darkSurface: false,
     mood: "rising",
+    transition: "curtain",
     maxStep: 4,
     thumbnail: "/images/real-home-repair-after.webp"
   },
@@ -103,6 +144,7 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Jobs first, then business",
     darkSurface: false,
     mood: "rising",
+    transition: "curtain",
     maxStep: 2,
     thumbnail: "/images/real-womens-cafe-team.webp"
   },
@@ -112,6 +154,7 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "A mark built to belong",
     darkSurface: false,
     mood: "rising",
+    transition: "book",
     maxStep: 3,
     thumbnail: "/images/team-honiara-officers.webp"
   },
@@ -121,6 +164,7 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "One shared system",
     darkSurface: false,
     mood: "rising",
+    transition: "zoom",
     maxStep: 2,
     thumbnail: "/images/real-construction-crew.webp"
   },
@@ -130,17 +174,9 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Built for the islands",
     darkSurface: false,
     mood: "rising",
+    transition: "zoom",
     maxStep: 3,
     thumbnail: "/images/real-small-business-classes.webp"
-  },
-  {
-    id: "impact-map",
-    chapter: "The Platform",
-    title: "Every number traced to an island",
-    darkSurface: false,
-    mood: "rising",
-    maxStep: 3,
-    thumbnail: "/images/real-wash-station.webp"
   },
   {
     id: "live-demo",
@@ -148,39 +184,54 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     title: "Live in production",
     darkSurface: false,
     mood: "demo",
+    transition: "wave",
     maxStep: 5,
     thumbnail: "/images/pillar-education.webp"
   },
   {
     id: "trust-and-ai",
     chapter: "Handoff",
-    title: "AI assists. Humans decide.",
+    title: "Human verification",
     darkSurface: false,
     mood: "rising",
+    transition: "curtain",
     maxStep: 2,
     thumbnail: "/images/real-construction-crew.webp"
   },
   {
-    id: "cloud-handoff",
+    id: "handing-over",
     chapter: "Handoff",
-    title: "Built to hand over",
+    title: "Handing the product over",
     darkSurface: false,
     mood: "rising",
+    transition: "lift",
     maxStep: 3,
+    thumbnail: "/images/real-honiara-team.webp"
+  },
+  {
+    id: "running-costs",
+    chapter: "Handoff",
+    title: "What it costs to run",
+    darkSurface: false,
+    mood: "rising",
+    transition: "lift",
+    maxStep: 2,
     thumbnail: "/images/hero-solomon-community.webp"
   },
   {
     id: "wantok-finale",
     chapter: "Wantok",
-    title: "Wantok. Rising Together.",
+    title: "Wantok · Rising Together",
     darkSurface: true,
     mood: "hook",
+    transition: "iris",
     maxStep: 0,
     thumbnail: "/images/demo/sunrise-finale.webp"
   }
 ];
 
 interface SlideProps {
+  isActive: boolean;
   step: number;
   onSetStep: (nextStep: number) => void;
   onNext: () => void;
@@ -201,7 +252,7 @@ function SlideWantokCover({ step, onNext, onStartWithAudio, isAudioPlaying }: Sl
       <img
         src="/images/demo/wantok-cover.webp"
         alt="Solomon Islands outrigger canoes crossing a calm lagoon at golden dawn"
-        className="absolute inset-0 h-full w-full object-cover object-center scale-[1.01]"
+        className="absolute inset-0 h-full w-full object-cover object-center demo-ken-burns"
       />
       <div
         className="absolute inset-0 bg-gradient-to-t from-[#06182C]/92 via-[#071C33]/48 to-[#071C33]/35"
@@ -210,18 +261,18 @@ function SlideWantokCover({ step, onNext, onStartWithAudio, isAudioPlaying }: Sl
 
       <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-end px-8 pb-28 pt-24 sm:px-12 lg:px-16">
         <div className="max-w-3xl">
-          <h1 className="font-serif-display text-6xl font-bold tracking-tight text-white sm:text-8xl lg:text-[6.75rem] leading-[0.95]">
+          <h1 className="font-serif-display text-6xl font-bold tracking-tight text-white sm:text-8xl lg:text-[6.75rem] leading-[0.95] demo-fade-up">
             Wantok
           </h1>
           <p
-            className={`mt-5 text-xl font-normal tracking-wide text-[#E2ECF5] sm:text-2xl lg:text-[1.75rem] transition-all duration-700 ${
+            className={`mt-5 text-xl font-normal tracking-wide text-[#E2ECF5] sm:text-2xl lg:text-[1.75rem] transition-all duration-700 demo-fade-up demo-stagger-1 ${
               revealed ? "opacity-100 translate-y-0" : "opacity-85 translate-y-0"
             }`}
           >
             One talk. One people. One shared responsibility.
           </p>
 
-          <div className="mt-9 flex flex-wrap items-center gap-4">
+          <div className="mt-9 flex flex-wrap items-center gap-4 demo-fade-up demo-stagger-2">
             <button
               type="button"
               onClick={onStartWithAudio}
@@ -257,11 +308,15 @@ function SlideWantokCover({ step, onNext, onStartWithAudio, isAudioPlaying }: Sl
  * Slide 2 — The Heart of Wantok (Bamboo 'Au Panpipes & Interlocking Breath)
  * Step 0: Overview -> Click 1: Sounds Voice A (D4) -> Click 2: Sounds Voice B (A4)
  * ============================================================================ */
-function SlideSharedBreath({ step, lastNote, isAudioPlaying }: SlideProps) {
+function SlideSharedBreath({ isActive, step, lastNote, isAudioPlaying }: SlideProps) {
   const prevStepRef = useRef(step);
 
   // Clicking forward on Slide 2 plays alternating Voice A then Voice B live
   useEffect(() => {
+    if (!isActive) {
+      prevStepRef.current = step;
+      return;
+    }
     if (step !== prevStepRef.current) {
       if (step === 1) {
         solomonAudio.playSinglePipe(0, "A", 1.15, 0.88);
@@ -270,12 +325,12 @@ function SlideSharedBreath({ step, lastNote, isAudioPlaying }: SlideProps) {
       }
       prevStepRef.current = step;
     }
-  }, [step]);
+  }, [isActive, step]);
 
   return (
     <div className="flex h-full w-full items-center bg-[#FAFBFD] px-6 pt-16 pb-24 sm:px-12 lg:px-16">
       <div className="mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-        <div className="relative overflow-hidden rounded-3xl border border-[#E2E8EE] bg-white shadow-xl aspect-[4/3]">
+        <div className="relative overflow-hidden rounded-3xl border border-[#E2E8EE] bg-white shadow-xl aspect-[4/3] demo-scale-in">
           <img
             src="/images/demo/bamboo-panpipes.webp"
             alt="Traditional Solomon Islands golden bamboo panpipes bound with woven fiber"
@@ -292,15 +347,15 @@ function SlideSharedBreath({ step, lastNote, isAudioPlaying }: SlideProps) {
         </div>
 
         <div className="flex flex-col justify-center">
-          <h2 className="font-serif-display text-5xl font-bold tracking-tight text-[#111820] sm:text-6xl leading-[1.04]">
+          <h2 className="font-serif-display text-5xl font-bold tracking-tight text-[#111820] sm:text-6xl leading-[1.04] demo-fade-up">
             Shared breath.
           </h2>
 
-          <div className="mt-8 rounded-3xl border border-[#E2E8EE] bg-white p-6 shadow-xs">
+          <div className="mt-8 rounded-3xl border border-[#E2E8EE] bg-white p-6 shadow-xs demo-fade-up demo-stagger-1">
             <BambooBreathVisual lastNote={lastNote} isPlaying={isAudioPlaying} />
           </div>
 
-          <div className="mt-7 grid grid-cols-3 gap-4 border-t border-[#E2E8EE] pt-6">
+          <div className="mt-7 grid grid-cols-3 gap-4 border-t border-[#E2E8EE] pt-6 demo-fade-up demo-stagger-2">
             <div className={`transition-opacity duration-300 ${step === 0 || step >= 1 ? "opacity-100" : "opacity-45"}`}>
               <p className="font-serif-display text-xl font-bold text-[#0F4477]">Kinship</p>
             </div>
@@ -321,7 +376,7 @@ function SlideSharedBreath({ step, lastNote, isAudioPlaying }: SlideProps) {
  * Slide 3 — The Barriers (Real World Bank / ILOSTAT & ITU Interactive Visuals)
  * Step 0: Livelihoods -> Click 1: Grid & Internet
  * ============================================================================ */
-function SlideBarriers({ step, onSetStep }: SlideProps) {
+function SlideBarriers({ isActive, step, onSetStep }: SlideProps) {
   const view: "livelihoods" | "digital" = step >= 1 ? "digital" : "livelihoods";
   const figures = Array.from({ length: 10 }, (_, idx) => idx);
   const barColors = [
@@ -339,7 +394,7 @@ function SlideBarriers({ step, onSetStep }: SlideProps) {
         <div className="flex flex-wrap items-end justify-between gap-5 pb-6 border-b border-[#E2E8EE]">
           <div>
             <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-[3.25rem] leading-[1.05]">
-              Where resilience meets barriers.
+              The challenges of Wantok
             </h2>
             <p className="mt-2 text-xs text-[#4E5D6C]">
               World Bank Country Diagnostic · ILOSTAT · ITU (2024–2026)
@@ -381,8 +436,8 @@ function SlideBarriers({ step, onSetStep }: SlideProps) {
         </div>
 
         {view === "livelihoods" ? (
-          <div className="mt-8 grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] demo-slide-enter">
-            <div className="rounded-3xl border border-[#E2E8EE] bg-[#F7F9FB] p-7 sm:p-8">
+          <div key="livelihoods" className="mt-8 grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+            <div className="rounded-3xl border border-[#E2E8EE] bg-[#F7F9FB] p-7 sm:p-8 demo-scale-in">
               <svg
                 viewBox="0 0 320 152"
                 className="w-full max-h-[220px] h-auto"
@@ -409,16 +464,16 @@ function SlideBarriers({ step, onSetStep }: SlideProps) {
               </svg>
               <div className="mt-5 flex items-baseline justify-between border-t border-[#E2E8EE] pt-4">
                 <span className="font-serif-display text-4xl font-bold text-[#0F4477]">
-                  <AnimatedStatNumber target={NATIONAL_CONTEXT.vulnerableEmploymentPct} decimals={1} suffix="%" />
+                  <AnimatedStatNumber active={isActive} target={NATIONAL_CONTEXT.vulnerableEmploymentPct} decimals={1} suffix="%" />
                 </span>
                 <span className="text-sm font-medium text-[#4E5D6C]">Informal livelihoods</span>
               </div>
             </div>
 
             <div className="grid gap-5">
-              <div className="rounded-3xl border border-[#E2E8EE] bg-white p-6 shadow-2xs">
+              <div className="rounded-3xl border border-[#E2E8EE] bg-white p-6 shadow-2xs demo-fade-up demo-stagger-1">
                 <p className="font-serif-display text-5xl font-bold text-[#111820] sm:text-6xl">
-                  <AnimatedStatNumber target={NATIONAL_CONTEXT.belowPovertyLinePct} suffix="%" />
+                  <AnimatedStatNumber active={isActive} target={NATIONAL_CONTEXT.belowPovertyLinePct} suffix="%" />
                 </p>
                 <p className="mt-2 text-sm font-medium text-[#4E5D6C]">
                   Living under $3.65 per day
@@ -426,17 +481,17 @@ function SlideBarriers({ step, onSetStep }: SlideProps) {
               </div>
 
               <div className="grid grid-cols-2 gap-5">
-                <div className="rounded-3xl border border-[#E2E8EE] bg-white p-6 shadow-2xs">
+                <div className="rounded-3xl border border-[#E2E8EE] bg-white p-6 shadow-2xs demo-fade-up demo-stagger-2">
                   <p className="font-serif-display text-4xl font-bold text-[#0F4477] sm:text-5xl">
-                    <AnimatedStatNumber target={NATIONAL_CONTEXT.annualYouthEnteringJobMarket} />
+                    <AnimatedStatNumber active={isActive} target={NATIONAL_CONTEXT.annualYouthEnteringJobMarket} />
                   </p>
                   <p className="mt-2 text-xs font-medium text-[#4E5D6C]">
                     Youth entering workforce yearly
                   </p>
                 </div>
-                <div className="rounded-3xl border border-[#E2E8EE] bg-[#FBF5E6] p-6">
+                <div className="rounded-3xl border border-[#E2E8EE] bg-[#FBF5E6] p-6 demo-fade-up demo-stagger-3">
                   <p className="font-serif-display text-4xl font-bold text-[#946208] sm:text-5xl">
-                    <AnimatedStatNumber target={NATIONAL_CONTEXT.annualFormalJobsCreated} />
+                    <AnimatedStatNumber active={isActive} target={NATIONAL_CONTEXT.annualFormalJobsCreated} />
                   </p>
                   <p className="mt-2 text-xs font-medium text-[#946208]">
                     Formal jobs created yearly
@@ -446,8 +501,8 @@ function SlideBarriers({ step, onSetStep }: SlideProps) {
             </div>
           </div>
         ) : (
-          <div className="mt-8 grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] demo-slide-enter">
-            <div className="rounded-3xl border border-[#E2E8EE] bg-[#F7F9FB] p-7">
+          <div key="digital" className="mt-8 grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+            <div className="rounded-3xl border border-[#E2E8EE] bg-[#F7F9FB] p-7 demo-scale-in">
               <div className="grid grid-cols-6 items-end gap-3 sm:gap-5 h-52 pt-4">
                 {DIGITAL_GAP_SERIES.map((pt, idx) => (
                   <div key={pt.year} className="flex flex-col items-center justify-end h-full">
@@ -455,8 +510,11 @@ function SlideBarriers({ step, onSetStep }: SlideProps) {
                       {pt.gapPts.toFixed(0)} pts
                     </span>
                     <div
-                      className={`w-full max-w-[52px] rounded-t-xl transition-all duration-500 ${barColors[idx]}`}
-                      style={{ height: `${Math.round((pt.gapPts / 50) * 100)}%` }}
+                      className={`w-full max-w-[52px] rounded-t-xl demo-bar-rise ${barColors[idx]}`}
+                      style={{
+                        height: `${Math.round((pt.gapPts / 50) * 100)}%`,
+                        animationDelay: `${idx * 75}ms`
+                      }}
                     />
                     <span className="mt-2.5 text-xs font-medium tabular-nums text-[#4E5D6C]">
                       {pt.year}
@@ -471,17 +529,17 @@ function SlideBarriers({ step, onSetStep }: SlideProps) {
             </div>
 
             <div className="grid gap-5">
-              <div className="rounded-3xl border border-[#E2E8EE] bg-white p-6 shadow-2xs">
+              <div className="rounded-3xl border border-[#E2E8EE] bg-white p-6 shadow-2xs demo-fade-up demo-stagger-1">
                 <p className="font-serif-display text-5xl font-bold text-[#0F4477] sm:text-6xl">
-                  <AnimatedStatNumber target={NATIONAL_CONTEXT.offlinePct2024} suffix="%" />
+                  <AnimatedStatNumber active={isActive} target={NATIONAL_CONTEXT.offlinePct2024} suffix="%" />
                 </p>
                 <p className="mt-2 text-sm font-medium text-[#4E5D6C]">
                   Offline nationwide ({NATIONAL_CONTEXT.offlineCount2024Label} residents)
                 </p>
               </div>
-              <div className="rounded-3xl border border-[#E2E8EE] bg-[#E8F4EE] p-6">
+              <div className="rounded-3xl border border-[#E2E8EE] bg-[#E8F4EE] p-6 demo-fade-up demo-stagger-2">
                 <p className="font-serif-display text-5xl font-bold text-[#175C3E] sm:text-6xl">
-                  <AnimatedStatNumber target={NATIONAL_CONTEXT.gridConnectedPct} suffix="%" />
+                  <AnimatedStatNumber active={isActive} target={NATIONAL_CONTEXT.gridConnectedPct} suffix="%" />
                 </p>
                 <p className="mt-2 text-sm font-medium text-[#175C3E]">
                   Connected to national power grid
@@ -507,7 +565,7 @@ function SlideDistance({ step }: SlideProps) {
       <img
         src="/images/demo/islands-dusk.webp"
         alt="Quiet coastal village across misty Solomon Islands waters at twilight"
-        className="absolute inset-0 h-full w-full object-cover object-center"
+        className="absolute inset-0 h-full w-full object-cover object-center demo-ken-burns"
       />
       <div
         className="absolute inset-0 bg-gradient-to-r from-[#06172A]/95 via-[#071C33]/80 to-[#071C33]/55"
@@ -516,23 +574,23 @@ function SlideDistance({ step }: SlideProps) {
 
       <div className="relative z-10 mx-auto grid h-full max-w-7xl items-center gap-10 px-8 py-24 sm:px-12 lg:grid-cols-[0.95fr_1.05fr] lg:px-16">
         <div>
-          <h2 className="font-serif-display text-5xl font-bold tracking-tight text-white sm:text-6xl leading-[1.04]">
-            900 islands.
+          <h2 className="font-serif-display text-5xl font-bold tracking-tight text-white sm:text-6xl leading-[1.04] demo-fade-up">
+            900 islands
             <br />
-            Zero web presence.
+            with almost no web presence.
           </h2>
 
           <div className="mt-10 space-y-4">
-            <div className="flex items-center gap-4 rounded-2xl border border-white/15 bg-white/8 px-5 py-4 backdrop-blur-xs">
+            <div className="flex items-center gap-4 rounded-2xl border border-white/15 bg-white/8 px-5 py-4 backdrop-blur-xs demo-fade-up demo-stagger-1">
               <Smartphone className="h-5 w-5 shrink-0 text-[#E5B93C]" aria-hidden="true" />
               <span className="text-base font-medium text-white">Low-cost Android devices</span>
             </div>
-            <div className="flex items-center gap-4 rounded-2xl border border-white/15 bg-white/8 px-5 py-4 backdrop-blur-xs">
+            <div className="flex items-center gap-4 rounded-2xl border border-white/15 bg-white/8 px-5 py-4 backdrop-blur-xs demo-fade-up demo-stagger-2">
               <WifiOff className="h-5 w-5 shrink-0 text-[#E5B93C]" aria-hidden="true" />
               <span className="text-base font-medium text-white">Slow, costly, or absent signal</span>
             </div>
             <div
-              className={`flex items-center gap-4 rounded-2xl border px-5 py-4 backdrop-blur-xs transition-all duration-500 ${
+              className={`flex items-center gap-4 rounded-2xl border px-5 py-4 backdrop-blur-xs transition-all duration-500 demo-fade-up demo-stagger-3 ${
                 showRoutes
                   ? "border-[#E5B93C]/70 bg-[#E5B93C]/15"
                   : "border-white/15 bg-white/8"
@@ -555,7 +613,7 @@ function SlideDistance({ step }: SlideProps) {
 /* ============================================================================
  * Slide 5 — Meet Solomon Rise & Care (Real SRCA People Mosaic + Live Metrics)
  * ============================================================================ */
-function SlideMeetSrca() {
+function SlideMeetSrca({ isActive }: { isActive: boolean }) {
   const { metrics } = usePrototype();
 
   return (
@@ -571,27 +629,27 @@ function SlideMeetSrca() {
           </h2>
 
           <div className="mt-9 grid grid-cols-2 gap-4">
-            <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-5">
+            <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-5 demo-fade-up demo-stagger-1">
               <p className="font-serif-display text-4xl font-bold text-[#111820]">
-                <AnimatedStatNumber target={metrics.childrenInSchool} />
+                <AnimatedStatNumber active={isActive} target={metrics.childrenInSchool} />
               </p>
               <p className="mt-1 text-xs font-medium text-[#4E5D6C]">Students in school</p>
             </div>
-            <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-5">
+            <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-5 demo-fade-up demo-stagger-2">
               <p className="font-serif-display text-4xl font-bold text-[#175C3E]">
-                <AnimatedStatNumber target={metrics.washStationsBuilt} />
+                <AnimatedStatNumber active={isActive} target={metrics.washStationsBuilt} />
               </p>
               <p className="mt-1 text-xs font-medium text-[#4E5D6C]">WASH stations built</p>
             </div>
-            <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-5">
+            <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-5 demo-fade-up demo-stagger-3">
               <p className="font-serif-display text-4xl font-bold text-[#0F4477]">
-                <AnimatedStatNumber target={metrics.localEmployees} />
+                <AnimatedStatNumber active={isActive} target={metrics.localEmployees} />
               </p>
               <p className="mt-1 text-xs font-medium text-[#4E5D6C]">Local Honiara staff</p>
             </div>
-            <div className="rounded-2xl border border-[#E2E8EE] bg-[#FBF5E6] p-5">
+            <div className="rounded-2xl border border-[#E2E8EE] bg-[#FBF5E6] p-5 demo-fade-up demo-stagger-4">
               <p className="font-serif-display text-4xl font-bold text-[#946208]">
-                <AnimatedStatNumber target={metrics.widowsAndMothersFed} />
+                <AnimatedStatNumber active={isActive} target={metrics.widowsAndMothersFed} />
               </p>
               <p className="mt-1 text-xs font-medium text-[#946208]">Widows &amp; mothers fed</p>
             </div>
@@ -600,28 +658,28 @@ function SlideMeetSrca() {
 
         {/* Real SRCA Editorial Photo Mosaic */}
         <div className="grid grid-cols-12 grid-rows-6 gap-3.5 h-[430px] sm:h-[500px]">
-          <div className="col-span-8 row-span-4 overflow-hidden rounded-3xl border border-[#E2E8EE]">
+          <div className="col-span-8 row-span-4 overflow-hidden rounded-3xl border border-[#E2E8EE] demo-scale-in">
             <img
               src="/images/real-honiara-team.webp"
               alt="Solomon Rise and Care Honiara local staff team"
               className="h-full w-full object-cover"
             />
           </div>
-          <div className="col-span-4 row-span-3 overflow-hidden rounded-3xl border border-[#E2E8EE]">
+          <div className="col-span-4 row-span-3 overflow-hidden rounded-3xl border border-[#E2E8EE] demo-scale-in demo-stagger-1">
             <img
               src="/images/team-corey-janis.webp"
               alt="SRCA founders Corey and Janis Lindley"
               className="h-full w-full object-cover object-top"
             />
           </div>
-          <div className="col-span-4 row-span-3 overflow-hidden rounded-3xl border border-[#E2E8EE]">
+          <div className="col-span-4 row-span-3 overflow-hidden rounded-3xl border border-[#E2E8EE] demo-scale-in demo-stagger-2">
             <img
               src="/images/team-honiara-officers.webp"
               alt="Local Honiara field officers in SRCA uniforms"
               className="h-full w-full object-cover object-top"
             />
           </div>
-          <div className="col-span-8 row-span-2 overflow-hidden rounded-3xl border border-[#E2E8EE]">
+          <div className="col-span-8 row-span-2 overflow-hidden rounded-3xl border border-[#E2E8EE] demo-scale-in demo-stagger-3">
             <img
               src="/images/real-construction-crew.webp"
               alt="Local construction team in front of completed rainwater tank and WASH station"
@@ -686,11 +744,11 @@ const PILLAR_GALLERY: {
   }
 ];
 
-function SlideBeforeAfter({ step, onSetStep }: SlideProps) {
+function SlideBeforeAfter({ isActive, step, onSetStep }: SlideProps) {
   const selected: PillarGalleryId =
     step <= 1 ? "home" : step === 2 ? "education" : step === 3 ? "water" : "enterprise";
   const activeItem = PILLAR_GALLERY.find((g) => g.id === selected) ?? PILLAR_GALLERY[0];
-  const sliderTargetPct = step === 0 ? 86 : 12;
+  const sliderTargetPct = isActive ? (step === 0 ? 86 : 12) : 86;
 
   return (
     <div className="flex h-full w-full items-center bg-[#FAFBFD] px-6 pt-16 pb-24 sm:px-12 lg:px-16">
@@ -707,7 +765,7 @@ function SlideBeforeAfter({ step, onSetStep }: SlideProps) {
           ) : (
             <div
               key={activeItem.id}
-              className="relative h-full w-full overflow-hidden rounded-3xl border border-[#E2E8EE] bg-[#0A2540] shadow-xl demo-slide-enter"
+              className="relative h-full w-full overflow-hidden rounded-3xl border border-[#E2E8EE] bg-[#0A2540] shadow-xl demo-scale-in"
             >
               <img
                 src={activeItem.src}
@@ -831,10 +889,12 @@ function SlideJobsFirst({ step, onSetStep }: SlideProps) {
         </div>
 
         <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {SRCA_BUSINESSES.map((biz) => (
+          {SRCA_BUSINESSES.map((biz, idx) => (
             <div
               key={biz.id}
-              className={`group overflow-hidden rounded-3xl border transition-all duration-500 ${
+              className={`group overflow-hidden rounded-3xl border transition-all duration-500 demo-fade-up ${
+                idx === 1 ? "demo-stagger-1" : idx === 2 ? "demo-stagger-2" : ""
+              } ${
                 step >= 2
                   ? "border-[#175C3E]/45 bg-[#F7F9FB] shadow-md -translate-y-1 opacity-100"
                   : step === 1
@@ -933,7 +993,9 @@ function SlideThreeSurfaces({ step, onSetStep }: SlideProps) {
                 key={surface.id}
                 type="button"
                 onClick={() => onSetStep(idx)}
-                className={`rounded-3xl border-2 p-7 text-left transition-all duration-300 cursor-pointer ${
+                className={`rounded-3xl border-2 p-7 text-left transition-all duration-300 cursor-pointer demo-fade-up ${
+                  idx === 1 ? "demo-stagger-1" : idx === 2 ? "demo-stagger-2" : ""
+                } ${
                   isSelected
                     ? `${surface.accentBorder} bg-white shadow-lg -translate-y-1`
                     : "border-[#E2E8EE] bg-white/75 opacity-80 hover:opacity-100 hover:bg-white"
@@ -990,6 +1052,12 @@ function SlideThreeSurfaces({ step, onSetStep }: SlideProps) {
  * Step 0: /field Home (< 1 MB) -> Click 1: WASH wizard (150 KB photos) ->
  * Click 2: Voice dictation (Pijin & English) -> Click 3: Offline Queue (10 · 0)
  * ============================================================================ */
+const FIELD_PHONE_ROUTES = [
+  "/field",
+  "/field/new?template=wash_build",
+  "/field/new?voice=1"
+] as const;
+
 const FIELD_PHONE_STEPS = [
   { path: "/field", metric: "< 1 MB", label: "First load on slow 3G", accent: "ocean" },
   {
@@ -1012,34 +1080,61 @@ const FIELD_PHONE_STEPS = [
   }
 ] as const;
 
-function SlideFieldPwa({ step, onSetStep }: SlideProps) {
-  const [reloadNonce, setReloadNonce] = useState(0);
+function SlideFieldPwa({ isActive, step, onSetStep }: SlideProps) {
+  const [reloadNonces, setReloadNonces] = useState<Record<string, number>>({});
   const activeStep = Math.max(0, Math.min(FIELD_PHONE_STEPS.length - 1, step));
   const activePhonePath = FIELD_PHONE_STEPS[activeStep].path;
+  const activeRouteIdx = FIELD_PHONE_ROUTES.indexOf(activePhonePath);
+
+  const handleResetActive = () => {
+    setReloadNonces((prev) => ({
+      ...prev,
+      [activePhonePath]: (prev[activePhonePath] ?? 0) + 1
+    }));
+  };
 
   return (
     <div className="flex h-full w-full items-center bg-white px-6 pt-16 pb-24 sm:px-12 lg:px-16">
       <div className="mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
-        {/* Realistic Budget Android Phone Frame driven by clicker step */}
-        <div className="flex flex-col items-center">
+        {/* Realistic Budget Android Phone Frame with all 3 live routes frontloaded */}
+        <div className="flex flex-col items-center demo-scale-in">
           <div className="relative w-[300px] sm:w-[324px] rounded-[2.6rem] border-[10px] border-[#111820] bg-[#111820] shadow-2xl overflow-hidden">
             <div className="flex items-center justify-center bg-[#111820] py-2">
               <span className="h-1.5 w-16 rounded-full bg-white/25" aria-hidden="true" />
             </div>
-            <div className="h-[490px] sm:h-[520px] w-full bg-[#F7F9FB] overflow-hidden rounded-[1.8rem]">
-              <iframe
-                key={`${activePhonePath}-${reloadNonce}`}
-                src={activePhonePath}
-                title="Live SRCA Offline Field App"
-                className="h-full w-full border-0"
-              />
+            <div className="relative h-[490px] sm:h-[520px] w-full bg-[#F7F9FB] overflow-hidden rounded-[1.8rem]">
+              {FIELD_PHONE_ROUTES.map((routePath, rIdx) => {
+                const isShown = routePath === activePhonePath;
+                const offsetPct = (rIdx - activeRouteIdx) * 100;
+                const nonce = reloadNonces[routePath] ?? 0;
+                return (
+                  <div
+                    key={routePath}
+                    aria-hidden={!isShown}
+                    className={`absolute inset-0 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isShown ? "z-10 opacity-100" : "z-0 opacity-0 pointer-events-none"
+                    }`}
+                    style={{
+                      transform: `translateX(${offsetPct}%) scale(${isShown ? 1 : 0.96})`
+                    }}
+                  >
+                    <iframe
+                      key={`${routePath}-${nonce}`}
+                      src={routePath}
+                      title={`Live SRCA Offline Field App (${routePath})`}
+                      tabIndex={isActive && isShown ? 0 : -1}
+                      className="h-full w-full border-0"
+                    />
+                  </div>
+                );
+              })}
             </div>
           </div>
 
           <div className="mt-3 flex items-center gap-4 text-xs">
             <button
               type="button"
-              onClick={() => setReloadNonce((k) => k + 1)}
+              onClick={handleResetActive}
               className="inline-flex items-center gap-1.5 font-medium text-[#4E5D6C] hover:text-[#111820] cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1080,7 +1175,15 @@ function SlideFieldPwa({ step, onSetStep }: SlideProps) {
                   key={card.label}
                   type="button"
                   onClick={() => onSetStep(idx)}
-                  className={`rounded-3xl border-2 p-6 text-left transition-all duration-300 cursor-pointer ${baseCard} ${
+                  className={`rounded-3xl border-2 p-6 text-left transition-all duration-300 cursor-pointer demo-fade-up ${
+                    idx === 1
+                      ? "demo-stagger-1"
+                      : idx === 2
+                        ? "demo-stagger-2"
+                        : idx === 3
+                          ? "demo-stagger-3"
+                          : ""
+                  } ${baseCard} ${
                     isSelected
                       ? "border-[#0F4477] shadow-lg -translate-y-1"
                       : "border-[#E2E8EE] opacity-80 hover:opacity-100"
@@ -1110,226 +1213,274 @@ function SlideFieldPwa({ step, onSetStep }: SlideProps) {
 }
 
 /* ============================================================================
- * Slide 11 — Interactive Impact Map (Clicker steps across all 4 islands)
- * Step 0: Honiara -> Click 1: Auki -> Click 2: Ulawa -> Click 3: Kirakira
- * ============================================================================ */
-function SlideImpactMap({ step, onSetStep }: SlideProps) {
-  const { fieldEntries } = usePrototype();
-  const clampedIdx = Math.max(0, Math.min(DEMO_SITE_PINS.length - 1, step));
-  const activePin = DEMO_SITE_PINS[clampedIdx];
-  const selectedSite = activePin.siteName;
-
-  const approved = fieldEntries.filter(
-    (e) => e.reviewStatus === "approved" && !e.consentWithdrawn
-  );
-  const siteEntries = approved.filter((e) => e.siteName === selectedSite);
-  const featured = siteEntries.find((e) => e.photoUrl) ?? approved[0];
-  const sitePeople = siteEntries.reduce((sum, e) => sum + e.peopleServed, 0);
-
-  return (
-    <div className="flex h-full w-full items-center bg-[#FAFBFD] px-6 pt-16 pb-24 sm:px-12 lg:px-16">
-      <div className="mx-auto w-full max-w-7xl">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl leading-[1.06]">
-            Every number traced to an island.
-          </h2>
-
-          <div className="flex flex-wrap gap-2">
-            {DEMO_SITE_PINS.map((pin, idx) => (
-              <button
-                key={pin.id}
-                type="button"
-                onClick={() => onSetStep(idx)}
-                className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                  pin.siteName === selectedSite
-                    ? "border-[#0F4477] bg-[#0F4477] text-white"
-                    : "border-[#E2E8EE] bg-white text-[#111820] hover:bg-[#EBF2F9]"
-                }`}
-              >
-                {pin.siteName}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-8 grid items-center gap-8 lg:grid-cols-[1.3fr_0.7fr]">
-          <div className="rounded-3xl border border-[#E2E8EE] bg-white p-6 shadow-xs">
-            <ArchipelagoStageMap
-              selectedSite={selectedSite}
-              onSelectSite={(name) => {
-                const idx = DEMO_SITE_PINS.findIndex((p) => p.siteName === name);
-                if (idx >= 0) onSetStep(idx);
-              }}
-            />
-          </div>
-
-          <div
-            key={activePin.id}
-            className="overflow-hidden rounded-3xl border border-[#E2E8EE] bg-white shadow-sm demo-slide-enter"
-          >
-            {featured?.photoUrl && (
-              <div className="aspect-[16/10] bg-[#0A2540]">
-                <img
-                  src={featured.photoUrl}
-                  alt={featured.photoAlt ?? activePin.siteName}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            )}
-            <div className="p-6">
-              <div className="flex items-center justify-between text-xs font-semibold">
-                <span className="text-[#0F4477]">{activePin.province}</span>
-                <span className="text-[#175C3E]">{activePin.statusLabel}</span>
-              </div>
-              <h3 className="mt-1 font-serif-display text-3xl font-bold text-[#111820]">
-                {activePin.siteName}
-              </h3>
-
-              <div className="mt-5 grid grid-cols-2 gap-4 border-y border-[#E2E8EE] py-4">
-                <div>
-                  <p className="text-xs text-[#4E5D6C]">Verified records</p>
-                  <p className="mt-0.5 font-serif-display text-3xl font-bold text-[#111820] tabular-nums">
-                    {siteEntries.length}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-[#4E5D6C]">
-                    {sitePeople > 0 ? "People served" : "Status"}
-                  </p>
-                  <p className="mt-0.5 font-serif-display text-3xl font-bold text-[#0F4477] tabular-nums">
-                    {sitePeople > 0 ? sitePeople.toLocaleString() : "Active"}
-                  </p>
-                </div>
-              </div>
-
-              {featured && (
-                <div className="mt-4 flex items-center justify-between text-xs text-[#4E5D6C]">
-                  <span className="font-semibold text-[#111820]">{featured.id}</span>
-                  <span>{PILLAR_LABELS[featured.pillar]}</span>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ============================================================================
- * Slide 12 — Live Product Demo (Clicker steps cleanly through all 6 live routes)
+ * Slide 11 — Live Product Demo (Frontloaded 6-Route Deck + 3D Glide & Device Morph)
  * 0: Public Site -> 1: Accountability -> 2: University Board ->
  * 3: Field App (Phone!) -> 4: Field Review (Desktop!) -> 5: AI Mail & CRM
  * ============================================================================ */
 const DEMO_DESTINATIONS = [
-  { id: "home", label: "Public Site", path: "/", defaultMobile: false },
-  { id: "accountability", label: "Accountability", path: "/accountability", defaultMobile: false },
-  { id: "university", label: "University Board", path: "/university-board", defaultMobile: false },
-  { id: "field", label: "Field App", path: "/field", defaultMobile: true },
-  { id: "review", label: "Field Review", path: "/admin/field-review", defaultMobile: false },
-  { id: "mail", label: "AI Mail & CRM", path: "/admin/mail", defaultMobile: false }
+  {
+    id: "home",
+    label: "Public Site",
+    path: "/",
+    defaultMobile: false,
+    surface: "public" as const,
+    icon: Globe
+  },
+  {
+    id: "accountability",
+    label: "Accountability",
+    path: "/accountability",
+    defaultMobile: false,
+    surface: "public" as const,
+    icon: ShieldCheck
+  },
+  {
+    id: "university",
+    label: "University Board",
+    path: "/university-board",
+    defaultMobile: false,
+    surface: "public" as const,
+    icon: GraduationCap
+  },
+  {
+    id: "field",
+    label: "Field App",
+    path: "/field",
+    defaultMobile: true,
+    surface: "field" as const,
+    icon: Smartphone
+  },
+  {
+    id: "review",
+    label: "Field Review",
+    path: "/admin/field-review",
+    defaultMobile: false,
+    surface: "admin" as const,
+    icon: ClipboardCheck
+  },
+  {
+    id: "mail",
+    label: "AI Mail & CRM",
+    path: "/admin/mail",
+    defaultMobile: false,
+    surface: "admin" as const,
+    icon: Mail
+  }
 ] as const;
 
-function SlideLiveDemo({ step, onSetStep }: SlideProps) {
+function SlideLiveDemo({ isActive, step, onSetStep }: SlideProps) {
   const destIdx = Math.max(0, Math.min(DEMO_DESTINATIONS.length - 1, step));
   const activeDest = DEMO_DESTINATIONS[destIdx];
   const [viewportOverride, setViewportOverride] = useState<"desktop" | "phone" | null>(null);
-  const [reloadNonce, setReloadNonce] = useState(0);
+  const [reloadNonces, setReloadNonces] = useState<Record<string, number>>({});
+  const [leavingDestIdx, setLeavingDestIdx] = useState<number | null>(null);
+  const [destDir, setDestDir] = useState<"forward" | "backward">("forward");
+  const prevDestRef = useRef<number>(destIdx);
+  const destTimerRef = useRef<number | null>(null);
 
-  // Reset manual viewport override whenever the clicker advances to a new destination
+  // Animate 3D glide whenever destination index changes + reset manual viewport override
   useEffect(() => {
     setViewportOverride(null);
+    if (destIdx === prevDestRef.current) return;
+
+    const prev = prevDestRef.current;
+    setDestDir(destIdx < prev ? "backward" : "forward");
+    setLeavingDestIdx(prev);
+    prevDestRef.current = destIdx;
+
+    if (destTimerRef.current !== null) {
+      window.clearTimeout(destTimerRef.current);
+    }
+    destTimerRef.current = window.setTimeout(() => {
+      setLeavingDestIdx(null);
+      destTimerRef.current = null;
+    }, 520);
   }, [destIdx]);
 
+  useEffect(() => {
+    return () => {
+      if (destTimerRef.current !== null) {
+        window.clearTimeout(destTimerRef.current);
+      }
+    };
+  }, []);
+
   const viewportMode = viewportOverride ?? (activeDest.defaultMobile ? "phone" : "desktop");
+  const isPhone = viewportMode === "phone";
+
+  const handleReloadActive = () => {
+    setReloadNonces((prev) => ({
+      ...prev,
+      [activeDest.id]: (prev[activeDest.id] ?? 0) + 1
+    }));
+  };
 
   return (
     <div className="flex h-full w-full flex-col bg-[#FAFBFD] px-5 pt-18 pb-22 sm:px-10">
       <div className="mx-auto flex h-full w-full max-w-7xl flex-col gap-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 py-1">
+          <div className="flex flex-wrap items-center gap-2.5">
             {DEMO_DESTINATIONS.map((dest, idx) => {
+              const Icon = dest.icon;
               const isSelected = destIdx === idx;
+              const activeColors =
+                dest.surface === "field"
+                  ? "bg-[#175C3E] ring-[#175C3E]/25"
+                  : dest.surface === "admin"
+                    ? "bg-[#0F4477] ring-[#0F4477]/25"
+                    : "bg-[#0F4477] ring-[#0F4477]/25";
+              const dotColor =
+                dest.surface === "field"
+                  ? "bg-[#86EFAC]"
+                  : dest.surface === "admin"
+                    ? "bg-[#E5B93C]"
+                    : "bg-[#E5B93C]";
+
               return (
                 <button
                   key={dest.id}
                   type="button"
                   onClick={() => onSetStep(idx)}
-                  className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  aria-current={isSelected ? "page" : undefined}
+                  className={`inline-flex items-center gap-2 rounded-full transition-all duration-300 ease-[cubic-bezier(0.34,1.4,0.64,1)] cursor-pointer ${
                     isSelected
-                      ? "bg-[#0F4477] text-white shadow-xs"
-                      : "border border-[#E2E8EE] bg-white text-[#4E5D6C] hover:text-[#111820]"
+                      ? `${activeColors} px-6 py-3 text-base font-bold text-white shadow-lg ring-4 scale-[1.07] -translate-y-0.5`
+                      : "border border-[#D2E0EE] bg-white px-4 py-2.5 text-sm font-semibold text-[#334155] hover:border-[#0F4477]/50 hover:text-[#0F4477] hover:-translate-y-0.5"
                   }`}
                 >
-                  {dest.label}
+                  {isSelected ? (
+                    <span className={`h-2.5 w-2.5 rounded-full ${dotColor}`} aria-hidden="true" />
+                  ) : (
+                    <Icon className="h-4 w-4 opacity-70" aria-hidden="true" />
+                  )}
+                  <span>{dest.label}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="inline-flex rounded-full border border-[#E2E8EE] bg-white p-0.5">
+          <div className="flex items-center gap-2.5">
+            <div className="inline-flex rounded-full border border-[#D2E0EE] bg-white p-1">
               <button
                 type="button"
                 onClick={() => setViewportOverride("desktop")}
                 aria-label="Desktop preview"
-                className={`rounded-full p-1.5 transition-colors cursor-pointer ${
-                  viewportMode === "desktop"
+                className={`rounded-full p-2 transition-colors cursor-pointer ${
+                  !isPhone
                     ? "bg-[#0F4477] text-white"
                     : "text-[#4E5D6C] hover:text-[#111820]"
                 }`}
               >
-                <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
+                <Monitor className="h-4 w-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => setViewportOverride("phone")}
                 aria-label="Phone preview"
-                className={`rounded-full p-1.5 transition-colors cursor-pointer ${
-                  viewportMode === "phone"
-                    ? "bg-[#0F4477] text-white"
+                className={`rounded-full p-2 transition-colors cursor-pointer ${
+                  isPhone
+                    ? "bg-[#175C3E] text-white"
                     : "text-[#4E5D6C] hover:text-[#111820]"
                 }`}
               >
-                <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
+                <Smartphone className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
             <button
               type="button"
-              onClick={() => setReloadNonce((n) => n + 1)}
+              onClick={handleReloadActive}
               aria-label="Reload preview"
-              className="rounded-full border border-[#E2E8EE] bg-white p-2 text-[#4E5D6C] hover:text-[#111820] cursor-pointer"
+              className="rounded-full border border-[#D2E0EE] bg-white p-2.5 text-[#4E5D6C] hover:text-[#111820] cursor-pointer"
             >
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
             </button>
 
             <a
               href={activeDest.path}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#175C3E] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#11462F] transition-colors"
+              className="inline-flex items-center gap-2 rounded-full bg-[#175C3E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#11462F] transition-colors shadow-xs"
             >
               <span>New Tab</span>
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
         </div>
 
-        <div className="flex flex-1 min-h-0 items-center justify-center rounded-3xl border border-[#E2E8EE] bg-[#EDF2F7]/70 p-2 sm:p-3 overflow-hidden">
+        {/* Morphing Device Stage hosting all 6 frontloaded live iframes */}
+        <div className="flex flex-1 min-h-0 items-center justify-center rounded-3xl border border-[#E2E8EE] bg-gradient-to-br from-[#EAF1F8] via-[#EDF2F7] to-[#E5EFEA] p-2.5 sm:p-3.5 overflow-hidden">
           <div
-            className={`h-full overflow-hidden bg-white shadow-xl transition-all duration-500 ${
-              viewportMode === "phone"
-                ? "w-[360px] max-w-full rounded-[2.2rem] border-[8px] border-[#111820]"
-                : "w-full rounded-2xl border border-[#D2E0EE]"
+            className={`flex h-full flex-col overflow-hidden bg-white transition-all duration-700 ease-[cubic-bezier(0.34,1.25,0.64,1)] ${
+              isPhone
+                ? "w-[372px] max-w-full rounded-[2.5rem] border-[10px] border-[#111820] shadow-[0_28px_70px_rgba(7,28,51,0.35)]"
+                : "w-full rounded-2xl border border-[#CBD9E8] shadow-[0_18px_45px_rgba(7,28,51,0.14)]"
             }`}
           >
-            <iframe
-              key={`${activeDest.path}-${reloadNonce}`}
-              src={activeDest.path}
-              title={`Live SRCA ${activeDest.label}`}
-              className="h-full w-full border-0"
-            />
+            {/* Dynamic Top Chrome: Android Speaker Pill <-> Sleek Browser URL Bar */}
+            {isPhone ? (
+              <div className="flex shrink-0 items-center justify-center bg-[#111820] py-2">
+                <span className="h-1.5 w-16 rounded-full bg-white/30" aria-hidden="true" />
+              </div>
+            ) : (
+              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E2E8EE] bg-[#F7F9FB] px-4 py-2">
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]" />
+                </div>
+                <div className="flex items-center gap-2 rounded-full border border-[#DCE5EE] bg-white px-4 py-1 text-xs font-medium text-[#334155]">
+                  <span className="h-2 w-2 rounded-full bg-[#175C3E]" aria-hidden="true" />
+                  <span className="truncate">
+                    solomonriseandcare.com{activeDest.path === "/" ? "" : activeDest.path}
+                  </span>
+                </div>
+                <span className="text-[11px] font-semibold text-[#0F4477]">
+                  {activeDest.label}
+                </span>
+              </div>
+            )}
+
+            {/* Preloaded 6-Iframe Deck with 3D Perspective Card Glides */}
+            <div className="relative flex-1 min-h-0 w-full overflow-hidden bg-white">
+              {DEMO_DESTINATIONS.map((dest, idx) => {
+                const isShown = idx === destIdx;
+                const isLeaving = idx === leavingDestIdx;
+                const isVisible = isShown || isLeaving;
+                const dirShort = destDir === "backward" ? "bwd" : "fwd";
+                const nonce = reloadNonces[dest.id] ?? 0;
+
+                let animClass = "";
+                if (isShown && leavingDestIdx !== null) {
+                  animClass = `demo-iframe-enter-${dirShort}`;
+                } else if (isLeaving) {
+                  animClass = `demo-iframe-exit-${dirShort}`;
+                }
+
+                return (
+                  <div
+                    key={dest.id}
+                    aria-hidden={!isShown}
+                    style={{ visibility: isVisible ? "visible" : "hidden" }}
+                    className={`absolute inset-0 h-full w-full ${
+                      isShown
+                        ? "z-20"
+                        : isLeaving
+                          ? "z-10 pointer-events-none"
+                          : "z-0 pointer-events-none"
+                    } ${animClass}`}
+                  >
+                    <iframe
+                      key={`${dest.path}-${nonce}`}
+                      src={dest.path}
+                      title={`Live SRCA ${dest.label}`}
+                      tabIndex={isActive && isShown ? 0 : -1}
+                      className="h-full w-full border-0"
+                    />
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
@@ -1338,7 +1489,7 @@ function SlideLiveDemo({ step, onSetStep }: SlideProps) {
 }
 
 /* ============================================================================
- * Slide 13 — AI Assists. Humans Decide.
+ * Slide 13 — Human Verification
  * Step 0: Active consent -> Click 1: Instant Consent Withdrawal! -> Click 2: Restored + 990-PF focus
  * ============================================================================ */
 function SlideTrustAndAi({ step, onSetStep }: SlideProps) {
@@ -1350,10 +1501,10 @@ function SlideTrustAndAi({ step, onSetStep }: SlideProps) {
     <div className="flex h-full w-full items-center bg-white px-6 pt-16 pb-24 sm:px-12 lg:px-16">
       <div className="mx-auto w-full max-w-7xl space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-6xl leading-[1.05]">
-            AI assists. Humans decide.
+          <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-6xl leading-[1.05] demo-fade-up">
+            Human verification
           </h2>
-          <div className="flex flex-wrap gap-2 text-xs font-semibold">
+          <div className="flex flex-wrap gap-2 text-xs font-semibold demo-fade-up demo-stagger-1">
             <span className="rounded-full bg-[#EBF2F9] px-3.5 py-1.5 text-[#0F4477]">
               Zero PII to AI
             </span>
@@ -1364,7 +1515,7 @@ function SlideTrustAndAi({ step, onSetStep }: SlideProps) {
         </div>
 
         {/* Clean 2-Lane Guardrail Visual */}
-        <div className="grid items-center gap-4 rounded-3xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 lg:grid-cols-[1fr_auto_1fr_auto_1fr]">
+        <div className="grid items-center gap-4 rounded-3xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 lg:grid-cols-[1fr_auto_1fr_auto_1fr] demo-fade-up demo-stagger-1">
           <div className="space-y-3">
             <div className="rounded-2xl border border-[#E2E8EE] bg-white px-5 py-3.5">
               <p className="text-xs font-semibold text-[#0F4477]">DeepSeek Flash</p>
@@ -1407,7 +1558,7 @@ function SlideTrustAndAi({ step, onSetStep }: SlideProps) {
         </div>
 
         {/* Interactive Proof Row: Clicker-Triggered Consent Withdrawal + 990-PF Ring */}
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-6 lg:grid-cols-2 demo-fade-up demo-stagger-2">
           <div
             className={`flex items-center gap-5 rounded-3xl border-2 bg-white p-5 transition-all duration-300 ${
               consentWithdrawn ? "border-[#B42318] shadow-md" : "border-[#E2E8EE] shadow-2xs"
@@ -1415,7 +1566,7 @@ function SlideTrustAndAi({ step, onSetStep }: SlideProps) {
           >
             <div className="relative h-28 w-36 shrink-0 overflow-hidden rounded-2xl border border-[#E2E8EE] bg-[#111820]">
               {consentWithdrawn ? (
-                <div className="flex h-full w-full flex-col items-center justify-center bg-[#FEF3F2] px-2 text-center text-[#B42318] demo-slide-enter">
+                <div className="flex h-full w-full flex-col items-center justify-center bg-[#FEF3F2] px-2 text-center text-[#B42318] demo-scale-in">
                   <EyeOff className="h-5 w-5" aria-hidden="true" />
                   <span className="mt-1 text-[11px] font-semibold">Removed</span>
                 </div>
@@ -1495,7 +1646,7 @@ function SlideTrustAndAi({ step, onSetStep }: SlideProps) {
                 $1.66M direct grants
               </h3>
               <p className="mt-1 text-xs font-medium text-[#4E5D6C] tabular-nums">
-                EIN {ORCHARD_CHARITIES_990PF.ein} · FY2022–2024 verified
+                FY2022–2024 verified IRS 990-PF filings
               </p>
             </div>
           </div>
@@ -1506,127 +1657,710 @@ function SlideTrustAndAi({ step, onSetStep }: SlideProps) {
 }
 
 /* ============================================================================
- * Slide 14 — Built to Hand Over (Clicker steps through all 4 AWS tiers)
- * 0: Cloudflare Edge -> 1: Multi-AZ Beanstalk -> 2: Private RDS -> 3: 100% SRCA Owned
+ * Slide 13 — Handing the Product Over (Visual-First Switchover, Ops, Architecture, Launch)
+ * 0: Drop & Switch -> 1: No-Code Ops -> 2: Architecture -> 3: Launch Ready
  * ============================================================================ */
-type InfraTier = "edge" | "compute" | "data" | "ownership";
+const HANDOFF_TABS = [
+  { id: "switch", label: "Drop & Switch" },
+  { id: "ops", label: "No-Code Ops" },
+  { id: "arch", label: "Architecture" },
+  { id: "status", label: "Launch Ready" }
+] as const;
 
-const INFRA_TIERS: {
-  id: InfraTier;
+const BEFORE_TOOLS = [
+  { label: "WhatsApp Photos", icon: MessageCircle },
+  { label: "Spreadsheets", icon: FileSpreadsheet },
+  { label: "Shared Gmail", icon: Mail },
+  { label: "No Website", icon: Globe }
+] as const;
+
+const DAY_ONE_TOOLS = [
+  { label: "Live Domain", sub: "solomonriseandcare.com", icon: Globe, accent: "bg-[#EBF2F9] text-[#0F4477]" },
+  { label: "4-Digit PIN PWA", sub: "Zero App Store", icon: Smartphone, accent: "bg-[#E8F4EE] text-[#175C3E]" },
+  { label: "MFA Staff Portal", sub: "3-Role RBAC", icon: ShieldCheck, accent: "bg-[#EBF2F9] text-[#0F4477]" },
+  { label: "Pre-Seeded Data", sub: "Nov 2026 Live", icon: Database, accent: "bg-[#FBF5E6] text-[#946208]" }
+] as const;
+
+const INFRA_ARCH_NODES: {
+  id: string;
   label: string;
-  spec: string;
-  detail: string;
+  chipA: string;
+  chipB: string;
   icon: typeof Cloud;
+  tone: string;
 }[] = [
   {
     id: "edge",
     label: "Cloudflare Edge",
-    spec: "Strict TLS & DNS",
-    detail: "solomonriseandcare.com · Full Strict SSL · 301 HTTPS · SPF, DKIM & DMARC",
-    icon: Cloud
+    chipA: "Strict TLS",
+    chipB: "SPF · DKIM",
+    icon: Cloud,
+    tone: "bg-[#EBF2F9] text-[#0F4477]"
   },
   {
     id: "compute",
     label: "Multi-AZ Beanstalk",
-    spec: "us-east-2a & 2b",
-    detail: "Custom CloudFormation VPC 10.42.0.0/16 · Node 24 · Least-privilege IAM",
-    icon: Server
+    chipA: "us-east-2a & 2b",
+    chipB: "VPC 10.42.0.0/16",
+    icon: Server,
+    tone: "bg-[#E8F4EE] text-[#175C3E]"
   },
   {
     id: "data",
-    label: "Private RDS PostgreSQL",
-    spec: "22 Tables · 3NF",
-    detail: "Private DB subnets · Encrypted gp3 · 7-day backups · Secrets Manager",
-    icon: Database
+    label: "Private RDS",
+    chipA: "22 Tables · 3NF",
+    chipB: "7-Day Backups",
+    icon: Database,
+    tone: "bg-[#FBF5E6] text-[#946208]"
   },
   {
-    id: "ownership",
-    label: "100% SRCA Owned",
-    spec: "$43–$68 monthly",
-    detail: "Custom CRM & CMS · Amazon SES email · Zero vendor lock-in",
-    icon: Lock
+    id: "repo",
+    label: "Clean Repo",
+    chipA: "React + Express",
+    chipB: "Full Runbook",
+    icon: Code2,
+    tone: "bg-[#EBF2F9] text-[#0F4477]"
   }
 ];
 
-function SlideCloudHandoff({ step, onSetStep }: SlideProps) {
-  const tierIdx = Math.max(0, Math.min(INFRA_TIERS.length - 1, step));
-  const active = INFRA_TIERS[tierIdx];
+function SlideHandingOver({ step, onSetStep }: SlideProps) {
+  const tabIdx = Math.max(0, Math.min(HANDOFF_TABS.length - 1, step));
 
   return (
     <div className="flex h-full w-full items-center bg-[#FAFBFD] px-6 pt-16 pb-24 sm:px-12 lg:px-16">
       <div className="mx-auto w-full max-w-7xl space-y-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-6xl leading-[1.05]">
-            Built to hand over.
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E2E8EE] pb-5">
+          <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-[3.25rem] leading-[1.05]">
+            Handing the product over
           </h2>
-          <span className="rounded-full bg-[#0F4477] px-5 py-2 text-sm font-semibold text-white tabular-nums">
-            $43–$68 per month
-          </span>
-        </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {INFRA_TIERS.map((tier, idx) => {
-            const Icon = tier.icon;
-            const isSelected = idx === tierIdx;
-            return (
+          <div
+            role="tablist"
+            aria-label="Product handoff views"
+            className="inline-flex flex-wrap rounded-full border border-[#E2E8EE] bg-white p-1"
+          >
+            {HANDOFF_TABS.map((tab, idx) => (
               <button
-                key={tier.id}
+                key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={tabIdx === idx}
                 onClick={() => onSetStep(idx)}
-                className={`flex flex-col justify-between rounded-3xl border-2 p-6 text-left transition-all duration-300 cursor-pointer ${
-                  isSelected
-                    ? "border-[#0F4477] bg-[#0F4477] text-white shadow-lg -translate-y-1"
-                    : "border-[#E2E8EE] bg-white text-[#111820] hover:border-[#0F4477]/40"
+                className={`rounded-full px-4 py-2 text-xs font-semibold transition-all duration-300 cursor-pointer ${
+                  tabIdx === idx
+                    ? "bg-[#0F4477] text-white shadow-xs"
+                    : "text-[#4E5D6C] hover:text-[#111820]"
                 }`}
               >
-                <span
-                  className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl ${
-                    isSelected ? "bg-white/15 text-[#E5B93C]" : "bg-[#EBF2F9] text-[#0F4477]"
-                  }`}
-                >
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div className="mt-6">
-                  <p
-                    className={`text-xs font-semibold ${
-                      isSelected ? "text-[#D6E2EE]" : "text-[#4E5D6C]"
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Step 0: Pure Visual Drop & Switch Transformation */}
+        {tabIdx === 0 && (
+          <div
+            key="handoff-switch"
+            className="grid items-center gap-6 lg:grid-cols-[0.95fr_auto_1.15fr] demo-fade-up"
+          >
+            <div className="rounded-3xl border border-[#E2E8EE] bg-white p-6">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#946208]">Today</p>
+              <div className="mt-4 grid grid-cols-2 gap-3.5">
+                {BEFORE_TOOLS.map((tool, idx) => {
+                  const Icon = tool.icon;
+                  return (
+                    <div
+                      key={tool.label}
+                      className={`relative flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#CBD5E1] bg-[#F7F9FB] px-4 py-6 text-center opacity-80 demo-scale-in ${
+                        idx === 1
+                          ? "demo-stagger-1"
+                          : idx === 2
+                            ? "demo-stagger-2"
+                            : idx === 3
+                              ? "demo-stagger-3"
+                              : ""
+                      }`}
+                    >
+                      <span className="absolute top-2.5 right-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#FEF3F2] text-[#B42318]">
+                        <X className="h-3 w-3" aria-hidden="true" />
+                      </span>
+                      <Icon className="h-7 w-7 text-[#64748B]" aria-hidden="true" />
+                      <p className="mt-3 text-sm font-semibold text-[#4E5D6C] line-through decoration-[#B42318]/60">
+                        {tool.label}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex flex-col items-center justify-center gap-2 py-2">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-[#0F4477] to-[#175C3E] text-white shadow-lg">
+                <ArrowRight className="h-7 w-7" aria-hidden="true" />
+              </div>
+              <span className="rounded-full bg-[#E8F4EE] px-4 py-1.5 text-xs font-bold text-[#175C3E]">
+                1-Day Switch
+              </span>
+              <span className="text-[11px] font-semibold text-[#4E5D6C]">0 Migrations</span>
+            </div>
+
+            <div className="rounded-3xl border-2 border-[#175C3E] bg-white p-6 shadow-md">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#175C3E]">
+                  Day 1 with SRCA
+                </p>
+                <SrcaLogo variant="icon" tone="color" className="h-6 w-6" />
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-3.5">
+                {DAY_ONE_TOOLS.map((tool, idx) => {
+                  const Icon = tool.icon;
+                  return (
+                    <div
+                      key={tool.label}
+                      className={`relative flex flex-col items-start rounded-2xl border border-[#E2E8EE] bg-[#FAFBFD] p-5 demo-scale-in ${
+                        idx === 1
+                          ? "demo-stagger-1"
+                          : idx === 2
+                            ? "demo-stagger-2"
+                            : idx === 3
+                              ? "demo-stagger-3"
+                              : ""
+                      }`}
+                    >
+                      <span className="absolute top-3 right-3 flex h-5 w-5 items-center justify-center rounded-full bg-[#E8F4EE] text-[#175C3E]">
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                      <span className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${tool.accent}`}>
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <p className="mt-3.5 font-serif-display text-lg font-bold text-[#111820]">
+                        {tool.label}
+                      </p>
+                      <p className="mt-0.5 text-xs font-medium text-[#4E5D6C]">{tool.sub}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Step 1: 4 Visual Mini-UI Widget Cards (Zero Paragraphs!) */}
+        {tabIdx === 1 && (
+          <div key="handoff-ops" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 demo-fade-up">
+            {/* Site CMS Mini Widget */}
+            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-6 shadow-xs demo-scale-in">
+              <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="rounded-full bg-[#FBF5E6] px-2.5 py-0.5 text-[11px] font-bold text-[#946208]">
+                    v4 Draft
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 text-[#94A3B8]" aria-hidden="true" />
+                  <span className="rounded-full bg-[#175C3E] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                    v5 Live
+                  </span>
+                </div>
+                <div className="h-2.5 w-3/4 rounded-full bg-[#CBD5E1]" />
+                <div className="h-2 w-1/2 rounded-full bg-[#E2E8EE]" />
+              </div>
+              <div className="mt-5">
+                <h3 className="font-serif-display text-2xl font-bold text-[#111820]">Site CMS</h3>
+                <p className="mt-1 text-xs font-semibold text-[#0F4477]">1-Click Publish &amp; Rollback</p>
+              </div>
+            </div>
+
+            {/* Field Review Mini Widget */}
+            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-6 shadow-xs demo-scale-in demo-stagger-1">
+              <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-4 space-y-3">
+                <div className="grid grid-cols-2 gap-2 text-center">
+                  <div className="rounded-xl border border-[#D2E0EE] bg-white py-2 text-xs font-bold text-[#4E5D6C]">
+                    Ver A
+                  </div>
+                  <div className="rounded-xl border-2 border-[#175C3E] bg-[#E8F4EE] py-2 text-xs font-bold text-[#175C3E]">
+                    Ver B
+                  </div>
+                </div>
+                <div className="flex items-center justify-center rounded-xl bg-[#175C3E] py-1.5 text-[11px] font-bold text-white">
+                  Approve to Map
+                </div>
+              </div>
+              <div className="mt-5">
+                <h3 className="font-serif-display text-2xl font-bold text-[#111820]">Field Review</h3>
+                <p className="mt-1 text-xs font-semibold text-[#175C3E]">Auto-Updates Public KPIs</p>
+              </div>
+            </div>
+
+            {/* Consent Lock Mini Widget */}
+            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-6 shadow-xs demo-scale-in demo-stagger-2">
+              <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-4 flex items-center justify-between gap-3">
+                <div className="flex h-14 w-16 items-center justify-center rounded-xl bg-[#FEF3F2] text-[#B42318]">
+                  <EyeOff className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <div className="space-y-1.5 text-right">
+                  <span className="inline-block rounded-full bg-[#B42318] px-3 py-1 text-[11px] font-bold text-white">
+                    Withdraw
+                  </span>
+                  <p className="text-[11px] font-semibold text-[#4E5D6C]">Removed Live</p>
+                </div>
+              </div>
+              <div className="mt-5">
+                <h3 className="font-serif-display text-2xl font-bold text-[#111820]">Consent Lock</h3>
+                <p className="mt-1 text-xs font-semibold text-[#B42318]">Instant Photo Takedown</p>
+              </div>
+            </div>
+
+            {/* Lite CRM Mini Widget */}
+            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-6 shadow-xs demo-scale-in demo-stagger-3">
+              <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="rounded-full bg-[#FBF5E6] px-2.5 py-0.5 text-[11px] font-bold text-[#946208]">
+                    5-Day SLA
+                  </span>
+                  <Sparkles className="h-4 w-4 text-[#0F4477]" aria-hidden="true" />
+                </div>
+                <div className="flex items-center justify-center gap-1.5 rounded-xl bg-[#0F4477] py-1.5 text-[11px] font-bold text-white">
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Export CSV</span>
+                </div>
+              </div>
+              <div className="mt-5">
+                <h3 className="font-serif-display text-2xl font-bold text-[#111820]">Lite CRM</h3>
+                <p className="mt-1 text-xs font-semibold text-[#0F4477]">Zero Developer Needed</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Step 2: Clean Visual Connected Architecture Flow */}
+        {tabIdx === 2 && (
+          <div key="handoff-arch" className="grid items-center gap-4 lg:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] demo-fade-up">
+            {INFRA_ARCH_NODES.map((node, idx) => {
+              const Icon = node.icon;
+              return (
+                <div key={node.id} className="contents">
+                  <div
+                    className={`flex flex-col items-center rounded-3xl border border-[#E2E8EE] bg-white p-7 text-center shadow-xs demo-scale-in ${
+                      idx === 1
+                        ? "demo-stagger-1"
+                        : idx === 2
+                          ? "demo-stagger-2"
+                          : idx === 3
+                            ? "demo-stagger-3"
+                            : ""
                     }`}
                   >
-                    {tier.label}
-                  </p>
-                  <p className="mt-1 font-serif-display text-2xl font-bold">{tier.spec}</p>
+                    <span className={`inline-flex h-16 w-16 items-center justify-center rounded-2xl ${node.tone}`}>
+                      <Icon className="h-8 w-8" aria-hidden="true" />
+                    </span>
+                    <h3 className="mt-5 font-serif-display text-xl font-bold text-[#111820]">
+                      {node.label}
+                    </h3>
+                    <div className="mt-4 flex flex-col gap-1.5 w-full">
+                      <span className="rounded-xl bg-[#F7F9FB] px-3 py-1.5 text-xs font-semibold text-[#0F4477]">
+                        {node.chipA}
+                      </span>
+                      <span className="rounded-xl bg-[#F7F9FB] px-3 py-1.5 text-xs font-semibold text-[#4E5D6C]">
+                        {node.chipB}
+                      </span>
+                    </div>
+                  </div>
+                  {idx < INFRA_ARCH_NODES.length - 1 && (
+                    <div className="hidden lg:flex items-center justify-center">
+                      <ArrowRight className="h-6 w-6 text-[#94A3B8]" aria-hidden="true" />
+                    </div>
+                  )}
                 </div>
-              </button>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
 
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#D2E0EE] bg-[#E8F0F8] px-6 py-4">
-          <span className="text-sm font-semibold text-[#0F4477]">{active.label}</span>
-          <span className="text-sm font-medium text-[#111820]">{active.detail}</span>
-        </div>
+        {/* Step 3: Visual 90% Live Gauge + Final 3-Step Handoff Ladder */}
+        {tabIdx === 3 && (
+          <div key="handoff-status" className="grid items-stretch gap-6 lg:grid-cols-[1.05fr_0.95fr] demo-fade-up">
+            <div className="flex flex-col items-center justify-between rounded-3xl border-2 border-[#175C3E] bg-white p-8 shadow-md sm:flex-row gap-6">
+              <svg viewBox="0 0 120 120" className="h-44 w-44 shrink-0" role="img" aria-label="90 percent live in production">
+                <circle cx="60" cy="60" r="48" fill="none" stroke="#E2E8EE" strokeWidth="12" />
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="48"
+                  fill="none"
+                  stroke="#175C3E"
+                  strokeWidth="12"
+                  strokeDasharray={`${0.9 * 301.6} 301.6`}
+                  strokeLinecap="round"
+                  transform="rotate(-90 60 60)"
+                />
+                <text
+                  x="60"
+                  y="58"
+                  textAnchor="middle"
+                  fontSize="26"
+                  fontWeight="700"
+                  fill="#111820"
+                  fontFamily="var(--font-serif)"
+                >
+                  Live
+                </text>
+                <text
+                  x="60"
+                  y="76"
+                  textAnchor="middle"
+                  fontSize="11"
+                  fontWeight="600"
+                  fill="#175C3E"
+                >
+                  us-east-2
+                </text>
+              </svg>
 
-        <div className="grid grid-cols-3 gap-4 border-t border-[#E2E8EE] pt-6">
-          <div className="rounded-2xl bg-white border border-[#E2E8EE] px-5 py-4 flex items-center justify-between">
-            <span className="text-sm font-semibold text-[#111820]">Lite CRM</span>
-            <span className="text-xs font-semibold text-[#0F4477]">Custom Build</span>
+              <div className="grid grid-cols-2 gap-3 w-full">
+                {["Custom VPC", "Private RDS", "Live HTTPS", "PWA & Admin"].map((item) => (
+                  <div
+                    key={item}
+                    className="flex items-center gap-2 rounded-2xl bg-[#E8F4EE] px-4 py-3.5 text-sm font-bold text-[#175C3E]"
+                  >
+                    <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-3xl border border-[#D2E0EE] bg-white p-7 demo-scale-in demo-stagger-1">
+              <div className="flex items-center justify-between">
+                <p className="font-serif-display text-2xl font-bold text-[#111820]">
+                  Final Handoff
+                </p>
+                <span className="rounded-full bg-[#FBF5E6] px-3.5 py-1 text-xs font-bold text-[#946208]">
+                  ~2–3 hrs
+                </span>
+              </div>
+
+              <div className="mt-5 space-y-3">
+                {[
+                  { label: "SES Production Exit", icon: Mail, tone: "bg-[#EBF2F9] text-[#0F4477]" },
+                  { label: "AWS & Domain Billing", icon: KeyRound, tone: "bg-[#FBF5E6] text-[#946208]" },
+                  { label: "1-Hr Honiara Training", icon: Users, tone: "bg-[#E8F4EE] text-[#175C3E]" }
+                ].map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <div
+                      key={item.label}
+                      className="flex items-center gap-4 rounded-2xl border border-[#E2E8EE] bg-[#FAFBFD] px-5 py-3.5"
+                    >
+                      <span className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${item.tone}`}>
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <span className="font-serif-display text-lg font-bold text-[#111820]">
+                        {item.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
-          <div className="rounded-2xl bg-white border border-[#E2E8EE] px-5 py-4 flex items-center justify-between">
-            <span className="text-sm font-semibold text-[#111820]">Site CMS</span>
-            <span className="text-xs font-semibold text-[#0F4477]">Custom Build</span>
-          </div>
-          <div className="rounded-2xl bg-white border border-[#E2E8EE] px-5 py-4 flex items-center justify-between">
-            <span className="text-sm font-semibold text-[#111820]">Email Delivery</span>
-            <span className="text-xs font-semibold text-[#175C3E]">Amazon SES</span>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );
 }
 
 /* ============================================================================
- * Slide 15 — Closing Finale: "Wantok." + Scannable QR Code
+ * Slide 14 — What It Costs to Run (Visual-First Billboard, Donut & Savings Chart)
+ * 0: Monthly Cost -> 1: Build vs. Buy -> 2: 100% Owned
+ * ============================================================================ */
+const COST_TABS = [
+  { id: "breakdown", label: "Monthly Cost" },
+  { id: "build-buy", label: "Build vs. Buy" },
+  { id: "ownership", label: "100% Owned" }
+] as const;
+
+const COST_LINE_ITEMS = [
+  {
+    service: "Elastic Beanstalk",
+    costLabel: "$25–$40",
+    pct: 58,
+    hex: "#0F4477",
+    barColor: "bg-[#0F4477]",
+    icon: Server
+  },
+  {
+    service: "RDS PostgreSQL",
+    costLabel: "$14–$18",
+    pct: 28,
+    hex: "#175C3E",
+    barColor: "bg-[#175C3E]",
+    icon: Database
+  },
+  {
+    service: "DeepSeek + Z.ai AI",
+    costLabel: "$2–$6",
+    pct: 12,
+    hex: "#D49A22",
+    barColor: "bg-[#D49A22]",
+    icon: Sparkles
+  },
+  {
+    service: "S3 · Secrets · SES",
+    costLabel: "$1–$3",
+    pct: 7,
+    hex: "#4E84BA",
+    barColor: "bg-[#4E84BA]",
+    icon: ShieldCheck
+  },
+  {
+    service: "Cloudflare Domain",
+    costLabel: "~$1",
+    pct: 4,
+    hex: "#5F8A76",
+    barColor: "bg-[#5F8A76]",
+    icon: Globe
+  }
+] as const;
+
+function SlideRunningCosts({ step, onSetStep }: SlideProps) {
+  const tabIdx = Math.max(0, Math.min(COST_TABS.length - 1, step));
+
+  // Precomputed SVG donut segments for the 5 monthly cost shares (circumference = 251.3)
+  const donutSegments = [
+    { share: 0.56, offset: 0, color: "#0F4477" },
+    { share: 0.28, offset: 0.56, color: "#175C3E" },
+    { share: 0.08, offset: 0.84, color: "#D49A22" },
+    { share: 0.05, offset: 0.92, color: "#4E84BA" },
+    { share: 0.03, offset: 0.97, color: "#5F8A76" }
+  ];
+
+  return (
+    <div className="flex h-full w-full items-center bg-white px-6 pt-16 pb-24 sm:px-12 lg:px-16">
+      <div className="mx-auto w-full max-w-7xl space-y-8">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E2E8EE] pb-5">
+          <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-[3.25rem] leading-[1.05]">
+            What it costs to run
+          </h2>
+
+          <div
+            role="tablist"
+            aria-label="Running cost views"
+            className="inline-flex flex-wrap rounded-full border border-[#E2E8EE] bg-[#F7F9FB] p-1"
+          >
+            {COST_TABS.map((tab, idx) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={tabIdx === idx}
+                onClick={() => onSetStep(idx)}
+                className={`rounded-full px-4 py-2 text-xs font-semibold transition-all duration-300 cursor-pointer ${
+                  tabIdx === idx
+                    ? "bg-[#0F4477] text-white shadow-xs"
+                    : "text-[#4E5D6C] hover:text-[#111820]"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Step 0: Giant Cost Billboard + SVG Donut + 5 Visual Bar Rows */}
+        {tabIdx === 0 && (
+          <div key="cost-breakdown" className="grid items-stretch gap-7 lg:grid-cols-[0.82fr_1.18fr] demo-fade-up">
+            <div className="flex flex-col justify-between rounded-3xl bg-[#0F4477] p-8 text-white shadow-lg demo-scale-in">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#E5B93C]">
+                    Monthly Total
+                  </p>
+                  <p className="mt-3 font-serif-display text-6xl font-bold tracking-tight sm:text-7xl tabular-nums">
+                    $43–$68
+                  </p>
+                  <p className="mt-1 text-base font-medium text-[#DCE8F5]">per month</p>
+                </div>
+
+                <svg viewBox="0 0 100 100" className="h-28 w-28 shrink-0" role="img" aria-label="Monthly AWS and AI cost shares">
+                  {donutSegments.map((seg, idx) => (
+                    <circle
+                      key={idx}
+                      cx="50"
+                      cy="50"
+                      r="38"
+                      fill="none"
+                      stroke={seg.color === "#0F4477" ? "#93C5FD" : seg.color}
+                      strokeWidth="14"
+                      strokeDasharray={`${seg.share * 238.8} 238.8`}
+                      strokeDashoffset={-seg.offset * 238.8}
+                      transform="rotate(-90 50 50)"
+                    />
+                  ))}
+                </svg>
+              </div>
+
+              <div className="mt-8 grid grid-cols-2 gap-3 border-t border-white/20 pt-5">
+                <div className="rounded-2xl bg-white/10 px-4 py-3">
+                  <p className="font-serif-display text-2xl font-bold text-[#E5B93C] tabular-nums">$0</p>
+                  <p className="text-xs text-[#DCE8F5]">Per-Seat Fees</p>
+                </div>
+                <div className="rounded-2xl bg-white/10 px-4 py-3">
+                  <p className="font-serif-display text-2xl font-bold text-white tabular-nums">~$650</p>
+                  <p className="text-xs text-[#DCE8F5]">Per Year Est.</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 space-y-3">
+              {COST_LINE_ITEMS.map((item, idx) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.service}
+                    className="flex items-center gap-4 rounded-2xl border border-[#E2E8EE] bg-white px-5 py-3.5"
+                  >
+                    <span
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
+                      style={{ backgroundColor: item.hex }}
+                    >
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="text-sm font-bold text-[#111820]">{item.service}</span>
+                        <span className="font-serif-display text-xl font-bold text-[#0F4477] tabular-nums">
+                          {item.costLabel}
+                        </span>
+                      </div>
+                      <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[#EDF2F7]">
+                        <div
+                          className={`h-full rounded-full demo-bar-width ${item.barColor}`}
+                          style={{
+                            width: `${item.pct}%`,
+                            animationDelay: `${idx * 80}ms`
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Step 1: Dramatic Build vs. Buy Visual Bar Chart Comparison */}
+        {tabIdx === 1 && (
+          <div key="cost-build-buy" className="grid items-stretch gap-7 lg:grid-cols-[1.15fr_0.85fr] demo-fade-up">
+            <div className="rounded-3xl border border-[#E2E8EE] bg-[#F7F9FB] p-7">
+              <div className="grid grid-cols-2 items-end gap-8 h-64 pt-4 px-4 sm:px-10">
+                {/* SaaS Stack Tall Stacked Bar */}
+                <div className="flex flex-col items-center justify-end h-full">
+                  <span className="mb-2 font-serif-display text-2xl font-bold text-[#64748B] tabular-nums">
+                    $250–$600+
+                  </span>
+                  <div className="flex w-full max-w-[150px] flex-col gap-1 h-[82%] demo-bar-rise">
+                    <div className="flex-[1.5] flex items-center justify-center rounded-t-2xl bg-[#CBD5E1] text-xs font-bold text-[#334155]">
+                      CRM Seats
+                    </div>
+                    <div className="flex-1 flex items-center justify-center bg-[#D6DEE6] text-xs font-bold text-[#334155]">
+                      Field Forms
+                    </div>
+                    <div className="flex-1 flex items-center justify-center bg-[#E2E8EE] text-xs font-bold text-[#334155]">
+                      Site CMS
+                    </div>
+                    <div className="flex-[0.7] flex items-center justify-center rounded-b-lg bg-[#EDF2F7] text-[11px] font-bold text-[#4E5D6C]">
+                      Email SaaS
+                    </div>
+                  </div>
+                  <span className="mt-3 text-sm font-bold text-[#4E5D6C]">Typical SaaS</span>
+                </div>
+
+                {/* SRCA Unified Stack Compact Emerald Bar */}
+                <div className="flex flex-col items-center justify-end h-full">
+                  <span className="mb-2 rounded-full bg-[#FBF5E6] px-3 py-1 text-xs font-bold text-[#946208]">
+                    ~85% Less
+                  </span>
+                  <span className="mb-2 font-serif-display text-3xl font-bold text-[#175C3E] tabular-nums">
+                    $43–$68
+                  </span>
+                  <div
+                    className="flex w-full max-w-[150px] items-center justify-center rounded-2xl bg-gradient-to-t from-[#0F4477] to-[#175C3E] text-xs font-bold text-white shadow-lg demo-bar-rise demo-stagger-1"
+                    style={{ height: "22%" }}
+                  >
+                    All-in-One
+                  </div>
+                  <span className="mt-3 text-sm font-bold text-[#175C3E]">SRCA Platform</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between gap-4">
+              {[
+                { name: "Lite CRM", choice: "Custom Build", tone: "bg-[#EBF2F9] text-[#0F4477]" },
+                { name: "Site CMS", choice: "Custom Build", tone: "bg-[#EBF2F9] text-[#0F4477]" },
+                { name: "Email Delivery", choice: "Amazon SES", tone: "bg-[#E8F4EE] text-[#175C3E]" }
+              ].map((row, idx) => (
+                <div
+                  key={row.name}
+                  className={`flex flex-1 items-center justify-between rounded-3xl border border-[#E2E8EE] bg-white px-7 py-5 shadow-2xs demo-scale-in ${
+                    idx === 1 ? "demo-stagger-1" : idx === 2 ? "demo-stagger-2" : ""
+                  }`}
+                >
+                  <span className="font-serif-display text-2xl font-bold text-[#111820]">
+                    {row.name}
+                  </span>
+                  <span className={`rounded-full px-4 py-1.5 text-xs font-bold ${row.tone}`}>
+                    {row.choice}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Step 2: 2x2 Oversized Visual Ownership Tiles (Zero Sentences!) */}
+        {tabIdx === 2 && (
+          <div key="cost-ownership" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 demo-fade-up">
+            {[
+              { title: "AWS Project", sub: "us-east-2 · Spend Cap", icon: KeyRound, tone: "bg-[#EBF2F9] text-[#0F4477]" },
+              { title: "Cloudflare DNS", sub: "solomonriseandcare.com", icon: Globe, tone: "bg-[#E8F4EE] text-[#175C3E]" },
+              { title: "AI API Keys", sub: "Pay-As-You-Go · Pausable", icon: Sparkles, tone: "bg-[#FBF5E6] text-[#946208]" },
+              { title: "Brand & Code", sub: "GitHub · SVG · PNG · PDF", icon: Lock, tone: "bg-[#EBF2F9] text-[#0F4477]" }
+            ].map((card, idx) => {
+              const Icon = card.icon;
+              return (
+                <div
+                  key={card.title}
+                  className={`flex flex-col items-center rounded-3xl border border-[#E2E8EE] bg-[#FAFBFD] px-6 py-9 text-center shadow-xs demo-scale-in ${
+                    idx === 1
+                      ? "demo-stagger-1"
+                      : idx === 2
+                        ? "demo-stagger-2"
+                        : idx === 3
+                          ? "demo-stagger-3"
+                          : ""
+                  }`}
+                >
+                  <span className={`inline-flex h-16 w-16 items-center justify-center rounded-2xl ${card.tone}`}>
+                    <Icon className="h-8 w-8" aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-5 font-serif-display text-2xl font-bold text-[#111820]">
+                    {card.title}
+                  </h3>
+                  <p className="mt-2 text-xs font-semibold text-[#4E5D6C]">{card.sub}</p>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+ * Slide 15 — Closing Finale: "Wantok" + Scannable QR Code
  * ============================================================================ */
 function SlideWantokFinale() {
   return (
@@ -1634,7 +2368,7 @@ function SlideWantokFinale() {
       <img
         src="/images/demo/sunrise-finale.webp"
         alt="Calm golden sunrise across layered Solomon Islands ridges and deep blue sea"
-        className="absolute inset-0 h-full w-full object-cover object-center"
+        className="absolute inset-0 h-full w-full object-cover object-center demo-ken-burns"
       />
       <div
         className="absolute inset-0 bg-gradient-to-t from-[#06182C]/92 via-[#071C33]/52 to-[#071C33]/25"
@@ -1644,19 +2378,21 @@ function SlideWantokFinale() {
       <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-end px-8 pb-28 pt-24 sm:px-12 lg:px-16">
         <div className="grid items-end gap-10 lg:grid-cols-[1.2fr_0.8fr]">
           <div>
-            <SrcaLogo variant="full" tone="white" className="h-11 w-auto" />
-            <h2 className="mt-7 font-serif-display text-6xl font-bold tracking-tight text-white sm:text-8xl leading-[0.95]">
-              Wantok.
+            <div className="demo-fade-up">
+              <SrcaLogo variant="full" tone="white" className="h-11 w-auto" />
+            </div>
+            <h2 className="mt-7 font-serif-display text-6xl font-bold tracking-tight text-white sm:text-8xl leading-[0.95] demo-fade-up demo-stagger-1">
+              Wantok
             </h2>
-            <p className="mt-4 text-xl font-normal text-[#E2ECF5] sm:text-2xl">
+            <p className="mt-4 text-xl font-normal text-[#E2ECF5] sm:text-2xl demo-fade-up demo-stagger-2">
               Rising Together, Caring Forever.
             </p>
-            <p className="mt-6 text-xs font-medium tracking-wide text-[#D6E2EE]">
+            <p className="mt-6 text-xs font-medium tracking-wide text-[#D6E2EE] demo-fade-up demo-stagger-3">
               Section 1 · Team 8 · Tanner Abbott · Austin Pence · Jarin Canar
             </p>
           </div>
 
-          <div className="flex lg:justify-end">
+          <div className="flex lg:justify-end demo-scale-in demo-stagger-2">
             <div className="flex flex-col items-center rounded-3xl bg-white p-6 shadow-2xl border border-white/50">
               <img
                 src="/images/demo/qr-srca.svg"
@@ -1697,7 +2433,7 @@ export function ActiveDemoSlide({
     case 3:
       return <SlideDistance {...props} />;
     case 4:
-      return <SlideMeetSrca />;
+      return <SlideMeetSrca isActive={props.isActive} />;
     case 5:
       return <SlideBeforeAfter {...props} />;
     case 6:
@@ -1709,13 +2445,13 @@ export function ActiveDemoSlide({
     case 9:
       return <SlideFieldPwa {...props} />;
     case 10:
-      return <SlideImpactMap {...props} />;
-    case 11:
       return <SlideLiveDemo {...props} />;
-    case 12:
+    case 11:
       return <SlideTrustAndAi {...props} />;
+    case 12:
+      return <SlideHandingOver {...props} />;
     case 13:
-      return <SlideCloudHandoff {...props} />;
+      return <SlideRunningCosts {...props} />;
     case 14:
     default:
       return <SlideWantokFinale />;

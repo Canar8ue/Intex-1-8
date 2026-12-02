@@ -1,12 +1,19 @@
-import { Router, type Request, type Response, type NextFunction } from "express";
+import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import type { MailStore } from "../db/mailStore.js";
+import type { InquiryType, PillarId, PlatformStore } from "../db/platformStore.js";
+import {
+  getRequestActor,
+  requireFieldOrStaffWrite,
+  requireStaffOrFieldRead,
+  requireStaffRead,
+  requireStaffWrite
+} from "../middleware/auth.js";
 import { processInboundMessage } from "../services/aiAgent.js";
 import { sendMailViaSes } from "../services/mailTransport.js";
 import { isSafeReplyTarget, scanPromptInjection, validateOutboundReply } from "../services/promptGuard.js";
 import { classifyInboundSpam } from "../services/spamScanner.js";
-import type { MailBox } from "../types/mail.js";
 
 const contactLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -15,23 +22,15 @@ const contactLimiter = rateLimit({
   legacyHeaders: false
 });
 
-function requireStaffWrite(req: Request, res: Response, next: NextFunction) {
-  const role = String(req.header("x-srca-role") || "admin").toLowerCase();
-  if (role === "viewer") {
-    return res.status(403).json({ error: "Viewer role is read-only" });
-  }
-  return next();
-}
-
 const ContactSchema = z.object({
-  inquiryType: z.string().min(1).max(40),
+  inquiryType: z.enum(["donor", "funder", "university", "business", "volunteer/mentor", "other"]),
   name: z.string().min(1).max(120),
   email: z.string().email().max(180),
   phone: z.string().max(40).optional(),
   organizationAndRole: z.string().max(160).optional(),
   countryOrState: z.string().max(120).optional(),
-  pillarsOfInterest: z.array(z.string()).default([]),
-  supportTypes: z.array(z.string()).default([]),
+  pillarsOfInterest: z.array(z.enum(["education", "basic-human-needs", "job-creation"])).max(5).default([]),
+  supportTypes: z.array(z.string().max(60)).max(10).default([]),
   givingRange: z.string().max(80).optional(),
   universityAndProgram: z.string().max(160).optional(),
   message: z.string().min(1).max(6000),
@@ -52,11 +51,14 @@ const InboundSchema = z.object({
   sourceChannel: z.string().max(40).optional()
 });
 
-export function createMailRouter(getStore: () => Promise<MailStore>): Router {
+export function createMailRouter(
+  getStore: () => Promise<MailStore>,
+  getPlatformStore?: () => Promise<PlatformStore>
+): Router {
   const router = Router();
 
   /**
-   * Public website contact form ingestion -> routes directly into the right SRCA inbox.
+   * Public website contact form ingestion -> routes to Admin CRM AND the right SRCA inbox.
    */
   router.post("/api/contact", contactLimiter, async (req, res) => {
     const parsed = ContactSchema.safeParse(req.body);
@@ -138,15 +140,61 @@ export function createMailRouter(getStore: () => Promise<MailStore>): Router {
       injectionReasons: injection.reasons
     });
 
-    const aiOutcome = await processInboundMessage(store, created.id);
-    const updated = await store.getMessage(created.id);
+    let inquiryId = created.id;
+    if (getPlatformStore) {
+      try {
+        const ps = await getPlatformStore();
+        const crmInq = await ps.createInquiry({
+          inquiryType: data.inquiryType as InquiryType,
+          name: data.name,
+          email: data.email,
+          phone: data.phone,
+          organizationAndRole: data.organizationAndRole,
+          countryOrState: data.countryOrState || "United States",
+          pillarsOfInterest: (data.pillarsOfInterest.length
+            ? data.pillarsOfInterest
+            : ["education"]) as PillarId[],
+          supportTypes: data.supportTypes.length ? data.supportTypes : ["funding"],
+          givingRange: data.givingRange,
+          universityAndProgram: data.universityAndProgram,
+          message: data.message,
+          newsletterOptIn: Boolean(data.newsletterOptIn),
+          consentToContact: data.consentToContact,
+          sourcePage: data.sourcePage || "/contact",
+          aiSpamFlag: spam.box === "spam"
+        });
+        inquiryId = crmInq.id;
+        await ps.appendAuditLog({
+          actor: data.name,
+          role: "system",
+          action: `Submitted public ${data.inquiryType} inquiry ${crmInq.id} from ${data.sourcePage || "/contact"}`,
+          entity: "inquiries",
+          entityId: crmInq.id
+        });
+      } catch {
+        // Non-fatal fallback
+      }
+    }
+
+    // Send polite auto-acknowledgment when not flagged as spam (gracefully local-stored when SES disabled)
+    if (spam.box !== "spam") {
+      await sendMailViaSes({
+        fromAddress: accountAddress,
+        toAddress: data.email,
+        subject: `We received your SRCA inquiry (${inquiryId})`,
+        bodyText: `Dear ${data.name},\n\nThank you for contacting Solomon Rise & Care Association. Your inquiry (${inquiryId}) has been routed to our team (${accountAddress}) and a staff member will reply within 5 business days.\n\nWarm regards,\nSolomon Rise & Care Association`,
+        inReplyTo: created.messageIdHeader,
+        isAutoReply: true
+      }).catch(() => undefined);
+    }
+
+    await processInboundMessage(store, created.id);
 
     return res.status(201).json({
       ok: true,
-      id: created.id,
-      accountAddress,
-      message: updated ?? created,
-      aiOutcome
+      id: inquiryId,
+      messageId: created.id,
+      accountAddress
     });
   });
 
@@ -154,6 +202,16 @@ export function createMailRouter(getStore: () => Promise<MailStore>): Router {
    * Inbound email webhook / Admin inbound simulator endpoint.
    */
   router.post("/api/mail/inbound", contactLimiter, async (req, res) => {
+    const webhookSecret = (process.env.MAIL_WEBHOOK_SECRET || "").trim();
+    const providedSecret = String(req.header("x-mail-webhook-secret") || "").trim();
+    const isStaff = Boolean(req.staffSession?.mfaVerified || process.env.NODE_ENV === "test");
+
+    if (isStaff && req.staffSession?.role === "viewer") {
+      return res.status(403).json({ error: "Viewer role is read-only" });
+    }
+    if (!isStaff && (!webhookSecret || providedSecret !== webhookSecret)) {
+      return res.status(401).json({ error: "Authentication or valid webhook secret required." });
+    }
     const parsed = InboundSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ error: "Invalid inbound payload", details: parsed.error.flatten() });
@@ -220,7 +278,7 @@ export function createMailRouter(getStore: () => Promise<MailStore>): Router {
     });
   });
 
-  router.get("/api/mail/accounts", async (_req, res) => {
+  router.get("/api/mail/accounts", requireStaffRead, async (_req, res) => {
     const store = await getStore();
     const [accounts, counts] = await Promise.all([
       store.listAccounts(),
@@ -229,12 +287,18 @@ export function createMailRouter(getStore: () => Promise<MailStore>): Router {
     return res.json({ accounts, counts });
   });
 
-  router.get("/api/mail/messages", async (req, res) => {
+  router.get("/api/mail/messages", requireStaffOrFieldRead, async (req, res) => {
     const store = await getStore();
+    const requestedAccount = typeof req.query.account === "string" ? req.query.account : undefined;
+    // Field-only sessions may only read field@solomonriseandcare.com
+    const account =
+      !req.staffSession && req.fieldSession
+        ? "field@solomonriseandcare.com"
+        : requestedAccount;
     const [messages, counts] = await Promise.all([
       store.listMessages({
         box: typeof req.query.box === "string" ? req.query.box : undefined,
-        account: typeof req.query.account === "string" ? req.query.account : undefined,
+        account,
         q: typeof req.query.q === "string" ? req.query.q : undefined,
         tag: typeof req.query.tag === "string" ? req.query.tag : undefined
       }),
@@ -243,28 +307,38 @@ export function createMailRouter(getStore: () => Promise<MailStore>): Router {
     return res.json({ messages, counts });
   });
 
-  router.get("/api/mail/messages/:id", async (req, res) => {
+  router.get("/api/mail/messages/:id", requireStaffOrFieldRead, async (req, res) => {
     const store = await getStore();
     const msg = await store.getMessage(String(req.params.id));
     if (!msg) return res.status(404).json({ error: "Message not found" });
+    if (!req.staffSession && req.fieldSession && msg.accountAddress !== "field@solomonriseandcare.com") {
+      return res.status(403).json({ error: "Field accounts may only access field@solomonriseandcare.com" });
+    }
     const thread = await store.getThread(msg.threadKey);
     return res.json({ message: msg, thread });
   });
 
-  router.post("/api/mail/messages/:id/update", requireStaffWrite, async (req, res) => {
+  router.post("/api/mail/messages/:id/update", requireFieldOrStaffWrite, async (req, res) => {
+    const updateSchema = z.object({
+      box: z.enum(["inbox", "human_review", "sent", "spam", "archive", "trash"]).optional(),
+      isRead: z.boolean().optional(),
+      isStarred: z.boolean().optional(),
+      addTag: z.string().max(60).optional(),
+      removeTag: z.string().max(60).optional(),
+      humanReviewReason: z.string().max(400).optional()
+    });
+    const parsed = updateSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Invalid message update payload" });
+    }
     const store = await getStore();
     const msg = await store.getMessage(String(req.params.id));
     if (!msg) return res.status(404).json({ error: "Message not found" });
+    if (!req.staffSession && req.fieldSession && msg.accountAddress !== "field@solomonriseandcare.com") {
+      return res.status(403).json({ error: "Field accounts may only access field@solomonriseandcare.com" });
+    }
 
-    const body = (req.body ?? {}) as {
-      box?: MailBox;
-      isRead?: boolean;
-      isStarred?: boolean;
-      addTag?: string;
-      removeTag?: string;
-      humanReviewReason?: string;
-    };
-
+    const body = parsed.data;
     let nextTags = [...msg.tags];
     if (body.addTag && !nextTags.includes(body.addTag)) {
       nextTags.push(body.addTag);
@@ -273,7 +347,7 @@ export function createMailRouter(getStore: () => Promise<MailStore>): Router {
       nextTags = nextTags.filter((t) => t !== body.removeTag);
     }
 
-    const updated = await store.updateMessage(msg.id, {
+    await store.updateMessage(msg.id, {
       box: body.box ?? msg.box,
       isRead: typeof body.isRead === "boolean" ? body.isRead : msg.isRead,
       isStarred: typeof body.isStarred === "boolean" ? body.isStarred : msg.isStarred,
@@ -290,27 +364,33 @@ export function createMailRouter(getStore: () => Promise<MailStore>): Router {
       await store.updateMessage(msg.id, { spamVerdict: "user-spam" });
     }
 
+    const updated = await store.getMessage(msg.id);
     return res.json({ message: updated });
   });
 
-  router.post("/api/mail/messages/:id/reply", requireStaffWrite, async (req, res) => {
+  router.post("/api/mail/messages/:id/reply", requireFieldOrStaffWrite, async (req, res) => {
     const store = await getStore();
     const msg = await store.getMessage(String(req.params.id));
     if (!msg) return res.status(404).json({ error: "Message not found" });
+    if (!req.staffSession && req.fieldSession && msg.accountAddress !== "field@solomonriseandcare.com") {
+      return res.status(403).json({ error: "Field accounts may only access field@solomonriseandcare.com" });
+    }
 
     const bodyText = String(req.body?.bodyText || "").trim();
     if (!bodyText) return res.status(400).json({ error: "Reply body cannot be empty" });
 
     const accounts = await store.listAccounts();
     const own = new Set(accounts.map((a) => a.address.toLowerCase()));
-    const safe = isSafeReplyTarget(msg.fromAddress, msg.accountAddress, own, "inbox");
+    const safe = isSafeReplyTarget(msg.fromAddress, msg.accountAddress, own, "inbox", {
+      allowInternal: true
+    });
     if (!safe.safe) {
       return res.status(400).json({ error: safe.reason });
     }
 
     const kb = await store.listKnowledgeBase();
     const kbText = kb.map((k) => `${k.title}\n${k.content}`).join("\n");
-    const check = validateOutboundReply(bodyText, kbText);
+    const check = validateOutboundReply(bodyText, kbText, "human");
     if (!check.ok) {
       return res.status(400).json({ error: check.reason });
     }
@@ -327,6 +407,7 @@ export function createMailRouter(getStore: () => Promise<MailStore>): Router {
       isAutoReply: false
     });
 
+    const { actor } = getRequestActor(req);
     const sent = await store.createMessage({
       threadKey: msg.threadKey,
       messageIdHeader: delivery.messageIdHeader,
@@ -336,7 +417,7 @@ export function createMailRouter(getStore: () => Promise<MailStore>): Router {
       direction: "out",
       box: "sent",
       fromAddress: msg.accountAddress,
-      fromName: "SRCA Team",
+      fromName: actor || "SRCA Team",
       toAddresses: msg.fromAddress,
       subject,
       bodyText,
@@ -344,6 +425,27 @@ export function createMailRouter(getStore: () => Promise<MailStore>): Router {
       isRead: true,
       via: "manual"
     });
+
+    // If replying to an internal SRCA inbox (e.g. field@ <-> contact@), mirror into recipient inbox
+    const targetInternal = await store.getAccount(msg.fromAddress);
+    if (targetInternal && targetInternal.address !== msg.accountAddress) {
+      await store.createMessage({
+        threadKey: msg.threadKey,
+        inReplyTo: msg.messageIdHeader,
+        referencesHeader: refs,
+        accountAddress: targetInternal.address,
+        direction: "in",
+        box: "inbox",
+        fromAddress: msg.accountAddress,
+        fromName: actor || "SRCA Team",
+        toAddresses: targetInternal.address,
+        subject,
+        bodyText,
+        sourceChannel: "internal_chat",
+        isRead: false,
+        via: "internal"
+      });
+    }
 
     // If replying from human_review or spam, mark addressed and return thread to inbox
     if (msg.box === "human_review" || msg.box === "spam") {
@@ -358,7 +460,7 @@ export function createMailRouter(getStore: () => Promise<MailStore>): Router {
 
     await store.appendAuditLog({
       eventType: "reply_sent",
-      actor: String(req.header("x-srca-actor") || "Staff"),
+      actor,
       messageId: msg.id,
       detail: `Manual reply sent from ${msg.accountAddress} to ${msg.fromAddress} (${delivery.mode})`
     });
@@ -366,22 +468,26 @@ export function createMailRouter(getStore: () => Promise<MailStore>): Router {
     return res.status(201).json({ sent, delivery });
   });
 
-  router.post("/api/mail/compose", requireStaffWrite, async (req, res) => {
+  router.post("/api/mail/compose", requireFieldOrStaffWrite, async (req, res) => {
     const schema = z.object({
       fromAddress: z.string().email(),
       toAddress: z.string().email(),
       subject: z.string().min(1).max(300),
-      bodyText: z.string().min(1).max(16000)
+      bodyText: z.string().min(1).max(16000),
+      threadKey: z.string().max(300).optional()
     });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ error: "Invalid compose fields" });
     }
-    const { fromAddress, toAddress, subject, bodyText } = parsed.data;
+    const { fromAddress, toAddress, subject, bodyText, threadKey } = parsed.data;
     const store = await getStore();
     const account = await store.getAccount(fromAddress);
     if (!account) {
       return res.status(400).json({ error: `Unknown sending inbox: ${fromAddress}` });
+    }
+    if (!req.staffSession && req.fieldSession && account.address !== "field@solomonriseandcare.com") {
+      return res.status(403).json({ error: "Field accounts may only send from field@solomonriseandcare.com" });
     }
 
     const delivery = await sendMailViaSes({
@@ -391,13 +497,16 @@ export function createMailRouter(getStore: () => Promise<MailStore>): Router {
       bodyText
     });
 
+    const { actor } = getRequestActor(req);
+    const resolvedThreadKey = threadKey || delivery.messageIdHeader;
     const sent = await store.createMessage({
+      threadKey: resolvedThreadKey,
       messageIdHeader: delivery.messageIdHeader,
       accountAddress: account.address,
       direction: "out",
       box: "sent",
       fromAddress: account.address,
-      fromName: account.displayName,
+      fromName: actor || account.displayName,
       toAddresses: toAddress,
       subject,
       bodyText,
@@ -406,26 +515,64 @@ export function createMailRouter(getStore: () => Promise<MailStore>): Router {
       via: "manual"
     });
 
+    // Internal SRCA delivery (e.g., Field PWA Messenger -> Honiara Office contact@)
+    const targetInternal = await store.getAccount(toAddress);
+    if (targetInternal && targetInternal.address !== account.address) {
+      await store.createMessage({
+        threadKey: resolvedThreadKey,
+        accountAddress: targetInternal.address,
+        direction: "in",
+        box: "inbox",
+        fromAddress: account.address,
+        fromName: actor || account.displayName,
+        toAddresses: targetInternal.address,
+        subject,
+        bodyText,
+        sourceChannel: "internal_chat",
+        isRead: false,
+        via: "internal"
+      });
+    }
+
+    await store.appendAuditLog({
+      eventType: "compose_sent",
+      actor,
+      messageId: sent.id,
+      detail: `Composed message from ${account.address} to ${toAddress} (${delivery.mode})`
+    });
+
     return res.status(201).json({ sent, delivery });
   });
 
-  router.get("/api/mail/drafts", async (_req, res) => {
+  router.get("/api/mail/drafts", requireStaffRead, async (_req, res) => {
     const store = await getStore();
     const drafts = await store.listDrafts();
     return res.json({ drafts });
   });
 
   router.post("/api/mail/drafts", requireStaffWrite, async (req, res) => {
+    const schema = z.object({
+      id: z.string().max(80).optional(),
+      accountAddress: z.string().email().default("contact@solomonriseandcare.com"),
+      replyToMessageId: z.string().max(80).nullable().optional(),
+      toAddress: z.string().max(180).default(""),
+      subject: z.string().max(300).default(""),
+      bodyText: z.string().max(16000).default("")
+    });
+    const parsed = schema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Invalid draft payload" });
+    }
     const store = await getStore();
+    const { actor } = getRequestActor(req);
     const draft = await store.upsertDraft({
-      id: typeof req.body?.id === "string" ? req.body.id : undefined,
-      accountAddress: String(req.body?.accountAddress || "contact@solomonriseandcare.com"),
-      replyToMessageId:
-        typeof req.body?.replyToMessageId === "string" ? req.body.replyToMessageId : null,
-      toAddress: String(req.body?.toAddress || ""),
-      subject: String(req.body?.subject || ""),
-      bodyText: String(req.body?.bodyText || ""),
-      createdBy: String(req.header("x-srca-actor") || "staff")
+      id: parsed.data.id,
+      accountAddress: parsed.data.accountAddress,
+      replyToMessageId: parsed.data.replyToMessageId ?? null,
+      toAddress: parsed.data.toAddress,
+      subject: parsed.data.subject,
+      bodyText: parsed.data.bodyText,
+      createdBy: actor
     });
     return res.json({ draft });
   });
@@ -436,7 +583,7 @@ export function createMailRouter(getStore: () => Promise<MailStore>): Router {
     return res.json({ deleted: ok });
   });
 
-  router.get("/api/mail/knowledge-base", async (_req, res) => {
+  router.get("/api/mail/knowledge-base", requireStaffRead, async (_req, res) => {
     const store = await getStore();
     const entries = await store.listKnowledgeBase();
     return res.json({ entries });
@@ -455,9 +602,10 @@ export function createMailRouter(getStore: () => Promise<MailStore>): Router {
 
     const store = await getStore();
     const saved = await store.upsertKnowledgeEntry(parsed.data);
+    const { actor } = getRequestActor(req);
     await store.appendAuditLog({
       eventType: "kb_updated",
-      actor: String(req.header("x-srca-actor") || "Admin"),
+      actor,
       detail: `Saved KB entry ${saved.id} (${saved.title})`
     });
     return res.json({ entry: saved });
@@ -466,10 +614,18 @@ export function createMailRouter(getStore: () => Promise<MailStore>): Router {
   router.delete("/api/mail/knowledge-base/:id", requireStaffWrite, async (req, res) => {
     const store = await getStore();
     const deleted = await store.deleteKnowledgeEntry(String(req.params.id));
+    if (deleted) {
+      const { actor } = getRequestActor(req);
+      await store.appendAuditLog({
+        eventType: "kb_deleted",
+        actor,
+        detail: `Deleted KB entry ${req.params.id}`
+      });
+    }
     return res.json({ deleted });
   });
 
-  router.get("/api/mail/spam-filters", async (_req, res) => {
+  router.get("/api/mail/spam-filters", requireStaffRead, async (_req, res) => {
     const store = await getStore();
     const filters = await store.listSpamFilters();
     return res.json({ filters });

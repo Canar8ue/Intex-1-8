@@ -1,8 +1,11 @@
 import { Link } from "react-router-dom";
+import { usePrototype } from "../../context/PrototypeContext";
 import { SRCA_BUSINESSES } from "../../data/mockSrcaData";
-import { NATIONAL_CONTEXT, SRCA_PROGRAM_BASELINE } from "../../data/solomonStatsData";
+import { NATIONAL_CONTEXT } from "../../data/solomonStatsData";
 
 export function BusinessesPage() {
+  const { fieldEntries, metrics } = usePrototype();
+
   return (
     <div className="bg-white">
       <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-14 sm:px-6 lg:px-8 xl:px-12 xl:py-16 space-y-12">
@@ -12,8 +15,8 @@ export function BusinessesPage() {
           </h1>
           <p className="mt-3 text-base text-[#4E5D6C]">
             <strong className="font-semibold text-[#111820]">A job first, then a business.</strong>{" "}
-            After {SRCA_PROGRAM_BASELINE.microloansIssuedMin}+ microloans, we learned jobs must
-            come before ownership. Our {SRCA_PROGRAM_BASELINE.localEmployees} local staff build
+            After {metrics.microloansIssuedMin}+ microloans, we learned jobs must
+            come before ownership. Our {metrics.localEmployees} local staff build
             experience inside SR&amp;C-owned pilots first.
           </p>
         </header>
@@ -21,7 +24,7 @@ export function BusinessesPage() {
         <div className="rounded-2xl border border-[#D2E0EE] bg-[#F7F9FB] p-6 sm:p-8 grid gap-6 md:grid-cols-3 text-center">
           <div>
             <p className="text-3xl font-bold font-serif-display tabular-nums text-[#0F4477]">
-              {SRCA_PROGRAM_BASELINE.microloansIssuedMin}+
+              {metrics.microloansIssuedMin}+
             </p>
             <p className="mt-1 text-xs font-medium uppercase tracking-wider text-[#4E5D6C]">
               Past Microloans Studied
@@ -29,7 +32,7 @@ export function BusinessesPage() {
           </div>
           <div>
             <p className="text-3xl font-bold font-serif-display tabular-nums text-[#111820]">
-              ~{NATIONAL_CONTEXT.annualYouthEnteringJobMarket.toLocaleString()} / ~
+              ~{NATIONAL_CONTEXT.annualYouthEnteringJobMarket.toLocaleString()} for ~
               {NATIONAL_CONTEXT.annualFormalJobsCreated.toLocaleString()}
             </p>
             <p className="mt-1 text-xs font-medium uppercase tracking-wider text-[#4E5D6C]">
@@ -38,7 +41,7 @@ export function BusinessesPage() {
           </div>
           <div>
             <p className="text-3xl font-bold font-serif-display tabular-nums text-[#175C3E]">
-              {SRCA_PROGRAM_BASELINE.localEmployees}
+              {metrics.localEmployees}
             </p>
             <p className="mt-1 text-xs font-medium uppercase tracking-wider text-[#4E5D6C]">
               Local Honiara Employees
@@ -47,91 +50,99 @@ export function BusinessesPage() {
         </div>
 
         <div className="divide-y divide-[#E2E8EE] border-y border-[#E2E8EE]">
-          {SRCA_BUSINESSES.map((biz, idx) => (
-            <article
-              key={biz.id}
-              className="grid gap-10 xl:gap-16 py-12 xl:py-16 lg:grid-cols-2 lg:items-center"
-            >
-              <div className={idx % 2 === 1 ? "lg:order-2" : ""}>
-                {biz.photoUrl && (
-                  <img
-                    src={biz.photoUrl}
-                    alt={biz.photoAlt ?? biz.name}
-                    width={800}
-                    height={598}
-                    loading={idx === 0 ? "eager" : "lazy"}
-                    fetchPriority={idx === 0 ? "high" : undefined}
-                    decoding="async"
-                    className="aspect-[4/3] w-full rounded-2xl object-cover shadow-xs"
-                  />
-                )}
-              </div>
-
-              <div className={`space-y-5 ${idx % 2 === 1 ? "lg:order-1" : ""}`}>
-                <div>
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#4E5D6C]">
-                    <span className="font-semibold uppercase tracking-wider text-[#0F4477]">
-                      {biz.province}
-                    </span>
-                    <span>{biz.startedDate}</span>
-                    <span className="tabular-nums">Source {biz.sourceEntryId}</span>
-                  </div>
-                  <h2 className="mt-2 text-3xl font-bold text-[#111820]">{biz.name}</h2>
-                  <p className="mt-3 text-base leading-relaxed text-[#4E5D6C]">{biz.summary}</p>
+          {SRCA_BUSINESSES.map((biz, idx) => {
+            const linkedEntry = fieldEntries.find((e) => e.id === biz.sourceEntryId);
+            const showPhoto = Boolean(biz.photoUrl) && !linkedEntry?.consentWithdrawn;
+            return (
+              <article
+                key={biz.id}
+                className="grid gap-10 xl:gap-16 py-12 xl:py-16 lg:grid-cols-2 lg:items-center"
+              >
+                <div className={idx % 2 === 1 ? "lg:order-2" : ""}>
+                  {showPhoto ? (
+                    <img
+                      src={biz.photoUrl}
+                      alt={biz.photoAlt ?? biz.name}
+                      width={800}
+                      height={598}
+                      loading={idx === 0 ? "eager" : "lazy"}
+                      fetchPriority={idx === 0 ? "high" : undefined}
+                      decoding="async"
+                      className="aspect-[4/3] w-full rounded-2xl object-cover shadow-xs"
+                    />
+                  ) : (
+                    <div className="flex aspect-[4/3] w-full items-center justify-center rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 text-center text-xs text-[#4E5D6C]">
+                      Photo withheld following consent withdrawal.
+                    </div>
+                  )}
                 </div>
 
-                <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-xs text-[#4E5D6C]">Pilot Status</p>
-                      <p className="mt-0.5 text-sm font-bold text-[#111820]">
-                        {biz.pilotStage ?? "Active 6-Month Pilot"}
-                      </p>
+                <div className={`space-y-5 ${idx % 2 === 1 ? "lg:order-1" : ""}`}>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-[#4E5D6C]">
+                      <span className="font-semibold uppercase tracking-wider text-[#0F4477]">
+                        {biz.province}
+                      </span>
+                      <span>{biz.startedDate}</span>
+                      <span className="tabular-nums">Source {biz.sourceEntryId}</span>
                     </div>
-                    <div>
-                      <p className="text-xs text-[#4E5D6C]">Lead Team / Partner</p>
-                      <p className="mt-0.5 text-sm font-bold text-[#175C3E]">
-                        {biz.leadTeam ?? "SR&C Honiara Team"}
-                      </p>
-                    </div>
+                    <h2 className="mt-2 text-3xl font-bold text-[#111820]">{biz.name}</h2>
+                    <p className="mt-3 text-base leading-relaxed text-[#4E5D6C]">{biz.summary}</p>
                   </div>
-                  <div className="border-t border-[#E2E8EE] pt-4 space-y-2">
-                    <div className="grid grid-cols-3 gap-2 text-[11px] font-medium">
-                      {["1. Scoping", "2. 6-Month Pilot", "3. Local Spin-Out"].map((stage, sIdx) => {
-                        const active = sIdx + 1 <= biz.stageStep;
-                        return (
-                          <div key={stage} className="space-y-1">
-                            <div
-                              className={`h-1.5 rounded-full ${
-                                active ? "bg-[#0F4477]" : "bg-[#DCE6EF]"
-                              }`}
-                            />
-                            <span className={active ? "text-[#0F4477] font-semibold" : "text-[#4E5D6C]"}>
-                              {stage}
-                            </span>
-                          </div>
-                        );
-                      })}
+
+                  <div className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-6 space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <p className="text-xs text-[#4E5D6C]">Pilot Status</p>
+                        <p className="mt-0.5 text-sm font-bold text-[#111820]">
+                          {biz.pilotStage ?? "Active 6-Month Pilot"}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-[#4E5D6C]">Lead Team &amp; Partner</p>
+                        <p className="mt-0.5 text-sm font-bold text-[#175C3E]">
+                          {biz.leadTeam ?? "SR&C Honiara Team"}
+                        </p>
+                      </div>
                     </div>
-                    <p className="text-xs text-[#4E5D6C]">
-                      Source: {biz.sourceCitation ?? "SR&C Nov 2026 Client Brief"}
-                    </p>
+                    <div className="border-t border-[#E2E8EE] pt-4 space-y-2">
+                      <div className="grid grid-cols-3 gap-2 text-[11px] font-medium">
+                        {["1. Scoping", "2. 6-Month Pilot", "3. Local Spin-Out"].map((stage, sIdx) => {
+                          const active = sIdx + 1 <= biz.stageStep;
+                          return (
+                            <div key={stage} className="space-y-1">
+                              <div
+                                className={`h-1.5 rounded-full ${
+                                  active ? "bg-[#0F4477]" : "bg-[#DCE6EF]"
+                                }`}
+                              />
+                              <span className={active ? "text-[#0F4477] font-semibold" : "text-[#4E5D6C]"}>
+                                {stage}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <p className="text-xs text-[#4E5D6C]">
+                        Source: {biz.sourceCitation ?? `SR&C ${metrics.asOfDate} Field Report`}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
 
         <div className="rounded-2xl border border-[#D2E0EE] bg-[#E8F0F8] p-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
-            <h3 className="text-2xl font-bold text-[#111820]">Pitch a social enterprise</h3>
+            <h2 className="text-2xl font-bold text-[#111820]">Pitch a social enterprise</h2>
             <p className="mt-1 text-sm text-[#4E5D6C]">
-              Join the Anyone, Anywhere challenge or mentor a pilot crew.
+              Collaborate with SR&amp;C Honiara or mentor a local pilot crew.
             </p>
           </div>
           <Link
-            to="/contact?type=business"
+            to="/contact?type=business&source=/businesses"
             className="shrink-0 rounded-full bg-[#0F4477] px-6 py-3 text-sm font-medium text-white hover:bg-[#0B335A] transition-colors"
           >
             Partner with us

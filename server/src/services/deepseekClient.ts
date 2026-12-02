@@ -91,6 +91,18 @@ export async function aiChat({
     if (response.status === 402) {
       throw new AiError("DeepSeek account credit is exhausted.", 503);
     }
+    if (response.status === 400) {
+      throw new AiError(
+        `DeepSeek invalid request (400)${detail ? `: ${detail.slice(0, 200)}` : ""}`,
+        400
+      );
+    }
+    if (response.status === 429) {
+      throw new AiError(
+        `DeepSeek rate limit reached (429)${detail ? `: ${detail.slice(0, 200)}` : ""}`,
+        429
+      );
+    }
     throw new AiError(
       `DeepSeek request failed (${response.status})${detail ? `: ${detail.slice(0, 200)}` : ""}`
     );
@@ -112,14 +124,53 @@ export async function aiChat({
 export function parseJsonAnswer(text: string): unknown {
   const raw = String(text || "").trim();
   if (!raw) return null;
-  const unfenced = raw.replace(/^\s*```(?:json)?\s*/i, "").replace(/\s*```\s*$/, "");
+  const unfenced = raw.replace(/^\s*```(?:json)?\s*/i, "").replace(/\s*```\s*$/, "").trim();
+  try {
+    return JSON.parse(unfenced);
+  } catch {
+    // Fall back to balanced JSON extraction if prose wraps the JSON
+  }
   for (const candidate of [unfenced, raw]) {
-    const match = /\{[\s\S]*\}|\[[\s\S]*\]/.exec(candidate);
-    if (!match) continue;
-    try {
-      return JSON.parse(match[0]);
-    } catch {
-      // Try next candidate
+    const startObj = candidate.indexOf("{");
+    const startArr = candidate.indexOf("[");
+    const start =
+      startObj === -1
+        ? startArr
+        : startArr === -1
+          ? startObj
+          : Math.min(startObj, startArr);
+    if (start === -1) continue;
+    const openChar = candidate[start];
+    const closeChar = openChar === "{" ? "}" : "]";
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    for (let i = start; i < candidate.length; i += 1) {
+      const ch = candidate[i];
+      if (inString) {
+        if (escaped) {
+          escaped = false;
+        } else if (ch === "\\") {
+          escaped = true;
+        } else if (ch === '"') {
+          inString = false;
+        }
+        continue;
+      }
+      if (ch === '"') {
+        inString = true;
+      } else if (ch === openChar) {
+        depth += 1;
+      } else if (ch === closeChar) {
+        depth -= 1;
+        if (depth === 0) {
+          try {
+            return JSON.parse(candidate.slice(start, i + 1));
+          } catch {
+            break;
+          }
+        }
+      }
     }
   }
   return null;
@@ -146,7 +197,9 @@ export async function aiJson<T = Record<string, unknown>>({
     if (parsed !== null) return parsed as T;
     throw new AiError("DeepSeek did not return valid JSON.");
   } catch (err) {
-    if (!(err instanceof AiError) || err.status === 503) throw err;
+    if (!(err instanceof AiError) || [400, 401, 402, 403, 429, 503].includes(err.status)) {
+      throw err;
+    }
     const retry = await aiChat({
       messages: ask,
       temperature,

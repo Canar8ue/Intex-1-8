@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { History, Search, Shield } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
-import { StaffRole } from "../../data/mockSrcaData";
+import { AuditLogEntry } from "../../data/mockSrcaData";
 
-type RoleFilter = "all" | StaffRole;
+type RoleFilter = "all" | AuditLogEntry["role"];
 
-const ROLE_BADGE: Record<StaffRole, string> = {
+const ROLE_BADGE: Record<AuditLogEntry["role"], string> = {
   admin: "bg-[#EBF2F9] text-[#0F4477]",
   editor: "bg-[#E8F4EE] text-[#175C3E]",
-  viewer: "bg-[#F7F9FB] text-[#4E5D6C]"
+  viewer: "bg-[#F7F9FB] text-[#4E5D6C]",
+  field: "bg-[#FBF5E6] text-[#946208]",
+  system: "bg-[#F1F5F9] text-[#4E5D6C]"
 };
 
 export function AuditLogPage() {
@@ -28,14 +30,14 @@ export function AuditLogPage() {
   });
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-2xl border border-[#E2E8EE] bg-white p-6 shadow-2xs space-y-5">
+    <div className="space-y-5 sm:space-y-6">
+      <section className="rounded-2xl border border-[#E2E8EE] bg-white p-4 sm:p-6 shadow-2xs space-y-4 sm:space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-[#111820]">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111820]">
               Security &amp; Operations Audit Log
             </h1>
-            <p className="mt-1 text-sm text-[#4E5D6C]">
+            <p className="mt-1 text-xs sm:text-sm text-[#4E5D6C]">
               Every field approval, conflict resolution, consent withdrawal, and CMS publish is
               logged.
             </p>
@@ -47,13 +49,13 @@ export function AuditLogPage() {
         </div>
 
         <div className="flex flex-col gap-3 border-t border-[#E2E8EE] pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(["all", "admin", "editor", "viewer"] as RoleFilter[]).map((r) => (
+          <div className="flex overflow-x-auto no-scrollbar items-center gap-1.5 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+            {(["all", "admin", "editor", "viewer", "field", "system"] as RoleFilter[]).map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setRoleFilter(r)}
-                className={`rounded-full border px-3.5 py-1.5 text-xs font-medium capitalize cursor-pointer transition-colors ${
+                className={`min-h-[34px] shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium capitalize cursor-pointer transition-colors ${
                   roleFilter === r
                     ? "border-[#0F4477] bg-[#0F4477] text-white"
                     : "border-[#E2E8EE] bg-white text-[#4E5D6C] hover:text-[#111820]"
@@ -64,8 +66,8 @@ export function AuditLogPage() {
             ))}
           </div>
 
-          <label className="flex w-full sm:max-w-xs items-center gap-2 rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-1.5">
-            <Search className="h-3.5 w-3.5 text-[#4E5D6C]" aria-hidden="true" />
+          <label className="flex min-h-[38px] w-full sm:max-w-xs items-center gap-2 rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-1.5">
+            <Search className="h-3.5 w-3.5 text-[#4E5D6C] shrink-0" aria-hidden="true" />
             <input
               type="search"
               value={searchQuery}
@@ -78,28 +80,32 @@ export function AuditLogPage() {
         </div>
       </section>
 
-      <div className="overflow-x-auto rounded-2xl border border-[#E2E8EE] bg-white shadow-2xs">
+      <div className="rounded-2xl border border-[#E2E8EE] bg-white shadow-2xs overflow-hidden">
         {filtered.length === 0 ? (
           <div className="p-10 text-center text-sm text-[#4E5D6C]">
             No audit events match your current filter.
           </div>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#E2E8EE] bg-[#F7F9FB] text-[11px] font-semibold uppercase tracking-wider text-[#4E5D6C]">
-              <tr>
-                <th className="px-4 py-3.5">Timestamp</th>
-                <th className="px-4 py-3.5">Actor &amp; Role</th>
-                <th className="px-4 py-3.5">Action</th>
-                <th className="px-4 py-3.5 text-right">Entity</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E2E8EE]">
+          <div>
+            <div className="hidden md:grid md:grid-cols-[150px_190px_1fr_140px] border-b border-[#E2E8EE] bg-[#F7F9FB] text-[11px] font-semibold uppercase tracking-wider text-[#4E5D6C]">
+              <div className="px-4 py-3.5">Timestamp</div>
+              <div className="px-4 py-3.5">Actor &amp; Role</div>
+              <div className="px-4 py-3.5">Action</div>
+              <div className="px-4 py-3.5 text-right">Entity</div>
+            </div>
+            <ul className="divide-y divide-[#E2E8EE]">
               {filtered.map((log) => (
-                <tr key={log.id} className="hover:bg-[#F7F9FB] transition-colors">
-                  <td className="px-4 py-3.5 text-xs tabular-nums text-[#4E5D6C] whitespace-nowrap">
-                    {log.timestamp}
-                  </td>
-                  <td className="px-4 py-3.5 text-xs whitespace-nowrap">
+                <li
+                  key={log.id}
+                  className="p-4 md:p-0 md:grid md:grid-cols-[150px_190px_1fr_140px] md:items-center hover:bg-[#F7F9FB] transition-colors"
+                >
+                  <div className="flex items-center justify-between gap-2 md:block md:px-4 md:py-3.5 text-xs tabular-nums text-[#4E5D6C] whitespace-nowrap">
+                    <span>{log.timestamp}</span>
+                    <span className="md:hidden rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-2.5 py-0.5 font-medium text-[#4E5D6C]">
+                      {log.entity}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 md:mt-0 md:px-4 md:py-3.5 text-xs whitespace-nowrap">
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-[#111820]">{log.actor}</span>
                       <span
@@ -109,17 +115,19 @@ export function AuditLogPage() {
                         <span>{log.role}</span>
                       </span>
                     </div>
-                  </td>
-                  <td className="px-4 py-3.5 text-sm text-[#111820]">{log.action}</td>
-                  <td className="px-4 py-3.5 text-right text-xs whitespace-nowrap">
+                  </div>
+                  <div className="mt-1.5 md:mt-0 md:px-4 md:py-3.5 text-sm text-[#111820]">
+                    {log.action}
+                  </div>
+                  <div className="hidden md:block px-4 py-3.5 text-right text-xs whitespace-nowrap">
                     <span className="rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-2.5 py-0.5 font-medium text-[#4E5D6C]">
                       {log.entity}
                     </span>
-                  </td>
-                </tr>
+                  </div>
+                </li>
               ))}
-            </tbody>
-          </table>
+            </ul>
+          </div>
         )}
       </div>
     </div>

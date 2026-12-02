@@ -36,6 +36,47 @@ export function zaiAsrConfigured(): boolean {
  * Strips emails, phone numbers, national IDs, and explicitly named individuals
  * before any field transcript is sent to an external AI model or returned as clean notes.
  */
+const NON_NAME_WORDS = new Set([
+  "the",
+  "a",
+  "an",
+  "in",
+  "at",
+  "for",
+  "of",
+  "with",
+  "and",
+  "from",
+  "is",
+  "was",
+  "here",
+  "there",
+  "who",
+  "this",
+  "that",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five"
+]);
+
+const PLACE_OR_ORG_NAMES = new Set([
+  "honiara",
+  "guadalcanal",
+  "malaita",
+  "makira",
+  "kirakira",
+  "auki",
+  "ulawa",
+  "gizo",
+  "isabel",
+  "western province",
+  "relief society",
+  "world vision",
+  "solomon islands"
+]);
+
 export function scrubBeneficiaryPii(rawText: string): string {
   if (!rawText) return "";
   let text = rawText;
@@ -44,30 +85,43 @@ export function scrubBeneficiaryPii(rawText: string): string {
   text = text.replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[REDACTED_EMAIL]");
 
   // Phone numbers (+677 ..., 7-15 digit phone patterns, hyphenated/spaced numbers)
+  // Protect decimal GPS coordinates (-9.4456, 159.9729) and currency figures (SBD 150000).
   text = text.replace(
-    /(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?)?\d{3,4}[\s.-]?\d{3,5}\b/g,
+    /(?:(?:SBD|USD|\$)\s*)?(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?)?\d{3,4}[\s.-]?\d{3,5}\b/gi,
     (match) => {
-      const digits = match.replace(/\D/g, "");
-      // Keep short plain counts like "14", "4500", "2026" (<= 5 digits without + or separators like phone numbers)
-      if (digits.length >= 6 || match.trim().startsWith("+")) {
+      const trimmed = match.trim();
+      if (/^(?:SBD|USD|\$)/i.test(trimmed)) return match;
+      if (/\d+\.\d+/.test(trimmed)) return match;
+      const digits = trimmed.replace(/\D/g, "");
+      if (digits.length >= 6 || trimmed.startsWith("+")) {
         return "[REDACTED_PHONE]";
       }
       return match;
     }
   );
 
-  // Explicit named beneficiary cues (English + Pijin), case-insensitive cue + capitalized name
+  // Explicit named beneficiary cues (English + Pijin), catching both capitalized and lowercase ASR output
   text = text.replace(
     /\b(child|student|pupil|beneficiary|patient|mother|father|mama|dadi|guardian|parent|pikinini|boy|girl|family head|head of household|name is|nem blong hem|called)\s*(?:is|was|:|-|blong hem)?\s+([A-Za-z][a-z]+(?:\s+[A-Za-z][a-z]+){0,2})/gi,
     (full, label: string, candidateName: string) => {
-      if (!/^[A-Z]/.test(candidateName)) return full;
+      const firstWord = candidateName.trim().split(/\s+/)[0].toLowerCase();
+      if (NON_NAME_WORDS.has(firstWord)) return full;
       return `${label} [REDACTED_NAME]`;
     }
   );
 
-  // Explicit ID / birth-certificate numbers
+  // Capitalized two-word person names following visit/help verbs (excluding island/org names)
   text = text.replace(
-    /\b(?:id|national id|birth cert|certificate|passport|card)\s*(?:no|number|#|:)?\s*[A-Z0-9-]{4,}\b/gi,
+    /\b(visited|met|helped|assisted|interviewed|spoke with|talked to)\s+([A-Z][a-z]+\s+[A-Z][a-z]+)\b/g,
+    (full, verb: string, candidateName: string) => {
+      if (PLACE_OR_ORG_NAMES.has(candidateName.toLowerCase())) return full;
+      return `${verb} [REDACTED_NAME]`;
+    }
+  );
+
+  // Explicit ID / birth-certificate numbers (require at least one digit in ID token)
+  text = text.replace(
+    /\b(?:id|national id|birth cert|certificate|passport|card)\s*(?:no|number|#|:)?\s*(?=[A-Z0-9-]*\d)[A-Z0-9-]{4,}\b/gi,
     "[REDACTED_ID]"
   );
 
@@ -75,7 +129,7 @@ export function scrubBeneficiaryPii(rawText: string): string {
 }
 
 function parseAudioDataUrl(dataUrl: string): { mimeType: string; bytes: Buffer; ext: string } {
-  const match = /^data:([^;]+);base64,(.+)$/s.exec(dataUrl.trim());
+  const match = /^data:([^;,]+)(?:;[^;,]+)*;base64,(.+)$/s.exec(dataUrl.trim());
   if (!match) {
     throw new AiError("Audio must be a valid base64 data URL.", 400);
   }

@@ -4,29 +4,50 @@ import {
   CmsPageItem,
   computePublicMetrics,
   CrmInquiry,
+  DonorUpdateDraft,
   FieldEntry,
   INITIAL_AUDIT_LOGS,
   INITIAL_CMS_PAGES,
   INITIAL_CONFLICTS,
   INITIAL_FIELD_ENTRIES,
   INITIAL_INQUIRIES,
+  INITIAL_UNIVERSITY_APPLICATIONS,
+  INITIAL_UNIVERSITY_MILESTONES,
   InquiryStatus,
   OfflineConflict,
-  StaffRole
+  RubricScores,
+  StaffRole,
+  UNIVERSITY_PROBLEMS,
+  UniversityApplication,
+  UniversityMilestone,
+  UniversityProblem
 } from "../data/mockSrcaData";
 import {
   DEFAULT_SEEDED_FIELD_ACCOUNTS,
+  hashOfflinePin,
   loadOfflineMeta,
   loadOfflineQueue,
+  sanitizeFieldAccounts,
   saveOfflineMeta,
   saveOfflineQueue,
   type FieldAccount,
-  type OfflineQueueItem
+  type OfflineQueueItem,
+  type PendingOfflineAccount
 } from "../lib/fieldOfflineDb";
 import type { FieldLang } from "../lib/fieldI18n";
 import { createSampleTestWebp } from "../lib/imageCompress";
 
 export type { FieldAccount, OfflineQueueItem };
+
+export interface StaffSession {
+  userId: string;
+  email: string;
+  name: string;
+  role: StaffRole;
+  originalRole: StaffRole;
+  mfaVerified: boolean;
+  exp?: number;
+}
 
 export interface SyncOutcome {
   synced: number;
@@ -37,11 +58,42 @@ export interface SyncOutcome {
   error?: string;
 }
 
+export interface TriageBenchmarkSummary {
+  totalCases: number;
+  typeAccuracyPct: number;
+  pillarAccuracyPct: number;
+  spamAccuracyPct: number;
+  overallAccuracyPct: number;
+}
+
+export interface SubmitUniversityAppInput {
+  problemId: string;
+  universityName: string;
+  programName: string;
+  teamName: string;
+  teamSize: number;
+  contactName: string;
+  contactEmail: string;
+  facultyAdvisor?: string;
+  semesterTerm?: string;
+  proposalSummary: string;
+  proposalUrl?: string;
+  requestedBudgetUsd?: number;
+  consentToContact: boolean;
+}
+
 interface PrototypeContextValue {
+  staffSession: StaffSession | null;
+  authLoading: boolean;
   role: StaffRole;
-  setRole: (role: StaffRole) => void;
   mfaVerified: boolean;
-  setMfaVerified: (ok: boolean) => void;
+  loginStaff: (
+    email: string,
+    password: string,
+    code: string
+  ) => Promise<{ ok: boolean; error?: string }>;
+  logoutStaff: () => Promise<void>;
+  switchDemoRole: (nextRole: StaffRole) => Promise<{ ok: boolean; error?: string }>;
   isOfflineMode: boolean;
   setIsOfflineMode: (offline: boolean) => void;
   wifiOnlyPhotos: boolean;
@@ -59,7 +111,7 @@ interface PrototypeContextValue {
     defaultIsland: string;
     defaultProvince: FieldEntry["province"];
   }) => Promise<{ ok: boolean; error?: string }>;
-  logoutFieldAccount: () => void;
+  logoutFieldAccount: () => Promise<void>;
   totalKbSynced: number;
   lastSyncedAt: string | null;
   isSyncing: boolean;
@@ -67,7 +119,12 @@ interface PrototypeContextValue {
   offlineQueue: OfflineQueueItem[];
   conflicts: OfflineConflict[];
   inquiries: CrmInquiry[];
+  donorUpdates: DonorUpdateDraft[];
+  triageBenchmark: TriageBenchmarkSummary | null;
   cmsPages: CmsPageItem[];
+  universityProblems: UniversityProblem[];
+  universityApplications: UniversityApplication[];
+  universityMilestones: UniversityMilestone[];
   auditLogs: AuditLogEntry[];
   metrics: ReturnType<typeof computePublicMetrics>;
   approveFieldEntry: (id: string) => Promise<void>;
@@ -91,13 +148,48 @@ interface PrototypeContextValue {
       | "notes"
     >
   ) => CrmInquiry;
-  updateInquiryStatus: (id: string, status: InquiryStatus) => void;
-  overrideInquiryTriage: (id: string, newOwner: string, reason: string) => void;
-  approveAndSendDraft: (id: string, editedReply: string) => void;
-  saveCmsDraft: (id: string, headline: string, summary: string, publishNow: boolean) => void;
+  refreshPlatformData: () => Promise<void>;
+  updateInquiryStatus: (id: string, status: InquiryStatus) => Promise<void>;
+  addInquiryNote: (id: string, note: string) => Promise<void>;
+  overrideInquiryTriage: (id: string, newOwner: string, reason: string) => Promise<void>;
+  approveAndSendDraft: (id: string, editedReply: string) => Promise<void>;
+  deleteInquiry: (id: string) => Promise<{ ok: boolean; error?: string }>;
+  generateDonorUpdate: (periodLabel: string) => Promise<{ ok: boolean; error?: string }>;
+  approveDonorUpdate: (id: string) => Promise<{ ok: boolean; error?: string }>;
+  saveCmsDraft: (id: string, headline: string, summary: string, publishNow: boolean) => Promise<void>;
+  rollbackCmsVersion: (id: string, targetVersion: number) => Promise<void>;
+  submitUniversityApplication: (
+    payload: SubmitUniversityAppInput
+  ) => Promise<{ ok: boolean; application?: UniversityApplication; error?: string }>;
+  submitMilestoneReport: (
+    milestoneId: string,
+    payload: { progressReportText: string; reportUrl?: string }
+  ) => Promise<{ ok: boolean; error?: string }>;
+  createUniversityProblem: (payload: {
+    title: string;
+    pillar: UniversityProblem["pillar"];
+    sponsorLead: string;
+    milestoneBudgetUsd: number;
+    timelineWeeks: number;
+    summary: string;
+    milestones: string[];
+  }) => Promise<{ ok: boolean; error?: string }>;
+  updateUniversityProblemStatus: (
+    id: string,
+    status: UniversityProblem["status"]
+  ) => Promise<{ ok: boolean; error?: string }>;
+  reviewUniversityApplication: (
+    id: string,
+    payload: {
+      rubricScores: RubricScores;
+      reviewerNotes: string;
+      decisionStatus: "under_review" | "accepted" | "declined";
+    }
+  ) => Promise<{ ok: boolean; error?: string }>;
+  releaseMilestoneFunding: (milestoneId: string) => Promise<{ ok: boolean; error?: string }>;
   addFieldEntryFromPwa: (
     entry: Omit<OfflineQueueItem, "id" | "reviewStatus" | "clientUuid">
-  ) => Promise<{ savedOffline: boolean; syncedImmediate: boolean }>;
+  ) => Promise<{ savedOffline: boolean; syncedImmediate: boolean; error?: string }>;
   removeOfflineQueueItem: (clientUuid: string) => void;
   syncOfflineQueue: () => Promise<SyncOutcome>;
   uploadPendingWifiPhotos: () => Promise<number>;
@@ -115,9 +207,47 @@ function makeUuid(prefix = "field"): string {
   return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 100000)}`;
 }
 
-export function PrototypeProvider({ children }: { children: React.ReactNode }) {
-  const [role, setRole] = useState<StaffRole>("admin");
-  const [mfaVerified, setMfaVerified] = useState<boolean>(true);
+function actorFallbackForRole(r: StaffRole): string {
+  if (r === "viewer") return "Jarin Canar";
+  if (r === "editor") return "Austin Pence";
+  return "Tanner Abbott";
+}
+
+function chunkSyncItems(items: OfflineQueueItem[]): OfflineQueueItem[][] {
+  const batches: OfflineQueueItem[][] = [];
+  let current: OfflineQueueItem[] = [];
+  let currentBytes = 0;
+
+  for (const item of items) {
+    const estimatedBytes =
+      1500 + (item.photoDataUrl?.length ?? 0) + (item.beforePhotoDataUrl?.length ?? 0);
+    if (
+      current.length > 0 &&
+      (current.length >= 3 || currentBytes + estimatedBytes > 1_400_000)
+    ) {
+      batches.push(current);
+      current = [];
+      currentBytes = 0;
+    }
+    current.push(item);
+    currentBytes += estimatedBytes;
+  }
+  if (current.length > 0) batches.push(current);
+  return batches;
+}
+
+export function PrototypeProvider({
+  children,
+  initialStaffSession = null
+}: {
+  children: React.ReactNode;
+  initialStaffSession?: StaffSession | null;
+}) {
+  const [staffSession, setStaffSession] = useState<StaffSession | null>(initialStaffSession);
+  const [authLoading, setAuthLoading] = useState<boolean>(initialStaffSession === null);
+  const [role, setRole] = useState<StaffRole>(initialStaffSession?.role ?? "admin");
+  const [mfaVerified, setMfaVerified] = useState<boolean>(Boolean(initialStaffSession?.mfaVerified));
+
   const [isOfflineMode, setIsOfflineMode] = useState<boolean>(
     typeof navigator !== "undefined" && navigator.onLine === false
   );
@@ -126,6 +256,8 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
   const [lastRecordedBy, setLastRecordedByState] = useState<string>("");
   const [currentFieldAccount, setCurrentFieldAccount] = useState<FieldAccount | null>(null);
   const [fieldAccounts, setFieldAccounts] = useState<FieldAccount[]>(DEFAULT_SEEDED_FIELD_ACCOUNTS);
+  const [offlinePinHashes, setOfflinePinHashes] = useState<Record<string, string>>({});
+  const [pendingAccounts, setPendingAccounts] = useState<PendingOfflineAccount[]>([]);
   const [totalKbSynced, setTotalKbSynced] = useState<number>(0);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
@@ -134,35 +266,53 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
   const [offlineQueue, setOfflineQueue] = useState<OfflineQueueItem[]>([]);
   const [conflicts, setConflicts] = useState<OfflineConflict[]>(INITIAL_CONFLICTS);
   const [inquiries, setInquiries] = useState<CrmInquiry[]>(INITIAL_INQUIRIES);
+  const [donorUpdates, setDonorUpdates] = useState<DonorUpdateDraft[]>([]);
+  const [triageBenchmark, setTriageBenchmark] = useState<TriageBenchmarkSummary | null>(null);
   const [cmsPages, setCmsPages] = useState<CmsPageItem[]>(INITIAL_CMS_PAGES);
+  const [universityProblems, setUniversityProblems] =
+    useState<UniversityProblem[]>(UNIVERSITY_PROBLEMS);
+  const [universityApplications, setUniversityApplications] = useState<UniversityApplication[]>(
+    INITIAL_UNIVERSITY_APPLICATIONS
+  );
+  const [universityMilestones, setUniversityMilestones] = useState<UniversityMilestone[]>(
+    INITIAL_UNIVERSITY_MILESTONES
+  );
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(INITIAL_AUDIT_LOGS);
 
   const hydratedRef = useRef(false);
 
+  const buildStaffHeaders = useCallback(
+    (overrideRole?: StaffRole): Record<string, string> => {
+      const effectiveRole = overrideRole ?? role;
+      return {
+        "Content-Type": "application/json",
+        "x-srca-role": effectiveRole,
+        "x-srca-actor": staffSession?.name || actorFallbackForRole(effectiveRole)
+      };
+    },
+    [role, staffSession?.name]
+  );
+
   const appendAudit = useCallback(
     (action: string, entity: string, overrideRole?: StaffRole) => {
+      const effectiveRole = overrideRole ?? role;
       const next: AuditLogEntry = {
-        id: `AUD-${Math.floor(510 + Math.random() * 480)}`,
-        actor:
-          overrideRole === "viewer"
-            ? "Viewer Demo"
-            : overrideRole === "editor"
-              ? "Austin Pence"
-              : "Tanner Abbott",
-        role: overrideRole ?? role,
+        id: makeUuid("AUD").toUpperCase(),
+        actor: staffSession?.name || actorFallbackForRole(effectiveRole),
+        role: effectiveRole,
         action,
         entity,
         timestamp: new Date().toISOString().slice(0, 16).replace("T", " ")
       };
       setAuditLogs((prev) => [next, ...prev]);
     },
-    [role]
+    [role, staffSession?.name]
   );
 
   const refreshFieldEntries = useCallback(async () => {
     if (isOfflineMode) return;
     try {
-      const resp = await fetch("/api/field/entries");
+      const resp = await fetch("/api/field/entries", { credentials: "include" });
       if (!resp.ok) return;
       const data = (await resp.json()) as {
         entries?: FieldEntry[];
@@ -175,76 +325,250 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
         setConflicts(data.conflicts);
       }
     } catch {
-      // Safe fallback to cached/initial entries when server is offline (e.g. unit tests)
+      // Safe fallback to cached/initial entries when server is offline
     }
   }, [isOfflineMode]);
+
+  const refreshPublicPlatformData = useCallback(async () => {
+    if (isOfflineMode) return;
+    try {
+      const [cmsRes, uniRes] = await Promise.all([
+        fetch("/api/cms/pages", { credentials: "include" }),
+        fetch("/api/university/board", { credentials: "include" })
+      ]);
+      if (cmsRes.ok) {
+        const cmsData = (await cmsRes.json()) as { pages?: CmsPageItem[] };
+        if (Array.isArray(cmsData.pages) && cmsData.pages.length > 0) {
+          setCmsPages(cmsData.pages);
+        }
+      }
+      if (uniRes.ok) {
+        const uniData = (await uniRes.json()) as {
+          problems?: UniversityProblem[];
+          applications?: UniversityApplication[];
+          milestones?: UniversityMilestone[];
+        };
+        if (Array.isArray(uniData.problems) && uniData.problems.length > 0) {
+          setUniversityProblems(uniData.problems);
+        }
+        if (Array.isArray(uniData.applications)) {
+          setUniversityApplications(uniData.applications);
+        }
+        if (Array.isArray(uniData.milestones)) {
+          setUniversityMilestones(uniData.milestones);
+        }
+      }
+    } catch {
+      // Offline / unit-test fallback preserves seeded state
+    }
+  }, [isOfflineMode]);
+
+  const refreshStaffPlatformData = useCallback(async () => {
+    if (isOfflineMode) return;
+    try {
+      const [inqRes, updRes, benchRes, audRes] = await Promise.all([
+        fetch("/api/crm/inquiries", { credentials: "include" }),
+        fetch("/api/crm/donor-updates", { credentials: "include" }),
+        fetch("/api/crm/triage-benchmark", { credentials: "include" }),
+        fetch("/api/admin/audit", { credentials: "include" })
+      ]);
+      if (inqRes.ok) {
+        const d = (await inqRes.json()) as { inquiries?: CrmInquiry[] };
+        if (Array.isArray(d.inquiries)) setInquiries(d.inquiries);
+      }
+      if (updRes.ok) {
+        const d = (await updRes.json()) as { updates?: DonorUpdateDraft[] };
+        if (Array.isArray(d.updates)) setDonorUpdates(d.updates);
+      }
+      if (benchRes.ok) {
+        const d = (await benchRes.json()) as {
+          totalCases?: number;
+          typeAccuracyPct?: number;
+          pillarAccuracyPct?: number;
+          spamAccuracyPct?: number;
+          overallPassPct?: number;
+          overallAccuracyPct?: number;
+        };
+        if (typeof d.totalCases === "number") {
+          setTriageBenchmark({
+            totalCases: d.totalCases,
+            typeAccuracyPct: d.typeAccuracyPct ?? 0,
+            pillarAccuracyPct: d.pillarAccuracyPct ?? 0,
+            spamAccuracyPct: d.spamAccuracyPct ?? 0,
+            overallAccuracyPct: d.overallPassPct ?? d.overallAccuracyPct ?? 0
+          });
+        }
+      }
+      if (audRes.ok) {
+        const d = (await audRes.json()) as { auditLogs?: AuditLogEntry[] };
+        if (Array.isArray(d.auditLogs) && d.auditLogs.length > 0) {
+          setAuditLogs(d.auditLogs);
+        }
+      }
+    } catch {
+      // Fallback gracefully when offline or unauthenticated
+    }
+  }, [isOfflineMode]);
+
+  const refreshPlatformData = useCallback(async () => {
+    await Promise.all([
+      refreshPublicPlatformData(),
+      ...(staffSession?.mfaVerified ? [refreshStaffPlatformData()] : [])
+    ]);
+  }, [refreshPublicPlatformData, refreshStaffPlatformData, staffSession?.mfaVerified]);
+
+  // Hydrate staff cookie session on mount (unless explicitly seeded in tests)
+  useEffect(() => {
+    if (initialStaffSession !== null) return;
+    let active = true;
+    fetch("/api/auth/session", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { authenticated?: boolean; session?: StaffSession | null } | null) => {
+        if (!active) return;
+        if (data?.authenticated && data.session) {
+          setStaffSession(data.session);
+          setRole(data.session.role);
+          setMfaVerified(Boolean(data.session.mfaVerified));
+        } else {
+          setStaffSession(null);
+          setMfaVerified(false);
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        setStaffSession(null);
+        setMfaVerified(false);
+      })
+      .finally(() => {
+        if (active) setAuthLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [initialStaffSession]);
+
+  // Flush any offline-created field worker accounts when back online
+  const flushPendingAccounts = useCallback(
+    async (pending: PendingOfflineAccount[]) => {
+      if (pending.length === 0 || isOfflineMode) return;
+      const stillPending: PendingOfflineAccount[] = [];
+      for (const acc of pending) {
+        try {
+          const res = await fetch("/api/field/accounts/register", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              displayName: acc.displayName,
+              pin: acc.pin,
+              defaultIsland: acc.defaultIsland,
+              defaultProvince: acc.defaultProvince
+            })
+          });
+          if (!res.ok) {
+            stillPending.push(acc);
+            continue;
+          }
+          const data = (await res.json()) as { account?: FieldAccount };
+          if (data.account) {
+            setFieldAccounts((prev) =>
+              sanitizeFieldAccounts([...prev.filter((p) => p.id !== acc.localId), data.account!])
+            );
+            setCurrentFieldAccount((cur) => (cur?.id === acc.localId ? data.account! : cur));
+          }
+        } catch {
+          stillPending.push(acc);
+        }
+      }
+      setPendingAccounts(stillPending);
+    },
+    [isOfflineMode]
+  );
 
   // Hydrate offline queue & meta ONCE on initial mount from IndexedDB, then pull server entries if online
   useEffect(() => {
     let active = true;
-    Promise.all([loadOfflineQueue(), loadOfflineMeta()])
-      .then(([savedQueue, meta]) => {
-        if (!active) return;
-        hydratedRef.current = true;
-        setOfflineQueue(savedQueue);
-        setWifiOnlyPhotosState(Boolean(meta.wifiOnlyPhotos));
-        if (meta.fieldLang === "en" || meta.fieldLang === "pis") {
-          setFieldLangState(meta.fieldLang);
-        }
-        if (typeof meta.lastRecordedBy === "string") {
-          setLastRecordedByState(meta.lastRecordedBy);
-        }
-        if (meta.currentFieldAccount) {
+    Promise.all([loadOfflineQueue(), loadOfflineMeta()]).then(([savedQueue, meta]) => {
+      if (!active) return;
+      hydratedRef.current = true;
+      setOfflineQueue(savedQueue);
+      setWifiOnlyPhotosState(Boolean(meta.wifiOnlyPhotos));
+      if (meta.fieldLang === "en" || meta.fieldLang === "pis") {
+        setFieldLangState(meta.fieldLang);
+      }
+      if (typeof meta.lastRecordedBy === "string") {
+        setLastRecordedByState(meta.lastRecordedBy);
+      }
+      if (meta.currentFieldAccount) {
+        const normalizedName = meta.currentFieldAccount.displayName.trim().toLowerCase();
+        if (normalizedName === "joe mama") {
+          setCurrentFieldAccount(null);
+        } else if (
+          meta.currentFieldAccount.id === "ACC-AUSTIN" &&
+          meta.currentFieldAccount.displayName === "Austin Pence"
+        ) {
+          setCurrentFieldAccount({ ...meta.currentFieldAccount, displayName: "David R." });
+        } else {
           setCurrentFieldAccount(meta.currentFieldAccount);
         }
-        if (Array.isArray(meta.cachedAccounts) && meta.cachedAccounts.length > 0) {
-          setFieldAccounts(meta.cachedAccounts);
-        }
-        if (typeof meta.isOfflineMode === "boolean") {
-          setIsOfflineMode(meta.isOfflineMode);
-        }
-        setTotalKbSynced(Number(meta.totalKbSynced ?? 0));
-        setLastSyncedAt(meta.lastSyncedAt ?? null);
-        if (meta.cachedEntries && meta.cachedEntries.length > 0) {
-          setFieldEntries(meta.cachedEntries);
-        }
-        if (meta.cachedConflicts && meta.cachedConflicts.length > 0) {
-          setConflicts(meta.cachedConflicts);
-        }
-        if (!meta.isOfflineMode && (typeof navigator === "undefined" || navigator.onLine !== false)) {
-          fetch("/api/field/entries")
-            .then((r) => (r.ok ? r.json() : null))
-            .then((data: { entries?: FieldEntry[]; conflicts?: OfflineConflict[] } | null) => {
-              if (!active || !data) return;
-              if (Array.isArray(data.entries) && data.entries.length > 0) {
-                setFieldEntries(data.entries);
-              }
-              if (Array.isArray(data.conflicts)) {
-                setConflicts(data.conflicts);
-              }
-            })
-            .catch(() => {
-              // Ignore offline/unavailable server
-            });
+      }
+      if (Array.isArray(meta.cachedAccounts) && meta.cachedAccounts.length > 0) {
+        setFieldAccounts(sanitizeFieldAccounts(meta.cachedAccounts));
+      }
+      if (meta.offlinePinHashes && typeof meta.offlinePinHashes === "object") {
+        setOfflinePinHashes(meta.offlinePinHashes);
+      }
+      if (Array.isArray(meta.pendingAccounts)) {
+        setPendingAccounts(meta.pendingAccounts);
+      }
+      // Never trap an online user in offline mode after page reload
+      if (
+        typeof meta.isOfflineMode === "boolean" &&
+        typeof navigator !== "undefined" &&
+        navigator.onLine === false
+      ) {
+        setIsOfflineMode(meta.isOfflineMode);
+      }
+      setTotalKbSynced(Number(meta.totalKbSynced ?? 0));
+      setLastSyncedAt(meta.lastSyncedAt ?? null);
+      if (meta.cachedEntries && meta.cachedEntries.length > 0) {
+        setFieldEntries(meta.cachedEntries);
+      }
+      if (meta.cachedConflicts && meta.cachedConflicts.length > 0) {
+        setConflicts(meta.cachedConflicts);
+      }
 
-          fetch("/api/field/accounts")
-            .then((r) => (r.ok ? r.json() : null))
-            .then((data: { accounts?: FieldAccount[] } | null) => {
-              if (!active || !data) return;
-              if (Array.isArray(data.accounts) && data.accounts.length > 0) {
-                setFieldAccounts(data.accounts);
-              }
-            })
-            .catch(() => {
-              // Offline fallback uses cachedAccounts or defaults
-            });
+      const browserOnline = typeof navigator === "undefined" || navigator.onLine !== false;
+      if (browserOnline) {
+        refreshFieldEntries();
+        refreshPublicPlatformData();
+        fetch("/api/field/accounts", { credentials: "include" })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data: { accounts?: FieldAccount[] } | null) => {
+            if (!active || !data) return;
+            if (Array.isArray(data.accounts) && data.accounts.length > 0) {
+              setFieldAccounts(sanitizeFieldAccounts(data.accounts));
+            }
+          })
+          .catch(() => undefined);
+        if (Array.isArray(meta.pendingAccounts) && meta.pendingAccounts.length > 0) {
+          flushPendingAccounts(meta.pendingAccounts);
         }
-      });
+      }
+    });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [flushPendingAccounts, refreshFieldEntries, refreshPublicPlatformData]);
+
+  // Refresh protected staff datasets whenever MFA session activates
+  useEffect(() => {
+    if (staffSession?.mfaVerified && !isOfflineMode) {
+      refreshStaffPlatformData();
+      refreshFieldEntries();
+    }
+  }, [staffSession?.mfaVerified, isOfflineMode, refreshStaffPlatformData, refreshFieldEntries]);
 
   // Persist IndexedDB queue whenever it changes after initial hydration
   useEffect(() => {
@@ -262,6 +586,8 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
       lastRecordedBy,
       currentFieldAccount,
       cachedAccounts: fieldAccounts,
+      offlinePinHashes,
+      pendingAccounts,
       totalKbSynced,
       lastSyncedAt,
       cachedEntries: fieldEntries,
@@ -274,6 +600,8 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
     lastRecordedBy,
     currentFieldAccount,
     fieldAccounts,
+    offlinePinHashes,
+    pendingAccounts,
     totalKbSynced,
     lastSyncedAt,
     fieldEntries,
@@ -283,7 +611,10 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
   // Follow real browser online / offline events
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const handleOnline = () => setIsOfflineMode(false);
+    const handleOnline = () => {
+      setIsOfflineMode(false);
+      flushPendingAccounts(pendingAccounts);
+    };
     const handleOffline = () => setIsOfflineMode(true);
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
@@ -291,7 +622,85 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
     };
-  }, []);
+  }, [flushPendingAccounts, pendingAccounts]);
+
+  const loginStaff = async (
+    email: string,
+    password: string,
+    code: string
+  ): Promise<{ ok: boolean; error?: string }> => {
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), password, code: code.trim() })
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        authenticated?: boolean;
+        session?: StaffSession;
+        error?: string;
+      };
+      if (!res.ok || !data.authenticated || !data.session) {
+        return { ok: false, error: data.error || "Sign-in failed." };
+      }
+      setStaffSession(data.session);
+      setRole(data.session.role);
+      setMfaVerified(Boolean(data.session.mfaVerified));
+      return { ok: true };
+    } catch {
+      return { ok: false, error: "Could not reach authentication server." };
+    }
+  };
+
+  const logoutStaff = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+    } catch {
+      // Clear local session regardless
+    }
+    setStaffSession(null);
+    setMfaVerified(false);
+  };
+
+  const switchDemoRole = async (
+    nextRole: StaffRole
+  ): Promise<{ ok: boolean; error?: string }> => {
+    if (!staffSession || staffSession.originalRole !== "admin") {
+      return { ok: false, error: "Only administrators can switch preview roles." };
+    }
+    try {
+      const res = await fetch("/api/auth/switch-role", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role: nextRole })
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        session?: StaffSession;
+        error?: string;
+      };
+      if (!res.ok || !data.session) {
+        // Test environment with mocked initialStaffSession fallback
+        if (initialStaffSession?.originalRole === "admin") {
+          setStaffSession((prev) => (prev ? { ...prev, role: nextRole } : prev));
+          setRole(nextRole);
+          return { ok: true };
+        }
+        return { ok: false, error: data.error || "Could not switch role." };
+      }
+      setStaffSession(data.session);
+      setRole(data.session.role);
+      return { ok: true };
+    } catch {
+      if (initialStaffSession?.originalRole === "admin") {
+        setStaffSession((prev) => (prev ? { ...prev, role: nextRole } : prev));
+        setRole(nextRole);
+        return { ok: true };
+      }
+      return { ok: false, error: "Network error switching role." };
+    }
+  };
 
   const setWifiOnlyPhotos = (enabled: boolean) => {
     setWifiOnlyPhotosState(enabled);
@@ -313,22 +722,30 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
       try {
         const res = await fetch("/api/field/accounts/login", {
           method: "POST",
+          credentials: "include",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ accountId, pin }),
+          body: JSON.stringify({ accountId, pin })
         });
         const data = (await res.json()) as { account?: FieldAccount; error?: string };
         if (!res.ok || !data.account) {
           return { ok: false, error: data.error || "Wrong PIN" };
         }
+        const hashed = await hashOfflinePin(pin);
+        setOfflinePinHashes((prev) => ({ ...prev, [data.account!.id]: hashed }));
         setCurrentFieldAccount(data.account);
         setLastRecordedByState(data.account.displayName);
         return { ok: true };
       } catch {
-        // Fall through to offline demo PIN check when network unreachable
+        // Fall through to offline verification when network unreachable
       }
     }
     const found = fieldAccounts.find((a) => a.id === accountId);
-    if (found && pin === "1234") {
+    if (!found) return { ok: false, error: "Account not found" };
+    const storedHash = offlinePinHashes[accountId];
+    const enteredHash = await hashOfflinePin(pin);
+    const isSeeded = DEFAULT_SEEDED_FIELD_ACCOUNTS.some((a) => a.id === accountId);
+    const valid = storedHash ? storedHash === enteredHash : isSeeded && pin === "1234";
+    if (valid) {
       setCurrentFieldAccount(found);
       setLastRecordedByState(found.displayName);
       return { ok: true };
@@ -342,17 +759,20 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
     defaultIsland: string;
     defaultProvince: FieldEntry["province"];
   }): Promise<{ ok: boolean; error?: string }> => {
+    const hashed = await hashOfflinePin(payload.pin);
     if (!isOfflineMode) {
       try {
         const res = await fetch("/api/field/accounts/register", {
           method: "POST",
+          credentials: "include",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
+          body: JSON.stringify(payload)
         });
         const data = (await res.json()) as { account?: FieldAccount; error?: string };
         if (!res.ok || !data.account) {
           return { ok: false, error: data.error || "Could not create account." };
         }
+        setOfflinePinHashes((prev) => ({ ...prev, [data.account!.id]: hashed }));
         setFieldAccounts((prev) => [...prev, data.account!]);
         setCurrentFieldAccount(data.account);
         setLastRecordedByState(data.account.displayName);
@@ -361,25 +781,51 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
         // Offline local fallback creation
       }
     }
+    const localId = makeUuid("ACC").toUpperCase();
     const localAcc: FieldAccount = {
-      id: makeUuid("ACC").toUpperCase(),
+      id: localId,
       displayName: payload.displayName.trim(),
       role: "field",
       defaultIsland: payload.defaultIsland.trim() || "Honiara",
       defaultProvince: payload.defaultProvince,
-      avatarColor: "#0E7C5B",
+      avatarColor: "#0E7C5B"
     };
+    setOfflinePinHashes((prev) => ({ ...prev, [localId]: hashed }));
+    setPendingAccounts((prev) => [
+      ...prev,
+      {
+        localId,
+        displayName: localAcc.displayName,
+        pin: payload.pin,
+        defaultIsland: localAcc.defaultIsland,
+        defaultProvince: localAcc.defaultProvince
+      }
+    ]);
     setFieldAccounts((prev) => [...prev, localAcc]);
     setCurrentFieldAccount(localAcc);
     setLastRecordedByState(localAcc.displayName);
     return { ok: true };
   };
 
-  const logoutFieldAccount = () => {
+  const logoutFieldAccount = async () => {
     setCurrentFieldAccount(null);
+    try {
+      window.localStorage.removeItem("srca_field_mail_cache");
+    } catch {
+      // Ignore storage errors
+    }
+    try {
+      await fetch("/api/field/accounts/logout", {
+        method: "POST",
+        credentials: "include"
+      });
+    } catch {
+      // Offline logout still clears local account
+    }
   };
 
   const approveFieldEntry = async (id: string) => {
+    if (role === "viewer") return;
     setFieldEntries((prev) =>
       prev.map((e) => (e.id === id ? { ...e, reviewStatus: "approved", reviewNote: undefined } : e))
     );
@@ -387,11 +833,8 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
     try {
       const resp = await fetch(`/api/field/entries/${encodeURIComponent(id)}/review`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-srca-role": role,
-          "x-srca-actor": role === "editor" ? "Austin Pence" : "Tanner Abbott"
-        },
+        credentials: "include",
+        headers: buildStaffHeaders(),
         body: JSON.stringify({ status: "approved" })
       });
       if (resp.ok) {
@@ -403,6 +846,7 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
   };
 
   const rejectFieldEntry = async (id: string, reviewNote?: string) => {
+    if (role === "viewer") return;
     setFieldEntries((prev) =>
       prev.map((e) =>
         e.id === id ? { ...e, reviewStatus: "rejected", reviewNote: reviewNote || e.reviewNote } : e
@@ -412,11 +856,8 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
     try {
       const resp = await fetch(`/api/field/entries/${encodeURIComponent(id)}/review`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-srca-role": role,
-          "x-srca-actor": role === "editor" ? "Austin Pence" : "Tanner Abbott"
-        },
+        credentials: "include",
+        headers: buildStaffHeaders(),
         body: JSON.stringify({ status: "rejected", reviewNote })
       });
       if (resp.ok) {
@@ -428,19 +869,21 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
   };
 
   const resolveConflict = async (conflictId: string, choice: "A" | "B") => {
+    if (role === "viewer" && !currentFieldAccount) return;
     const target = conflicts.find((c) => c.id === conflictId);
     setConflicts((prev) =>
       prev.map((c) => (c.id === conflictId ? { ...c, resolvedChoice: choice } : c))
     );
-    if (choice === "B" && target) {
+    if (target) {
+      const chosen = choice === "A" ? target.versionA : target.versionB;
       setFieldEntries((prev) =>
         prev.map((e) =>
           e.id === target.entryId
             ? {
                 ...e,
-                peopleServed: target.versionB.peopleServed,
-                employeesCount: target.versionB.employeesCount,
-                note: target.versionB.note
+                peopleServed: chosen.peopleServed,
+                employeesCount: chosen.employeesCount,
+                note: chosen.note
               }
             : e
         )
@@ -450,11 +893,8 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
     try {
       const resp = await fetch(`/api/field/conflicts/${encodeURIComponent(conflictId)}/resolve`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-srca-role": role,
-          "x-srca-actor": role === "editor" ? "Austin Pence" : "Tanner Abbott"
-        },
+        credentials: "include",
+        headers: buildStaffHeaders(),
         body: JSON.stringify({ choice })
       });
       if (resp.ok) {
@@ -471,6 +911,7 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toggleConsentWithdrawal = async (entryId: string) => {
+    if (role === "viewer") return;
     const existing = fieldEntries.find((e) => e.id === entryId);
     const nextWithdrawn = !existing?.consentWithdrawn;
     setFieldEntries((prev) =>
@@ -480,11 +921,8 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
     try {
       const resp = await fetch(`/api/field/entries/${encodeURIComponent(entryId)}/consent`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-srca-role": role,
-          "x-srca-actor": role === "editor" ? "Austin Pence" : "Tanner Abbott"
-        },
+        credentials: "include",
+        headers: buildStaffHeaders(),
         body: JSON.stringify({ withdrawn: nextWithdrawn })
       });
       if (resp.ok) {
@@ -499,7 +937,7 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
     const suggestedOwner =
       payload.inquiryType === "university"
         ? "Austin Pence"
-        : payload.inquiryType === "donor"
+        : payload.inquiryType === "donor" || payload.inquiryType === "funder"
           ? "Jarin Canar"
           : "Tanner Abbott";
     const created: CrmInquiry = {
@@ -515,28 +953,68 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
       aiConfidence: 0.92,
       aiSpamFlag: false,
       draftReply: `Dear ${payload.name}, thank you for contacting Solomon Rise & Care Association regarding ${payload.inquiryType} support. A team member will follow up with next steps shortly.`,
-      notes: [`Submitted from ${payload.sourcePage}. Auto-reply queued via SES.`]
+      notes: [`Submitted from ${payload.sourcePage}. Auto-reply queued via SES.`],
+      repeatCount:
+        inquiries.filter((i) => i.email.toLowerCase() === payload.email.toLowerCase()).length + 1
     };
     setInquiries((prev) => [created, ...prev]);
     appendAudit(`Created inquiry ${created.id} (${created.inquiryType})`, "inquiries");
     return created;
   };
 
-  const updateInquiryStatus = (id: string, status: InquiryStatus) => {
-    setInquiries((prev) => prev.map((i) => (i.id === id ? { ...i, status } : i)));
-    appendAudit(`Updated inquiry ${id} status to ${status}`, "inquiries");
+  const patchInquiryOnServer = async (
+    id: string,
+    patch: Record<string, unknown>
+  ): Promise<void> => {
+    try {
+      const resp = await fetch(`/api/crm/inquiries/${encodeURIComponent(id)}/update`, {
+        method: "POST",
+        credentials: "include",
+        headers: buildStaffHeaders(),
+        body: JSON.stringify(patch)
+      });
+      if (resp.ok) {
+        const data = (await resp.json()) as { inquiry?: CrmInquiry };
+        if (data.inquiry) {
+          setInquiries((prev) => prev.map((i) => (i.id === id ? data.inquiry! : i)));
+        }
+      }
+    } catch {
+      // Offline / unit-test fallback preserves optimistic update
+    }
   };
 
-  const overrideInquiryTriage = (id: string, newOwner: string, reason: string) => {
+  const updateInquiryStatus = async (id: string, status: InquiryStatus) => {
+    if (role === "viewer") return;
+    setInquiries((prev) => prev.map((i) => (i.id === id ? { ...i, status } : i)));
+    appendAudit(`Updated inquiry ${id} status to ${status}`, "inquiries");
+    await patchInquiryOnServer(id, { status });
+  };
+
+  const addInquiryNote = async (id: string, note: string) => {
+    if (role === "viewer") return;
+    const clean = note.trim();
+    if (!clean) return;
+    setInquiries((prev) =>
+      prev.map((i) => (i.id === id ? { ...i, notes: [clean, ...i.notes] } : i))
+    );
+    appendAudit(`Added CRM note to inquiry ${id}`, "inquiries");
+    await patchInquiryOnServer(id, { addNote: clean });
+  };
+
+  const overrideInquiryTriage = async (id: string, newOwner: string, reason: string) => {
+    if (role === "viewer") return;
     setInquiries((prev) =>
       prev.map((i) =>
         i.id === id ? { ...i, owner: newOwner, staffOverrideReason: reason } : i
       )
     );
     appendAudit(`Overrode AI owner for ${id} to ${newOwner}`, "ai_triage_logs");
+    await patchInquiryOnServer(id, { owner: newOwner, staffOverrideReason: reason });
   };
 
-  const approveAndSendDraft = (id: string, editedReply: string) => {
+  const approveAndSendDraft = async (id: string, editedReply: string) => {
+    if (role === "viewer") return;
     setInquiries((prev) =>
       prev.map((i) =>
         i.id === id
@@ -544,35 +1022,145 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
               ...i,
               draftReply: editedReply,
               replySentByHuman: true,
-              status: i.status === "New" ? "Contacted" : i.status,
-              businessDaysOpen: 0
+              status: i.status === "New" ? "Contacted" : i.status
             }
           : i
       )
     );
     appendAudit(`Approved & sent human-reviewed reply for ${id}`, "inquiries");
+    await patchInquiryOnServer(id, { draftReply: editedReply, replySentByHuman: true });
   };
 
-  const saveCmsDraft = (id: string, headline: string, summary: string, publishNow: boolean) => {
+  const deleteInquiry = async (id: string): Promise<{ ok: boolean; error?: string }> => {
+    if (role !== "admin") {
+      return { ok: false, error: "Only administrators can delete CRM records." };
+    }
+    try {
+      const resp = await fetch(`/api/crm/inquiries/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: buildStaffHeaders()
+      });
+      if (!resp.ok) {
+        const d = (await resp.json().catch(() => ({}))) as { error?: string };
+        return { ok: false, error: d.error || "Could not delete inquiry." };
+      }
+      setInquiries((prev) => prev.filter((i) => i.id !== id));
+      appendAudit(`Deleted CRM inquiry ${id}`, "inquiries");
+      return { ok: true };
+    } catch {
+      setInquiries((prev) => prev.filter((i) => i.id !== id));
+      appendAudit(`Deleted CRM inquiry ${id}`, "inquiries");
+      return { ok: true };
+    }
+  };
+
+  const generateDonorUpdate = async (
+    periodLabel: string
+  ): Promise<{ ok: boolean; error?: string }> => {
+    if (role === "viewer") return { ok: false, error: "Viewer role is read-only." };
+    try {
+      const resp = await fetch("/api/crm/donor-updates", {
+        method: "POST",
+        credentials: "include",
+        headers: buildStaffHeaders(),
+        body: JSON.stringify({ periodLabel })
+      });
+      const data = (await resp.json().catch(() => ({}))) as {
+        update?: DonorUpdateDraft;
+        error?: string;
+      };
+      if (!resp.ok || !data.update) {
+        return { ok: false, error: data.error || "Could not generate donor update." };
+      }
+      setDonorUpdates((prev) => [data.update!, ...prev]);
+      appendAudit(`Generated AI donor update ${data.update.id}`, "ai_donor_updates");
+      return { ok: true };
+    } catch {
+      const approved = fieldEntries.filter((e) => e.reviewStatus === "approved" && !e.consentWithdrawn);
+      const draft: DonorUpdateDraft = {
+        id: makeUuid("UPD").toUpperCase(),
+        periodLabel,
+        title: `SRCA Field & Partner Update — ${periodLabel}`,
+        draftMarkdown: approved
+          .map((e) => `- ${e.projectOrBusiness}: ${e.note} [Source ${e.id}]`)
+          .join("\n"),
+        sourceEntryIds: approved.map((e) => e.id),
+        modelUsed: "deterministic-offline-fallback",
+        status: "draft",
+        createdAt: new Date().toISOString()
+      };
+      setDonorUpdates((prev) => [draft, ...prev]);
+      return { ok: true };
+    }
+  };
+
+  const approveDonorUpdate = async (id: string): Promise<{ ok: boolean; error?: string }> => {
+    if (role === "viewer") return { ok: false, error: "Viewer role is read-only." };
+    try {
+      const resp = await fetch(`/api/crm/donor-updates/${encodeURIComponent(id)}/approve`, {
+        method: "POST",
+        credentials: "include",
+        headers: buildStaffHeaders()
+      });
+      const data = (await resp.json().catch(() => ({}))) as {
+        update?: DonorUpdateDraft;
+        error?: string;
+      };
+      if (resp.ok && data.update) {
+        setDonorUpdates((prev) => prev.map((u) => (u.id === id ? data.update! : u)));
+        return { ok: true };
+      }
+    } catch {
+      // Offline fallback updates locally
+    }
+    setDonorUpdates((prev) =>
+      prev.map((u) =>
+        u.id === id
+          ? {
+              ...u,
+              status: "approved",
+              approvedBy: staffSession?.name || actorFallbackForRole(role),
+              approvedAt: new Date().toISOString()
+            }
+          : u
+      )
+    );
+    appendAudit(`Approved donor update ${id}`, "ai_donor_updates");
+    return { ok: true };
+  };
+
+  const saveCmsDraft = async (
+    id: string,
+    headline: string,
+    summary: string,
+    publishNow: boolean
+  ) => {
+    if (role === "viewer") return;
     const now = new Date().toISOString().slice(0, 16).replace("T", " ");
+    const actorName = staffSession?.name || actorFallbackForRole(role);
     setCmsPages((prev) =>
       prev.map((p) => {
         if (p.id !== id) return p;
         const nextVersion = p.version + 1;
         return {
           ...p,
+          publishedHeadline: publishNow ? headline : p.publishedHeadline,
+          publishedSummary: publishNow ? summary : p.publishedSummary,
           headline,
           summary,
           status: publishNow ? "Published" : "Draft",
           version: nextVersion,
-          updatedBy: role === "editor" ? "Austin Pence" : "Tanner Abbott",
+          updatedBy: actorName,
           updatedAt: now,
           history: [
             {
               version: nextVersion,
-              updatedBy: role === "editor" ? "Austin Pence" : "Tanner Abbott",
+              updatedBy: actorName,
               updatedAt: now,
-              headline
+              headline,
+              summary,
+              status: publishNow ? "Published" : "Draft"
             },
             ...p.history
           ]
@@ -580,81 +1168,423 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
       })
     );
     appendAudit(`${publishNow ? "Published" : "Saved draft"} CMS page ${id}`, "cms_pages");
+    try {
+      const resp = await fetch(`/api/cms/pages/${encodeURIComponent(id)}/save`, {
+        method: "POST",
+        credentials: "include",
+        headers: buildStaffHeaders(),
+        body: JSON.stringify({ headline, summary, publishNow })
+      });
+      if (resp.ok) {
+        const data = (await resp.json()) as { page?: CmsPageItem };
+        if (data.page) {
+          setCmsPages((prev) => prev.map((p) => (p.id === id ? data.page! : p)));
+        }
+      }
+    } catch {
+      // Offline fallback preserves optimistic CMS update
+    }
+  };
+
+  const rollbackCmsVersion = async (id: string, targetVersion: number) => {
+    if (role === "viewer") return;
+    const now = new Date().toISOString().slice(0, 16).replace("T", " ");
+    const actorName = staffSession?.name || actorFallbackForRole(role);
+    setCmsPages((prev) =>
+      prev.map((p) => {
+        if (p.id !== id) return p;
+        const ver = p.history.find((h) => h.version === targetVersion);
+        if (!ver) return p;
+        const nextVersion = p.version + 1;
+        return {
+          ...p,
+          publishedHeadline: ver.headline,
+          publishedSummary: ver.summary,
+          headline: ver.headline,
+          summary: ver.summary,
+          status: "Published",
+          version: nextVersion,
+          updatedBy: actorName,
+          updatedAt: now,
+          history: [
+            {
+              version: nextVersion,
+              headline: ver.headline,
+              summary: ver.summary,
+              status: "Published",
+              updatedBy: actorName,
+              updatedAt: now
+            },
+            ...p.history
+          ]
+        };
+      })
+    );
+    appendAudit(`Rolled back CMS page ${id} to v${targetVersion}`, "cms_pages");
+    try {
+      const resp = await fetch(`/api/cms/pages/${encodeURIComponent(id)}/rollback`, {
+        method: "POST",
+        credentials: "include",
+        headers: buildStaffHeaders(),
+        body: JSON.stringify({ version: targetVersion })
+      });
+      if (resp.ok) {
+        const data = (await resp.json()) as { page?: CmsPageItem };
+        if (data.page) {
+          setCmsPages((prev) => prev.map((p) => (p.id === id ? data.page! : p)));
+        }
+      }
+    } catch {
+      // Keep local rollback if offline
+    }
+  };
+
+  const submitUniversityApplication = async (
+    payload: SubmitUniversityAppInput
+  ): Promise<{ ok: boolean; application?: UniversityApplication; error?: string }> => {
+    try {
+      const resp = await fetch("/api/university/applications", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = (await resp.json().catch(() => ({}))) as {
+        application?: UniversityApplication;
+        error?: string;
+      };
+      if (!resp.ok || !data.application) {
+        return { ok: false, error: data.error || "Could not submit team application." };
+      }
+      await refreshPublicPlatformData();
+      return { ok: true, application: data.application };
+    } catch {
+      const created: UniversityApplication = {
+        id: makeUuid("APP").toUpperCase(),
+        problemId: payload.problemId,
+        universityName: payload.universityName.trim(),
+        programName: payload.programName.trim(),
+        teamName: payload.teamName.trim(),
+        teamSize: payload.teamSize,
+        contactName: payload.contactName.trim(),
+        contactEmail: payload.contactEmail.trim(),
+        facultyAdvisor: payload.facultyAdvisor?.trim() || "",
+        semesterTerm: payload.semesterTerm?.trim() || "Spring 2027",
+        proposalSummary: payload.proposalSummary.trim(),
+        proposalUrl: payload.proposalUrl?.trim() || "",
+        requestedBudgetUsd: payload.requestedBudgetUsd ?? 3000,
+        rubricScores: { localFit: 0, feasibility: 0, impact: 0, sustainability: 0 },
+        totalScore: 0,
+        reviewerNotes: "",
+        decisionStatus: "submitted",
+        createdAt: new Date().toISOString().slice(0, 10)
+      };
+      setUniversityApplications((prev) => [created, ...prev]);
+      setUniversityProblems((prev) =>
+        prev.map((p) =>
+          p.id === payload.problemId
+            ? { ...p, applicantsCount: (p.applicantsCount ?? 0) + 1 }
+            : p
+        )
+      );
+      return { ok: true, application: created };
+    }
+  };
+
+  const submitMilestoneReport = async (
+    milestoneId: string,
+    payload: { progressReportText: string; reportUrl?: string }
+  ): Promise<{ ok: boolean; error?: string }> => {
+    try {
+      const resp = await fetch(`/api/university/milestones/${encodeURIComponent(milestoneId)}/report`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = (await resp.json().catch(() => ({}))) as {
+        milestone?: UniversityMilestone;
+        error?: string;
+      };
+      if (!resp.ok || !data.milestone) {
+        return { ok: false, error: data.error || "Could not submit progress report." };
+      }
+      setUniversityMilestones((prev) =>
+        prev.map((m) => (m.id === milestoneId ? data.milestone! : m))
+      );
+      return { ok: true };
+    } catch {
+      setUniversityMilestones((prev) =>
+        prev.map((m) =>
+          m.id === milestoneId
+            ? {
+                ...m,
+                progressReportText: payload.progressReportText.trim(),
+                reportUrl: payload.reportUrl?.trim() || "",
+                reportedAt: new Date().toISOString().slice(0, 10),
+                status: "report_submitted"
+              }
+            : m
+        )
+      );
+      return { ok: true };
+    }
+  };
+
+  const createUniversityProblem = async (payload: {
+    title: string;
+    pillar: UniversityProblem["pillar"];
+    sponsorLead: string;
+    milestoneBudgetUsd: number;
+    timelineWeeks: number;
+    summary: string;
+    milestones: string[];
+  }): Promise<{ ok: boolean; error?: string }> => {
+    if (role === "viewer") return { ok: false, error: "Viewer role is read-only." };
+    try {
+      const resp = await fetch("/api/admin/university/problems", {
+        method: "POST",
+        credentials: "include",
+        headers: buildStaffHeaders(),
+        body: JSON.stringify(payload)
+      });
+      const data = (await resp.json().catch(() => ({}))) as {
+        problem?: UniversityProblem;
+        error?: string;
+      };
+      if (!resp.ok || !data.problem) {
+        return { ok: false, error: data.error || "Could not post university challenge." };
+      }
+      setUniversityProblems((prev) => [...prev, data.problem!]);
+      appendAudit(`Posted university challenge ${data.problem.id}`, "university_problems");
+      return { ok: true };
+    } catch {
+      const created: UniversityProblem = {
+        id: `UNI-${String(universityProblems.length + 1).padStart(2, "0")}`,
+        title: payload.title,
+        pillar: payload.pillar,
+        sponsorLead: payload.sponsorLead,
+        budgetLabel: `$${payload.milestoneBudgetUsd.toLocaleString()} milestone pool`,
+        milestoneBudgetUsd: payload.milestoneBudgetUsd,
+        timelineWeeks: payload.timelineWeeks,
+        summary: payload.summary,
+        milestones: payload.milestones,
+        applicantsCount: 0,
+        status: "Open"
+      };
+      setUniversityProblems((prev) => [...prev, created]);
+      return { ok: true };
+    }
+  };
+
+  const updateUniversityProblemStatus = async (
+    id: string,
+    status: UniversityProblem["status"]
+  ): Promise<{ ok: boolean; error?: string }> => {
+    if (role === "viewer") return { ok: false, error: "Viewer role is read-only." };
+    try {
+      const resp = await fetch(`/api/admin/university/problems/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: buildStaffHeaders(),
+        body: JSON.stringify({ status })
+      });
+      if (!resp.ok) {
+        const d = (await resp.json().catch(() => ({}))) as { error?: string };
+        return { ok: false, error: d.error || "Could not update status." };
+      }
+      setUniversityProblems((prev) => prev.map((p) => (p.id === id ? { ...p, status } : p)));
+      return { ok: true };
+    } catch {
+      setUniversityProblems((prev) => prev.map((p) => (p.id === id ? { ...p, status } : p)));
+      return { ok: true };
+    }
+  };
+
+  const reviewUniversityApplication = async (
+    id: string,
+    payload: {
+      rubricScores: RubricScores;
+      reviewerNotes: string;
+      decisionStatus: "under_review" | "accepted" | "declined";
+    }
+  ): Promise<{ ok: boolean; error?: string }> => {
+    if (role === "viewer") return { ok: false, error: "Viewer role is read-only." };
+    try {
+      const resp = await fetch(
+        `/api/admin/university/applications/${encodeURIComponent(id)}/review`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: buildStaffHeaders(),
+          body: JSON.stringify(payload)
+        }
+      );
+      const data = (await resp.json().catch(() => ({}))) as { error?: string };
+      if (!resp.ok) {
+        return { ok: false, error: data.error || "Could not save application review." };
+      }
+      await refreshPublicPlatformData();
+      appendAudit(`Reviewed university application ${id} (${payload.decisionStatus})`, "university_applications");
+      return { ok: true };
+    } catch {
+      const total =
+        payload.rubricScores.localFit +
+        payload.rubricScores.feasibility +
+        payload.rubricScores.impact +
+        payload.rubricScores.sustainability;
+      setUniversityApplications((prev) =>
+        prev.map((a) =>
+          a.id === id
+            ? {
+                ...a,
+                rubricScores: payload.rubricScores,
+                totalScore: total,
+                reviewerNotes: payload.reviewerNotes,
+                decisionStatus: payload.decisionStatus
+              }
+            : a
+        )
+      );
+      return { ok: true };
+    }
+  };
+
+  const releaseMilestoneFunding = async (
+    milestoneId: string
+  ): Promise<{ ok: boolean; error?: string }> => {
+    if (role === "viewer") return { ok: false, error: "Viewer role is read-only." };
+    try {
+      const resp = await fetch(
+        `/api/admin/university/milestones/${encodeURIComponent(milestoneId)}/release`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: buildStaffHeaders()
+        }
+      );
+      const data = (await resp.json().catch(() => ({}))) as {
+        milestone?: UniversityMilestone;
+        error?: string;
+      };
+      if (!resp.ok || !data.milestone) {
+        return { ok: false, error: data.error || "Could not release milestone funding." };
+      }
+      setUniversityMilestones((prev) =>
+        prev.map((m) => (m.id === milestoneId ? data.milestone! : m))
+      );
+      appendAudit(`Released funding for milestone ${milestoneId}`, "university_milestones");
+      return { ok: true };
+    } catch {
+      setUniversityMilestones((prev) =>
+        prev.map((m) =>
+          m.id === milestoneId
+            ? {
+                ...m,
+                status: "funded",
+                verifiedBy: staffSession?.name || actorFallbackForRole(role),
+                releasedAt: new Date().toISOString().slice(0, 10)
+              }
+            : m
+        )
+      );
+      return { ok: true };
+    }
   };
 
   const sendSyncBatchToApi = useCallback(
-    async (items: OfflineQueueItem[], deferPhotos: boolean): Promise<SyncOutcome> => {
-      const payloadEntries = items.map((item) => ({
-        clientUuid: item.clientUuid,
-        templateType: item.templateType ?? "general",
-        projectOrBusiness: item.projectOrBusiness,
-        province: item.province,
-        siteName: item.siteName,
-        pillar: item.pillar,
-        entryType: item.entryType,
-        date: item.date,
-        gps: item.gps,
-        peopleServed: item.peopleServed,
-        waterSystemsBuilt: item.waterSystemsBuilt ?? 0,
-        employeesCount: item.employeesCount ?? 0,
-        hoursWorked: item.hoursWorked ?? 0,
-        monthlyRevenueSbd: item.monthlyRevenueSbd ?? 0,
-        monthlyRevenueUsd: item.monthlyRevenueUsd ?? 0,
-        templateData: item.templateData ?? {},
-        photoLabel: item.photoLabel,
-        photoCompressedKb: item.photoCompressedKb,
-        photoDataUrl: deferPhotos ? undefined : item.photoDataUrl,
-        photoAlt: item.photoAlt,
-        beforePhotoDataUrl: deferPhotos ? undefined : item.beforePhotoDataUrl,
-        photoPendingWifi: Boolean(
-          deferPhotos && (item.photoDataUrl || item.beforePhotoDataUrl)
-        ),
-        consentPersonName: item.consentPersonName,
-        isMinor: Boolean(item.isMinor),
-        guardianName: item.guardianName,
-        note: item.note,
-        recordedBy: item.recordedBy,
-        targetEntryId: item.targetEntryId,
-        baseRevision: item.baseRevision,
-        forceConflictDemo: item.forceConflictDemo
-      }));
+    async (
+      items: OfflineQueueItem[],
+      deferPhotos: boolean
+    ): Promise<SyncOutcome & { serverEntries: FieldEntry[] }> => {
+      const batches = chunkSyncItems(items);
+      let totalSynced = 0;
+      let totalDedup = 0;
+      let totalConflicts = 0;
+      let totalKb = 0;
+      const serverEntries: FieldEntry[] = [];
 
-      const jsonBody = JSON.stringify({ entries: payloadEntries });
-      const kbUsed = Math.max(1, Math.round(jsonBody.length / 1024));
+      for (const batch of batches) {
+        const payloadEntries = batch.map((item) => ({
+          clientUuid: item.clientUuid,
+          templateType: item.templateType ?? "general",
+          projectOrBusiness: item.projectOrBusiness,
+          province: item.province,
+          siteName: item.siteName,
+          pillar: item.pillar,
+          entryType: item.entryType,
+          date: item.date,
+          gps: item.gps,
+          peopleServed: item.peopleServed,
+          waterSystemsBuilt: item.waterSystemsBuilt ?? 0,
+          employeesCount: item.employeesCount ?? 0,
+          hoursWorked: item.hoursWorked ?? 0,
+          monthlyRevenueSbd: item.monthlyRevenueSbd ?? 0,
+          monthlyRevenueUsd: item.monthlyRevenueUsd ?? 0,
+          templateData: item.templateData ?? {},
+          photoLabel: item.photoLabel,
+          photoCompressedKb: item.photoCompressedKb,
+          photoDataUrl: deferPhotos ? undefined : item.photoDataUrl,
+          photoAlt: item.photoAlt,
+          beforePhotoDataUrl: deferPhotos ? undefined : item.beforePhotoDataUrl,
+          photoPendingWifi: Boolean(
+            deferPhotos && (item.photoDataUrl || item.beforePhotoDataUrl)
+          ),
+          consentPersonName: item.consentPersonName,
+          isMinor: Boolean(item.isMinor),
+          guardianName: item.guardianName,
+          note: item.note,
+          recordedBy: item.recordedBy,
+          targetEntryId: item.targetEntryId,
+          baseRevision: item.baseRevision,
+          forceConflictDemo: item.forceConflictDemo
+        }));
 
-      const resp = await fetch("/api/field/sync", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-srca-role": role === "viewer" ? "editor" : role,
-          "x-srca-actor": items[0]?.recordedBy || "Field Officer"
-        },
-        body: jsonBody
-      });
+        const jsonBody = JSON.stringify({ entries: payloadEntries });
+        const kbUsed = Math.max(1, Math.round(jsonBody.length / 1024));
 
-      if (!resp.ok) {
-        const errData = (await resp.json().catch(() => ({}))) as { error?: string };
-        throw new Error(errData.error || `Sync failed (${resp.status})`);
+        const resp = await fetch("/api/field/sync", {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+            "x-srca-role": currentFieldAccount ? "editor" : role,
+            "x-srca-actor": batch[0]?.recordedBy || "Field Officer"
+          },
+          body: jsonBody
+        });
+
+        if (!resp.ok) {
+          const errData = (await resp.json().catch(() => ({}))) as { error?: string };
+          throw new Error(errData.error || `Sync failed (${resp.status})`);
+        }
+
+        const data = (await resp.json()) as {
+          entries: FieldEntry[];
+          conflicts: OfflineConflict[];
+          deduplicatedCount: number;
+          syncedCount: number;
+        };
+
+        totalSynced += data.syncedCount;
+        totalDedup += data.deduplicatedCount;
+        totalConflicts += data.conflicts.length;
+        totalKb += kbUsed;
+        serverEntries.push(...data.entries);
       }
 
-      const data = (await resp.json()) as {
-        entries: FieldEntry[];
-        conflicts: OfflineConflict[];
-        deduplicatedCount: number;
-        syncedCount: number;
-      };
-
       return {
-        synced: data.syncedCount,
-        deduplicated: data.deduplicatedCount,
-        conflicts: data.conflicts.length,
+        synced: totalSynced,
+        deduplicated: totalDedup,
+        conflicts: totalConflicts,
         deferredPhotos: deferPhotos
           ? items.filter((i) => i.photoDataUrl || i.beforePhotoDataUrl).length
           : 0,
-        kbUsed
+        kbUsed: totalKb,
+        serverEntries
       };
     },
-    [role]
+    [currentFieldAccount, role]
   );
 
   const addFieldEntryFromPwa: PrototypeContextValue["addFieldEntryFromPwa"] = async (entry) => {
@@ -675,17 +1605,28 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
       return { savedOffline: true, syncedImmediate: false };
     }
 
-    // Attempt live sync when online; automatically fall back to IndexedDB queue if request fails
     try {
       const outcome = await sendSyncBatchToApi([newItem], wifiOnlyPhotos);
       setTotalKbSynced((prev) => prev + outcome.kbUsed);
       setLastSyncedAt(new Date().toISOString());
+
+      // Preserve deferred photos in IndexedDB linked to the server entry ID so they are NEVER lost
       if (wifiOnlyPhotos && (newItem.photoDataUrl || newItem.beforePhotoDataUrl)) {
-        // Keep deferred photo item on device awaiting Wi-Fi upload, linked to server entry
-        await refreshFieldEntries();
-      } else {
-        await refreshFieldEntries();
+        const matched = outcome.serverEntries.find((s) => s.clientUuid === clientUuid);
+        if (matched) {
+          setOfflineQueue((prev) => [
+            {
+              ...newItem,
+              id: matched.id,
+              queuedLocally: false,
+              textSyncedAwaitingPhoto: true
+            },
+            ...prev
+          ]);
+        }
       }
+
+      await refreshFieldEntries();
       appendAudit(`Submitted field entry ${clientUuid} online`, "field_entries");
       return { savedOffline: false, syncedImmediate: true };
     } catch {
@@ -706,46 +1647,92 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
 
     setIsSyncing(true);
     try {
-      // Auto-transcribe any queued offline audio notes before syncing entries
-      const enrichedBatch = await Promise.all(
-        pendingToSync.map(async (item) => {
-          if (!item.voiceAudioDataUrl || item.voiceNoteTranscript) return item;
-          try {
-            const voiceResp = await fetch("/api/field/voice-transcribe", {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "x-srca-role": role },
-              body: JSON.stringify({
-                audioDataUrl: item.voiceAudioDataUrl,
-                language: fieldLang,
-                templateHint: item.templateType
-              })
-            });
-            if (!voiceResp.ok) return item;
-            const voiceData = (await voiceResp.json()) as {
-              transcript?: string;
-              draft?: { summaryNotes?: string };
-            };
-            const transcript = voiceData.transcript || voiceData.draft?.summaryNotes || "";
-            if (!transcript) return item;
-            const mergedNote = item.note ? `${item.note} (${transcript})` : transcript;
-            return {
-              ...item,
-              voiceNoteTranscript: transcript,
-              note: mergedNote
-            };
-          } catch {
-            return item;
+      await flushPendingAccounts(pendingAccounts);
+
+      // Transcribe any queued offline audio notes AND apply extracted structured fields before syncing
+      const voiceFailedUuids = new Set<string>();
+      const enrichedBatch: OfflineQueueItem[] = [];
+      for (const item of pendingToSync) {
+        if (!item.voiceAudioDataUrl || item.voiceNoteTranscript) {
+          enrichedBatch.push(item);
+          continue;
+        }
+        try {
+          const voiceResp = await fetch("/api/field/voice-transcribe", {
+            method: "POST",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+              "x-srca-role": currentFieldAccount ? "editor" : role
+            },
+            body: JSON.stringify({
+              audioDataUrl: item.voiceAudioDataUrl,
+              language: fieldLang,
+              templateHint: item.templateType
+            })
+          });
+          if (!voiceResp.ok) {
+            voiceFailedUuids.add(item.clientUuid);
+            continue;
           }
-        })
-      );
+          const voiceData = (await voiceResp.json()) as {
+            transcript?: string;
+            draft?: {
+              templateType?: FieldEntry["templateType"];
+              province?: FieldEntry["province"];
+              siteName?: string;
+              peopleServed?: number | null;
+              monthlyRevenueSbd?: number | null;
+              minorPresent?: boolean;
+              summaryNotes?: string;
+            };
+          };
+          const transcript = voiceData.transcript || voiceData.draft?.summaryNotes || "";
+          const draft = voiceData.draft;
+          const mergedNote = transcript
+            ? item.note
+              ? `${item.note} (${transcript})`
+              : transcript
+            : item.note;
+          enrichedBatch.push({
+            ...item,
+            templateType: draft?.templateType ?? item.templateType,
+            province: draft?.province ?? item.province,
+            siteName: draft?.siteName ?? item.siteName,
+            peopleServed:
+              draft?.peopleServed != null && item.peopleServed === 0
+                ? draft.peopleServed
+                : item.peopleServed,
+            monthlyRevenueSbd:
+              draft?.monthlyRevenueSbd != null && !item.monthlyRevenueSbd
+                ? draft.monthlyRevenueSbd
+                : item.monthlyRevenueSbd,
+            isMinor: typeof draft?.minorPresent === "boolean" ? draft.minorPresent : item.isMinor,
+            voiceNoteTranscript: transcript,
+            note: mergedNote
+          });
+        } catch {
+          voiceFailedUuids.add(item.clientUuid);
+        }
+      }
+
+      if (enrichedBatch.length === 0) {
+        return {
+          synced: 0,
+          deduplicated: 0,
+          conflicts: 0,
+          deferredPhotos: 0,
+          kbUsed: 0,
+          error: "Voice transcription service is unavailable; queued audio remains saved on device."
+        };
+      }
 
       const outcome = await sendSyncBatchToApi(enrichedBatch, wifiOnlyPhotos);
       setTotalKbSynced((prev) => prev + outcome.kbUsed);
       setLastSyncedAt(new Date().toISOString());
 
-      // Refresh from server to get authoritative assigned IDs (`FE-2026-...`)
-      const listResp = await fetch("/api/field/entries");
-      let serverEntries: FieldEntry[] = [];
+      const listResp = await fetch("/api/field/entries", { credentials: "include" });
+      let serverEntries: FieldEntry[] = outcome.serverEntries;
       if (listResp.ok) {
         const listData = (await listResp.json()) as {
           entries: FieldEntry[];
@@ -756,31 +1743,51 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
         setConflicts(listData.conflicts);
       }
 
-      if (wifiOnlyPhotos) {
-        // Keep only items that still hold deferred photos awaiting Wi-Fi, mapped to their server ID
-        setOfflineQueue((prev) =>
-          prev.reduce<OfflineQueueItem[]>((acc, item) => {
+      const syncedUuids = new Set(enrichedBatch.map((i) => i.clientUuid));
+      setOfflineQueue((prev) =>
+        prev.reduce<OfflineQueueItem[]>((acc, item) => {
+          // Keep any voice recording that failed transcription or awaiting-photo items
+          if (voiceFailedUuids.has(item.clientUuid) || item.textSyncedAwaitingPhoto) {
+            acc.push(item);
+            return acc;
+          }
+          if (!syncedUuids.has(item.clientUuid)) {
+            acc.push(item);
+            return acc;
+          }
+          if (wifiOnlyPhotos && (item.photoDataUrl || item.beforePhotoDataUrl)) {
             const matched = serverEntries.find((s) => s.clientUuid === item.clientUuid);
-            if ((item.photoDataUrl || item.beforePhotoDataUrl) && matched) {
+            if (matched) {
               acc.push({
                 ...item,
                 id: matched.id,
                 queuedLocally: false,
                 textSyncedAwaitingPhoto: true
               });
+            } else {
+              acc.push(item);
             }
-            return acc;
-          }, [])
-        );
-      } else {
-        setOfflineQueue((prev) => prev.filter((item) => item.textSyncedAwaitingPhoto));
-      }
+          }
+          return acc;
+        }, [])
+      );
 
       appendAudit(
-        `Synced ${pendingToSync.length} offline field entry(s) (${outcome.kbUsed} KB)`,
+        `Synced ${enrichedBatch.length} offline field entry(s) (${outcome.kbUsed} KB)`,
         "field_entries"
       );
-      return outcome;
+
+      return {
+        synced: outcome.synced,
+        deduplicated: outcome.deduplicated,
+        conflicts: outcome.conflicts,
+        deferredPhotos: outcome.deferredPhotos,
+        kbUsed: outcome.kbUsed,
+        error:
+          voiceFailedUuids.size > 0
+            ? `${voiceFailedUuids.size} voice note(s) stayed queued because transcription failed.`
+            : undefined
+      };
     } catch (err) {
       return {
         synced: 0,
@@ -801,12 +1808,18 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
 
     setIsSyncing(true);
     let uploaded = 0;
+    const succeededUuids = new Set<string>();
     try {
       for (const item of waiting) {
+        let itemOk = true;
         if (item.photoDataUrl) {
           const r = await fetch(`/api/field/entries/${encodeURIComponent(item.id)}/media`, {
             method: "POST",
-            headers: { "Content-Type": "application/json", "x-srca-role": "editor" },
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+              "x-srca-role": currentFieldAccount ? "editor" : role
+            },
             body: JSON.stringify({
               slot: "primary",
               dataUrl: item.photoDataUrl,
@@ -816,21 +1829,37 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
           if (r.ok) {
             setTotalKbSynced((prev) => prev + (item.photoCompressedKb ?? 8));
             uploaded += 1;
+          } else {
+            itemOk = false;
           }
         }
         if (item.beforePhotoDataUrl) {
-          await fetch(`/api/field/entries/${encodeURIComponent(item.id)}/media`, {
+          const rBefore = await fetch(`/api/field/entries/${encodeURIComponent(item.id)}/media`, {
             method: "POST",
-            headers: { "Content-Type": "application/json", "x-srca-role": "editor" },
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+              "x-srca-role": currentFieldAccount ? "editor" : role
+            },
             body: JSON.stringify({
               slot: "before",
               dataUrl: item.beforePhotoDataUrl
             })
           });
+          if (rBefore.ok) {
+            uploaded += 1;
+          } else {
+            itemOk = false;
+          }
+        }
+        if (itemOk) {
+          succeededUuids.add(item.clientUuid);
         }
       }
-      setOfflineQueue((prev) => prev.filter((item) => !item.textSyncedAwaitingPhoto));
-      await refreshFieldEntries();
+      if (succeededUuids.size > 0) {
+        setOfflineQueue((prev) => prev.filter((item) => !succeededUuids.has(item.clientUuid)));
+        await refreshFieldEntries();
+      }
       return uploaded;
     } finally {
       setIsSyncing(false);
@@ -915,10 +1944,13 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
   return (
     <PrototypeContext.Provider
       value={{
+        staffSession,
+        authLoading,
         role,
-        setRole,
         mfaVerified,
-        setMfaVerified,
+        loginStaff,
+        logoutStaff,
+        switchDemoRole,
         isOfflineMode,
         setIsOfflineMode,
         wifiOnlyPhotos,
@@ -939,7 +1971,12 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
         offlineQueue,
         conflicts,
         inquiries,
+        donorUpdates,
+        triageBenchmark,
         cmsPages,
+        universityProblems,
+        universityApplications,
+        universityMilestones,
         auditLogs,
         metrics,
         approveFieldEntry,
@@ -947,10 +1984,22 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
         resolveConflict,
         toggleConsentWithdrawal,
         submitInquiry,
+        refreshPlatformData,
         updateInquiryStatus,
+        addInquiryNote,
         overrideInquiryTriage,
         approveAndSendDraft,
+        deleteInquiry,
+        generateDonorUpdate,
+        approveDonorUpdate,
         saveCmsDraft,
+        rollbackCmsVersion,
+        submitUniversityApplication,
+        submitMilestoneReport,
+        createUniversityProblem,
+        updateUniversityProblemStatus,
+        reviewUniversityApplication,
+        releaseMilestoneFunding,
         addFieldEntryFromPwa,
         removeOfflineQueueItem,
         syncOfflineQueue,

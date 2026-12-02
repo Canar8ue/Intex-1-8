@@ -485,7 +485,7 @@ export async function createOpsStore(options: {
   const driver: SqlDriver = options.pgPool
     ? createPgDriver(options.pgPool)
     : createSqliteDriver(
-        options.sqlitePath ?? path.resolve(process.cwd(), "server/data/srca-ops.sqlite")
+        options.sqlitePath ?? path.resolve(__dirname, "../../data/srca-ops.sqlite")
       );
 
   await driver.execSchema();
@@ -499,7 +499,8 @@ export async function createOpsStore(options: {
         `INSERT INTO ops_ledger_entries (
           id, entry_date, direction, category, pillar, description,
           amount_usd, amount_sbd, is_program, source, recorded_by, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT (id) DO NOTHING`,
         [
           item.id,
           item.entryDate,
@@ -525,7 +526,8 @@ export async function createOpsStore(options: {
       await driver.run(
         `INSERT INTO ops_time_logs (
           id, work_date, staff_name, team_or_site, pillar, hours, source, note, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT (id) DO NOTHING`,
         [
           log.id,
           log.workDate,

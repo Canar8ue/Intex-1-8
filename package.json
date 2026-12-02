@@ -11,6 +11,6 @@
     "build:server": "npm --prefix server run build",
     "build": "npm run build:server && npm run build:client",
     "typecheck": "npm --prefix server run typecheck && npm --prefix client run typecheck",
-    "test": "npm --prefix client run test"
+    "test": "npm --prefix server run test && npm --prefix client run test"
   }
 }

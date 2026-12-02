@@ -17,6 +17,7 @@ export function AnimatedStatNumber({
   prefix = "",
   suffix = "",
   durationMs = 900,
+  active = true,
   className = ""
 }: {
   target: number;
@@ -24,12 +25,16 @@ export function AnimatedStatNumber({
   prefix?: string;
   suffix?: string;
   durationMs?: number;
+  active?: boolean;
   className?: string;
 }) {
   const [value, setValue] = useState<number>(target);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || !active) {
+      setValue(target);
+      return;
+    }
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
       setValue(target);
@@ -54,7 +59,7 @@ export function AnimatedStatNumber({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [target, durationMs]);
+  }, [target, durationMs, active]);
 
   const formatted =
     decimals > 0
@@ -385,6 +390,9 @@ export interface DemoSitePin {
   siteName: string;
   province: FieldEntry["province"];
   statusLabel: string;
+  photoUrl: string;
+  photoAlt: string;
+  summary: string;
   x: number;
   y: number;
   labelDx: number;
@@ -397,6 +405,9 @@ export const DEMO_SITE_PINS: DemoSitePin[] = [
     siteName: "Honiara",
     province: "Guadalcanal",
     statusLabel: "Active HQ",
+    photoUrl: "/images/real-honiara-team.webp",
+    photoAlt: "SRCA Honiara local staff team in Guadalcanal",
+    summary: "Active HQ · 110 local staff, 977 students, 105 WASH stations",
     x: PROJECTED_SITE_COORDS.Honiara.x,
     y: PROJECTED_SITE_COORDS.Honiara.y,
     labelDx: -58,
@@ -407,6 +418,9 @@ export const DEMO_SITE_PINS: DemoSitePin[] = [
     siteName: "Auki",
     province: "Malaita",
     statusLabel: "District Outreach",
+    photoUrl: "/images/island-auki-malaita.webp",
+    photoAlt: "Auki harbor and lagoon coastline in Malaita Province, Solomon Islands",
+    summary: "Malaita District outreach · outer-island WASH & home repair",
     x: PROJECTED_SITE_COORDS.Auki.x,
     y: PROJECTED_SITE_COORDS.Auki.y,
     labelDx: 13,
@@ -417,6 +431,9 @@ export const DEMO_SITE_PINS: DemoSitePin[] = [
     siteName: "Ulawa",
     province: "Makira",
     statusLabel: "Church Branch",
+    photoUrl: "/images/island-ulawa-makira.webp",
+    photoAlt: "Ulawa Island coastal community and coral bay in Makira-Ulawa Province",
+    summary: "Ulawa Church Branch · 81 local members under Honiara District",
     x: PROJECTED_SITE_COORDS.Ulawa.x,
     y: PROJECTED_SITE_COORDS.Ulawa.y,
     labelDx: 13,
@@ -427,6 +444,9 @@ export const DEMO_SITE_PINS: DemoSitePin[] = [
     siteName: "Kirakira",
     province: "Makira",
     statusLabel: "Pilot Scoping",
+    photoUrl: "/images/real-small-business-classes.webp",
+    photoAlt: "Solomon Islands women's small business class for Makira HER scoping",
+    summary: "World Vision HER reusable-pad & girls' health pilot scoping",
     x: PROJECTED_SITE_COORDS.Kirakira.x,
     y: PROJECTED_SITE_COORDS.Kirakira.y,
     labelDx: -58,
@@ -482,6 +502,7 @@ export function ArchipelagoStageMap({
         }
         strokeWidth={highlightAll ? "2.1" : "1.4"}
         strokeDasharray={highlightAll ? "6 4" : "4 4"}
+        className="transition-all duration-700"
         aria-hidden="true"
       >
         {DEMO_SITE_PINS.slice(1).map((pin) => {
@@ -490,8 +511,9 @@ export function ArchipelagoStageMap({
           const midY = (hq.y + pin.y) / 2 - 22;
           return (
             <path
-              key={`arc-${pin.id}`}
+              key={`arc-${pin.id}-${highlightAll ? "lit" : "dim"}`}
               d={`M ${hq.x} ${hq.y} Q ${midX} ${midY} ${pin.x} ${pin.y}`}
+              className={highlightAll ? "demo-arc-draw" : undefined}
             />
           );
         })}
@@ -541,6 +563,7 @@ export function ArchipelagoStageMap({
                   cy={pin.y}
                   r={18}
                   fill={darkMode ? "rgba(229,185,60,0.18)" : "rgba(212,154,34,0.18)"}
+                  className="demo-pin-pulse"
                 />
                 <circle
                   cx={pin.x}

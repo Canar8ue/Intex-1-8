@@ -9,6 +9,8 @@ import {
   Droplets,
   Mic,
   RefreshCw,
+  ShieldAlert,
+  Trash2,
   Wrench,
 } from "lucide-react";
 import { useState } from "react";
@@ -22,10 +24,12 @@ export function FieldHomePage() {
     isSyncing,
     fieldEntries,
     offlineQueue,
+    conflicts,
     fieldLang,
     currentFieldAccount,
     syncOfflineQueue,
     uploadPendingWifiPhotos,
+    removeOfflineQueueItem,
   } = usePrototype();
 
   const t = FIELD_STRINGS[fieldLang];
@@ -35,8 +39,12 @@ export function FieldHomePage() {
   const pendingToSync = offlineQueue.filter((item) => !item.textSyncedAwaitingPhoto);
   const deferredPhotos = offlineQueue.filter((item) => item.textSyncedAwaitingPhoto);
   const returnedEntries = fieldEntries.filter((e) => e.reviewStatus === "rejected");
+  const openConflicts = conflicts.filter((c) => !c.resolvedChoice);
   const hasActionNeeded =
-    pendingToSync.length > 0 || deferredPhotos.length > 0 || returnedEntries.length > 0;
+    pendingToSync.length > 0 ||
+    deferredPhotos.length > 0 ||
+    returnedEntries.length > 0 ||
+    openConflicts.length > 0;
 
   const firstName = currentFieldAccount?.displayName.split(/\s+/)[0] || "";
   const greetingPrefix = fieldLang === "pis" ? "Halo" : "Hi";
@@ -186,6 +194,32 @@ export function FieldHomePage() {
                 <div className="text-sm font-extrabold text-[#8A4B08]">
                   {t.unsentTitle} ({pendingToSync.length})
                 </div>
+                <div className="space-y-1.5">
+                  {pendingToSync.map((qItem) => (
+                    <div
+                      key={qItem.clientUuid}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[#ECE4D4] bg-[#FFFDF8] px-3 py-2 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate font-bold text-[#0F2C3F]">
+                          {qItem.siteName || qItem.province} · {qItem.projectOrBusiness}
+                        </div>
+                        <div className="text-[#4E5D6C]">
+                          {qItem.date} · {qItem.peopleServed}{" "}
+                          {fieldLang === "pis" ? "pipol" : "helped"}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeOfflineQueueItem(qItem.clientUuid)}
+                        aria-label={`Discard queued report ${qItem.siteName || qItem.province}`}
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#9B1C1C] hover:bg-[#FDECEC]"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
                 <button
                   type="button"
                   disabled={isOfflineMode || isSyncing}
@@ -197,6 +231,23 @@ export function FieldHomePage() {
                     {isSyncing ? t.sendingNow : `${t.sendAllNow} (${pendingToSync.length})`}
                   </span>
                 </button>
+              </div>
+            )}
+
+            {openConflicts.length > 0 && (
+              <div className="rounded-xl border border-[#D9822B] bg-[#FFF4E5] p-3">
+                <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#7A3F06]">
+                  <ShieldAlert className="h-4 w-4 shrink-0" />
+                  <span>
+                    {t.conflictTitle} ({openConflicts.length})
+                  </span>
+                </div>
+                <Link
+                  to="/field/account"
+                  className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#8A4B08] px-3 text-xs font-bold text-white"
+                >
+                  {fieldLang === "pis" ? "Jekem Konflik lo Akaon" : "Resolve Conflict on Account"}
+                </Link>
               </div>
             )}
 

@@ -96,11 +96,19 @@ export function scanPromptInjection(input: {
     reasons.push(`Suspicious invisible/bidi Unicode characters (${invisibleCount})`);
   }
 
+  const rawWithoutInvisible = rawCombined.replace(
+    /[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,
+    ""
+  );
   const normalized = sanitizeUntrustedText(rawCombined, 12000);
+  const seenReasons = new Set<string>();
   for (const rule of INJECTION_RULES) {
-    if (rule.pattern.test(normalized)) {
-      score += rule.weight;
-      reasons.push(rule.reason);
+    if (rule.pattern.test(rawWithoutInvisible) || rule.pattern.test(normalized)) {
+      if (!seenReasons.has(rule.reason)) {
+        seenReasons.add(rule.reason);
+        score += rule.weight;
+        reasons.push(rule.reason);
+      }
     }
   }
 
@@ -151,7 +159,8 @@ export function isSafeReplyTarget(
   fromAddress: string,
   accountAddress: string,
   ownAddresses: Set<string>,
-  box: MailBox
+  box: MailBox,
+  options?: { allowInternal?: boolean }
 ): { safe: boolean; reason?: string } {
   const from = String(fromAddress || "").trim().toLowerCase();
   const account = String(accountAddress || "").trim().toLowerCase();
@@ -161,14 +170,20 @@ export function isSafeReplyTarget(
   if (box === "spam") {
     return { safe: false, reason: "Never auto-reply to spam" };
   }
-  if (from === account || ownAddresses.has(from)) {
+  if (from === account) {
     return { safe: false, reason: "Own-address loop guard" };
   }
-  const [local, domain] = from.split("@");
-  const accountDomain = account.split("@")[1] || "";
-  if (domain && accountDomain && domain === accountDomain) {
-    return { safe: false, reason: "Same-domain loop guard" };
+  if (!options?.allowInternal) {
+    if (ownAddresses.has(from)) {
+      return { safe: false, reason: "Own-address loop guard" };
+    }
+    const [, domain] = from.split("@");
+    const accountDomain = account.split("@")[1] || "";
+    if (domain && accountDomain && domain === accountDomain) {
+      return { safe: false, reason: "Same-domain loop guard" };
+    }
   }
+  const [local] = from.split("@");
   if (NOREPLY_LOCAL.test(local || "")) {
     return { safe: false, reason: "Automated or noreply sender address" };
   }
@@ -177,18 +192,20 @@ export function isSafeReplyTarget(
 
 /**
  * Post-LLM outbound validator: rejects secrets, prompt boundary leaks,
- * unauthorized external URLs, or empty/oversized replies before sending.
+ * unauthorized external URLs, dangerous URI schemes, or empty/oversized replies before sending.
  */
 export function validateOutboundReply(
   replyText: string,
-  allowedKnowledgeText: string
+  allowedKnowledgeText: string,
+  mode: "ai" | "human" = "ai"
 ): { ok: boolean; reason?: string } {
   const text = String(replyText || "").trim();
   if (!text) {
     return { ok: false, reason: "Reply text is empty" };
   }
-  if (text.length > 1800) {
-    return { ok: false, reason: "Reply exceeds 1,800 character safety limit" };
+  const maxLen = mode === "human" ? 10000 : 1800;
+  if (text.length > maxLen) {
+    return { ok: false, reason: `Reply exceeds ${maxLen.toLocaleString()} character safety limit` };
   }
 
   for (const [pattern, label] of SECRET_PATTERNS) {
@@ -197,21 +214,28 @@ export function validateOutboundReply(
     }
   }
 
-  const urls = text.match(/https?:\/\/[^\s)>\]"']+/gi) ?? [];
-  const kbLower = allowedKnowledgeText.toLowerCase();
-  for (const rawUrl of urls) {
-    const cleanUrl = rawUrl.replace(/[.,;!?]+$/, "");
-    let host = "";
-    try {
-      host = new URL(cleanUrl).hostname.toLowerCase();
-    } catch {
-      return { ok: false, reason: `Malformed URL in reply: ${cleanUrl}` };
-    }
-    const isFirstParty =
-      host === "solomonriseandcare.com" || host.endsWith(".solomonriseandcare.com");
-    const isInKb = kbLower.includes(cleanUrl.toLowerCase());
-    if (!isFirstParty && !isInKb) {
-      return { ok: false, reason: `Unauthorized external URL blocked: ${host}` };
+  if (/\b(?:javascript|data):/i.test(text)) {
+    return { ok: false, reason: "Dangerous URI scheme blocked in reply" };
+  }
+
+  if (mode === "ai") {
+    const urls = text.match(/(?:https?:\/\/|\/\/)[^\s)>\]"']+/gi) ?? [];
+    const kbLower = allowedKnowledgeText.toLowerCase();
+    for (const rawUrl of urls) {
+      const normalizedUrl = rawUrl.startsWith("//") ? `https:${rawUrl}` : rawUrl;
+      const cleanUrl = normalizedUrl.replace(/[.,;!?]+$/, "");
+      let host = "";
+      try {
+        host = new URL(cleanUrl).hostname.toLowerCase();
+      } catch {
+        return { ok: false, reason: `Malformed URL in reply: ${cleanUrl}` };
+      }
+      const isFirstParty =
+        host === "solomonriseandcare.com" || host.endsWith(".solomonriseandcare.com");
+      const isInKb = kbLower.includes(cleanUrl.toLowerCase());
+      if (!isFirstParty && !isInKb) {
+        return { ok: false, reason: `Unauthorized external URL blocked: ${host}` };
+      }
     }
   }
 

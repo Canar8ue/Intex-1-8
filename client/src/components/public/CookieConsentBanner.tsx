@@ -4,6 +4,10 @@ import { Link } from "react-router-dom";
 export function CookieConsentBanner() {
   const [choice, setChoice] = useState<string | null>(() => {
     try {
+      if (typeof document !== "undefined") {
+        const match = document.cookie.match(/(?:^|;\s*)srca_cookie_consent=([^;]+)/);
+        if (match?.[1]) return decodeURIComponent(match[1]);
+      }
       return window.localStorage.getItem("srca_cookie_consent");
     } catch {
       return null;
@@ -19,6 +23,12 @@ export function CookieConsentBanner() {
       // Ignore storage errors in restricted environments
     }
     setChoice(value);
+    fetch("/api/preferences/cookies", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ choice: value })
+    }).catch(() => undefined);
   };
 
   return (

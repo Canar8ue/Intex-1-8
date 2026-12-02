@@ -85,7 +85,9 @@ export function FieldInboxPage() {
   useEffect(() => {
     if (isOfflineMode) return;
     let active = true;
-    fetch("/api/mail/messages?account=field@solomonriseandcare.com&box=all")
+    fetch("/api/mail/messages?account=field@solomonriseandcare.com&box=all", {
+      credentials: "include"
+    })
       .then((r) => (r.ok ? r.json() : null))
       .then((mailData: { messages?: FieldMailItem[] } | null) => {
         if (!active || !mailData?.messages) return;
@@ -207,13 +209,42 @@ export function FieldInboxPage() {
     }
   }, [selectedThreadKey, activeThread?.messages.length]);
 
+  const handleOpenThread = (th: ChatThread) => {
+    setSelectedThreadKey(th.threadKey);
+    setErrorNote(null);
+    const unreadInbound = th.messages.filter(
+      (m) => m.direction !== "out" && m.isRead === false && !m.id.startsWith("LOCAL-")
+    );
+    if (unreadInbound.length === 0) return;
+
+    const unreadIds = new Set(unreadInbound.map((m) => m.id));
+    setMessages((prev) => {
+      const next = prev.map((m) => (unreadIds.has(m.id) ? { ...m, isRead: true } : m));
+      try {
+        window.localStorage.setItem(CACHE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore quota errors
+      }
+      return next;
+    });
+    if (!isOfflineMode) {
+      for (const m of unreadInbound) {
+        fetch(`/api/mail/messages/${encodeURIComponent(m.id)}/update`, {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ isRead: true })
+        }).catch(() => undefined);
+      }
+    }
+  };
+
   const handleOpenNewOfficeChat = () => {
     const office = threads.find(
       (th) => th.contactAddress.toLowerCase() === "contact@solomonriseandcare.com"
     );
     if (office) {
-      setSelectedThreadKey(office.threadKey);
-      setErrorNote(null);
+      handleOpenThread(office);
     }
   };
 
@@ -237,29 +268,41 @@ export function FieldInboxPage() {
         .find((m) => m.direction === "in" && !m.id.startsWith("LOCAL-"));
 
       let sentOk = false;
+      let errMsg: string | null = null;
       if (inboundReplyTarget) {
         const resp = await fetch(`/api/mail/messages/${inboundReplyTarget.id}/reply`, {
           method: "POST",
+          credentials: "include",
           headers: { "Content-Type": "application/json", "X-SRCA-Actor": actor },
           body: JSON.stringify({ bodyText: text }),
         });
         sentOk = resp.ok;
+        if (!resp.ok) {
+          const d = (await resp.json().catch(() => ({}))) as { error?: string };
+          errMsg = d.error || `Failed (${resp.status})`;
+        }
       } else {
         const resp = await fetch("/api/mail/compose", {
           method: "POST",
+          credentials: "include",
           headers: { "Content-Type": "application/json", "X-SRCA-Actor": actor },
           body: JSON.stringify({
             fromAddress: "field@solomonriseandcare.com",
             toAddress: activeThread.contactAddress || "contact@solomonriseandcare.com",
             subject: `${actor}: ${activeThread.subject}`,
             bodyText: text,
+            threadKey: activeThread.threadKey,
           }),
         });
         sentOk = resp.ok;
+        if (!resp.ok) {
+          const d = (await resp.json().catch(() => ({}))) as { error?: string };
+          errMsg = d.error || `Failed (${resp.status})`;
+        }
       }
 
       if (!sentOk) {
-        setErrorNote(t.offlineChatHint);
+        setErrorNote(errMsg || t.offlineChatHint);
         return;
       }
 
@@ -332,10 +375,7 @@ export function FieldInboxPage() {
               <button
                 key={th.threadKey}
                 type="button"
-                onClick={() => {
-                  setSelectedThreadKey(th.threadKey);
-                  setErrorNote(null);
-                }}
+                onClick={() => handleOpenThread(th)}
                 className="flex min-h-[72px] w-full items-center gap-3 px-3.5 py-2.5 text-left transition hover:bg-[#F5F7FA]"
               >
                 <div className="relative shrink-0">
@@ -345,9 +385,10 @@ export function FieldInboxPage() {
                   >
                     {initialsFor(th.contactName)}
                   </div>
-                  {!isOfflineMode && (
-                    <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-white bg-[#31A24C]" />
-                  )}
+                  {!isOfflineMode &&
+                    th.contactAddress.toLowerCase().endsWith("@solomonriseandcare.com") && (
+                      <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-white bg-[#31A24C]" />
+                    )}
                 </div>
 
                 <div className="min-w-0 flex-1">
@@ -402,9 +443,10 @@ export function FieldInboxPage() {
           >
             {initialsFor(activeThread.contactName)}
           </div>
-          {!isOfflineMode && (
-            <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-[#31A24C]" />
-          )}
+          {!isOfflineMode &&
+            activeThread.contactAddress.toLowerCase().endsWith("@solomonriseandcare.com") && (
+              <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-[#31A24C]" />
+            )}
         </div>
 
         <div className="min-w-0 flex-1">
@@ -412,7 +454,11 @@ export function FieldInboxPage() {
             {activeThread.contactName}
           </div>
           <div className="text-[11px] font-medium text-[#65676B]">
-            {isOfflineMode ? t.offlineStatus : t.activeNow}
+            {isOfflineMode
+              ? t.offlineStatus
+              : activeThread.contactAddress.toLowerCase().endsWith("@solomonriseandcare.com")
+                ? t.activeNow
+                : activeThread.contactAddress}
           </div>
         </div>
       </div>

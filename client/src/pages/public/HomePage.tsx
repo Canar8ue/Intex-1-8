@@ -69,15 +69,15 @@ function DigitalDivideChart() {
           aria-hidden="true"
         >
           <div className="flex items-center gap-2">
-            <span className="w-10 text-right text-[11px] tabular-nums text-[#738291]">50 pts</span>
+            <span className="w-10 text-right text-[11px] tabular-nums text-[#4E5D6C]">50 pts</span>
             <div className="flex-1 border-t border-dashed border-[#E2E8EE]" />
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-10 text-right text-[11px] tabular-nums text-[#738291]">25 pts</span>
+            <span className="w-10 text-right text-[11px] tabular-nums text-[#4E5D6C]">25 pts</span>
             <div className="flex-1 border-t border-dashed border-[#E2E8EE]" />
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-10 text-right text-[11px] tabular-nums text-[#738291]">0 pts</span>
+            <span className="w-10 text-right text-[11px] tabular-nums text-[#4E5D6C]">0 pts</span>
             <div className="flex-1 border-t border-[#E2E8EE]" />
           </div>
         </div>
@@ -91,6 +91,7 @@ function DigitalDivideChart() {
                   {point.gapPts.toFixed(0)} pts
                 </span>
                 <div
+                  role="img"
                   className={`w-full max-w-[44px] xl:max-w-[56px] rounded-t-md transition-all ${barColors[idx % barColors.length]}`}
                   style={{ height: `${heightPct}%` }}
                   aria-label={`${point.year}: ${point.gapPts} percentage points behind global average (${point.slbPct}% vs ${point.worldPct}%)`}
@@ -129,7 +130,7 @@ export function HomePage() {
   );
 
   const defaultHeadline = "Help Communities Rise Across the Islands";
-  const headlineText = homeCms?.headline ?? defaultHeadline;
+  const headlineText = homeCms?.publishedHeadline ?? defaultHeadline;
   const isDefaultHeadline = headlineText === defaultHeadline;
 
   return (
@@ -167,7 +168,7 @@ export function HomePage() {
               )}
             </h1>
             <p className="mt-5 max-w-lg lg:ml-auto text-base leading-relaxed text-[#E2ECF5] sm:text-lg xl:text-xl">
-              {homeCms?.summary ??
+              {homeCms?.publishedSummary ??
                 "School fees, clean water, safe homes, and local jobs across the Solomon Islands."}
             </p>
             <div className="mt-8 flex lg:justify-end">
@@ -228,7 +229,7 @@ export function HomePage() {
             </div>
           </div>
           <p className="mt-8 text-center text-xs text-[#4E5D6C] tabular-nums">
-            Nov 2026 SR&amp;C data · 450+ with clean water ·{" "}
+            {metrics.asOfDate} SR&amp;C data · {metrics.washPeopleServed}+ with clean water ·{" "}
             {metrics.microloansIssuedMin}+ microloans
           </p>
         </div>
