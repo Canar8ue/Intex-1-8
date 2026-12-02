@@ -117,10 +117,10 @@ export function SlideLogoCraft({
         {/* Clean Header + Clickable Stage Tabs */}
         <div className="flex flex-wrap items-end justify-between gap-5 border-b border-[#E2E8EE] pb-6">
           <div>
-            <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-[3.25rem] leading-[1.05]">
-              A mark built to belong.
+            <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-[3.25rem] leading-[1.05] k-mask">
+              <span className="k-mask-text">A mark built to belong.</span>
             </h2>
-            <p className="mt-2 text-xs font-medium text-[#4E5D6C]">
+            <p className="mt-2 text-xs font-medium text-[#4E5D6C] k-up k-d1">
               SRCA owns all rights · SVG, PNG &amp; PDF exports
             </p>
           </div>
@@ -128,7 +128,7 @@ export function SlideLogoCraft({
           <div
             role="tablist"
             aria-label="Logo design process stages"
-            className="inline-flex flex-wrap rounded-full border border-[#E2E8EE] bg-white p-1"
+            className="inline-flex flex-wrap rounded-full border border-[#E2E8EE] bg-white p-1 k-right k-d1"
           >
             {LOGO_STAGES.map((stage, idx) => (
               <button
@@ -152,7 +152,7 @@ export function SlideLogoCraft({
         {/* Stage 0 — Early Rejected Drafts */}
         {stageIdx === 0 && (
           <div className="mt-8 grid gap-6 md:grid-cols-3">
-            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-7 demo-fade-up">
+            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-7 k-pop k-d1">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#4E5D6C]">Initial Draft</span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3F2] px-3 py-1 text-[11px] font-semibold text-[#B42318]">
@@ -173,7 +173,7 @@ export function SlideLogoCraft({
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-7 demo-fade-up demo-stagger-1">
+            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-7 k-pop k-d2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#4E5D6C]">Exploration</span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3F2] px-3 py-1 text-[11px] font-semibold text-[#B42318]">
@@ -194,7 +194,7 @@ export function SlideLogoCraft({
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-7 demo-fade-up demo-stagger-2">
+            <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-7 k-pop k-d3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#4E5D6C]">Exploration</span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3F2] px-3 py-1 text-[11px] font-semibold text-[#B42318]">

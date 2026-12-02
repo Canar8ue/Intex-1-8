@@ -1,15 +1,21 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FileCheck2, Search, ShieldAlert, ShieldCheck } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
 
 type ConsentFilter = "all" | "active" | "withdrawn";
 
 export function ConsentRegistryPage() {
-  const { fieldEntries, role, toggleConsentWithdrawal } = usePrototype();
+  const { fieldEntries, role, toggleConsentWithdrawal, refreshFieldEntries } = usePrototype();
   const [filter, setFilter] = useState<ConsentFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const records = fieldEntries.filter((e) => e.consentPersonName);
+  useEffect(() => {
+    refreshFieldEntries();
+  }, [refreshFieldEntries]);
+
+  const records = fieldEntries.filter((e) =>
+    Boolean(e.consentPersonName || e.consentWithdrawn || e.photoUrl || e.photoLabel)
+  );
   const withdrawnCount = records.filter((r) => r.consentWithdrawn).length;
   const activeCount = records.length - withdrawnCount;
   const minorCount = records.filter((r) => r.isMinor).length;
@@ -134,7 +140,9 @@ export function ConsentRegistryPage() {
                   </div>
 
                   <div className="mt-2 md:mt-0 md:px-4 md:py-3.5">
-                    <p className="font-semibold text-sm text-[#111820]">{rec.consentPersonName}</p>
+                    <p className="font-semibold text-sm text-[#111820]">
+                      {rec.consentPersonName ?? rec.projectOrBusiness}
+                    </p>
                     {rec.isMinor && (
                       <p className="mt-0.5 text-xs font-medium text-[#946208]">
                         Minor · Guardian: {rec.guardianName}

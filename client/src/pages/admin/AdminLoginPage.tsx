@@ -1,55 +1,17 @@
 import { FormEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { KeyRound, Lock, ShieldCheck, UserCheck } from "lucide-react";
+import { KeyRound, Lock, ShieldCheck } from "lucide-react";
 import { SrcaLogo } from "../../components/brand/SrcaLogo";
 import { usePrototype } from "../../context/PrototypeContext";
-import { StaffRole } from "../../data/mockSrcaData";
-
-const DEMO_ACCOUNTS: {
-  role: StaffRole;
-  label: string;
-  email: string;
-  password: string;
-  summary: string;
-}[] = [
-  {
-    role: "admin",
-    label: "Admin",
-    email: "admin@solomonriseandcare.com",
-    password: "DemoAdmin!2026",
-    summary: "Full Mail, AI, CRM, CSV export & University funding"
-  },
-  {
-    role: "editor",
-    label: "Editor",
-    email: "editor@solomonriseandcare.com",
-    password: "DemoEditor!2026",
-    summary: "Mail, AI triage, field approvals & CMS publishing (no CSV export)"
-  },
-  {
-    role: "viewer",
-    label: "Viewer",
-    email: "viewer@solomonriseandcare.com",
-    password: "DemoViewer!2026",
-    summary: "Strictly read-only access across queues and logs"
-  }
-];
 
 export function AdminLoginPage() {
   const { loginStaff } = usePrototype();
   const navigate = useNavigate();
-  const [email, setEmail] = useState("admin@solomonriseandcare.com");
-  const [password, setPassword] = useState("DemoAdmin!2026");
-  const [code, setCode] = useState("123456");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  const fillDemo = (acc: (typeof DEMO_ACCOUNTS)[number]) => {
-    setEmail(acc.email);
-    setPassword(acc.password);
-    setCode("123456");
-    setErrorMsg(null);
-  };
 
   const handleSignIn = async (e: FormEvent) => {
     e.preventDefault();
@@ -72,41 +34,10 @@ export function AdminLoginPage() {
         <div>
           <h1 className="text-xl font-bold text-[#111820]">Staff Sign-In &amp; MFA</h1>
           <p className="text-xs text-[#4E5D6C]">
-            Signed HttpOnly session cookies, password verification, and 6-digit TOTP MFA.
+            Authorized SRCA staff only. Sign in with your staff email, password, and 6-digit
+            authenticator code.
           </p>
         </div>
-      </div>
-
-      <div className="mt-4">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#4E5D6C]">
-          Quick Demo Accounts
-        </p>
-        <div className="mt-2 grid grid-cols-3 gap-2">
-          {DEMO_ACCOUNTS.map((acc) => {
-            const active = email.toLowerCase() === acc.email;
-            return (
-              <button
-                key={acc.role}
-                type="button"
-                onClick={() => fillDemo(acc)}
-                className={`rounded-xl border px-2.5 py-2 text-left text-xs transition-colors cursor-pointer ${
-                  active
-                    ? "border-[#0F4477] bg-[#EBF2F9] text-[#0F4477]"
-                    : "border-[#E2E8EE] bg-[#F7F9FB] text-[#111820] hover:bg-white"
-                }`}
-              >
-                <div className="flex items-center gap-1 font-semibold">
-                  <UserCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  <span>{acc.label}</span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-        <p className="mt-2 text-[11px] text-[#4E5D6C]">
-          {DEMO_ACCOUNTS.find((a) => a.email === email.toLowerCase())?.summary ||
-            "Demo authenticator code: 123456"}
-        </p>
       </div>
 
       <form onSubmit={handleSignIn} className="mt-5 space-y-4">
@@ -117,6 +48,7 @@ export function AdminLoginPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
+            placeholder="name@solomonriseandcare.com"
             autoComplete="username"
             className="mt-1.5 w-full rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-2.5 text-sm text-[#111820] focus:bg-white"
           />
@@ -132,6 +64,7 @@ export function AdminLoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
+            placeholder="Enter your password"
             autoComplete="current-password"
             className="mt-1.5 w-full rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-2.5 text-sm text-[#111820] focus:bg-white"
           />
@@ -149,6 +82,8 @@ export function AdminLoginPage() {
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
             required
+            placeholder="000000"
+            autoComplete="one-time-code"
             className="mt-1.5 w-full rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-2.5 text-center text-base font-semibold tracking-[0.25em] tabular-nums text-[#111820] focus:bg-white"
           />
         </label>
@@ -168,7 +103,7 @@ export function AdminLoginPage() {
           className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F4477] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0B335A] disabled:opacity-60 transition-colors cursor-pointer"
         >
           <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-          <span>{busy ? "Verifying MFA..." : "Verify MFA & Sign In"}</span>
+          <span>{busy ? "Signing in..." : "Sign In"}</span>
         </button>
       </form>
     </div>

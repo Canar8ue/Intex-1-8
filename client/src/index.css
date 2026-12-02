@@ -47,293 +47,426 @@
 }
 
 /* ============================================================================
- * Two-layer GPU-composited Keynote slide transitions (6 curated styles)
- * Zero filter:blur during full-screen swaps to guarantee 60fps on projectors.
+ * Web-Native Choreographed Slide Stage & Element-Level Motion System
+ * Instead of flat Google-Slides rectangles sliding across, each slide's inner
+ * elements (headlines, lens-unmasked photos, parallax columns, spring cards,
+ * live charts) choreograph independently while bespoke Solomon FX bridge beats.
  * ============================================================================ */
 
-/* 1. Iris Sunrise (circular expanding dawn reveal) */
-@keyframes demoTrIrisInFwd {
-  from {
-    clip-path: circle(0% at 50% 52%);
-    transform: scale(1.06);
-  }
-  to {
-    clip-path: circle(145% at 50% 52%);
-    transform: scale(1);
-  }
+/* Stage-level subtle spatial depth envelopes */
+@keyframes demoStageFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-@keyframes demoTrIrisOutFwd {
-  from {
-    transform: scale(1);
-    opacity: 1;
+@keyframes demoStageFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes demoStageSpatialInFwd {
+  from { opacity: 0; transform: scale(0.91); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes demoStageSpatialOutFwd {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.1); }
+}
+@keyframes demoStageSpatialInBwd {
+  from { opacity: 0; transform: scale(1.08); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes demoStageSpatialOutBwd {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.91); }
+}
+
+@keyframes demoStageWaveIn {
+  0% { opacity: 0; }
+  42% { opacity: 0; }
+  58% { opacity: 1; }
+  100% { opacity: 1; }
+}
+@keyframes demoStageWaveOut {
+  0% { opacity: 1; }
+  48% { opacity: 1; }
+  62% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+.demo-stage-fade-in { animation: demoStageFadeIn 540ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.demo-stage-fade-out { animation: demoStageFadeOut 440ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+
+.demo-stage-spatial-in-fwd { animation: demoStageSpatialInFwd 680ms cubic-bezier(0.16, 1, 0.3, 1) both; will-change: transform, opacity; }
+.demo-stage-spatial-out-fwd { animation: demoStageSpatialOutFwd 580ms cubic-bezier(0.4, 0, 0.2, 1) both; will-change: transform, opacity; }
+.demo-stage-spatial-in-bwd { animation: demoStageSpatialInBwd 680ms cubic-bezier(0.16, 1, 0.3, 1) both; will-change: transform, opacity; }
+.demo-stage-spatial-out-bwd { animation: demoStageSpatialOutBwd 580ms cubic-bezier(0.4, 0, 0.2, 1) both; will-change: transform, opacity; }
+
+.demo-stage-wave-in { animation: demoStageWaveIn 820ms linear both; }
+.demo-stage-wave-out { animation: demoStageWaveOut 820ms linear both; }
+
+/* Bespoke Interstitial FX: Wantok Breath Ripples */
+@keyframes demoFxRipple {
+  0% {
+    transform: scale(0.08);
+    opacity: 0.9;
   }
-  to {
-    transform: scale(0.95);
+  70% {
     opacity: 0.35;
   }
-}
-@keyframes demoTrIrisInBwd {
-  from {
-    transform: scale(0.95);
-    opacity: 0.4;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
   }
 }
-@keyframes demoTrIrisOutBwd {
-  from {
-    clip-path: circle(145% at 50% 52%);
-    transform: scale(1);
-  }
-  to {
-    clip-path: circle(0% at 50% 52%);
-    transform: scale(1.05);
-  }
+.demo-fx-ripple {
+  position: absolute;
+  width: 64vmin;
+  height: 64vmin;
+  border-radius: 9999px;
+  border: 2.5px solid #E5B93C;
+  box-shadow: 0 0 36px rgba(229, 185, 60, 0.32);
+  will-change: transform, opacity;
+}
+.demo-fx-ripple-1 {
+  animation: demoFxRipple 760ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;
+}
+.demo-fx-ripple-2 {
+  border-color: #0F4477;
+  box-shadow: 0 0 28px rgba(15, 68, 119, 0.25);
+  animation: demoFxRipple 820ms cubic-bezier(0.16, 1, 0.3, 1) 90ms both;
+}
+.demo-fx-ripple-3 {
+  border-color: #175C3E;
+  box-shadow: 0 0 28px rgba(23, 92, 62, 0.25);
+  animation: demoFxRipple 880ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
 }
 
-/* 2. 3D Book Swing (perspective card swing) */
-@keyframes demoTrBookInFwd {
-  from {
-    opacity: 0;
-    transform: perspective(1400px) translateX(58%) rotateY(-22deg) scale(0.92);
+/* Bespoke Interstitial FX: Multi-layer Pacific Ocean Swells */
+@keyframes demoFxWaveSweep {
+  0% {
+    transform: translate3d(105%, 0, 0);
   }
-  to {
-    opacity: 1;
-    transform: perspective(1400px) translateX(0) rotateY(0deg) scale(1);
+  45% {
+    transform: translate3d(0%, 0, 0);
   }
-}
-@keyframes demoTrBookOutFwd {
-  from {
-    opacity: 1;
-    transform: perspective(1400px) translateX(0) rotateY(0deg) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: perspective(1400px) translateX(-44%) rotateY(18deg) scale(0.91);
+  100% {
+    transform: translate3d(-115%, 0, 0);
   }
 }
-@keyframes demoTrBookInBwd {
-  from {
-    opacity: 0;
-    transform: perspective(1400px) translateX(-58%) rotateY(22deg) scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: perspective(1400px) translateX(0) rotateY(0deg) scale(1);
-  }
+.demo-fx-wave {
+  will-change: transform;
 }
-@keyframes demoTrBookOutBwd {
-  from {
-    opacity: 1;
-    transform: perspective(1400px) translateX(0) rotateY(0deg) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: perspective(1400px) translateX(44%) rotateY(-18deg) scale(0.91);
-  }
+.demo-fx-wave-1 {
+  animation: demoFxWaveSweep 820ms cubic-bezier(0.45, 0, 0.25, 1) 0ms both;
+}
+.demo-fx-wave-2 {
+  animation: demoFxWaveSweep 820ms cubic-bezier(0.45, 0, 0.25, 1) 55ms both;
+}
+.demo-fx-wave-3 {
+  animation: demoFxWaveSweep 820ms cubic-bezier(0.45, 0, 0.25, 1) 110ms both;
 }
 
-/* 3. Ocean Wave Wipe (diagonal Pacific curtain wipe) */
-@keyframes demoTrWaveInFwd {
-  from {
-    clip-path: polygon(100% 0, 100% 0, 100% 100%, 84% 100%);
-    transform: translateX(4%);
-  }
-  to {
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-    transform: translateX(0);
-  }
+/* Bespoke Interstitial FX: Architectural Sun & Reticle */
+@keyframes demoFxReticleH {
+  0% { transform: scaleX(0); opacity: 0; }
+  35% { transform: scaleX(1); opacity: 0.9; }
+  100% { transform: scaleX(1.1); opacity: 0; }
 }
-@keyframes demoTrWaveOutFwd {
-  from {
-    transform: translateX(0) scale(1);
-    opacity: 1;
-  }
-  to {
-    transform: translateX(-14%) scale(0.96);
-    opacity: 0.4;
-  }
+@keyframes demoFxReticleV {
+  0% { transform: scaleY(0); opacity: 0; }
+  35% { transform: scaleY(1); opacity: 0.85; }
+  100% { transform: scaleY(1.1); opacity: 0; }
 }
-@keyframes demoTrWaveInBwd {
-  from {
-    transform: translateX(-14%) scale(0.96);
-    opacity: 0.4;
-  }
-  to {
-    transform: translateX(0) scale(1);
-    opacity: 1;
-  }
+@keyframes demoFxSunRing {
+  0% { transform: scale(0.15) rotate(-25deg); opacity: 0; }
+  40% { transform: scale(1) rotate(0deg); opacity: 0.85; }
+  100% { transform: scale(2.1) rotate(20deg); opacity: 0; }
 }
-@keyframes demoTrWaveOutBwd {
-  from {
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-    transform: translateX(0);
-  }
-  to {
-    clip-path: polygon(100% 0, 100% 0, 100% 100%, 84% 100%);
-    transform: translateX(4%);
-  }
+.demo-fx-reticle-h {
+  animation: demoFxReticleH 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.demo-fx-reticle-v {
+  animation: demoFxReticleV 680ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
+}
+.demo-fx-sun-ring {
+  width: 240px;
+  height: 240px;
+  border-radius: 9999px;
+  border: 2px dashed rgba(212, 154, 34, 0.8);
+  box-shadow: inset 0 0 40px rgba(212, 154, 34, 0.22);
+  animation: demoFxSunRing 740ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* 4. Camera Zoom-Dive (fly through into next chapter) */
-@keyframes demoTrZoomInFwd {
-  from {
-    opacity: 0;
-    transform: scale(0.86);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+/* Bespoke Interstitial FX: Editorial Sun Gold Hairline */
+@keyframes demoFxHairlineFwd {
+  0% { transform: translate3d(102vw, 0, 0); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 0.9; }
+  100% { transform: translate3d(-4vw, 0, 0); opacity: 0; }
 }
-@keyframes demoTrZoomOutFwd {
-  from {
-    opacity: 1;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.12);
-  }
+@keyframes demoFxHairlineBwd {
+  0% { transform: translate3d(-4vw, 0, 0); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 0.9; }
+  100% { transform: translate3d(102vw, 0, 0); opacity: 0; }
 }
-@keyframes demoTrZoomInBwd {
-  from {
-    opacity: 0;
-    transform: scale(1.12);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+.demo-fx-hairline {
+  will-change: transform, opacity;
 }
-@keyframes demoTrZoomOutBwd {
-  from {
-    opacity: 1;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(0.86);
-  }
+.demo-fx-hairline-fwd {
+  animation: demoFxHairlineFwd 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.demo-fx-hairline-bwd {
+  animation: demoFxHairlineBwd 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* 5. Parallax Editorial Curtain (layered museum board glide) */
-@keyframes demoTrCurtainInFwd {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-@keyframes demoTrCurtainOutFwd {
-  from {
-    transform: translateX(0) scale(1);
-    opacity: 1;
-  }
-  to {
-    transform: translateX(-26%) scale(0.94);
-    opacity: 0.45;
-  }
-}
-@keyframes demoTrCurtainInBwd {
-  from {
-    transform: translateX(-26%) scale(0.94);
-    opacity: 0.45;
-  }
-  to {
-    transform: translateX(0) scale(1);
-    opacity: 1;
-  }
-}
-@keyframes demoTrCurtainOutBwd {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(100%);
-  }
+/* ============================================================================
+ * Element-Level State-Driven Choreography ([data-slide-state])
+ * Replays crisply every single time a frontloaded slide becomes active!
+ * ============================================================================ */
+.k-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
 }
 
-/* 6. Vertical Lift (crisp rising stage reveal) */
-@keyframes demoTrLiftInFwd {
-  from {
-    transform: translateY(100%) scale(0.985);
-  }
-  to {
-    transform: translateY(0) scale(1);
-  }
+.k-mask-text {
+  display: block;
+  transition:
+    transform 780ms cubic-bezier(0.16, 1, 0.3, 1) var(--k-d, 0ms),
+    opacity 540ms ease-out var(--k-d, 0ms);
 }
-@keyframes demoTrLiftOutFwd {
-  from {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-  }
-  to {
-    transform: translateY(-14%) scale(0.93);
-    opacity: 0.4;
-  }
+[data-slide-state="idle"] .k-mask-text {
+  transform: translate3d(0, 108%, 0);
+  opacity: 0;
+  transition: none;
 }
-@keyframes demoTrLiftInBwd {
-  from {
-    transform: translateY(-14%) scale(0.93);
-    opacity: 0.4;
-  }
-  to {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-  }
+[data-slide-state="active"] .k-mask-text {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
 }
-@keyframes demoTrLiftOutBwd {
-  from {
-    transform: translateY(0) scale(1);
-  }
-  to {
-    transform: translateY(100%) scale(0.985);
-  }
+[data-slide-state="leaving"] .k-mask-text {
+  transform: translate3d(0, -45%, 0);
+  opacity: 0;
+  transition:
+    transform 380ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,
+    opacity 280ms ease-in 0ms;
 }
 
-/* Live Demo 3D perspective iframe card transitions (Slide 11) */
+.k-up {
+  transition:
+    transform 760ms cubic-bezier(0.16, 1, 0.3, 1) var(--k-d, 0ms),
+    opacity 560ms ease-out var(--k-d, 0ms);
+}
+[data-slide-state="idle"] .k-up {
+  transform: translate3d(0, 34px, 0) scale(0.98);
+  opacity: 0;
+  transition: none;
+}
+[data-slide-state="active"] .k-up {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+}
+[data-slide-state="leaving"] .k-up {
+  transform: translate3d(0, -22px, 0) scale(0.98);
+  opacity: 0;
+  transition:
+    transform 380ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,
+    opacity 280ms ease-in 0ms;
+}
+
+.k-left {
+  transition:
+    transform 800ms cubic-bezier(0.16, 1, 0.3, 1) var(--k-d, 0ms),
+    opacity 560ms ease-out var(--k-d, 0ms);
+}
+[data-slide-state="idle"] .k-left {
+  transform: translate3d(-52px, 0, 0);
+  opacity: 0;
+  transition: none;
+}
+[data-slide-state="active"] .k-left {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+[data-slide-state="leaving"] .k-left {
+  transform: translate3d(-32px, 0, 0);
+  opacity: 0;
+  transition:
+    transform 380ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,
+    opacity 280ms ease-in 0ms;
+}
+
+.k-right {
+  transition:
+    transform 800ms cubic-bezier(0.16, 1, 0.3, 1) var(--k-d, 0ms),
+    opacity 560ms ease-out var(--k-d, 0ms);
+}
+[data-slide-state="idle"] .k-right {
+  transform: translate3d(52px, 0, 0);
+  opacity: 0;
+  transition: none;
+}
+[data-slide-state="active"] .k-right {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+[data-slide-state="leaving"] .k-right {
+  transform: translate3d(32px, 0, 0);
+  opacity: 0;
+  transition:
+    transform 380ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,
+    opacity 280ms ease-in 0ms;
+}
+
+.k-photo {
+  transition:
+    clip-path 880ms cubic-bezier(0.16, 1, 0.3, 1) var(--k-d, 0ms),
+    transform 880ms cubic-bezier(0.16, 1, 0.3, 1) var(--k-d, 0ms),
+    opacity 620ms ease-out var(--k-d, 0ms);
+}
+[data-slide-state="idle"] .k-photo {
+  clip-path: inset(9% 6% 9% 6% round 28px);
+  transform: scale(1.08);
+  opacity: 0;
+  transition: none;
+}
+[data-slide-state="active"] .k-photo {
+  clip-path: inset(0% 0% 0% 0% round 24px);
+  transform: scale(1);
+  opacity: 1;
+}
+[data-slide-state="leaving"] .k-photo {
+  transform: scale(1.04);
+  opacity: 0;
+  transition:
+    transform 420ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,
+    opacity 320ms ease-in 0ms;
+}
+
+.k-pop {
+  transition:
+    transform 760ms cubic-bezier(0.34, 1.38, 0.64, 1) var(--k-d, 0ms),
+    opacity 460ms ease-out var(--k-d, 0ms);
+}
+[data-slide-state="idle"] .k-pop {
+  transform: translate3d(0, 22px, 0) scale(0.88);
+  opacity: 0;
+  transition: none;
+}
+[data-slide-state="active"] .k-pop {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+}
+[data-slide-state="leaving"] .k-pop {
+  transform: translate3d(0, -14px, 0) scale(0.94);
+  opacity: 0;
+  transition:
+    transform 360ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,
+    opacity 260ms ease-in 0ms;
+}
+
+.k-bar-x {
+  transform-origin: left;
+  transition: transform 820ms cubic-bezier(0.16, 1, 0.3, 1) var(--k-d, 120ms);
+}
+[data-slide-state="idle"] .k-bar-x {
+  transform: scaleX(0);
+  transition: none;
+}
+[data-slide-state="active"] .k-bar-x {
+  transform: scaleX(1);
+}
+
+.k-bar-y {
+  transform-origin: bottom;
+  transition: transform 820ms cubic-bezier(0.16, 1, 0.3, 1) var(--k-d, 120ms);
+}
+[data-slide-state="idle"] .k-bar-y {
+  transform: scaleY(0);
+  transition: none;
+}
+[data-slide-state="active"] .k-bar-y {
+  transform: scaleY(1);
+}
+
+.k-d1 { --k-d: 75ms; }
+.k-d2 { --k-d: 150ms; }
+.k-d3 { --k-d: 225ms; }
+.k-d4 { --k-d: 300ms; }
+.k-d5 { --k-d: 375ms; }
+.k-d6 { --k-d: 450ms; }
+
+/* Add wave-wake breathing room so elements emerge directly behind the sweeping Pacific wave */
+[data-fx-wake="true"] .k-mask-text,
+[data-fx-wake="true"] .k-up,
+[data-fx-wake="true"] .k-left,
+[data-fx-wake="true"] .k-right,
+[data-fx-wake="true"] .k-photo,
+[data-fx-wake="true"] .k-pop,
+[data-fx-wake="true"] .k-bar-x,
+[data-fx-wake="true"] .k-bar-y {
+  transition-delay: calc(var(--k-d, 0ms) + 280ms);
+}
+
+/* Stage-Manager 3D Live Demo Transitions (Slide 11) */
+@keyframes demoStageChassisBounceA {
+  0% { transform: scale(1); }
+  36% { transform: scale(0.962); }
+  100% { transform: scale(1); }
+}
+@keyframes demoStageChassisBounceB {
+  0% { transform: scale(1); }
+  36% { transform: scale(0.962); }
+  100% { transform: scale(1); }
+}
+.demo-chassis-bounce,
+.demo-chassis-bounce-a {
+  animation: demoStageChassisBounceA 540ms cubic-bezier(0.34, 1.32, 0.64, 1) both;
+}
+.demo-chassis-bounce-b {
+  animation: demoStageChassisBounceB 540ms cubic-bezier(0.34, 1.32, 0.64, 1) both;
+}
+
 @keyframes demoIframeEnterFwd {
-  from {
+  0% {
     opacity: 0;
-    transform: perspective(1200px) translateX(22%) rotateY(-8deg) scale(0.95);
+    transform: perspective(1500px) translate3d(34%, 0, -140px) rotateY(-16deg) scale(0.88);
   }
-  to {
+  100% {
     opacity: 1;
-    transform: perspective(1200px) translateX(0) rotateY(0deg) scale(1);
+    transform: perspective(1500px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
   }
 }
 @keyframes demoIframeExitFwd {
-  from {
+  0% {
     opacity: 1;
-    transform: perspective(1200px) translateX(0) rotateY(0deg) scale(1);
+    transform: perspective(1500px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
   }
-  to {
+  100% {
     opacity: 0;
-    transform: perspective(1200px) translateX(-22%) rotateY(8deg) scale(0.94);
+    transform: perspective(1500px) translate3d(-34%, 0, -140px) rotateY(16deg) scale(0.86);
   }
 }
 @keyframes demoIframeEnterBwd {
-  from {
+  0% {
     opacity: 0;
-    transform: perspective(1200px) translateX(-22%) rotateY(8deg) scale(0.95);
+    transform: perspective(1500px) translate3d(-34%, 0, -140px) rotateY(16deg) scale(0.88);
   }
-  to {
+  100% {
     opacity: 1;
-    transform: perspective(1200px) translateX(0) rotateY(0deg) scale(1);
+    transform: perspective(1500px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
   }
 }
 @keyframes demoIframeExitBwd {
-  from {
+  0% {
     opacity: 1;
-    transform: perspective(1200px) translateX(0) rotateY(0deg) scale(1);
+    transform: perspective(1500px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
   }
-  to {
+  100% {
     opacity: 0;
-    transform: perspective(1200px) translateX(22%) rotateY(-8deg) scale(0.94);
+    transform: perspective(1500px) translate3d(34%, 0, -140px) rotateY(-16deg) scale(0.86);
   }
 }
 
@@ -414,40 +547,10 @@
   animation: demoSlideEnter 400ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.demo-tr-iris-in-fwd { animation: demoTrIrisInFwd 720ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: clip-path, transform; }
-.demo-tr-iris-out-fwd { animation: demoTrIrisOutFwd 720ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-.demo-tr-iris-in-bwd { animation: demoTrIrisInBwd 720ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-.demo-tr-iris-out-bwd { animation: demoTrIrisOutBwd 720ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: clip-path, transform; }
-
-.demo-tr-book-in-fwd { animation: demoTrBookInFwd 680ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-.demo-tr-book-out-fwd { animation: demoTrBookOutFwd 680ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-.demo-tr-book-in-bwd { animation: demoTrBookInBwd 680ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-.demo-tr-book-out-bwd { animation: demoTrBookOutBwd 680ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-
-.demo-tr-wave-in-fwd { animation: demoTrWaveInFwd 700ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: clip-path, transform; }
-.demo-tr-wave-out-fwd { animation: demoTrWaveOutFwd 700ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-.demo-tr-wave-in-bwd { animation: demoTrWaveInBwd 700ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-.demo-tr-wave-out-bwd { animation: demoTrWaveOutBwd 700ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: clip-path, transform; }
-
-.demo-tr-zoom-in-fwd { animation: demoTrZoomInFwd 660ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-.demo-tr-zoom-out-fwd { animation: demoTrZoomOutFwd 660ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-.demo-tr-zoom-in-bwd { animation: demoTrZoomInBwd 660ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-.demo-tr-zoom-out-bwd { animation: demoTrZoomOutBwd 660ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-
-.demo-tr-curtain-in-fwd { animation: demoTrCurtainInFwd 680ms cubic-bezier(0.22, 1, 0.36, 1) both; box-shadow: -28px 0 60px rgba(7, 28, 51, 0.32); will-change: transform; }
-.demo-tr-curtain-out-fwd { animation: demoTrCurtainOutFwd 680ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-.demo-tr-curtain-in-bwd { animation: demoTrCurtainInBwd 680ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-.demo-tr-curtain-out-bwd { animation: demoTrCurtainOutBwd 680ms cubic-bezier(0.22, 1, 0.36, 1) both; box-shadow: -28px 0 60px rgba(7, 28, 51, 0.32); will-change: transform; }
-
-.demo-tr-lift-in-fwd { animation: demoTrLiftInFwd 680ms cubic-bezier(0.22, 1, 0.36, 1) both; box-shadow: 0 -24px 56px rgba(7, 28, 51, 0.24); will-change: transform; }
-.demo-tr-lift-out-fwd { animation: demoTrLiftOutFwd 680ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-.demo-tr-lift-in-bwd { animation: demoTrLiftInBwd 680ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-.demo-tr-lift-out-bwd { animation: demoTrLiftOutBwd 680ms cubic-bezier(0.22, 1, 0.36, 1) both; box-shadow: 0 -24px 56px rgba(7, 28, 51, 0.24); will-change: transform; }
-
-.demo-iframe-enter-fwd { animation: demoIframeEnterFwd 500ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-.demo-iframe-exit-fwd { animation: demoIframeExitFwd 500ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-.demo-iframe-enter-bwd { animation: demoIframeEnterBwd 500ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-.demo-iframe-exit-bwd { animation: demoIframeExitBwd 500ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
+.demo-iframe-enter-fwd { animation: demoIframeEnterFwd 560ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
+.demo-iframe-exit-fwd { animation: demoIframeExitFwd 560ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
+.demo-iframe-enter-bwd { animation: demoIframeEnterBwd 560ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
+.demo-iframe-exit-bwd { animation: demoIframeExitBwd 560ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
 
 .demo-fade-up {
   animation: demoFadeUp 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -504,30 +607,23 @@
 
 @media (prefers-reduced-motion: reduce) {
   .demo-slide-enter,
-  .demo-tr-iris-in-fwd,
-  .demo-tr-iris-out-fwd,
-  .demo-tr-iris-in-bwd,
-  .demo-tr-iris-out-bwd,
-  .demo-tr-book-in-fwd,
-  .demo-tr-book-out-fwd,
-  .demo-tr-book-in-bwd,
-  .demo-tr-book-out-bwd,
-  .demo-tr-wave-in-fwd,
-  .demo-tr-wave-out-fwd,
-  .demo-tr-wave-in-bwd,
-  .demo-tr-wave-out-bwd,
-  .demo-tr-zoom-in-fwd,
-  .demo-tr-zoom-out-fwd,
-  .demo-tr-zoom-in-bwd,
-  .demo-tr-zoom-out-bwd,
-  .demo-tr-curtain-in-fwd,
-  .demo-tr-curtain-out-fwd,
-  .demo-tr-curtain-in-bwd,
-  .demo-tr-curtain-out-bwd,
-  .demo-tr-lift-in-fwd,
-  .demo-tr-lift-out-fwd,
-  .demo-tr-lift-in-bwd,
-  .demo-tr-lift-out-bwd,
+  .demo-stage-fade-in,
+  .demo-stage-fade-out,
+  .demo-stage-spatial-in-fwd,
+  .demo-stage-spatial-out-fwd,
+  .demo-stage-spatial-in-bwd,
+  .demo-stage-spatial-out-bwd,
+  .demo-stage-wave-in,
+  .demo-stage-wave-out,
+  .demo-fx-ripple,
+  .demo-fx-wave,
+  .demo-fx-reticle-h,
+  .demo-fx-reticle-v,
+  .demo-fx-sun-ring,
+  .demo-fx-hairline,
+  .demo-chassis-bounce,
+  .demo-chassis-bounce-a,
+  .demo-chassis-bounce-b,
   .demo-iframe-enter-fwd,
   .demo-iframe-exit-fwd,
   .demo-iframe-enter-bwd,
@@ -540,6 +636,20 @@
   .demo-pin-pulse,
   .demo-arc-draw {
     animation: none;
+  }
+
+  .k-mask-text,
+  .k-up,
+  .k-left,
+  .k-right,
+  .k-photo,
+  .k-pop,
+  .k-bar-x,
+  .k-bar-y {
+    transition: none;
+    transform: none;
+    clip-path: none;
+    opacity: 1;
   }
 }
 

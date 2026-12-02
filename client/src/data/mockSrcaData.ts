@@ -852,7 +852,8 @@ function formatAsOfMonthYear(dates: string[]): string {
 }
 
 export function computePublicMetrics(entries: FieldEntry[]) {
-  const approved = entries.filter((e) => e.reviewStatus === "approved" && !e.consentWithdrawn);
+  // Aggregate metrics reflect all admin-approved entries; consent withdrawal only hides media/names/stories.
+  const approved = entries.filter((e) => e.reviewStatus === "approved");
   const peopleServed = approved.reduce((sum, e) => sum + e.peopleServed, 0);
   const computersPlaced = approved.reduce((sum, e) => sum + (e.computersPlaced ?? 0), 0);
   const waterSystemsBuilt = approved.reduce((sum, e) => sum + (e.waterSystemsBuilt ?? 0), 0);
@@ -871,7 +872,6 @@ export function computePublicMetrics(entries: FieldEntry[]) {
       (e) =>
         e.pillar === "basic-human-needs" &&
         !(e.waterSystemsBuilt ?? 0) &&
-        e.templateType !== "home_repair" &&
         (/widow|food/i.test(e.projectOrBusiness) || /widow|food/i.test(e.note))
     )
     .reduce((sum, e) => sum + e.peopleServed, 0);

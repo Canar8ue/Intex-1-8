@@ -89,13 +89,24 @@ export function generateTotpCode(secret: string, windowOffset = 0): string {
 
 /**
  * Verifies a 6-digit TOTP authenticator code (+/- 1 30-second window).
- * Accepts demo code "123456" only for seeded demo staff accounts in non-strict mode
- * so judges/TAs can verify MFA cleanly without an external authenticator app.
+ * When SRCA_STAFF_MFA_CODE (6 digits) is set in the environment, only that private
+ * code (via constant-time compare) or a valid RFC 6238 TOTP code is accepted.
+ * When SRCA_STRICT_MFA=true, only live RFC 6238 TOTP codes are accepted.
+ * Falls back to demo code "123456" only in local/test dev without a configured secret.
  */
 export function verifyMfaCode(code: string, mfaSecret: string, allowDemoCode = true): boolean {
   const clean = String(code || "").trim();
   if (!/^\d{6}$/.test(clean)) return false;
-  if (allowDemoCode && clean === "123456") return true;
+
+  const configuredCode = (process.env.SRCA_STAFF_MFA_CODE || "").trim();
+  if (/^\d{6}$/.test(configuredCode)) {
+    const a = Buffer.from(clean, "utf-8");
+    const b = Buffer.from(configuredCode, "utf-8");
+    if (a.length === b.length && crypto.timingSafeEqual(a, b)) return true;
+  } else if (process.env.SRCA_STRICT_MFA !== "true" && allowDemoCode && clean === "123456") {
+    return true;
+  }
+
   for (const offset of [-1, 0, 1]) {
     if (generateTotpCode(mfaSecret, offset) === clean) return true;
   }

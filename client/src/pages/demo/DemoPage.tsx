@@ -17,12 +17,13 @@ import {
   ActiveDemoSlide,
   DEMO_ALL_IMAGE_URLS,
   DEMO_SLIDES,
-  type DemoTransitionKind
+  type DemoTransitionEffect
 } from "./DemoSlides";
+import { DemoTransitionFx } from "./DemoTransitionFx";
 import { MiniBambooEqualizer } from "./DemoVisuals";
 import { type PipeNoteEvent, solomonAudio } from "./solomonAudio";
 
-const SLIDE_TRANSITION_MS = 720;
+const SLIDE_TRANSITION_MS = 920;
 
 function readSlideIndexFromHash(): number {
   if (typeof window === "undefined") return 0;
@@ -39,7 +40,8 @@ export function DemoPage() {
   const [step, setStep] = useState<number>(0);
   const [leavingIdx, setLeavingIdx] = useState<number | null>(null);
   const [leavingStep, setLeavingStep] = useState<number>(0);
-  const [transitionKind, setTransitionKind] = useState<DemoTransitionKind>("iris");
+  const [transitionEffect, setTransitionEffect] = useState<DemoTransitionEffect>("ripples");
+  const [transitionSeq, setTransitionSeq] = useState<number>(0);
   const [navDirection, setNavDirection] = useState<"forward" | "backward">("forward");
   const [isAudioPlaying, setIsAudioPlaying] = useState<boolean>(false);
   const [volume, setVolume] = useState<number>(0.42);
@@ -81,7 +83,7 @@ export function DemoPage() {
       }
 
       const dir: "forward" | "backward" = clamped < currIdx ? "backward" : "forward";
-      const kind: DemoTransitionKind =
+      const effect: DemoTransitionEffect =
         dir === "forward" ? DEMO_SLIDES[clamped].transition : DEMO_SLIDES[currIdx].transition;
 
       if (transitionTimerRef.current !== null) {
@@ -92,7 +94,8 @@ export function DemoPage() {
       setLeavingIdx(currIdx);
       setLeavingStep(stepRef.current);
       setNavDirection(dir);
-      setTransitionKind(kind);
+      setTransitionEffect(effect);
+      setTransitionSeq((n) => n + 1);
       setSlideIdx(clamped);
       setStep(clampedStep);
 
@@ -336,11 +339,13 @@ export function DemoPage() {
   return (
     <div
       ref={stageRef}
-      className="relative h-screen w-screen overflow-hidden bg-[#071C33] text-[#111820] select-none"
+      className={`relative h-screen w-screen overflow-hidden text-[#111820] select-none transition-colors duration-700 ${
+        isDark ? "bg-[#071C33]" : "bg-[#FAFBFD]"
+      }`}
     >
       {/* Top Minimal Brand & Control Header */}
       {!cinemaMode && (
-        <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between px-5 py-4 sm:px-8">
+        <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-between px-5 py-4 sm:px-8">
           <div className="pointer-events-auto flex items-center gap-4">
             <Link
               to="/"
@@ -463,7 +468,7 @@ export function DemoPage() {
         </button>
       )}
 
-      {/* Frontloaded Persistent Slide Stage with Two-Layer Keynote Transitions */}
+      {/* Frontloaded Persistent Slide Stage with Element-Level Web Choreography */}
       <main
         aria-label={`Slide ${slideIdx + 1} of ${totalSlides}: ${currentMeta.title}`}
         className="relative h-full w-full overflow-hidden"
@@ -473,33 +478,43 @@ export function DemoPage() {
           const isLeaving = idx === leavingIdx;
           const isVisible = isActive || isLeaving;
           const dirShort = navDirection === "backward" ? "bwd" : "fwd";
-          const peelLeavingOnTop =
-            dirShort === "bwd" &&
-            (transitionKind === "iris" ||
-              transitionKind === "wave" ||
-              transitionKind === "curtain" ||
-              transitionKind === "lift");
+          const slideState = isActive ? "active" : isLeaving ? "leaving" : "idle";
+          const isWaveWake = isActive && leavingIdx !== null && transitionEffect === "waves";
 
           let zClass = "z-0 pointer-events-none";
-          let animClass = "";
+          let stageAnimClass = "";
 
           if (isActive && leavingIdx !== null) {
-            zClass = peelLeavingOnTop ? "z-10" : "z-20";
-            animClass = `demo-tr-${transitionKind}-in-${dirShort}`;
+            zClass = "z-20";
+            if (transitionEffect === "spatial") {
+              stageAnimClass = `demo-stage-spatial-in-${dirShort}`;
+            } else if (transitionEffect === "waves") {
+              stageAnimClass = "demo-stage-wave-in";
+            } else {
+              stageAnimClass = "demo-stage-fade-in";
+            }
           } else if (isActive) {
             zClass = "z-20";
           } else if (isLeaving) {
-            zClass = `${peelLeavingOnTop ? "z-20" : "z-10"} pointer-events-none`;
-            animClass = `demo-tr-${transitionKind}-out-${dirShort}`;
+            zClass = "z-10 pointer-events-none";
+            if (transitionEffect === "spatial") {
+              stageAnimClass = `demo-stage-spatial-out-${dirShort}`;
+            } else if (transitionEffect === "waves") {
+              stageAnimClass = "demo-stage-wave-out";
+            } else {
+              stageAnimClass = "demo-stage-fade-out";
+            }
           }
 
           return (
             <section
               key={meta.id}
+              data-slide-state={slideState}
+              data-fx-wake={isWaveWake ? "true" : undefined}
               aria-label={`Slide ${idx + 1}: ${meta.title}`}
               aria-hidden={!isActive}
               style={{ visibility: isVisible ? "visible" : "hidden" }}
-              className={`absolute inset-0 h-full w-full overflow-hidden ${zClass} ${animClass}`}
+              className={`absolute inset-0 h-full w-full overflow-hidden ${zClass} ${stageAnimClass}`}
             >
               <ActiveDemoSlide
                 index={idx}
@@ -516,11 +531,18 @@ export function DemoPage() {
         })}
       </main>
 
+      {/* Bespoke Web-Native Solomon Interstitial FX Layer */}
+      <DemoTransitionFx
+        seq={transitionSeq}
+        effect={transitionEffect}
+        direction={navDirection}
+      />
+
       {/* Sleek Floating Bottom Navigation Pill with Subtle Interactive Cue Pips */}
       {!cinemaMode && (
         <footer
           aria-label="Slide controls"
-          className="pointer-events-none fixed inset-x-0 bottom-5 z-30 flex justify-center px-4"
+          className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4"
         >
           <div
             className={`pointer-events-auto flex w-full max-w-2xl items-center gap-3 rounded-full border px-3 py-2 backdrop-blur-md shadow-lg transition-colors ${

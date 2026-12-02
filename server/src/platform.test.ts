@@ -367,4 +367,40 @@ describe("SRCA Platform Auth, RBAC, CRM, CMS, University Board & AI Benchmark", 
     expect(benchmark.overallPassPct).toBeGreaterThanOrEqual(85);
     expect(benchmark.spamAccuracyPct).toBe(100);
   });
+
+  it("rejects fallback demo MFA code 123456 when SRCA_STAFF_MFA_CODE is configured", async () => {
+    const prevMfa = process.env.SRCA_STAFF_MFA_CODE;
+    process.env.SRCA_STAFF_MFA_CODE = "482913";
+    try {
+      const { baseUrl } = await makeTempPlatformEnv();
+
+      const rejected = await fetch(`${baseUrl}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: "admin@solomonriseandcare.com",
+          password: "DemoAdmin!2026",
+          code: "123456"
+        })
+      });
+      expect(rejected.status).toBe(401);
+
+      const accepted = await fetch(`${baseUrl}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: "admin@solomonriseandcare.com",
+          password: "DemoAdmin!2026",
+          code: "482913"
+        })
+      });
+      expect(accepted.status).toBe(200);
+    } finally {
+      if (prevMfa === undefined) {
+        delete process.env.SRCA_STAFF_MFA_CODE;
+      } else {
+        process.env.SRCA_STAFF_MFA_CODE = prevMfa;
+      }
+    }
+  });
 });

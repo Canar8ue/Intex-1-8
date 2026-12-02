@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { PrototypeProvider, type StaffSession } from "./context/PrototypeContext";
+import { computePublicMetrics, INITIAL_FIELD_ENTRIES } from "./data/mockSrcaData";
 import { AppRoutes } from "./App";
 
 const MOCK_ADMIN_SESSION: StaffSession = {
@@ -122,8 +123,15 @@ describe("SRCA Prototype Routes", () => {
   it("gates unauthenticated /admin behind Staff Sign-In & MFA and renders authenticated Admin surfaces when signed in", async () => {
     renderRoute("/admin");
     expect(await screen.findByRole("heading", { name: /Staff Sign-In & MFA/i })).toBeInTheDocument();
-    expect(screen.getByLabelText(/Password/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/6-digit authenticator code/i)).toBeInTheDocument();
+    const emailInput = screen.getByLabelText(/Staff email/i) as HTMLInputElement;
+    const passwordInput = screen.getByLabelText(/Password/i) as HTMLInputElement;
+    const codeInput = screen.getByLabelText(/6-digit authenticator code/i) as HTMLInputElement;
+    expect(emailInput.value).toBe("");
+    expect(passwordInput.value).toBe("");
+    expect(codeInput.value).toBe("");
+    expect(screen.queryByText(/Quick Demo Accounts/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/DemoAdmin!2026/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/123456/)).not.toBeInTheDocument();
 
     renderRoute("/admin", MOCK_ADMIN_SESSION);
     expect(await screen.findByRole("heading", { name: /Operations Overview/i })).toBeInTheDocument();
@@ -246,5 +254,18 @@ describe("SRCA Prototype Routes", () => {
     const finaleHeading = await screen.findByRole("heading", { name: /^Wantok$/i });
     expect(finaleHeading).toHaveTextContent("Wantok");
     expect(finaleHeading.textContent).not.toContain(".");
+  });
+
+  it("preserves aggregate KPI metrics when FE-2026-037 has templateType home_repair or consentWithdrawn is true", () => {
+    const serverShapedEntries = INITIAL_FIELD_ENTRIES.map((e) =>
+      e.id === "FE-2026-037"
+        ? { ...e, templateType: "home_repair" as const, consentWithdrawn: true }
+        : { ...e, consentWithdrawn: true }
+    );
+    const metrics = computePublicMetrics(serverShapedEntries);
+    expect(metrics.childrenInSchool).toBe(977);
+    expect(metrics.washStationsBuilt).toBe(105);
+    expect(metrics.localEmployees).toBe(110);
+    expect(metrics.widowsAndMothersFed).toBe(65);
   });
 });

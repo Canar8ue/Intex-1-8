@@ -250,6 +250,7 @@ export interface PlatformStore {
     id: string,
     status: StoredUniversityProblem["status"]
   ): Promise<StoredUniversityProblem | null>;
+  deleteUniversityProblem(id: string): Promise<boolean>;
   createUniversityApplication(input: {
     problemId: string;
     universityName: string;
@@ -859,6 +860,22 @@ export async function createPlatformStore(options: {
         [u.id, u.email, u.fullName, u.role, hashPassword(u.password), u.mfaSecret, b(driver, true), nowIso]
       );
     }
+  } else {
+    // Sync environment-configured staff passwords into existing DB hashes on startup
+    const envRotations: Array<[string, string | undefined]> = [
+      ["admin@solomonriseandcare.com", process.env.SRCA_ADMIN_PASSWORD],
+      ["editor@solomonriseandcare.com", process.env.SRCA_EDITOR_PASSWORD],
+      ["viewer@solomonriseandcare.com", process.env.SRCA_VIEWER_PASSWORD]
+    ];
+    for (const [email, rawPassword] of envRotations) {
+      const trimmed = (rawPassword || "").trim();
+      if (trimmed.length > 0) {
+        await driver.run(
+          "UPDATE staff_users SET password_hash = ? WHERE LOWER(email) = LOWER(?)",
+          [hashPassword(trimmed), email]
+        );
+      }
+    }
   }
 
   // Seed CRM inquiries
@@ -1004,7 +1021,7 @@ export async function createPlatformStore(options: {
         title: "Accountability & Governance",
         headline: "Stewardship & Public Filings",
         summary:
-          "Primary funder filings. SRCA (est. 2025) is primarily funded by Orchard Charities (501(c)(3), Lehi, Utah). Public IRS Form 990-PF records are below.",
+          "Primary funder filings. SRCA (est. 2025) is primarily funded by Orchard Charities (501(c)(3), Orem, Utah). Public IRS Form 990-PF records are below.",
         version: 3,
         updatedBy: "Jarin Canar",
         updatedAt: "2026-11-30 22:00",
@@ -1013,7 +1030,7 @@ export async function createPlatformStore(options: {
             version: 3,
             headline: "Stewardship & Public Filings",
             summary:
-              "Primary funder filings. SRCA (est. 2025) is primarily funded by Orchard Charities (501(c)(3), Lehi, Utah). Public IRS Form 990-PF records are below.",
+              "Primary funder filings. SRCA (est. 2025) is primarily funded by Orchard Charities (501(c)(3), Orem, Utah). Public IRS Form 990-PF records are below.",
             status: "Published",
             updatedBy: "Jarin Canar",
             updatedAt: "2026-11-30 22:00"
@@ -1052,6 +1069,62 @@ export async function createPlatformStore(options: {
         );
       }
     }
+  } else {
+    // Idempotently remove prank/typo demo-testing revisions and restore clean default CMS copy if polluted.
+    await driver.run(
+      `DELETE FROM cms_page_versions
+       WHERE headline IN ('Wow', 'Accountability', 'Ligma', 'Acountiblity', 'Help the Communitlies Rise Across the Islands', 'Help the Communities Rise Across the Islands')
+          OR summary LIKE '%Diddy%'
+          OR summary LIKE '%Skhool%'`
+    );
+    await driver.run(
+      `UPDATE cms_pages
+       SET published_headline = ?,
+           published_summary = ?,
+           draft_headline = ?,
+           draft_summary = ?,
+           version = 4,
+           updated_by = 'Tanner Abbott',
+           updated_at = '2026-11-30 22:00'
+       WHERE id = 'CMS-HOME'
+         AND (published_headline IN ('Wow', 'Help the Communitlies Rise Across the Islands', 'Help the Communities Rise Across the Islands')
+              OR draft_headline IN ('Wow', 'Help the Communitlies Rise Across the Islands', 'Help the Communities Rise Across the Islands')
+              OR published_summary LIKE '%Skhool%'
+              OR published_summary LIKE '%Diddy%'
+              OR draft_summary LIKE '%Skhool%'
+              OR draft_summary LIKE '%Diddy%')`,
+      [
+        "Help Communities Rise Across the Islands",
+        "School fees, clean water, safe homes, and local jobs across the Solomon Islands.",
+        "Help Communities Rise Across the Islands",
+        "School fees, clean water, safe homes, and local jobs across the Solomon Islands."
+      ]
+    );
+    await driver.run(
+      `UPDATE cms_pages
+       SET published_headline = ?,
+           published_summary = ?,
+           draft_headline = ?,
+           draft_summary = ?,
+           version = 3,
+           updated_by = 'Jarin Canar',
+           updated_at = '2026-11-30 22:00'
+       WHERE id = 'CMS-ACCOUNTABILITY'
+         AND (published_headline IN ('Ligma', 'Acountiblity', 'Accountability')
+              OR published_summary LIKE '%Lehi, Utah%'
+              OR draft_headline IN ('Ligma', 'Acountiblity'))`,
+      [
+        "Stewardship & Public Filings",
+        "Primary funder filings. SRCA (est. 2025) is primarily funded by Orchard Charities (501(c)(3), Orem, Utah). Public IRS Form 990-PF records are below.",
+        "Stewardship & Public Filings",
+        "Primary funder filings. SRCA (est. 2025) is primarily funded by Orchard Charities (501(c)(3), Orem, Utah). Public IRS Form 990-PF records are below."
+      ]
+    );
+    await driver.run(
+      `UPDATE cms_page_versions
+       SET summary = REPLACE(summary, 'Lehi, Utah', 'Orem, Utah')
+       WHERE summary LIKE '%Lehi, Utah%'`
+    );
   }
 
   // Seed University Board (4 challenges across all 3 pillars + 2 applications + milestones)
@@ -1784,6 +1857,13 @@ export async function createPlatformStore(options: {
       );
       const board = await store.listUniversityBoard();
       return board.problems.find((p) => p.id === id) ?? null;
+    },
+
+    async deleteUniversityProblem(id) {
+      const row = await driver.get("SELECT id FROM university_problems WHERE id = ?", [id]);
+      if (!row) return false;
+      await driver.run("DELETE FROM university_problems WHERE id = ?", [id]);
+      return true;
     },
 
     async createUniversityApplication(input) {

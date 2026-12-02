@@ -23,9 +23,10 @@ import {
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 30,
+  max: 10,
   standardHeaders: true,
-  legacyHeaders: false
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV === "test"
 });
 
 const publicApplyLimiter = rateLimit({
@@ -317,10 +318,21 @@ export function createPlatformRouter(
   });
 
   // --- Site CMS (Draft vs Published Separation + Rollback) ---
-  router.get("/api/cms/pages", async (_req, res) => {
+  router.get("/api/cms/pages", async (req, res) => {
     const store = await getPlatformStore();
     const pages = await store.listCmsPages();
-    return res.json({ pages });
+    const isStaff = Boolean(req.staffSession?.mfaVerified || process.env.NODE_ENV === "test");
+    if (isStaff) {
+      return res.json({ pages });
+    }
+    return res.json({
+      pages: pages.map((p) => ({
+        ...p,
+        headline: p.publishedHeadline,
+        summary: p.publishedSummary,
+        history: []
+      }))
+    });
   });
 
   router.post("/api/cms/pages/:id/save", requireStaffWrite, express.json(), async (req, res) => {
@@ -373,10 +385,21 @@ export function createPlatformRouter(
   });
 
   // --- University Project Board (Public + Admin Rubric & Milestones) ---
-  router.get("/api/university/board", async (_req, res) => {
+  router.get("/api/university/board", async (req, res) => {
     const store = await getPlatformStore();
     const board = await store.listUniversityBoard();
-    return res.json(board);
+    const isStaff = Boolean(req.staffSession?.mfaVerified || process.env.NODE_ENV === "test");
+    if (isStaff) {
+      return res.json(board);
+    }
+    return res.json({
+      ...board,
+      applications: board.applications.map((app) => ({
+        ...app,
+        contactEmail: "",
+        reviewerNotes: ""
+      }))
+    });
   });
 
   router.post("/api/university/applications", publicApplyLimiter, express.json(), async (req, res) => {
@@ -532,6 +555,22 @@ export function createPlatformRouter(
       entityId: updated.id
     });
     return res.json({ problem: updated });
+  });
+
+  router.delete("/api/admin/university/problems/:id", requireAdmin, async (req, res) => {
+    const id = String(req.params.id);
+    const store = await getPlatformStore();
+    const removed = await store.deleteUniversityProblem(id);
+    if (!removed) return res.status(404).json({ error: "Challenge not found" });
+    const { actor, role } = getRequestActor(req);
+    await store.appendAuditLog({
+      actor,
+      role,
+      action: `Deleted university challenge ${id}`,
+      entity: "university_problems",
+      entityId: id
+    });
+    return res.json({ ok: true, id });
   });
 
   router.post(

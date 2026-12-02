@@ -79,16 +79,15 @@ export function OurWorkPage() {
   const activePillar: PillarId =
     pillar === "basic-human-needs" || pillar === "job-creation" ? pillar : "education";
 
-  const entries = fieldEntries.filter(
-    (e) => e.reviewStatus === "approved" && !e.consentWithdrawn && e.pillar === activePillar
+  const approvedEntries = fieldEntries.filter(
+    (e) => e.reviewStatus === "approved" && e.pillar === activePillar
   );
-  const allPillarApprovedWithheld =
-    fieldEntries.some((e) => e.reviewStatus === "approved" && e.pillar === activePillar) &&
-    entries.length === 0;
+  const entries = approvedEntries.filter((e) => !e.consentWithdrawn);
+  const allPillarApprovedWithheld = approvedEntries.length > 0 && entries.length === 0;
   const homeRepairWithheld = fieldEntries.some(
     (e) => e.id === "FE-2026-037" && e.consentWithdrawn
   );
-  const totalServed = entries.reduce((sum, e) => sum + e.peopleServed, 0);
+  const totalServed = approvedEntries.reduce((sum, e) => sum + e.peopleServed, 0);
   const details = PILLAR_DETAILS[activePillar];
 
   return (
@@ -162,7 +161,7 @@ export function OurWorkPage() {
                   Approved reports
                 </p>
                 <p className="mt-1 text-3xl font-bold font-serif-display tabular-nums text-[#111820]">
-                  {entries.length}
+                  {approvedEntries.length}
                 </p>
               </div>
               <div>
