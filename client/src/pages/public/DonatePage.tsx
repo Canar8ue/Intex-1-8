@@ -2,6 +2,7 @@ import { CSSProperties, FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, CheckCircle2, FileText, Mail } from "lucide-react";
 import { ShareMessageBand } from "../../components/public/ShareMessageBand";
+import { InteriorHero } from "../../components/public/InteriorHero";
 import { usePrototype } from "../../context/PrototypeContext";
 import {
   amountToGivingRange,
@@ -241,28 +242,33 @@ export function DonatePage() {
   };
 
   return (
-    <div className="bg-[#FAF7F0]">
-      <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-12 sm:px-6 lg:px-8 xl:px-12 xl:py-16 space-y-12">
-        {/* Clean Centered Header */}
-        <header className="mx-auto max-w-2xl text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
-            Give to Solomon Rise &amp; Care
-          </h1>
-          <p className="mt-3 text-base text-[#4E5D6C]">
-            Slide to any amount to see what your gift provides in the Solomon Islands, or pick a
-            specific focus area below.
-          </p>
-          <p className="mt-3 text-xs text-[#4E5D6C]">
-            Tax-deductible U.S. gifts processed via{" "}
-            <strong className="font-semibold text-[#111820]">{ORCHARD_CHARITIES_990PF.name}</strong>{" "}
-            (501(c)(3), EIN {ORCHARD_CHARITIES_990PF.ein}) ·{" "}
-            <strong className="font-semibold text-[#0F4477]">{LATEST_FILING.directGrantPct}%</strong>{" "}
-            direct grants in {LATEST_FILING.taxYear}.{" "}
-            <Link to="/accountability" className="font-medium text-[#0F4477] hover:underline">
-              View 990-PF filings
-            </Link>
-          </p>
-        </header>
+    <div className="bg-[#F8F4E8] pb-20">
+      <InteriorHero
+        tone="emerald"
+        eyebrow="Support SRCA"
+        title="Give to Solomon Rise & Care"
+        summary={
+          <>
+            <span>
+              Slide to any amount to see what your gift provides in the Solomon Islands, or pick a
+              specific focus area below.
+            </span>
+            <span className="block mt-2.5 text-xs text-white/85">
+              Tax-deductible U.S. gifts processed via{" "}
+              <strong className="font-semibold text-white">{ORCHARD_CHARITIES_990PF.name}</strong>{" "}
+              (501(c)(3), EIN {ORCHARD_CHARITIES_990PF.ein}) ·{" "}
+              <strong className="font-semibold text-[#F5C423]">{LATEST_FILING.directGrantPct}%</strong>{" "}
+              direct grants in {LATEST_FILING.taxYear}.{" "}
+              <Link to="/accountability" className="font-semibold text-[#F5C423] underline underline-offset-2 hover:text-white">
+                View 990-PF filings
+              </Link>
+            </span>
+          </>
+        }
+        photoSrc="/images/pillar-education.webp?v=8"
+        photoAlt="Solomon Islands school students supported by SRCA"
+      />
+      <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-12 sm:px-6 lg:px-8 xl:px-12 space-y-12">
 
         {/* Interactive 4-Focus Impact Slider Card */}
         <section
@@ -590,7 +596,7 @@ export function DonatePage() {
         {/* Large Donations & Non-Liquid Assets */}
         <section
           id="large-and-asset-gifts"
-          className="scroll-mt-24 rounded-2xl border border-[#E4DDD0] bg-[#F2ECE0] p-6 sm:p-8 lg:p-10"
+          className="scroll-mt-24 rounded-2xl border border-[#F2DA8E] bg-[#FFF8E6] p-6 sm:p-8 lg:p-10"
         >
           <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] items-start">
             <div className="space-y-6">
@@ -676,17 +682,17 @@ export function DonatePage() {
                           {person.initials}
                         </div>
                       )}
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="text-sm font-bold text-[#111820] truncate">{person.name}</p>
                         <p className="text-[11px] text-[#4E5D6C] truncate">{person.role}</p>
                         <a
                           href={`mailto:${person.email}?subject=${encodeURIComponent(
                             "Major or Non-Liquid Asset Gift Inquiry"
                           )}`}
-                          className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-[#0F4477] hover:underline truncate"
+                          className="mt-0.5 inline-flex items-start gap-1 text-[11px] leading-tight font-medium text-[#0F4477] hover:underline break-all"
                         >
-                          <Mail className="h-3 w-3 shrink-0" aria-hidden="true" />
-                          <span className="truncate">{person.email}</span>
+                          <Mail className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+                          <span>{person.email}</span>
                         </a>
                       </div>
                     </div>

@@ -18,14 +18,14 @@ export function VerifiedFieldReportsGrid({
   return (
     <div id="field-reports" className="scroll-mt-24 mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8 xl:px-12">
       <div className="max-w-2xl">
-        <h2 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl">
+        <h2 className="text-3xl font-bold tracking-tight text-[#0E2A47] sm:text-4xl">
           {heading}
         </h2>
-        <p className="mt-3 text-base text-[#4E5D6C]">{subtitle}</p>
+        <p className="mt-3 text-base text-[#526273]">{subtitle}</p>
       </div>
 
       {entries.length === 0 ? (
-        <p className="srca-card mt-8 rounded-2xl p-6 text-sm text-[#4E5D6C]">
+        <p className="srca-card mt-8 rounded-2xl p-6 text-sm text-[#526273]">
           No consented field reports match the selected pillar filter right now.
         </p>
       ) : (
@@ -33,27 +33,27 @@ export function VerifiedFieldReportsGrid({
           {entries.map((story) => (
             <article
               key={story.id}
-              className="srca-card srca-card-hover group flex flex-col justify-between overflow-hidden rounded-2xl"
+              className="srca-card srca-card-hover group flex flex-col justify-between overflow-hidden rounded-2xl border-t-4 border-t-[#136F4A]"
             >
               <div className="p-6">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h3 className="text-base font-bold text-[#111820]">
+                  <h3 className="text-base font-bold text-[#0E2A47]">
                     {story.consentPersonName ?? "Community Member"}
                   </h3>
-                  <span className="text-xs text-[#4E5D6C]">
+                  <span className="text-xs text-[#526273]">
                     {story.siteName}, {story.province}
                   </span>
                 </div>
-                <p className="mt-1 text-xs font-semibold text-[#0F4477]">
+                <p className="mt-1 text-xs font-semibold text-[#0D4F8B]">
                   {PILLAR_LABELS[story.pillar]} · {story.projectOrBusiness}
                 </p>
-                <p className="mt-3 text-sm leading-relaxed text-[#4E5D6C]">{story.note}</p>
+                <p className="mt-3 text-sm leading-relaxed text-[#526273]">{story.note}</p>
                 {story.isMinor && story.guardianName && (
-                  <p className="mt-2 text-xs text-[#175C3E]">
+                  <p className="mt-2 text-xs text-[#136F4A]">
                     Guardian consent: {story.guardianName}
                   </p>
                 )}
-                <p className="mt-4 border-t border-[#E4DDD0] pt-3 text-[11px] font-medium text-[#4E5D6C] tabular-nums">
+                <p className="mt-4 border-t border-[#E3E7EC] pt-3 text-[11px] font-medium text-[#526273] tabular-nums">
                   Verified report {story.id} · {story.date}
                 </p>
               </div>

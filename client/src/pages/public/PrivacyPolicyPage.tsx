@@ -1,26 +1,25 @@
+import { InteriorHero } from "../../components/public/InteriorHero";
+
 export function PrivacyPolicyPage() {
   return (
-    <div className="bg-[#FAF7F0]">
-      <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8 xl:py-16 space-y-8">
-        <header className="border-b border-[#E4DDD0] pb-6">
-          <h1 className="text-3xl font-bold text-[#111820] sm:text-4xl">
-            Privacy &amp; Consent Policy
-          </h1>
-          <p className="mt-2 text-sm text-[#4E5D6C]">
-            Effective November 2026 · Solomon Rise &amp; Care Association
-          </p>
-        </header>
-
-        <section className="space-y-2 text-sm leading-relaxed text-[#4E5D6C]">
-          <h2 className="text-lg font-bold text-[#111820]">Minimal Data Collection</h2>
+    <div className="bg-[#F8F4E8] pb-20">
+      <InteriorHero
+        tone="navy"
+        eyebrow="Governance"
+        title="Privacy & Consent Policy"
+        summary="Effective November 2026 · Solomon Rise & Care Association"
+      />
+      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8 space-y-6">
+        <section className="srca-card rounded-2xl p-6 sm:p-7 space-y-2 text-sm leading-relaxed text-[#526273]">
+          <h2 className="text-lg font-bold text-[#0E2A47]">Minimal Data Collection</h2>
           <p>
             SRCA collects only the contact details needed to answer inquiries and coordinate
             verified programs.
           </p>
         </section>
 
-        <section className="space-y-2 text-sm leading-relaxed text-[#4E5D6C]">
-          <h2 className="text-lg font-bold text-[#111820]">
+        <section className="srca-card rounded-2xl p-6 sm:p-7 space-y-2 text-sm leading-relaxed text-[#526273]">
+          <h2 className="text-lg font-bold text-[#0E2A47]">
             Beneficiary &amp; Minor Photo Consent
           </h2>
           <p>
@@ -29,16 +28,16 @@ export function PrivacyPolicyPage() {
           </p>
         </section>
 
-        <section className="space-y-2 text-sm leading-relaxed text-[#4E5D6C]">
-          <h2 className="text-lg font-bold text-[#111820]">AI Processing Safeguards</h2>
+        <section className="srca-card rounded-2xl p-6 sm:p-7 space-y-2 text-sm leading-relaxed text-[#526273]">
+          <h2 className="text-lg font-bold text-[#0E2A47]">AI Processing Safeguards</h2>
           <p>
             Staff AI tools never receive beneficiary personal data or unconsented photos. Human
             staff review all replies before delivery.
           </p>
         </section>
 
-        <section className="space-y-2 text-sm leading-relaxed text-[#4E5D6C]">
-          <h2 className="text-lg font-bold text-[#111820]">Essential &amp; Preference Cookies</h2>
+        <section className="srca-card rounded-2xl p-6 sm:p-7 space-y-2 text-sm leading-relaxed text-[#526273]">
+          <h2 className="text-lg font-bold text-[#0E2A47]">Essential &amp; Preference Cookies</h2>
           <p>
             SRCA uses HttpOnly, SameSite=Lax session cookies (<code>srca_session</code> and{" "}
             <code>srca_field_session</code>) strictly for staff and field authentication, plus an

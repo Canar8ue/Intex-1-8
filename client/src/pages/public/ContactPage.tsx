@@ -3,6 +3,7 @@ import { useLocation, useSearchParams } from "react-router-dom";
 import { usePrototype } from "../../context/PrototypeContext";
 import { CrmInquiry, PILLAR_LABELS, PillarId } from "../../data/mockSrcaData";
 import { SRCA_ORGANIZATION } from "../../data/solomonStatsData";
+import { InteriorHero } from "../../components/public/InteriorHero";
 
 const SUPPORT_OPTIONS = ["funding", "student projects", "mentoring", "expertise", "in-kind"];
 const ALLOWED_INQUIRY_TYPES: CrmInquiry["inquiryType"][] = [
@@ -243,19 +244,16 @@ export function ContactPage() {
   };
 
   return (
-    <div className="bg-[#FAF7F0]">
-      <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-14 sm:px-6 lg:px-8 xl:px-12 xl:py-16">
-        <header className="mx-auto max-w-2xl text-center pb-10 border-b border-[#E4DDD0]">
-          <h1 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
-            Contact SRCA
-          </h1>
-          <p className="mt-3 text-base text-[#4E5D6C]">
-            <strong className="font-semibold text-[#111820]">We&apos;d love to hear from you.</strong>{" "}
-            Donors, universities, business partners, or general inquiries.
-          </p>
-        </header>
+    <div className="bg-[#F8F4E8] pb-20">
+      <InteriorHero
+        tone="navy"
+        eyebrow="Reach Out"
+        title="Contact SRCA"
+        summary="We'd love to hear from you. Donors, universities, business partners, or general inquiries."
+      />
+      <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-12 sm:px-6 lg:px-8 xl:px-12">
 
-        <div className="mt-12 grid gap-10 xl:gap-16 lg:grid-cols-[1.35fr_0.95fr] xl:grid-cols-[1.45fr_0.95fr] items-start">
+        <div className="grid gap-10 xl:gap-16 lg:grid-cols-[1.35fr_0.95fr] xl:grid-cols-[1.45fr_0.95fr] items-start">
           <div>
             <h2 className="text-xl font-bold text-[#111820] mb-4">Send us a message</h2>
             <form
@@ -534,30 +532,30 @@ export function ContactPage() {
               ))}
             </div>
 
-            <div className="rounded-2xl border border-[#E4DDD0] bg-[#F2ECE0] p-5 text-sm space-y-2">
-              <p className="font-bold text-[#111820]">Organization Offices</p>
-              <p className="text-xs text-[#4E5D6C]">
-                <strong className="text-[#111820]">Honiara Office:</strong>{" "}
+            <div className="rounded-2xl border border-[#CFE0F2] bg-[#E8F2FC] p-5 text-sm space-y-2">
+              <p className="font-bold text-[#0E2A47]">Organization Offices</p>
+              <p className="text-xs text-[#526273]">
+                <strong className="text-[#0E2A47]">Honiara Office:</strong>{" "}
                 {SRCA_ORGANIZATION.physicalAddress}
               </p>
-              <p className="text-xs text-[#4E5D6C]">
-                <strong className="text-[#111820]">Mailing:</strong> {SRCA_ORGANIZATION.postalAddress}
+              <p className="text-xs text-[#526273]">
+                <strong className="text-[#0E2A47]">Mailing:</strong> {SRCA_ORGANIZATION.postalAddress}
               </p>
-              <p className="text-xs text-[#4E5D6C] tabular-nums">
-                <strong className="text-[#111820]">Phone:</strong>{" "}
+              <p className="text-xs text-[#526273] tabular-nums">
+                <strong className="text-[#0E2A47]">Phone:</strong>{" "}
                 {SRCA_ORGANIZATION.phones.join(" · ")}
               </p>
-              <p className="text-xs text-[#4E5D6C]">
-                <strong className="text-[#111820]">Direct Office Email:</strong>{" "}
+              <p className="text-xs text-[#526273]">
+                <strong className="text-[#0E2A47]">Direct Office Email:</strong>{" "}
                 <a
                   href={`mailto:${SRCA_ORGANIZATION.officialEmail}`}
-                  className="font-medium text-[#0F4477] hover:underline"
+                  className="font-medium text-[#0D4F8B] hover:underline"
                 >
                   {SRCA_ORGANIZATION.officialEmail}
                 </a>
               </p>
-              <p className="text-xs text-[#4E5D6C]">
-                <strong className="text-[#111820]">U.S. Board &amp; University Desk:</strong> Provo,
+              <p className="text-xs text-[#526273]">
+                <strong className="text-[#0E2A47]">U.S. Board &amp; University Desk:</strong> Provo,
                 Utah
               </p>
             </div>

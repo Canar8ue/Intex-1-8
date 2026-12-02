@@ -273,10 +273,10 @@ describe("SRCA Prototype Routes", () => {
     fireEvent.click(screen.getByRole("button", { name: /Open slide overview/i }));
     fireEvent.click(await screen.findByRole("button", { name: /Built for the islands/i }));
     expect(await screen.findByRole("heading", { name: /Built for the islands\./i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Tap-to-Report Home/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Guided Visit & Photo Form/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Pijin & English Voice/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Offline & Pijin Controls/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Tap-to-Report Home/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Guided Visit & Photo Form/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Pijin & English Voice/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Offline & Pijin Controls/i })).toBeInTheDocument();
 
     // Verify Slide 12 keeps Phone preview sticky across ArrowRight navigation
     fireEvent.click(screen.getByRole("button", { name: /Open slide overview/i }));

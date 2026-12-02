@@ -1,44 +1,52 @@
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronDown, Pause, Play } from "lucide-react";
+import { ArrowRight, BookOpen, Briefcase, Droplets, HeartHandshake, Pause, Play } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
 import { DIGITAL_GAP_SERIES, NATIONAL_CONTEXT } from "../../data/solomonStatsData";
 import { SolomonIslandsMap } from "../../components/public/SolomonIslandsMap";
 import { SupportStewardshipSection } from "../../components/public/SupportStewardshipSection";
 import { ShareMessageBand } from "../../components/public/ShareMessageBand";
-import { CountUpNumber, Reveal } from "../../components/ui/MotionPrimitives";
+import {
+  HeroWaveDivider,
+  PacificWeaveTexture,
+  Reveal,
+  RollingNumber
+} from "../../components/ui/MotionPrimitives";
 import { isDemoWalkthroughFrame } from "../../lib/demoWalkthroughBridge";
 
 const HERO_SLIDES = [
   {
-    src: "/images/hero-solomon-community.webp?v=8",
-    srcSet: "/images/hero-solomon-community-sm.webp?v=8 768w, /images/hero-solomon-community.webp?v=8 1440w",
-    alt: "Coastal village jetty, palms, and calm lagoon in the Solomon Islands",
+    src: "/images/island-auki-malaita.webp",
+    alt: "Auki harbor, palm coastline, outrigger canoes, and mountain ridge in Malaita, Solomon Islands",
+    objectPosition: "object-[center_45%]",
     eager: true
   },
   {
-    src: "/images/island-auki-malaita.webp",
-    alt: "Auki harbor and coastal community along the Malaita lagoon in the Solomon Islands",
+    src: "/images/hero-solomon-community.webp?v=8",
+    srcSet: "/images/hero-solomon-community-sm.webp?v=8 768w, /images/hero-solomon-community.webp?v=8 1440w",
+    alt: "Coastal village jetty, palms, and calm lagoon in the Solomon Islands",
+    objectPosition: "object-center",
     eager: false
   },
   {
-    src: "/images/real-honiara-team.webp?v=8",
-    alt: "Solomon Rise & Care Association Honiara operations team at the Ace Compound office",
+    src: "/images/island-ulawa-makira.webp",
+    alt: "Coastal village shoreline and turquoise lagoon on Ulawa Island in Makira, Solomon Islands",
+    objectPosition: "object-[center_42%]",
     eager: false
   }
 ];
 
 /**
- * Minimalist 10-figure silhouette graphic (7 Ocean Blue, 3 warm neutral gray)
+ * Minimalist 10-figure silhouette graphic (7 Lagoon Blue, 3 warm neutral gray)
  * illustrating 68.7% informal/vulnerable livelihoods (World Bank / ILOSTAT, 2025).
  */
 function SevenInTenGraphic() {
   const figures = Array.from({ length: 10 }, (_, idx) => idx);
   return (
-    <div className="srca-card flex flex-col items-center justify-center rounded-2xl p-6 sm:p-8">
+    <div className="rounded-xl bg-[#F8F4E8] p-5 sm:p-6 flex flex-col items-center justify-center border border-[#E3E7EC]">
       <svg
         viewBox="0 0 320 152"
-        className="w-full max-w-sm lg:max-w-md xl:max-w-lg h-auto"
+        className="w-full max-w-xs sm:max-w-sm h-auto"
         role="img"
         aria-label="Seven out of ten silhouettes highlighted in blue representing 68.7 percent of Solomon Islands workers in informal or subsistence livelihoods"
       >
@@ -48,7 +56,7 @@ function SevenInTenGraphic() {
           const x = 32 + col * 64;
           const y = 16 + row * 70;
           const active = idx < 7;
-          const fill = active ? "#0F4477" : "#D6CFC2";
+          const fill = active ? "#0D4F8B" : "#CBD2DA";
           return (
             <g key={idx} transform={`translate(${x}, ${y})`}>
               <g
@@ -65,7 +73,7 @@ function SevenInTenGraphic() {
           );
         })}
       </svg>
-      <p className="mt-4 text-center text-xs text-[#4E5D6C]">
+      <p className="mt-3 text-center text-xs text-[#526273]">
         World Bank / ILOSTAT (2025)
       </p>
     </div>
@@ -73,7 +81,7 @@ function SevenInTenGraphic() {
 }
 
 /**
- * Clean monochrome Ocean Blue bar chart plotting the percentage-point gap
+ * Clean monochrome Lagoon Blue bar chart plotting the percentage-point gap
  * between global internet access and Solomon Islands access (2019-2024).
  */
 function DigitalDivideChart() {
@@ -84,42 +92,41 @@ function DigitalDivideChart() {
     "bg-[#24609B]",
     "bg-[#1A5188]",
     "bg-[#134B80]",
-    "bg-[#0F4477]"
+    "bg-[#0D4F8B]"
   ];
 
   return (
-    <div className="srca-card rounded-2xl p-4 sm:p-6">
-      <div className="relative pt-6">
-        {/* Horizontal dashed reference lines (0, 25, 50 pts) */}
+    <div className="rounded-xl bg-[#F8F4E8] p-4 sm:p-5 border border-[#E3E7EC]">
+      <div className="relative pt-4">
         <div
-          className="pointer-events-none absolute inset-x-0 top-6 bottom-8 flex flex-col justify-between"
+          className="pointer-events-none absolute inset-x-0 top-4 bottom-7 flex flex-col justify-between"
           aria-hidden="true"
         >
           <div className="flex items-center gap-2">
-            <span className="w-10 text-right text-[11px] tabular-nums text-[#4E5D6C]">50 pts</span>
-            <div className="flex-1 border-t border-dashed border-[#E4DDD0]" />
+            <span className="w-10 text-right text-[11px] tabular-nums text-[#526273]">50 pts</span>
+            <div className="flex-1 border-t border-dashed border-[#D8DFE6]" />
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-10 text-right text-[11px] tabular-nums text-[#4E5D6C]">25 pts</span>
-            <div className="flex-1 border-t border-dashed border-[#E4DDD0]" />
+            <span className="w-10 text-right text-[11px] tabular-nums text-[#526273]">25 pts</span>
+            <div className="flex-1 border-t border-dashed border-[#D8DFE6]" />
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-10 text-right text-[11px] tabular-nums text-[#4E5D6C]">0 pts</span>
-            <div className="flex-1 border-t border-[#E4DDD0]" />
+            <span className="w-10 text-right text-[11px] tabular-nums text-[#526273]">0 pts</span>
+            <div className="flex-1 border-t border-[#D8DFE6]" />
           </div>
         </div>
 
-        <div className="relative ml-12 grid grid-cols-6 items-end gap-2.5 sm:gap-4 xl:gap-6 h-52 xl:h-64">
+        <div className="relative ml-12 grid grid-cols-6 items-end gap-2 sm:gap-3 h-44">
           {DIGITAL_GAP_SERIES.map((point, idx) => {
             const heightPct = Math.round((point.gapPts / maxPts) * 100);
             return (
               <div key={point.year} className="flex flex-col items-center justify-end h-full">
-                <span className="mb-1.5 text-[11px] sm:text-xs font-semibold tabular-nums text-[#0F4477]">
+                <span className="mb-1 text-[11px] font-semibold tabular-nums text-[#0D4F8B]">
                   {point.gapPts.toFixed(0)} pts
                 </span>
                 <div
                   role="img"
-                  className={`srca-bar-reveal w-full max-w-[44px] xl:max-w-[56px] rounded-t-md ${barColors[idx % barColors.length]}`}
+                  className={`srca-bar-reveal w-full max-w-[38px] rounded-t-md ${barColors[idx % barColors.length]}`}
                   style={{
                     height: `${heightPct}%`,
                     "--bar-d": `${idx * 65}ms`
@@ -131,22 +138,20 @@ function DigitalDivideChart() {
           })}
         </div>
 
-        <div className="ml-12 mt-2 grid grid-cols-6 gap-2.5 sm:gap-4 xl:gap-6 text-center">
+        <div className="ml-12 mt-2 grid grid-cols-6 gap-2 sm:gap-3 text-center">
           {DIGITAL_GAP_SERIES.map((point) => (
-            <span key={point.year} className="text-xs font-medium tabular-nums text-[#4E5D6C]">
+            <span key={point.year} className="text-xs font-medium tabular-nums text-[#526273]">
               {point.year}
             </span>
           ))}
         </div>
       </div>
 
-      <div className="mt-5 flex flex-col items-center gap-1 text-center">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F4477] tabular-nums">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <p className="font-bold uppercase tracking-[0.1em] text-[#0D4F8B] tabular-nums">
           Global gap widened {NATIONAL_CONTEXT.gapIncreasePts} pts
         </p>
-        <p className="text-[11px] text-[#4E5D6C]">
-          World Bank / ITU (2019–2024)
-        </p>
+        <p className="text-[11px] text-[#526273]">World Bank / ITU (2019–2024)</p>
       </div>
     </div>
   );
@@ -159,31 +164,10 @@ export function HomePage() {
     (e) => e.reviewStatus === "approved" && !e.consentWithdrawn && e.consentPersonName
   );
   const inDemoWalkthrough = isDemoWalkthroughFrame();
-  const initialRef = useRef({
-    peopleServed: inDemoWalkthrough ? 1602 : metrics.peopleServed,
-    washPeopleServed: inDemoWalkthrough ? 450 : metrics.washPeopleServed,
-    washStationsBuilt: inDemoWalkthrough ? 105 : metrics.washStationsBuilt
-  });
-  const [pulseLive, setPulseLive] = useState(false);
 
   const [slideIdx, setSlideIdx] = useState(0);
   const [motionPaused, setMotionPaused] = useState(false);
-  const heroRef = useRef<HTMLElement | null>(null);
 
-  const peopleDelta = Math.max(0, metrics.peopleServed - initialRef.current.peopleServed);
-  const waterDelta = Math.max(0, metrics.washPeopleServed - initialRef.current.washPeopleServed);
-  const washDelta = Math.max(0, metrics.washStationsBuilt - initialRef.current.washStationsBuilt);
-
-  useEffect(() => {
-    if (peopleDelta > 0 || waterDelta > 0 || washDelta > 0) {
-      setPulseLive(true);
-      const timer = window.setTimeout(() => setPulseLive(false), 3200);
-      return () => window.clearTimeout(timer);
-    }
-    return undefined;
-  }, [peopleDelta, waterDelta, washDelta]);
-
-  // Gentle 7s photo cycle on the homepage hero
   useEffect(() => {
     if (inDemoWalkthrough || motionPaused) return undefined;
     if (
@@ -199,63 +183,100 @@ export function HomePage() {
     return () => window.clearInterval(timer);
   }, [inDemoWalkthrough, motionPaused]);
 
-  // Receding hero scroll progress (--hero-p 0..1)
-  useEffect(() => {
-    if (inDemoWalkthrough || typeof window === "undefined") return undefined;
-    if (
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return undefined;
-    }
-
-    let rafId = 0;
-    const updateHeroProgress = () => {
-      rafId = 0;
-      const el = heroRef.current;
-      if (!el) return;
-      const h = el.offsetHeight || 720;
-      const p = Math.max(0, Math.min(1, window.scrollY / h));
-      el.style.setProperty("--hero-p", p.toFixed(3));
-    };
-
-    const onScroll = () => {
-      if (!rafId && typeof window.requestAnimationFrame === "function") {
-        rafId = window.requestAnimationFrame(updateHeroProgress);
-      }
-    };
-
-    updateHeroProgress();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, [inDemoWalkthrough]);
-
   const defaultHeadline = "Help Communities Rise Across the Islands";
   const headlineText = homeCms?.publishedHeadline ?? defaultHeadline;
   const isDefaultHeadline = headlineText === defaultHeadline;
 
+  const pillars = [
+    {
+      metric: `${metrics.childrenInSchool} Students`,
+      title: "Education",
+      topBorder: "border-t-[#0D4F8B]",
+      accentText: "text-[#0D4F8B]",
+      iconBg: "bg-[#E8F2FC] text-[#0D4F8B]",
+      icon: BookOpen,
+      image: "/images/pillar-education.webp?v=8",
+      imageAlt: "Solomon Islands uniformed school students with local teachers and SRCA co-founders",
+      outcome: "Fees, uniforms, books, and BYU Pathway mentoring (Nursery–Form 7).",
+      cta: "Explore education",
+      to: "/work/education"
+    },
+    {
+      metric: `${metrics.washStationsBuilt} Stations`,
+      title: "Water & Homes",
+      topBorder: "border-t-[#B97810]",
+      accentText: "text-[#8A5A00]",
+      iconBg: "bg-[#FFF8E6] text-[#8A5A00]",
+      icon: Droplets,
+      image: "/images/real-wash-station.webp?v=8",
+      imageAlt: "Solomon Islander women beside a newly installed rainwater tank and concrete wash sink",
+      outcome: `Home WASH stations for ${metrics.washPeopleServed}+ people, storm repairs, and food for ${metrics.widowsAndMothersFed} widows.`,
+      cta: "Explore water & homes",
+      to: "/work/basic-human-needs"
+    },
+    {
+      metric: `${metrics.localEmployees} Staff`,
+      title: "Local Jobs",
+      topBorder: "border-t-[#136F4A]",
+      accentText: "text-[#136F4A]",
+      iconBg: "bg-[#EBF4E7] text-[#136F4A]",
+      icon: Briefcase,
+      image: "/images/real-construction-crew.webp?v=8",
+      imageAlt: "SR&C Honiara construction crew standing beside a completed WASH facility",
+      outcome:
+        "Jobs first, then businesses: local crews plus Café, Farming, and Makira pilots.",
+      cta: "Explore business pilots",
+      to: "/businesses"
+    }
+  ];
+
   return (
-    <div className="bg-[#FAF7F0]">
-      {/* Living Full-Bleed Hero with Layered Receding Scroll & Masked Typography */}
+    <div className="bg-[#F8F4E8]">
+      {/* 1. Bright Seamless Split-Blend Lagoon Blue Hero + Repeatable Woven Texture + Sand Wave */}
       <section
-        ref={heroRef}
-        className={`${
-          inDemoWalkthrough ? "relative" : "sticky top-0"
-        } z-0 flex min-h-[clamp(600px,88vh,900px)] items-center overflow-hidden bg-[#0B2844] ${
+        className={`relative flex min-h-[450px] sm:min-h-[500px] lg:min-h-[540px] flex-col justify-between overflow-hidden bg-gradient-to-br from-[#083868] via-[#0D4F8B] to-[#1262A8] ${
           motionPaused ? "srca-motion-paused" : ""
         }`}
       >
-        {/* Background Photo Stack with Ken Burns Zoom */}
+        <PacificWeaveTexture
+          fade="left"
+          className="pointer-events-none absolute inset-0 z-[1] text-[#6BC5F8]/22"
+        />
+
+        {/* Mobile background image stack with dark-Lagoon readability scrim */}
+        <div className="pointer-events-none absolute inset-0 z-[2] overflow-hidden md:hidden">
+          {HERO_SLIDES.map((slide, idx) => {
+            const isActive = idx === slideIdx;
+            return (
+              <img
+                key={`mobile-${slide.src}`}
+                src={slide.src}
+                srcSet={slide.srcSet}
+                sizes="100vw"
+                width={1440}
+                height={810}
+                loading={slide.eager ? "eager" : "lazy"}
+                decoding="async"
+                alt=""
+                aria-hidden="true"
+                className={`absolute inset-0 h-full w-full object-cover ${slide.objectPosition} transition-opacity duration-1000 ${
+                  isActive ? "opacity-100 srca-ken-burns" : "opacity-0"
+                }`}
+              />
+            );
+          })}
+          <div className="absolute inset-0 bg-[#083868]/74" aria-hidden="true" />
+        </div>
+
+        {/* Desktop seamlessly masked right-aligned photography stack (zero hard left seam) */}
         <div
-          className="absolute inset-0 transition-transform duration-150 ease-out will-change-transform"
-          style={
-            inDemoWalkthrough
-              ? undefined
-              : { transform: "scale(calc(1 - var(--hero-p, 0) * 0.035))" }
-          }
+          className="pointer-events-none absolute inset-y-0 right-0 z-[2] hidden md:block w-[64%] lg:w-[66%] overflow-hidden"
+          style={{
+            maskImage:
+              "linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.06) 10%, rgba(0,0,0,0.45) 26%, rgba(0,0,0,0.88) 44%, #000 62%)",
+            WebkitMaskImage:
+              "linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.06) 10%, rgba(0,0,0,0.45) 26%, rgba(0,0,0,0.88) 44%, #000 62%)"
+          }}
         >
           {HERO_SLIDES.map((slide, idx) => {
             const isActive = idx === slideIdx;
@@ -264,7 +285,7 @@ export function HomePage() {
                 key={slide.src}
                 src={slide.src}
                 srcSet={slide.srcSet}
-                sizes="100vw"
+                sizes="(min-width: 768px) 66vw, 100vw"
                 width={1440}
                 height={810}
                 loading={slide.eager ? "eager" : "lazy"}
@@ -272,7 +293,7 @@ export function HomePage() {
                 fetchPriority={slide.eager ? "high" : undefined}
                 alt={slide.alt}
                 aria-hidden={!isActive}
-                className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-1000 ${
+                className={`absolute inset-0 h-full w-full object-cover ${slide.objectPosition} transition-opacity duration-1000 ${
                   isActive ? "opacity-100 srca-ken-burns" : "opacity-0"
                 }`}
               />
@@ -280,22 +301,12 @@ export function HomePage() {
           })}
         </div>
 
-        {/* Coastal Lagoon Scrim + Scroll Dimming Layer */}
-        <div
-          className="absolute inset-0 bg-gradient-to-r from-[#071B2F]/45 via-[#09243F]/72 to-[#071C33]/92"
-          aria-hidden="true"
-        />
-        {!inDemoWalkthrough && (
-          <div
-            className="pointer-events-none absolute inset-0 bg-[#071B2E]"
-            style={{ opacity: "calc(var(--hero-p, 0) * 0.45)" }}
-            aria-hidden="true"
-          />
-        )}
-
-        <div className="relative z-10 mx-auto w-full max-w-7xl 2xl:max-w-[90rem] px-4 pt-28 pb-24 sm:px-6 lg:px-8 xl:px-12 2xl:py-32">
-          <div className="ml-auto max-w-xl xl:max-w-2xl text-left lg:text-right">
-            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.5rem] xl:text-[4rem] 2xl:text-[4.25rem] leading-[1.08]">
+        <div className="relative z-10 mx-auto w-full max-w-7xl 2xl:max-w-[90rem] px-4 pt-12 pb-10 sm:px-8 sm:pt-16 sm:pb-12 lg:px-14 lg:pt-20 lg:pb-14">
+          <div className="max-w-xl">
+            <p className="srca-eyebrow text-[#F5C423]">
+              <span>Solomon Rise &amp; Care</span>
+            </p>
+            <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[3.25rem] leading-[1.08]">
               {isDefaultHeadline ? (
                 <>
                   <span className="srca-hero-line-mask">
@@ -304,7 +315,7 @@ export function HomePage() {
                     </span>
                   </span>
                   <span className="srca-hero-line-mask">
-                    <span className="srca-hero-line" style={{ "--line-d": "130ms" } as CSSProperties}>
+                    <span className="srca-hero-line" style={{ "--line-d": "110ms" } as CSSProperties}>
                       Across the Islands
                     </span>
                   </span>
@@ -318,330 +329,389 @@ export function HomePage() {
               )}
             </h1>
             <p
-              className="srca-hero-line mt-5 max-w-lg lg:ml-auto text-base leading-relaxed text-[#E2ECF5] sm:text-lg xl:text-xl"
-              style={{ "--line-d": "240ms" } as CSSProperties}
+              className="srca-hero-line mt-4 max-w-lg text-base sm:text-lg leading-relaxed text-white/92"
+              style={{ "--line-d": "200ms" } as CSSProperties}
             >
               {homeCms?.publishedSummary ??
                 "School fees, clean water, safe homes, and local jobs across the Solomon Islands."}
             </p>
             <div
-              className="srca-hero-line mt-8 flex flex-wrap items-center gap-3 lg:justify-end"
-              style={{ "--line-d": "330ms" } as CSSProperties}
+              className="srca-hero-line mt-7 flex flex-wrap items-center gap-3"
+              style={{ "--line-d": "280ms" } as CSSProperties}
             >
               <Link
                 to="/get-involved"
-                className="inline-flex min-h-[44px] items-center rounded-full bg-[#E5B93C] px-8 py-3 text-sm font-semibold text-[#0B2844] shadow-sm hover:bg-[#F0C853] transition-colors"
+                className="group inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#F5C423] px-7 py-3 text-sm font-extrabold text-[#0E2A47] shadow-sm hover:bg-[#E5A910] transition-colors"
               >
-                Get Involved
+                <span>Get Involved</span>
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
               </Link>
               <Link
                 to="/work"
-                className="inline-flex min-h-[44px] items-center rounded-full border border-white/30 bg-white/10 px-7 py-3 text-sm font-semibold text-white backdrop-blur-xs hover:bg-white/20 transition-colors"
+                className="inline-flex min-h-[48px] items-center rounded-full border-[1.5px] border-white px-7 py-3 text-sm font-bold text-white hover:bg-white hover:text-[#0E2A47] transition-colors"
               >
                 Our Work
               </Link>
             </div>
+
+            {/* Discreet Slide Progress & Motion Pause Toggle neatly below CTA buttons */}
+            <div className="mt-8 flex items-center gap-3">
+              <div className="flex items-center gap-1.5" aria-label="Hero photo indicators">
+                {HERO_SLIDES.map((s, idx) => (
+                  <button
+                    key={s.src}
+                    type="button"
+                    onClick={() => setSlideIdx(idx)}
+                    aria-label={`Show hero photo ${idx + 1}`}
+                    aria-current={idx === slideIdx ? "true" : undefined}
+                    className="relative h-1.5 w-7 overflow-hidden rounded-full bg-white/30 cursor-pointer"
+                  >
+                    {idx === slideIdx && (
+                      <span
+                        key={`${slideIdx}-${motionPaused ? "p" : "r"}`}
+                        className="srca-hero-progress block h-full w-full rounded-full bg-[#F5C423]"
+                      />
+                    )}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setMotionPaused((v) => !v)}
+                aria-pressed={motionPaused}
+                aria-label={motionPaused ? "Play hero motion" : "Pause hero motion"}
+                className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-white/25 bg-[#083868]/65 px-3 py-1 text-[11px] font-semibold text-white/90 hover:bg-[#083868] transition-colors cursor-pointer"
+              >
+                {motionPaused ? (
+                  <>
+                    <Play className="h-3 w-3" aria-hidden="true" />
+                    <span>Play</span>
+                  </>
+                ) : (
+                  <>
+                    <Pause className="h-3 w-3" aria-hidden="true" />
+                    <span>Pause</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Hero Bottom Bar: Center Impact Anchor + Slide Progress & Accessible Motion Toggle */}
-        <div className="absolute inset-x-0 bottom-5 sm:bottom-6 z-10 mx-auto flex max-w-7xl 2xl:max-w-[90rem] items-center justify-between gap-2 px-4 sm:px-6 lg:px-8 xl:px-12">
-          <div className="hidden sm:flex w-32" aria-hidden="true" />
+        <HeroWaveDivider accentColor="#136F4A" />
+      </section>
 
-          <a
-            href="#impact-summary"
-            className="sm:mx-auto flex flex-col items-center gap-1 text-[11px] font-medium uppercase tracking-[0.18em] text-white/85 hover:text-white transition-colors"
-          >
-            <span>See our impact</span>
-            <ChevronDown className="h-4 w-4" aria-hidden="true" />
-          </a>
+      {/* 2. Three Photo-Led Pillar Cards Immediately Below Hero Wave */}
+      <section className="bg-[#F8F4E8] pt-4 pb-16 sm:pb-20">
+        <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8 xl:px-12">
+          <Reveal className="mx-auto max-w-2xl text-center">
+            <p className="srca-eyebrow text-[#0D4F8B]">
+              <span>Our Work</span>
+            </p>
+            <h2 className="mt-2.5 text-3xl font-extrabold tracking-tight text-[#0E2A47] sm:text-4xl">
+              Three pillars. One purpose.
+            </h2>
+            <p className="mt-2.5 text-base text-[#526273]">
+              Local Solomon Islands staff leading practical education, clean water, and paid work pathways.
+            </p>
+          </Reveal>
 
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            <div className="hidden sm:flex items-center gap-1.5" aria-label="Hero photo indicators">
-              {HERO_SLIDES.map((s, idx) => (
-                <button
-                  key={s.src}
-                  type="button"
-                  onClick={() => setSlideIdx(idx)}
-                  aria-label={`Show hero photo ${idx + 1}`}
-                  aria-current={idx === slideIdx ? "true" : undefined}
-                  className="relative h-1.5 w-7 overflow-hidden rounded-full bg-white/25 cursor-pointer"
-                >
-                  {idx === slideIdx && (
-                    <span
-                      key={`${slideIdx}-${motionPaused ? "p" : "r"}`}
-                      className="srca-hero-progress block h-full w-full rounded-full bg-[#E5B93C]"
-                    />
-                  )}
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() => setMotionPaused((v) => !v)}
-              aria-pressed={motionPaused}
-              aria-label={motionPaused ? "Play hero motion" : "Pause hero motion"}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/25 bg-[#0B2844]/75 px-3 py-1 text-[11px] font-semibold text-white/90 hover:bg-[#0B2844] transition-colors cursor-pointer"
-            >
-              {motionPaused ? (
-                <>
-                  <Play className="h-3 w-3" aria-hidden="true" />
-                  <span>Play</span>
-                </>
-              ) : (
-                <>
-                  <Pause className="h-3 w-3" aria-hidden="true" />
-                  <span>Pause</span>
-                </>
-              )}
-            </button>
+          <div className="mt-10 grid gap-6 lg:gap-8 md:grid-cols-3">
+            {pillars.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <Reveal key={item.title} delay={idx === 1 ? 1 : idx === 2 ? 2 : 0}>
+                  <article className="srca-pillar-card srca-card-hover group flex h-full flex-col overflow-hidden">
+                    <div className="aspect-[4/3] w-full overflow-hidden bg-[#E8F2FC]">
+                      <img
+                        src={item.image}
+                        alt={item.imageAlt}
+                        width={800}
+                        height={600}
+                        loading="eager"
+                        decoding="async"
+                        className="h-full w-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.035]"
+                      />
+                    </div>
+
+                    <div
+                      className={`relative flex flex-1 flex-col border-t-4 bg-white p-6 xl:p-7 ${item.topBorder}`}
+                    >
+                      <div className="relative z-10 flex items-center justify-between gap-3">
+                        <span
+                          className={`inline-flex h-11 w-11 items-center justify-center rounded-full ${item.iconBg}`}
+                        >
+                          <Icon className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                        <span className={`text-sm font-extrabold tabular-nums ${item.accentText}`}>
+                          {item.metric}
+                        </span>
+                      </div>
+
+                      <h3 className="relative z-10 mt-4 text-xl font-extrabold text-[#0E2A47]">
+                        {item.title}
+                      </h3>
+                      <p className="relative z-10 mt-2 text-sm leading-relaxed text-[#526273]">
+                        {item.outcome}
+                      </p>
+
+                      <div className="relative z-10 mt-auto pt-5">
+                        <Link
+                          to={item.to}
+                          className={`inline-flex items-center gap-1.5 text-sm font-bold ${item.accentText} group-hover:underline`}
+                        >
+                          <span>{item.cta}</span>
+                          <ArrowRight
+                            className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                </Reveal>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Rising Warm Coastal Sheet Gliding Over Pinned Hero */}
-      <div className="relative z-10 rounded-t-[1.75rem] sm:rounded-t-[2.25rem] bg-[#FAF7F0] shadow-[0_-18px_42px_-18px_rgba(7,27,46,0.45)]">
-        {/* Clean 4-Column Live SRCA KPI Strip */}
-        <section
-          id="impact-summary"
-          data-demo-target="impact-summary"
-          className="scroll-mt-20 border-b border-[#E4DDD0] bg-[#FAF7F0] rounded-t-[1.75rem] sm:rounded-t-[2.25rem] py-14"
-        >
-          <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8 xl:px-12">
-            <div className="grid grid-cols-2 gap-6 xl:gap-10 sm:grid-cols-4 text-center">
-              <div
-                data-demo-target="kpi-people-helped"
-                className={`rounded-2xl px-3 py-3 transition-all duration-500 ${
-                  peopleDelta > 0
-                    ? pulseLive
-                      ? "bg-[#E8F4EE] ring-2 ring-[#175C3E] scale-[1.03]"
-                      : "bg-[#E8F4EE]/75 ring-1 ring-[#175C3E]/40"
-                    : ""
-                }`}
-              >
-                <p className="text-4xl font-bold font-serif-display tabular-nums text-[#0F4477] sm:text-5xl xl:text-6xl">
-                  <CountUpNumber value={metrics.peopleServed} />
+      {/* 3. Compact White Horizontal Impact Strip (Clean Roll-Up Numbers & Demo Targets) */}
+      <section
+        id="impact-summary"
+        data-demo-target="impact-summary"
+        className="scroll-mt-24 border-y border-[#E3E7EC] bg-white py-12 sm:py-14"
+      >
+        <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8 xl:px-12">
+          <div className="grid items-center gap-8 lg:grid-cols-[1.05fr_2.2fr_auto]">
+            <div>
+              <p className="srca-eyebrow text-[#0D4F8B]">
+                <span>Our Impact</span>
+              </p>
+              <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#0E2A47]">
+                Making a difference, together.
+              </h2>
+              <p className="mt-1.5 text-sm text-[#526273]">
+                {metrics.asOfDate} SR&amp;C field-verified data · {metrics.localEmployees} local Honiara
+                staff · {metrics.widowsAndMothersFed} widows &amp; mothers fed ·{" "}
+                {metrics.microloansIssuedMin}+ microloans
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-0 sm:divide-x sm:divide-[#E3E7EC] text-center">
+              <div data-demo-target="kpi-people-helped" className="rounded-xl px-3 py-2">
+                <p className="text-3xl sm:text-4xl font-extrabold tabular-nums text-[#0D4F8B]">
+                  <RollingNumber value={metrics.peopleServed} />
                 </p>
-                <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
+                <p className="mt-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-[#526273]">
                   Total People Helped
                 </p>
-                {peopleDelta > 0 && (
-                  <p className="mt-1.5 inline-flex rounded-full bg-[#175C3E] px-2.5 py-0.5 text-[11px] font-bold text-white tabular-nums">
-                    +{peopleDelta} newly approved
-                  </p>
-                )}
               </div>
-              <div data-demo-target="kpi-students" className="rounded-2xl px-3 py-3">
-                <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl xl:text-6xl">
-                  <CountUpNumber value={metrics.childrenInSchool} />
+
+              <div data-demo-target="kpi-students" className="rounded-xl px-3 py-2">
+                <p className="text-3xl sm:text-4xl font-extrabold tabular-nums text-[#0E2A47]">
+                  <RollingNumber value={metrics.childrenInSchool} />
                 </p>
-                <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
+                <p className="mt-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-[#526273]">
                   Students Kept in School
                 </p>
               </div>
-              <div
-                data-demo-target="kpi-clean-water"
-                className={`rounded-2xl px-3 py-3 transition-all duration-500 ${
-                  waterDelta > 0
-                    ? pulseLive
-                      ? "bg-[#E8F4EE] ring-2 ring-[#175C3E] scale-[1.03]"
-                      : "bg-[#E8F4EE]/75 ring-1 ring-[#175C3E]/40"
-                    : ""
-                }`}
-              >
-                <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl xl:text-6xl">
-                  <CountUpNumber value={metrics.washPeopleServed} suffix="+" />
+
+              <div data-demo-target="kpi-clean-water" className="rounded-xl px-3 py-2">
+                <p className="text-3xl sm:text-4xl font-extrabold tabular-nums text-[#136F4A]">
+                  <RollingNumber value={metrics.washPeopleServed} suffix="+" />
                 </p>
-                <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
+                <p className="mt-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-[#526273]">
                   People with Clean Water
                 </p>
-                {waterDelta > 0 && (
-                  <p className="mt-1.5 inline-flex rounded-full bg-[#175C3E] px-2.5 py-0.5 text-[11px] font-bold text-white tabular-nums">
-                    +{waterDelta} clean water
-                  </p>
-                )}
               </div>
-              <div
-                data-demo-target="kpi-wash-stations"
-                className={`rounded-2xl px-3 py-3 transition-all duration-500 ${
-                  washDelta > 0
-                    ? pulseLive
-                      ? "bg-[#E8F4EE] ring-2 ring-[#175C3E] scale-[1.03]"
-                      : "bg-[#E8F4EE]/75 ring-1 ring-[#175C3E]/40"
-                    : ""
-                }`}
-              >
-                <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl xl:text-6xl">
-                  <CountUpNumber value={metrics.washStationsBuilt} />
+
+              <div data-demo-target="kpi-wash-stations" className="rounded-xl px-3 py-2">
+                <p className="text-3xl sm:text-4xl font-extrabold tabular-nums text-[#8A5A00]">
+                  <RollingNumber value={metrics.washStationsBuilt} />
                 </p>
-                <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
+                <p className="mt-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-[#526273]">
                   WASH Stations Built
                 </p>
-                {washDelta > 0 && (
-                  <p className="mt-1.5 inline-flex rounded-full bg-[#175C3E] px-2.5 py-0.5 text-[11px] font-bold text-white tabular-nums">
-                    +{washDelta} station
-                  </p>
-                )}
               </div>
             </div>
-            <p className="mt-8 text-center text-xs text-[#4E5D6C] tabular-nums">
-              {metrics.asOfDate} SR&amp;C field-verified data · {metrics.localEmployees} local Honiara
-              staff · {metrics.widowsAndMothersFed} widows &amp; mothers fed ·{" "}
-              {metrics.microloansIssuedMin}+ microloans
-            </p>
-          </div>
-        </section>
 
-        {/* Alternating 50/50 Real-Data Narrative Band */}
-        <section className="bg-white py-20 sm:py-28 border-b border-[#E4DDD0]">
-          <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] space-y-24 px-4 sm:space-y-28 xl:space-y-32 sm:px-6 lg:px-8 xl:px-12">
-            {/* Row 1: WHY IT MATTERS - Seven in Ten */}
-            <Reveal className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-24">
-              <SevenInTenGraphic />
-              <div className="max-w-lg xl:max-w-xl">
-                <h2 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl xl:text-[2.625rem]">
-                  Why It Matters
-                </h2>
-                <p className="mt-4 text-base xl:text-lg leading-relaxed text-[#4E5D6C]">
-                  <strong className="font-semibold text-[#111820]">Seven in ten</strong> workers (
-                  <strong className="font-semibold text-[#111820]">
-                    {NATIONAL_CONTEXT.vulnerableEmploymentPct}%
-                  </strong>
-                  ) hold informal jobs and{" "}
-                  <strong className="font-semibold text-[#111820]">
-                    {NATIONAL_CONTEXT.belowPovertyLinePct}%
-                  </strong>{" "}
-                  live under $3.65/day. Roughly{" "}
-                  <strong className="font-semibold text-[#111820]">
-                    {NATIONAL_CONTEXT.annualYouthEnteringJobMarket.toLocaleString()} youth
-                  </strong>{" "}
-                  enter the workforce each year for only{" "}
-                  {NATIONAL_CONTEXT.annualFormalJobsCreated.toLocaleString()} formal jobs.
-                </p>
-                <div className="mt-7">
+            <div className="flex lg:justify-end">
+              <Link
+                to="/impact-map"
+                className="group inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#0D4F8B] px-5 py-3 text-sm font-bold text-white hover:bg-[#093B6A] transition-colors"
+              >
+                <span>Explore our impact</span>
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Asymmetric Stewardship & Consented Field Spotlight */}
+      <section className="bg-[#F8F4E8] py-16 sm:py-20">
+        <SupportStewardshipSection entries={approvedStories} />
+      </section>
+
+      {/* 5. Compact Real-Data Context & Locations Map */}
+      <section className="border-t border-[#E3E7EC] bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] space-y-8 px-4 sm:px-6 lg:px-8 xl:px-12">
+          <div className="grid gap-8 lg:grid-cols-2">
+            <Reveal>
+              <article className="srca-card flex h-full flex-col justify-between rounded-2xl p-6 sm:p-7 space-y-5">
+                <SevenInTenGraphic />
+                <div>
+                  <h2 className="text-2xl font-extrabold tracking-tight text-[#0E2A47]">
+                    Why It Matters
+                  </h2>
+                  <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-[#526273]">
+                    <strong className="font-semibold text-[#162636]">Seven in ten</strong> workers (
+                    <strong className="font-semibold text-[#162636]">
+                      {NATIONAL_CONTEXT.vulnerableEmploymentPct}%
+                    </strong>
+                    ) hold informal jobs and{" "}
+                    <strong className="font-semibold text-[#162636]">
+                      {NATIONAL_CONTEXT.belowPovertyLinePct}%
+                    </strong>{" "}
+                    live under $3.65/day. Roughly{" "}
+                    <strong className="font-semibold text-[#162636]">
+                      {NATIONAL_CONTEXT.annualYouthEnteringJobMarket.toLocaleString()} youth
+                    </strong>{" "}
+                    enter the workforce each year for only{" "}
+                    {NATIONAL_CONTEXT.annualFormalJobsCreated.toLocaleString()} formal jobs.
+                  </p>
                   <Link
                     to="/work"
-                    className="inline-flex min-h-[44px] items-center rounded-full bg-[#0F4477] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#0B335A] transition-colors"
+                    className="group mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#0D4F8B] hover:underline"
                   >
-                    Our Work
+                    <span>Explore our work</span>
+                    <ArrowRight
+                      className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
                   </Link>
                 </div>
-              </div>
+              </article>
             </Reveal>
 
-            {/* Row 2: THE DIGITAL DIVIDE - Falling Further Behind Online */}
-            <Reveal className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-24">
-              <div className="max-w-lg xl:max-w-xl order-2 lg:order-1">
-                <h2 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl xl:text-[2.625rem]">
-                  The Digital Divide
-                </h2>
-                <p className="mt-4 text-base xl:text-lg leading-relaxed text-[#4E5D6C]">
-                  <strong className="font-semibold text-[#111820]">
-                    Falling further behind online.
-                  </strong>{" "}
-                  Only{" "}
-                  <strong className="font-semibold text-[#111820]">
-                    {NATIONAL_CONTEXT.gridConnectedPct}%
-                  </strong>{" "}
-                  of homes have grid power, and {NATIONAL_CONTEXT.offlinePct2024}% of residents
-                  remain offline.
-                </p>
-                <div className="mt-6 flex items-baseline gap-3">
-                  <span className="text-5xl sm:text-6xl font-bold font-serif-display tabular-nums text-[#0F4477]">
-                    {NATIONAL_CONTEXT.offlineCount2024Label}
-                  </span>
-                  <span className="text-sm text-[#4E5D6C]">offline in 2024</span>
-                </div>
-                <div className="mt-7">
+            <Reveal delay={1}>
+              <article className="srca-card flex h-full flex-col justify-between rounded-2xl p-6 sm:p-7 space-y-5">
+                <DigitalDivideChart />
+                <div>
+                  <div className="flex flex-wrap items-baseline justify-between gap-3">
+                    <h2 className="text-2xl font-extrabold tracking-tight text-[#0E2A47]">
+                      The Digital Divide
+                    </h2>
+                    <span className="text-3xl font-extrabold tabular-nums text-[#0D4F8B]">
+                      {NATIONAL_CONTEXT.offlineCount2024Label}{" "}
+                      <span className="text-xs font-semibold text-[#526273]">offline in 2024</span>
+                    </span>
+                  </div>
+                  <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-[#526273]">
+                    <strong className="font-semibold text-[#162636]">
+                      Falling further behind online.
+                    </strong>{" "}
+                    Only{" "}
+                    <strong className="font-semibold text-[#162636]">
+                      {NATIONAL_CONTEXT.gridConnectedPct}%
+                    </strong>{" "}
+                    of homes have grid power, and {NATIONAL_CONTEXT.offlinePct2024}% of residents
+                    remain offline.
+                  </p>
                   <Link
                     to="/work/education"
-                    className="inline-flex min-h-[44px] items-center rounded-full bg-[#0F4477] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#0B335A] transition-colors"
+                    className="group mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#0D4F8B] hover:underline"
                   >
-                    Explore education
+                    <span>Explore education</span>
+                    <ArrowRight
+                      className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
                   </Link>
                 </div>
-              </div>
-
-              <div className="order-1 lg:order-2">
-                <DigitalDivideChart />
-              </div>
-            </Reveal>
-
-            {/* Row 3: WHERE WE WORK - Four Provinces. One Local Team. */}
-            <Reveal className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-24">
-              <div>
-                <SolomonIslandsMap entries={fieldEntries} variant="minimal" />
-              </div>
-
-              <div className="max-w-lg xl:max-w-xl">
-                <h2 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl xl:text-[2.625rem]">
-                  Where We Work
-                </h2>
-                <p className="mt-4 text-base xl:text-lg leading-relaxed text-[#4E5D6C]">
-                  <strong className="font-semibold text-[#111820]">
-                    Honiara hub &amp; outer islands.
-                  </strong>{" "}
-                  From Honiara, {metrics.localEmployees} local staff partner with Church leaders and
-                  Relief Society teams across Guadalcanal and Makira.
-                </p>
-                <div className="mt-7">
-                  <Link
-                    to="/impact-map"
-                    className="inline-flex min-h-[44px] items-center rounded-full bg-[#0F4477] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#0B335A] transition-colors"
-                  >
-                    See Our Locations
-                  </Link>
-                </div>
-              </div>
+              </article>
             </Reveal>
           </div>
-        </section>
 
-        {/* Evidence-Backed Support Stewardship & Photo-Led Pillars + Consented Field Spotlight */}
-        <section className="border-b border-[#E4DDD0] bg-[#F2ECE0] py-20 sm:py-24">
-          <SupportStewardshipSection entries={approvedStories} />
-        </section>
-
-        {/* Free Advocacy: Share SRCA's Work */}
-        <ShareMessageBand variant="section" />
-
-        {/* Signature Tinted Bottom CTA Band on Warm Ivory Canvas */}
-        <section className="bg-[#FAF7F0] py-14 sm:py-16">
-          <Reveal className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8 xl:px-12">
-            <div className="flex flex-col justify-between gap-6 rounded-3xl border border-[#CDDCEB] bg-[#E9F0F6] p-8 sm:p-10 sm:flex-row sm:items-center shadow-xs">
-              <div>
-                <h2 className="text-3xl font-bold tracking-tight text-[#111820] xl:text-4xl">
-                  Build alongside us.
-                </h2>
-                <p className="mt-2 text-base text-[#4E5D6C]">
-                  Give, mentor a pilot, or join a university project.
+          {/* Horizontal Where We Work Map Card */}
+          <Reveal>
+            <div className="srca-card grid items-center gap-8 rounded-2xl p-6 sm:p-8 lg:grid-cols-[1.2fr_0.8fr]">
+              <SolomonIslandsMap entries={fieldEntries} variant="minimal" />
+              <div className="space-y-4">
+                <p className="srca-eyebrow text-[#136F4A]">
+                  <span>Where We Work</span>
                 </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0E2A47]">
+                  Honiara hub &amp; outer islands.
+                </h2>
+                <p className="text-sm sm:text-base leading-relaxed text-[#526273]">
+                  From Honiara, {metrics.localEmployees} local staff partner with Church leaders and
+                  Relief Society teams across Guadalcanal, Malaita, and Makira.
+                </p>
                 <Link
-                  to="/get-involved"
-                  className="inline-flex min-h-[44px] items-center rounded-full bg-[#0F4477] px-7 py-3 text-sm font-medium text-white hover:bg-[#0B335A] transition-colors"
+                  to="/impact-map"
+                  className="group inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0D4F8B] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#093B6A] transition-colors"
                 >
-                  Get Involved
-                </Link>
-                <Link
-                  to="/university-board"
-                  className="inline-flex min-h-[44px] items-center rounded-full border border-[#B9CDE1] bg-white px-6 py-3 text-sm font-medium text-[#111820] hover:bg-[#FAF7F0] transition-colors"
-                >
-                  University Board
-                </Link>
-                <Link
-                  to="/contact"
-                  className="srca-link-underline ml-1 text-sm font-semibold text-[#0F4477]"
-                >
-                  <span>Contact team</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <span>See Our Locations</span>
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
                 </Link>
               </div>
             </div>
           </Reveal>
-        </section>
-      </div>
+        </div>
+      </section>
+
+      {/* 6. Soft Palm-Green Closing Band with Repeatable Woven Texture & Dual-Wave Clearance */}
+      <section className="relative overflow-hidden border-t border-[#D3E5CE] bg-[#EBF4E7] pt-16 pb-24">
+        <PacificWeaveTexture
+          fade="edges"
+          className="pointer-events-none absolute inset-0 text-[#136F4A]/14"
+        />
+
+        <div className="relative z-10 mx-auto max-w-5xl space-y-10 px-4 sm:px-6 lg:px-8">
+          <Reveal className="mx-auto max-w-2xl text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white text-[#136F4A] shadow-xs">
+              <HeartHandshake className="h-7 w-7" aria-hidden="true" />
+            </div>
+            <p className="srca-eyebrow mt-5 text-[#136F4A]">
+              <span>Get Involved</span>
+            </p>
+            <h2 className="mt-2.5 text-3xl font-extrabold tracking-tight text-[#0E2A47] sm:text-4xl">
+              Build alongside us.
+            </h2>
+            <p className="mt-3 text-base text-[#526273]">
+              Give, mentor a pilot, or join a university project.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/get-involved"
+                className="group inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#136F4A] px-6 py-3 text-sm font-bold text-white hover:bg-[#0E5639] transition-colors shadow-2xs"
+              >
+                <span>Explore ways to get involved</span>
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+              <Link
+                to="/university-board"
+                className="inline-flex min-h-[48px] items-center rounded-xl border border-[#C6DBC0] bg-white px-6 py-3 text-sm font-bold text-[#0E2A47] hover:bg-[#F8F4E8] transition-colors"
+              >
+                University Board
+              </Link>
+            </div>
+          </Reveal>
+
+          <ShareMessageBand variant="card" />
+        </div>
+      </section>
     </div>
   );
 }

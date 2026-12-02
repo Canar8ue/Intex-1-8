@@ -8,11 +8,13 @@ import {
   LayoutGrid,
   Maximize2,
   Minimize2,
+  Play,
   Volume2,
   VolumeX,
   X
 } from "lucide-react";
 import { SrcaLogo } from "../../components/brand/SrcaLogo";
+import { DemoPreviewHud, useDemoPreview } from "./DemoPreviewController";
 import {
   ActiveDemoSlide,
   DEMO_ALL_IMAGE_URLS,
@@ -193,6 +195,41 @@ export function DemoPage() {
     }
   }, []);
 
+  const preview = useDemoPreview({
+    slideIdx,
+    step,
+    goToSlide,
+    advance,
+    onAudioArmedChange: setIsAudioPlaying
+  });
+
+  const handleUserGoToSlide = useCallback(
+    (nextIndex: number, initialStep = 0) => {
+      if (preview.state.active) {
+        preview.jumpToSlideInPreview(nextIndex, initialStep);
+      } else {
+        goToSlide(nextIndex, initialStep);
+      }
+    },
+    [goToSlide, preview]
+  );
+
+  const handleUserAdvance = useCallback(() => {
+    if (preview.state.active) {
+      preview.jumpToCue(preview.state.cueIndex + 1);
+    } else {
+      advance();
+    }
+  }, [advance, preview]);
+
+  const handleUserRetreat = useCallback(() => {
+    if (preview.state.active) {
+      preview.jumpToCue(preview.state.cueIndex - 1);
+    } else {
+      retreat();
+    }
+  }, [preview, retreat]);
+
   // Sync URL hash and update page title cleanly
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -287,44 +324,52 @@ export function DemoPage() {
       if (e.key === "Escape") {
         if (gridOpen) setGridOpen(false);
         else if (cinemaMode) setCinemaMode(false);
+        else if (preview.state.active) preview.stopPreview();
         return;
       }
 
       if (gridOpen) return;
 
       switch (e.key) {
+        case "p":
+        case "P":
+          if (preview.state.available) {
+            e.preventDefault();
+            preview.togglePlayPause();
+          }
+          break;
         case "ArrowRight":
         case "PageDown":
         case " ":
           e.preventDefault();
           if (e.shiftKey) {
-            goToSlide(slideIdx + 1, 0);
+            handleUserGoToSlide(slideIdx + 1, 0);
           } else {
-            advance();
+            handleUserAdvance();
           }
           break;
         case "Enter":
           if (!target || (target.tagName !== "BUTTON" && target.tagName !== "A")) {
             e.preventDefault();
-            advance();
+            handleUserAdvance();
           }
           break;
         case "ArrowLeft":
         case "PageUp":
           e.preventDefault();
           if (e.shiftKey) {
-            goToSlide(slideIdx - 1, 0);
+            handleUserGoToSlide(slideIdx - 1, 0);
           } else {
-            retreat();
+            handleUserRetreat();
           }
           break;
         case "Home":
           e.preventDefault();
-          goToSlide(0, 0);
+          handleUserGoToSlide(0, 0);
           break;
         case "End":
           e.preventDefault();
-          goToSlide(totalSlides - 1, 0);
+          handleUserGoToSlide(totalSlides - 1, 0);
           break;
         case "m":
         case "M":
@@ -346,9 +391,36 @@ export function DemoPage() {
       }
     };
 
+    const onMessage = (ev: MessageEvent) => {
+      if (ev.origin !== window.location.origin || gridOpen) return;
+      const data = ev.data as { type?: string; key?: string; shiftKey?: boolean } | null;
+      if (!data || data.type !== "SRCA_DEMO_KEY" || typeof data.key !== "string") return;
+      if (data.key === "ArrowRight" || data.key === "PageDown" || data.key === " ") {
+        if (data.shiftKey) handleUserGoToSlide(slideIdx + 1, 0);
+        else handleUserAdvance();
+      } else if (data.key === "ArrowLeft" || data.key === "PageUp") {
+        if (data.shiftKey) handleUserGoToSlide(slideIdx - 1, 0);
+        else handleUserRetreat();
+      }
+    };
+
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [advance, cinemaMode, gridOpen, goToSlide, handleToggleAudio, retreat, slideIdx, totalSlides]);
+    window.addEventListener("message", onMessage);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("message", onMessage);
+    };
+  }, [
+    cinemaMode,
+    gridOpen,
+    handleToggleAudio,
+    handleUserAdvance,
+    handleUserGoToSlide,
+    handleUserRetreat,
+    preview,
+    slideIdx,
+    totalSlides
+  ]);
 
   const progressPct = ((slideIdx + 1) / totalSlides) * 100;
   const atStart = slideIdx === 0 && step === 0;
@@ -388,6 +460,27 @@ export function DemoPage() {
           </div>
 
           <div className="pointer-events-auto flex items-center gap-2">
+            {/* Local Presenter Preview Mode Trigger (Auto-hidden in production) */}
+            {preview.state.available && !preview.state.active && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  preview.startFromCurrent();
+                }}
+                aria-label="Start narrated presenter preview"
+                title="Run presenter preview with audio & synced clicks (P)"
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold backdrop-blur-md transition-colors cursor-pointer ${
+                  isDark
+                    ? "border-[#E5B93C]/50 bg-[#E5B93C] text-[#071C33] hover:bg-[#F0C95A]"
+                    : "border-[#0F4477] bg-[#0F4477] text-white shadow-xs hover:bg-[#0B335A]"
+                }`}
+              >
+                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                <span>Preview</span>
+              </button>
+            )}
+
             {/* Solomon Bamboo Panpipe Sound Toggle + Inline Volume Control */}
             <div
               className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 backdrop-blur-md transition-colors ${
@@ -475,6 +568,22 @@ export function DemoPage() {
             </button>
           </div>
         </header>
+      )}
+
+      {/* Local Presenter Preview Mode Floating Bar & Teleprompter */}
+      {!cinemaMode && (
+        <DemoPreviewHud
+          state={preview.state}
+          totalCues={preview.manifest?.cues.length ?? 0}
+          isDark={isDark}
+          onTogglePlayPause={preview.togglePlayPause}
+          onRestart={preview.restartFromBeginning}
+          onPrevCue={() => preview.jumpToCue(preview.state.cueIndex - 1)}
+          onNextCue={() => preview.jumpToCue(preview.state.cueIndex + 1)}
+          onCycleSpeed={preview.cycleSpeed}
+          onToggleScript={preview.toggleScript}
+          onStop={preview.stopPreview}
+        />
       )}
 
       {/* Subtle Cinema Mode Recovery Button */}
@@ -587,8 +696,8 @@ export function DemoPage() {
           >
             <button
               type="button"
-              onClick={retreat}
-              disabled={atStart}
+              onClick={handleUserRetreat}
+              disabled={atStart && !preview.state.active}
               aria-label="Previous step or slide"
               className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
                 isDark
@@ -611,7 +720,7 @@ export function DemoPage() {
               onClick={(e) => {
                 const rect = e.currentTarget.getBoundingClientRect();
                 const ratio = Math.max(0, Math.min(0.9999, (e.clientX - rect.left) / rect.width));
-                goToSlide(Math.floor(ratio * totalSlides), 0);
+                handleUserGoToSlide(Math.floor(ratio * totalSlides), 0);
               }}
               onMouseMove={(e) => {
                 const rect = e.currentTarget.getBoundingClientRect();
@@ -622,10 +731,10 @@ export function DemoPage() {
               onKeyDown={(e) => {
                 if (e.key === "ArrowRight") {
                   e.stopPropagation();
-                  advance();
+                  handleUserAdvance();
                 } else if (e.key === "ArrowLeft") {
                   e.stopPropagation();
-                  retreat();
+                  handleUserRetreat();
                 }
               }}
             >
@@ -708,8 +817,8 @@ export function DemoPage() {
 
             <button
               type="button"
-              onClick={advance}
-              disabled={atEnd}
+              onClick={handleUserAdvance}
+              disabled={atEnd && !preview.state.active}
               aria-label="Next step or slide"
               className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
                 isDark
@@ -755,7 +864,7 @@ export function DemoPage() {
                 <button
                   key={s.id}
                   type="button"
-                  onClick={() => goToSlide(idx, 0)}
+                  onClick={() => handleUserGoToSlide(idx, 0)}
                   className={`group overflow-hidden rounded-2xl border-2 text-left transition-all cursor-pointer ${
                     active
                       ? "border-[#E5B93C] bg-white shadow-xl"

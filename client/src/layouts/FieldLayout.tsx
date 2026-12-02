@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { SrcaLogo } from "../components/brand/SrcaLogo";
 import { usePrototype } from "../context/PrototypeContext";
 import type { FieldEntry } from "../data/mockSrcaData";
+import { isDemoIframePreview } from "../lib/demoWalkthroughBridge";
 import { FIELD_STRINGS } from "../lib/fieldI18n";
 
 const ISLAND_DEFAULTS: Array<{ label: string; province: FieldEntry["province"] }> = [
@@ -83,6 +84,41 @@ export function FieldLayout() {
     window.scrollTo(0, 0);
   }, [pathname, search]);
 
+  useEffect(() => {
+    if (!isDemoIframePreview()) return;
+    document.documentElement.classList.add("demo-phone-iframe");
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (
+        e.key === "ArrowRight" ||
+        e.key === "ArrowLeft" ||
+        e.key === "PageDown" ||
+        e.key === "PageUp" ||
+        e.key === " "
+      ) {
+        e.preventDefault();
+        window.parent.postMessage(
+          { type: "SRCA_DEMO_KEY", key: e.key, shiftKey: e.shiftKey },
+          window.location.origin
+        );
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.documentElement.classList.remove("demo-phone-iframe");
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
+
   const handleSignInSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedAccountId || authBusy) return;
@@ -124,8 +160,8 @@ export function FieldLayout() {
   // GATE SCREEN WHEN NOT SIGNED IN
   if (!currentFieldAccount) {
     return (
-      <div className="min-h-screen bg-[#F7F5EF] text-[#111820]">
-        <header className="border-b border-white/12 bg-[#0B2844] text-white">
+      <div className="min-h-screen bg-[#F2F5F8] text-[#111820]">
+        <header className="border-b border-white/12 bg-[#0E2A47] text-white">
           <div className="mx-auto flex max-w-lg items-center justify-between gap-2 px-3 py-2.5">
             <div className="flex items-center gap-2.5">
               <SrcaLogo variant="icon" tone="white" className="h-8 w-8 shrink-0" />
@@ -139,7 +175,7 @@ export function FieldLayout() {
                 type="button"
                 onClick={() => setFieldLang("en")}
                 className={`min-h-[44px] rounded-full px-3 text-xs font-bold transition ${
-                  fieldLang === "en" ? "bg-[#E5B93C] text-[#0B2844]" : "text-white/85 hover:text-white"
+                  fieldLang === "en" ? "bg-[#F5C423] text-[#0E2A47]" : "text-white/85 hover:text-white"
                 }`}
               >
                 EN
@@ -148,7 +184,7 @@ export function FieldLayout() {
                 type="button"
                 onClick={() => setFieldLang("pis")}
                 className={`min-h-[44px] rounded-full px-3 text-xs font-bold transition ${
-                  fieldLang === "pis" ? "bg-[#E5B93C] text-[#0B2844]" : "text-white/85 hover:text-white"
+                  fieldLang === "pis" ? "bg-[#F5C423] text-[#0E2A47]" : "text-white/85 hover:text-white"
                 }`}
               >
                 Pijin
@@ -168,7 +204,7 @@ export function FieldLayout() {
                 setAuthError(null);
               }}
               className={`min-h-[44px] rounded-xl text-xs font-extrabold transition ${
-                authTab === "signin" ? "bg-white text-[#0F4477] shadow-xs" : "text-[#4E5D6C]"
+                authTab === "signin" ? "bg-white text-[#0D4F8B] shadow-xs" : "text-[#4E5D6C]"
               }`}
             >
               {t.signInTab}
@@ -180,7 +216,7 @@ export function FieldLayout() {
                 setAuthError(null);
               }}
               className={`inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl text-xs font-extrabold transition ${
-                authTab === "create" ? "bg-white text-[#175C3E] shadow-xs" : "text-[#4E5D6C]"
+                authTab === "create" ? "bg-white text-[#136F4A] shadow-xs" : "text-[#4E5D6C]"
               }`}
             >
               <UserPlus className="h-3.5 w-3.5" />
@@ -204,8 +240,8 @@ export function FieldLayout() {
                       }}
                       className={`flex min-h-[68px] items-center gap-2.5 rounded-2xl border-2 bg-white p-3 text-left transition active:scale-[0.98] ${
                         selected
-                          ? "border-[#0F4477] bg-[#E9F0F6]"
-                          : "border-[#E4DDD0] hover:border-[#B9CDE1]"
+                          ? "border-[#0D4F8B] bg-[#E9F0F6]"
+                          : "border-[#E3E7EC] hover:border-[#B9CDE1]"
                       }`}
                     >
                       <span
@@ -233,7 +269,7 @@ export function FieldLayout() {
                   className="srca-card space-y-3 rounded-2xl p-4"
                 >
                   <label htmlFor="worker-pin" className="flex items-center gap-1.5 text-sm font-bold">
-                    <Lock className="h-4 w-4 text-[#0F4477]" />
+                    <Lock className="h-4 w-4 text-[#0D4F8B]" />
                     <span>{t.enterPin}</span>
                   </label>
                   <input
@@ -257,7 +293,7 @@ export function FieldLayout() {
                   <button
                     type="submit"
                     disabled={pinInput.length < 4 || authBusy}
-                    className="min-h-[52px] w-full rounded-2xl bg-[#0F4477] text-base font-extrabold text-white disabled:bg-[#9FB7C8]"
+                    className="min-h-[52px] w-full rounded-2xl bg-[#0D4F8B] text-base font-extrabold text-white disabled:bg-[#9FB7C8]"
                   >
                     {t.signInBtn}
                   </button>
@@ -296,8 +332,8 @@ export function FieldLayout() {
                       }}
                       className={`min-h-[44px] rounded-full border-2 px-3.5 text-xs font-bold ${
                         newIsland === chip.label
-                          ? "border-[#0F4477] bg-[#0F4477] text-white"
-                          : "border-[#E4DDD0] bg-white text-[#111820]"
+                          ? "border-[#0D4F8B] bg-[#0D4F8B] text-white"
+                          : "border-[#E3E7EC] bg-white text-[#111820]"
                       }`}
                     >
                       {chip.label}
@@ -331,7 +367,7 @@ export function FieldLayout() {
               <button
                 type="submit"
                 disabled={!newName.trim() || newPin.length < 4 || authBusy}
-                className="min-h-[52px] w-full rounded-2xl bg-[#175C3E] text-base font-extrabold text-white disabled:bg-[#9FB5AD]"
+                className="min-h-[52px] w-full rounded-2xl bg-[#136F4A] text-base font-extrabold text-white disabled:bg-[#9FB5AD]"
               >
                 {t.createAccountBtn}
               </button>
@@ -343,9 +379,9 @@ export function FieldLayout() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F7F5EF] text-[#111820]">
+    <div className="flex min-h-screen flex-col bg-[#F2F5F8] text-[#111820]">
       {/* Deep Lagoon Navy Header Bar */}
-      <header className="sticky top-0 z-30 border-b border-white/12 bg-[#0B2844] text-white shadow-xs">
+      <header className="sticky top-0 z-30 border-b border-white/12 bg-[#0E2A47] text-white shadow-xs">
         <div className="mx-auto flex max-w-lg items-center justify-between gap-2 px-3 py-2">
           <Link
             to="/field/account"
@@ -385,7 +421,7 @@ export function FieldLayout() {
                 onClick={() => setFieldLang("en")}
                 className={`min-h-[44px] rounded-full px-3 text-xs font-bold transition ${
                   fieldLang === "en"
-                    ? "bg-[#E5B93C] text-[#0B2844] shadow-xs"
+                    ? "bg-[#F5C423] text-[#0E2A47] shadow-xs"
                     : "text-white/85 hover:text-white"
                 }`}
               >
@@ -396,7 +432,7 @@ export function FieldLayout() {
                 onClick={() => setFieldLang("pis")}
                 className={`min-h-[44px] rounded-full px-3 text-xs font-bold transition ${
                   fieldLang === "pis"
-                    ? "bg-[#E5B93C] text-[#0B2844] shadow-xs"
+                    ? "bg-[#F5C423] text-[#0E2A47] shadow-xs"
                     : "text-white/85 hover:text-white"
                 }`}
               >
@@ -411,7 +447,7 @@ export function FieldLayout() {
               className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-xs font-bold transition ${
                 isOfflineMode
                   ? "border border-[#E5B93C] bg-[#FBF5E6] text-[#946208]"
-                  : "border border-[#6DD5AC]/40 bg-[#175C3E] text-white"
+                  : "border border-[#6DD5AC]/40 bg-[#136F4A] text-white"
               }`}
             >
               {isOfflineMode ? <WifiOff className="h-3.5 w-3.5" /> : <Wifi className="h-3.5 w-3.5" />}
@@ -428,7 +464,7 @@ export function FieldLayout() {
       {/* Big Thumb-Friendly Bottom Nav */}
       <nav
         aria-label="Field navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E4DDD0] bg-white/96 backdrop-blur"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E3E7EC] bg-white/96 backdrop-blur"
       >
         <div className="mx-auto grid max-w-lg grid-cols-3 gap-1 px-2 py-1.5">
           <NavLink
@@ -436,7 +472,7 @@ export function FieldLayout() {
             end
             className={({ isActive }) =>
               `relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-bold transition ${
-                isActive ? "bg-[#E9F0F6] text-[#0F4477]" : "text-[#4E5D6C] hover:bg-[#F7F5EF]"
+                isActive ? "bg-[#E9F0F6] text-[#0D4F8B]" : "text-[#4E5D6C] hover:bg-[#F2F5F8]"
               }`
             }
           >
@@ -454,8 +490,8 @@ export function FieldLayout() {
             className={({ isActive }) =>
               `flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-bold transition ${
                 isActive
-                  ? "bg-[#175C3E] text-white shadow-sm"
-                  : "bg-[#E8F4EE] text-[#175C3E] hover:bg-[#D8ECE1]"
+                  ? "bg-[#136F4A] text-white shadow-sm"
+                  : "bg-[#E8F4EE] text-[#136F4A] hover:bg-[#D8ECE1]"
               }`
             }
           >
@@ -467,14 +503,14 @@ export function FieldLayout() {
             to="/field/inbox"
             className={({ isActive }) =>
               `relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-bold transition ${
-                isActive ? "bg-[#E9F0F6] text-[#0F4477]" : "text-[#4E5D6C] hover:bg-[#F7F5EF]"
+                isActive ? "bg-[#E9F0F6] text-[#0D4F8B]" : "text-[#4E5D6C] hover:bg-[#F2F5F8]"
               }`
             }
           >
             <MessageCircle className="h-5 w-5" />
             <span>{t.navMessages}</span>
             {unreadChats > 0 && (
-              <span className="absolute right-4 top-1.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#0F4477] px-1 text-[10px] font-bold text-white">
+              <span className="absolute right-4 top-1.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#0D4F8B] px-1 text-[10px] font-bold text-white">
                 {unreadChats}
               </span>
             )}

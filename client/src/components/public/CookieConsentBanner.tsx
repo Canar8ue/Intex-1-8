@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { isDemoIframePreview } from "../../lib/demoWalkthroughBridge";
 
 export function CookieConsentBanner() {
   const [choice, setChoice] = useState<string | null>(() => {
+    if (isDemoIframePreview()) return "essential";
     try {
       if (typeof document !== "undefined") {
         const match = document.cookie.match(/(?:^|;\s*)srca_cookie_consent=([^;]+)/);
@@ -34,11 +36,11 @@ export function CookieConsentBanner() {
   return (
     <aside
       aria-label="Cookie preferences"
-      className="fixed bottom-4 left-4 z-40 max-w-xs rounded-xl border border-[#E4DDD0] bg-white/95 backdrop-blur-sm p-3.5 shadow-md"
+      className="fixed bottom-4 left-4 z-40 max-w-xs rounded-xl border border-[#E3E7EC] bg-white/95 backdrop-blur-sm p-3.5 shadow-md"
     >
-      <p className="text-xs leading-relaxed text-[#4E5D6C]">
+      <p className="text-xs leading-relaxed text-[#526273]">
         Essential cookies support staff security and saved preferences.{" "}
-        <Link to="/privacy" className="font-medium text-[#0F4477] underline">
+        <Link to="/privacy" className="font-medium text-[#0D4F8B] underline">
           Privacy Policy
         </Link>
       </p>
@@ -46,14 +48,14 @@ export function CookieConsentBanner() {
         <button
           type="button"
           onClick={() => save("essential")}
-          className="rounded-full border border-[#E4DDD0] bg-white px-3 py-1 text-xs font-medium text-[#111820] hover:bg-[#FAF7F0] cursor-pointer"
+          className="rounded-full border border-[#E3E7EC] bg-white px-3 py-1 text-xs font-medium text-[#0E2A47] hover:bg-[#F8F4E8] cursor-pointer"
         >
           Essential
         </button>
         <button
           type="button"
           onClick={() => save("accepted")}
-          className="rounded-full bg-[#0B2844] px-3.5 py-1 text-xs font-medium text-white hover:bg-[#0F4477] cursor-pointer"
+          className="rounded-full bg-[#0D4F8B] px-3.5 py-1 text-xs font-medium text-white hover:bg-[#093B6A] cursor-pointer"
         >
           Accept
         </button>

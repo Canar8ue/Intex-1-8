@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
+import { InteriorHero } from "../../components/public/InteriorHero";
 import { CountUpNumber, Reveal } from "../../components/ui/MotionPrimitives";
 import {
   ORCHARD_CHARITIES_990PF,
@@ -68,97 +69,62 @@ export function AboutPage() {
   ];
 
   return (
-    <div className="bg-[#FAF7F0]">
-      {/* Act 1: Origin & Purpose */}
-      <section className="bg-[#FAF7F0] py-16 sm:py-22 border-b border-[#E4DDD0]">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 xl:px-12 space-y-12">
-          <Reveal>
-            <header className="max-w-3xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0F4477]">
-                {SRCA_ORGANIZATION.registration} · “{SRCA_ORGANIZATION.motto}”
-              </p>
-              <h1 className="mt-3 text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-[3.25rem] leading-[1.08]">
-                Opportunity with dignity across the islands.
-              </h1>
-              <p className="mt-5 text-base sm:text-lg leading-relaxed text-[#4E5D6C] max-w-[62ch]">
-                Founded in {SRCA_PROGRAM_BASELINE.foundedYear} after Corey &amp; Janis Lindley&apos;s
-                18-month Solomon Islands mission, Solomon Rise &amp; Care Association employs{" "}
-                <strong className="font-semibold text-[#111820]">
-                  {SRCA_PROGRAM_BASELINE.localEmployees} local staff
-                </strong>{" "}
-                from Honiara ({SRCA_ORGANIZATION.physicalAddress}), funded primarily by{" "}
-                {ORCHARD_CHARITIES_990PF.name}.
-              </p>
-            </header>
-          </Reveal>
+    <div className="bg-[#F8F4E8]">
+      {/* Act 1: Terracotta Hero & Origin */}
+      <InteriorHero
+        tone="terracotta"
+        eyebrow={`${SRCA_ORGANIZATION.registration} · “${SRCA_ORGANIZATION.motto}”`}
+        title="Opportunity with dignity across the islands."
+        summary={`Founded in ${SRCA_PROGRAM_BASELINE.foundedYear} after Corey & Janis Lindley's 18-month Solomon Islands mission, SRCA employs ${SRCA_PROGRAM_BASELINE.localEmployees} local staff from Honiara (${SRCA_ORGANIZATION.physicalAddress}), funded primarily by ${ORCHARD_CHARITIES_990PF.name}.`}
+        photoSrc="/images/real-honiara-team.webp?v=8"
+        photoAlt="Solomon Rise and Care Association Honiara operations team at the Ace Compound office"
+      />
 
-          <Reveal delay={1}>
-            <figure className="space-y-3">
-              <div className="srca-card overflow-hidden rounded-3xl">
-                <img
-                  src="/images/real-honiara-team.webp?v=8"
-                  width={1120}
-                  height={700}
-                  loading="eager"
-                  decoding="async"
-                  fetchPriority="high"
-                  alt="Solomon Rise and Care Association Honiara operations team at the Ace Compound office"
-                  className="aspect-[16/9] w-full object-cover"
-                />
-              </div>
-              <figcaption className="text-xs text-[#4E5D6C]">
-                SR&amp;C Honiara operations office · {SRCA_ORGANIZATION.physicalAddress}.
-              </figcaption>
-            </figure>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Act 2: How We Work (Calm Borderless 2x2 Typographic Grid) */}
-      <section className="bg-white py-16 sm:py-22 border-b border-[#E4DDD0]">
+      {/* Act 2: How We Work (Calm Borderless 2x2 Typographic Grid on Warm Sand) */}
+      <section className="bg-[#F8F4E8] py-14 sm:py-18 border-b border-[#E3E7EC]">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 xl:px-12">
           <Reveal>
             <div className="max-w-2xl">
-              <h2 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl">
+              <h2 className="text-3xl font-extrabold tracking-tight text-[#0E2A47] sm:text-4xl">
                 How our work stays local
               </h2>
-              <p className="mt-3 text-base leading-relaxed text-[#4E5D6C]">
+              <p className="mt-3 text-base leading-relaxed text-[#526273]">
                 Every program starts with trusted neighborhood leadership and builds toward durable local ownership.
               </p>
             </div>
           </Reveal>
 
-          <Reveal delay={1} className="mt-12 grid gap-x-12 gap-y-10 md:grid-cols-2 border-t border-[#E4DDD0] pt-10">
-            <div>
-              <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#0F4477]">Mission</h3>
-              <p className="mt-2.5 text-base leading-relaxed text-[#111820] max-w-[46ch]">
+          <Reveal delay={1} className="mt-10 grid gap-6 md:grid-cols-2">
+            <div className="srca-card rounded-2xl border-t-4 border-t-[#0D4F8B] p-6">
+              <h3 className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0D4F8B]">Mission</h3>
+              <p className="mt-2.5 text-base leading-relaxed text-[#0E2A47]">
                 Bridge need and opportunity across the Solomon Islands with dignity, faith, and
                 self-reliance.
               </p>
             </div>
-            <div>
-              <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#175C3E]">
+            <div className="srca-card rounded-2xl border-t-4 border-t-[#136F4A] p-6">
+              <h3 className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#136F4A]">
                 Who We Serve
               </h3>
-              <p className="mt-2.5 text-base leading-relaxed text-[#111820] max-w-[46ch]">
+              <p className="mt-2.5 text-base leading-relaxed text-[#0E2A47]">
                 Latter-day Saints in the Solomon Islands, and neighbors as local Church leaders
                 direct.
               </p>
             </div>
-            <div className="border-t border-[#E4DDD0] pt-8">
-              <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#0F4477]">
+            <div className="srca-card rounded-2xl border-t-4 border-t-[#B83B28] p-6">
+              <h3 className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#B83B28]">
                 How Needs Are Found
               </h3>
-              <p className="mt-2.5 text-base leading-relaxed text-[#111820] max-w-[46ch]">
+              <p className="mt-2.5 text-base leading-relaxed text-[#0E2A47]">
                 Local Church leaders, Relief Society sisters, and ministering teams identify families
                 in need.
               </p>
             </div>
-            <div className="border-t border-[#E4DDD0] pt-8">
-              <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#175C3E]">
+            <div className="srca-card rounded-2xl border-t-4 border-t-[#8A5A00] p-6">
+              <h3 className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#8A5A00]">
                 How It&apos;s Run
               </h3>
-              <p className="mt-2.5 text-base leading-relaxed text-[#111820] max-w-[46ch]">
+              <p className="mt-2.5 text-base leading-relaxed text-[#0E2A47]">
                 Local Honiara staff funded mainly by Orchard Charities, building toward
                 self-sustaining pilots.
               </p>
@@ -168,11 +134,10 @@ export function AboutPage() {
       </section>
 
       {/* Act 3: People Behind the Work & Restrained Live Impact */}
-      <section className="bg-[#EEF4F0] py-16 sm:py-22 border-b border-[#DCE6DF]">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 xl:px-12 space-y-16">
-          {/* Editorial Spotlight: Co-Founders & Honiara Team */}
-          <Reveal className="grid gap-10 lg:grid-cols-2 lg:gap-12">
-            <article className="srca-card overflow-hidden rounded-3xl flex flex-col sm:flex-row lg:flex-col xl:flex-row">
+      <section className="bg-white py-16 sm:py-20 border-b border-[#E3E7EC]">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 xl:px-12 space-y-14">
+          <Reveal className="grid gap-8 lg:grid-cols-2 lg:gap-10">
+            <article className="srca-card overflow-hidden rounded-2xl flex flex-col sm:flex-row">
               <img
                 src={founders.photo}
                 alt={founders.name}
@@ -180,26 +145,26 @@ export function AboutPage() {
                 height={320}
                 loading="lazy"
                 decoding="async"
-                className="h-56 w-full sm:w-48 lg:w-full xl:w-48 shrink-0 object-cover"
+                className="h-56 w-full sm:w-44 shrink-0 object-cover"
               />
-              <div className="p-6 sm:p-7 flex flex-col justify-between">
+              <div className="p-6 flex flex-col justify-between">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#0F4477]">
+                  <p className="text-xs font-bold uppercase tracking-[0.1em] text-[#0D4F8B]">
                     {founders.role}
                   </p>
-                  <h2 className="mt-1.5 text-xl font-bold text-[#111820]">{founders.name}</h2>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#4E5D6C]">{founders.detail}</p>
+                  <h2 className="mt-1.5 text-xl font-extrabold text-[#0E2A47]">{founders.name}</h2>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#526273]">{founders.detail}</p>
                 </div>
                 <a
                   href={`mailto:${founders.email}`}
-                  className="mt-4 inline-block text-xs font-semibold text-[#0F4477] hover:underline"
+                  className="mt-4 inline-block text-xs font-bold text-[#0D4F8B] hover:underline"
                 >
                   {founders.email}
                 </a>
               </div>
             </article>
 
-            <article className="srca-card overflow-hidden rounded-3xl flex flex-col sm:flex-row lg:flex-col xl:flex-row">
+            <article className="srca-card overflow-hidden rounded-2xl flex flex-col sm:flex-row">
               <img
                 src={honiaraTeam.photo}
                 alt={honiaraTeam.name}
@@ -207,21 +172,21 @@ export function AboutPage() {
                 height={320}
                 loading="lazy"
                 decoding="async"
-                className="h-56 w-full sm:w-48 lg:w-full xl:w-48 shrink-0 object-cover"
+                className="h-56 w-full sm:w-44 shrink-0 object-cover"
               />
-              <div className="p-6 sm:p-7 flex flex-col justify-between">
+              <div className="p-6 flex flex-col justify-between">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#175C3E]">
+                  <p className="text-xs font-bold uppercase tracking-[0.1em] text-[#136F4A]">
                     {honiaraTeam.role}
                   </p>
-                  <h2 className="mt-1.5 text-xl font-bold text-[#111820]">{honiaraTeam.name}</h2>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#4E5D6C]">
+                  <h2 className="mt-1.5 text-xl font-extrabold text-[#0E2A47]">{honiaraTeam.name}</h2>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#526273]">
                     {honiaraTeam.detail}
                   </p>
                 </div>
                 <a
                   href={`mailto:${honiaraTeam.email}`}
-                  className="mt-4 inline-block text-xs font-semibold text-[#0F4477] hover:underline"
+                  className="mt-4 inline-block text-xs font-bold text-[#0D4F8B] hover:underline"
                 >
                   {honiaraTeam.email}
                 </a>
@@ -229,39 +194,37 @@ export function AboutPage() {
             </article>
           </Reveal>
 
-          {/* Restrained 3-Stat Typographic Callout */}
-          <Reveal className="border-y border-[#CBDAD0] py-10">
+          <Reveal className="rounded-2xl border border-[#E3E7EC] bg-[#F8F4E8] py-8 px-6">
             <div className="grid gap-8 sm:grid-cols-3 text-center">
               <div>
-                <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl">
+                <p className="text-4xl font-extrabold tabular-nums text-[#0E2A47] sm:text-5xl">
                   <CountUpNumber value={metrics.localEmployees} />
                 </p>
-                <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#4E5D6C]">
+                <p className="mt-2 text-xs font-bold uppercase tracking-[0.12em] text-[#526273]">
                   Local Honiara Staff
                 </p>
               </div>
               <div>
-                <p className="text-4xl font-bold font-serif-display tabular-nums text-[#0F4477] sm:text-5xl">
+                <p className="text-4xl font-extrabold tabular-nums text-[#0D4F8B] sm:text-5xl">
                   <CountUpNumber value={metrics.childrenInSchool} />
                 </p>
-                <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#4E5D6C]">
+                <p className="mt-2 text-xs font-bold uppercase tracking-[0.12em] text-[#526273]">
                   Students Kept in School
                 </p>
               </div>
               <div>
-                <p className="text-4xl font-bold font-serif-display tabular-nums text-[#175C3E] sm:text-5xl">
+                <p className="text-4xl font-extrabold tabular-nums text-[#136F4A] sm:text-5xl">
                   <CountUpNumber value={metrics.washPeopleServed} suffix="+" />
                 </p>
-                <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#4E5D6C]">
+                <p className="mt-2 text-xs font-bold uppercase tracking-[0.12em] text-[#526273]">
                   People with Clean Water
                 </p>
               </div>
             </div>
           </Reveal>
 
-          {/* Additional Advisors & Engineering Contacts */}
           <Reveal>
-            <h2 className="text-2xl font-bold text-[#111820]">Advisory &amp; University Desk</h2>
+            <h2 className="text-2xl font-extrabold text-[#0E2A47]">Advisory &amp; University Desk</h2>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               {additionalLeads.map((leader) => (
                 <div
@@ -270,17 +233,17 @@ export function AboutPage() {
                 >
                   <div
                     aria-hidden="true"
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#E4DDD0] text-sm font-bold tracking-wide ${leader.badgeTone}`}
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#E3E7EC] text-sm font-bold tracking-wide ${leader.badgeTone}`}
                   >
                     {leader.initials}
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-[#111820]">{leader.name}</p>
-                    <p className="text-xs font-medium text-[#0F4477]">{leader.role}</p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#4E5D6C]">{leader.detail}</p>
+                    <p className="font-bold text-[#0E2A47]">{leader.name}</p>
+                    <p className="text-xs font-semibold text-[#0D4F8B]">{leader.role}</p>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#526273]">{leader.detail}</p>
                     <a
                       href={`mailto:${leader.email}`}
-                      className="mt-2 block truncate text-xs font-semibold text-[#0F4477] hover:underline"
+                      className="mt-2 block truncate text-xs font-bold text-[#0D4F8B] hover:underline"
                     >
                       {leader.email}
                     </a>
@@ -292,39 +255,39 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* Act 4: Partners & Pathways Forward */}
-      <section className="bg-[#FAF7F0] py-16 sm:py-22">
+      {/* Act 4: Partners & Pathways Forward (pb-24 for seamless wave) */}
+      <section className="bg-[#EBF4E7] pt-16 pb-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 xl:px-12">
           <Reveal className="grid gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
             <div>
-              <h2 className="text-3xl font-bold text-[#111820]">Partners &amp; Ecosystem</h2>
-              <ul className="mt-6 divide-y divide-[#E4DDD0] border-y border-[#E4DDD0] text-sm">
+              <h2 className="text-3xl font-extrabold text-[#0E2A47]">Partners &amp; Ecosystem</h2>
+              <ul className="mt-6 divide-y divide-[#C9DFC3] border-y border-[#C9DFC3] text-sm">
                 {partners.map((p) => (
-                  <li key={p} className="py-4 font-medium text-[#111820]">
+                  <li key={p} className="py-4 font-semibold text-[#0E2A47]">
                     {p}
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="srca-card rounded-3xl p-8 space-y-4">
-              <h2 className="text-2xl font-bold text-[#111820]">
+            <div className="srca-card rounded-2xl p-8 space-y-4">
+              <h2 className="text-2xl font-extrabold text-[#0E2A47]">
                 Build experience. Create lasting opportunity.
               </h2>
-              <p className="text-sm leading-relaxed text-[#4E5D6C]">
+              <p className="text-sm leading-relaxed text-[#526273]">
                 Jobs come before independent business ownership. Partner with our Honiara staff,
                 support school fees and WASH builds, or sponsor a university team milestone.
               </p>
               <div className="pt-2 flex flex-wrap items-center gap-4">
                 <Link
                   to="/get-involved"
-                  className="inline-flex min-h-[44px] items-center rounded-full bg-[#0F4477] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#0B335A] transition-colors"
+                  className="inline-flex min-h-[44px] items-center rounded-xl bg-[#136F4A] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#0E5639] transition-colors"
                 >
                   Build alongside us
                 </Link>
                 <Link
                   to="/accountability"
-                  className="srca-link-underline text-sm font-semibold text-[#0F4477]"
+                  className="inline-flex items-center gap-1 text-sm font-bold text-[#0D4F8B] hover:underline"
                 >
                   <span>990-PF filings</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />

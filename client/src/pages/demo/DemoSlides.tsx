@@ -1081,10 +1081,11 @@ function SlideThreeSurfaces({ step, onSetStep }: SlideProps) {
 }
 
 /* ============================================================================
- * Slide 10 — Built for the Islands (Clicker-Driven Live Android Phone Frame)
- * Each button describes a real Field Web App feature and opens that exact screen live:
+ * Slide 11 — Built for the Islands (Clicker-Driven Live Android Phone Frame)
+ * Each step in the vertical rail opens and showcases that exact live Field PWA screen:
  * 0: Tap-to-Report Home (/field) -> 1: Guided Visit & Photo Form (/field/new?template=wash_build) ->
- * 2: Pijin & English Voice (/field/new?voice=1) -> 3: Offline & Pijin Settings (/field/account)
+ * 2: Pijin & English Voice (/field/new?voice=1&demoVoiceSample=1) ->
+ * 3: Offline & Pijin Controls (/field/account?demoFocus=controls)
  * ============================================================================ */
 const FIELD_PHONE_STEPS = [
   {
@@ -1092,34 +1093,38 @@ const FIELD_PHONE_STEPS = [
     cleanPath: "/field",
     screenTag: "Field Home",
     title: "Tap-to-Report Home",
-    summary: "Picture-first work categories and offline sync queue under 1 MB on slow 3G.",
+    summary: "Picture-first work cards built for bright sun, with the offline queue right underneath.",
+    chips: ["260 KB first load", "Large touch targets", "No App Store install"],
     accent: "ocean" as const,
     icon: Smartphone
   },
   {
     path: "/field/new?template=wash_build&demoPreview=1",
     cleanPath: "/field/new?template=wash_build",
-    screenTag: "Report Form",
+    screenTag: "3-Step Form",
     title: "Guided Visit & Photo Form",
-    summary: "Island picker, people-helped counter, auto-compressed WebP photos, and consent.",
+    summary: "Pick the island, count people helped, auto-pin GPS, shrink photos under 150 KB in WebP, and capture guardian consent.",
+    chips: ["Auto GPS pin", "WebP under 150 KB", "Guardian consent"],
     accent: "gold" as const,
     icon: ClipboardCheck
   },
   {
-    path: "/field/new?voice=1&demoPreview=1",
+    path: "/field/new?voice=1&demoVoiceSample=1&demoPreview=1",
     cleanPath: "/field/new?voice=1",
     screenTag: "Voice Capture",
     title: "Pijin & English Voice",
-    summary: "Hands-free speech capture in Solomon Pijin or English that fills out the form.",
+    summary: "Speak naturally in Solomon Pijin or English — even offline — and Z.ai turns voice notes into structured fields.",
+    chips: ["Solomon Pijin & EN", "Offline audio queue", "One-tap auto-fill"],
     accent: "voice" as const,
     icon: Mic
   },
   {
-    path: "/field/account?demoPreview=1",
+    path: "/field/account?demoFocus=controls&demoPreview=1",
     cleanPath: "/field/account",
-    screenTag: "Offline & Settings",
+    screenTag: "Offline Controls",
     title: "Offline & Pijin Controls",
-    summary: "Switch languages, hold photos for Wi-Fi, and sync 10+ offline reports with zero duplicates.",
+    summary: "Switch languages in one tap, hold photos for Wi-Fi credit savings, and sync 10+ offline reports with zero duplicates.",
+    chips: ["1-tap Pijin mode", "Wi-Fi photo hold", "Zero-duplicate UUID"],
     accent: "emerald" as const,
     icon: WifiOff
   }
@@ -1139,37 +1144,40 @@ function SlideFieldPwa({ isActive, step, onSetStep }: SlideProps) {
 
   return (
     <div className="flex h-full w-full items-center bg-white px-6 pt-16 pb-24 sm:px-12 lg:px-16">
-      <div className="mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
-        {/* Realistic Budget Android Phone Frame with all 4 distinct app screens frontloaded */}
+      <div className="mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:gap-14">
+        {/* True-proportion Android Phone Frame (logical 390x690 viewport scaled cleanly to 316x559) */}
         <div className="flex flex-col items-center k-left k-d1">
-          <div className="relative w-[300px] sm:w-[324px] rounded-[2.6rem] border-[10px] border-[#111820] bg-[#111820] shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between bg-[#111820] px-5 py-2 text-[10px] font-semibold text-white/75">
-              <span>Field PWA</span>
+          <div className="relative w-[336px] rounded-[2.6rem] border-[10px] border-[#111820] bg-[#111820] shadow-[0_24px_60px_rgba(7,28,51,0.22)] overflow-clip">
+            <div className="flex items-center justify-between bg-[#111820] px-5 py-2 text-[10px] font-semibold text-white/80">
+              <span>Android PWA</span>
               <span className="h-1.5 w-14 rounded-full bg-white/25" aria-hidden="true" />
               <span className="text-[#86EFAC]">{activeCard.screenTag}</span>
             </div>
-            <div className="relative h-[490px] sm:h-[520px] w-full bg-[#F7F9FB] overflow-hidden rounded-[1.8rem]">
+            <div className="relative h-[559px] w-[316px] bg-[#F7F5EF] overflow-clip rounded-[1.85rem]">
               {FIELD_PHONE_STEPS.map((card, rIdx) => {
                 const isShown = rIdx === activeStep;
-                const offsetPct = (rIdx - activeStep) * 100;
                 const nonce = reloadNonces[card.path] ?? 0;
                 return (
                   <div
                     key={card.path}
                     aria-hidden={!isShown}
-                    className={`absolute inset-0 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    style={{ visibility: isShown ? "visible" : "hidden" }}
+                    className={`absolute inset-0 transition-opacity duration-300 ${
                       isShown ? "z-10 opacity-100" : "z-0 opacity-0 pointer-events-none"
                     }`}
-                    style={{
-                      transform: `translateX(${offsetPct}%) scale(${isShown ? 1 : 0.96})`
-                    }}
                   >
                     <iframe
                       key={`${card.path}-${nonce}`}
                       src={card.path}
                       title={`Live SRCA Field App — ${card.title}`}
                       tabIndex={isActive && isShown ? 0 : -1}
-                      className="h-full w-full border-0"
+                      style={{
+                        width: "390px",
+                        height: "690px",
+                        transform: "scale(0.810256)",
+                        transformOrigin: "top left"
+                      }}
+                      className="border-0 block"
                     />
                   </div>
                 );
@@ -1180,7 +1188,10 @@ function SlideFieldPwa({ isActive, step, onSetStep }: SlideProps) {
           <div className="mt-3 flex items-center gap-4 text-xs">
             <button
               type="button"
-              onClick={handleResetActive}
+              onClick={(e) => {
+                e.currentTarget.blur();
+                handleResetActive();
+              }}
               className="inline-flex items-center gap-1.5 font-medium text-[#4E5D6C] hover:text-[#111820] cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1198,65 +1209,115 @@ function SlideFieldPwa({ isActive, step, onSetStep }: SlideProps) {
           </div>
         </div>
 
-        {/* Website / Field App Screen Selector Cards synced 1-to-1 with the phone screens */}
-        <div>
-          <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-6xl leading-[1.05] k-mask">
+        {/* Intuitive 4-Step Vertical Flow Rail synced 1-to-1 with the live Android screen */}
+        <div className="flex flex-col justify-center">
+          <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-[3.5rem] leading-[1.04] k-mask">
             <span className="k-mask-text">Built for the islands.</span>
           </h2>
-          <p className="mt-3 text-sm font-medium text-[#4E5D6C] sm:text-base k-up k-d1">
-            Select any screen below to explore how the mobile web app works in the field.
+          <p className="mt-2.5 text-sm font-semibold text-[#4E5D6C] sm:text-base k-up k-d1">
+            Under 1 MB on slow 3G · Offline-first web app · Built for budget Android
           </p>
 
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+          <div className="mt-7 space-y-3" role="tablist" aria-label="Field app walkthrough screens">
             {FIELD_PHONE_STEPS.map((card, idx) => {
               const Icon = card.icon;
               const isSelected = activeStep === idx;
-              const baseCard =
+              const isPassed = idx < activeStep;
+
+              const activeSurface =
                 card.accent === "emerald"
-                  ? "bg-[#E8F4EE] text-[#175C3E]"
+                  ? "border-[#175C3E] bg-[#ECF6F1] shadow-md ring-4 ring-[#175C3E]/10"
                   : card.accent === "gold"
-                    ? "bg-[#FBF5E6] text-[#946208]"
-                    : card.accent === "voice"
-                      ? "bg-[#F7F9FB] text-[#0F4477]"
-                      : "bg-[#EBF2F9] text-[#0F4477]";
+                    ? "border-[#C88A19] bg-[#FDF7EA] shadow-md ring-4 ring-[#C88A19]/12"
+                    : "border-[#0F4477] bg-[#EDF4FA] shadow-md ring-4 ring-[#0F4477]/10";
+
               const iconBg =
                 card.accent === "emerald"
-                  ? "bg-[#175C3E] text-white"
+                  ? isSelected
+                    ? "bg-[#175C3E] text-white"
+                    : "bg-[#E8F4EE] text-[#175C3E]"
                   : card.accent === "gold"
-                    ? "bg-[#C88A19] text-white"
-                    : "bg-[#0F4477] text-white";
+                    ? isSelected
+                      ? "bg-[#C88A19] text-white"
+                      : "bg-[#FBF5E6] text-[#946208]"
+                    : isSelected
+                      ? "bg-[#0F4477] text-white"
+                      : "bg-[#EBF2F9] text-[#0F4477]";
+
+              const chipTone =
+                card.accent === "emerald"
+                  ? "bg-white text-[#175C3E] border-[#B5DEC8]"
+                  : card.accent === "gold"
+                    ? "bg-white text-[#8A5A06] border-[#E7CE99]"
+                    : "bg-white text-[#0F4477] border-[#C5D9EC]";
+
               const delayClass = ["k-d1", "k-d2", "k-d3", "k-d4"][idx] ?? "k-d1";
 
               return (
-                <div key={card.title} className={`h-full k-cascade ${delayClass}`}>
+                <div key={card.title} className={`k-cascade ${delayClass}`}>
                   <button
                     type="button"
-                    onClick={() => onSetStep(idx)}
-                    aria-pressed={isSelected}
-                    className={`flex h-full w-full flex-col justify-between rounded-3xl border-2 p-6 text-left transition-all duration-300 cursor-pointer ${baseCard} ${
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      onSetStep(idx);
+                    }}
+                    className={`w-full rounded-2xl border-2 text-left transition-all duration-300 cursor-pointer ${
                       isSelected
-                        ? "border-[#0F4477] shadow-lg -translate-y-1 ring-4 ring-[#0F4477]/12"
-                        : "border-[#E2E8EE] opacity-80 hover:opacity-100"
+                        ? `${activeSurface} px-5 py-4`
+                        : "border-[#E2E8EE] bg-white px-5 py-3.5 hover:border-[#CBD9E8] hover:bg-[#FAFBFD]"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <span
+                          className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${iconBg}`}
+                        >
+                          <Icon className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                          <h3
+                            className={`font-serif-display font-bold text-[#111820] transition-all ${
+                              isSelected ? "text-2xl" : "text-xl text-[#334155]"
+                            }`}
+                          >
+                            {card.title}
+                          </h3>
+                        </div>
+                      </div>
+
                       <span
-                        className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${iconBg}`}
+                        className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold ${
+                          isSelected
+                            ? "bg-[#111820] text-white"
+                            : isPassed
+                              ? "bg-[#E8F4EE] text-[#175C3E]"
+                              : "bg-[#F1F5F9] text-[#4E5D6C]"
+                        }`}
                       >
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                      <span className="rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-bold text-[#111820]">
-                        {card.screenTag}
+                        {isPassed && <Check className="h-3 w-3" aria-hidden="true" />}
+                        <span>{card.screenTag}</span>
                       </span>
                     </div>
-                    <div className="mt-4">
-                      <h3 className="font-serif-display text-2xl font-bold text-[#111820]">
-                        {card.title}
-                      </h3>
-                      <p className="mt-1.5 text-xs font-medium leading-relaxed text-[#334155]">
-                        {card.summary}
-                      </p>
-                    </div>
+
+                    {isSelected && (
+                      <div className="mt-3 pl-[54px] demo-fade-up">
+                        <p className="text-sm font-medium leading-relaxed text-[#243442]">
+                          {card.summary}
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {card.chips.map((chip) => (
+                            <span
+                              key={chip}
+                              className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${chipTone}`}
+                            >
+                              {chip}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </button>
                 </div>
               );

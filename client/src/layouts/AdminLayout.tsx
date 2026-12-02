@@ -79,7 +79,7 @@ export function AdminLayout() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F6F4EF] text-sm text-[#4E5D6C]">
+      <div className="min-h-screen flex items-center justify-center bg-[#F2F5F8] text-sm text-[#526273]">
         Checking staff session...
       </div>
     );
@@ -87,9 +87,9 @@ export function AdminLayout() {
 
   if (!staffSession || !mfaVerified) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#FAF7F0] text-[#111820]">
-        <header className="border-b border-white/12 bg-[#0B2844]">
-          <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
+      <div className="min-h-screen flex flex-col bg-[#F2F5F8] text-[#0E2A47]">
+        <header className="border-b border-white/12 bg-[#0E2A47]">
+          <div className="mx-auto flex h-15 max-w-5xl items-center justify-between px-4 sm:px-6">
             <Link to="/" aria-label="SRCA Public Home">
               <SrcaLogo variant="full" tone="white" className="h-8 w-auto" />
             </Link>
@@ -171,8 +171,8 @@ export function AdminLayout() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F4EF] text-[#111820]">
-      <header className="sticky top-0 z-30 border-b border-white/12 bg-[#0B2844] text-white shadow-xs">
+    <div className="min-h-screen flex flex-col bg-[#F2F5F8] text-[#0E2A47]">
+      <header className="sticky top-0 z-30 border-b border-white/12 bg-[#0E2A47] text-white shadow-xs">
         <div className="mx-auto flex h-14 sm:h-16 max-w-[96rem] items-center justify-between gap-3 px-3.5 sm:px-6 lg:px-8 xl:px-10">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <Link to="/admin" aria-label="SRCA Admin Overview" className="shrink-0">
@@ -259,7 +259,7 @@ export function AdminLayout() {
         <aside className="hidden lg:block lg:sticky lg:top-22 lg:self-start">
           <nav
             aria-label="Admin navigation"
-            className="space-y-1 rounded-2xl border border-[#E4DDD0] bg-white p-2 shadow-2xs"
+            className="space-y-1 rounded-2xl border border-[#E3E7EC] bg-white p-2 shadow-2xs"
           >
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -272,8 +272,8 @@ export function AdminLayout() {
                     const active = isItemActive(item, isActive);
                     return `flex min-h-[44px] items-center justify-between gap-2.5 rounded-xl px-3.5 py-2 text-sm transition-colors ${
                       active
-                        ? "bg-[#0B2844] text-white font-semibold shadow-2xs"
-                        : "font-medium text-[#4E5D6C] hover:bg-[#F6F4EF] hover:text-[#111820]"
+                        ? "bg-[#0D4F8B] text-white font-semibold shadow-2xs"
+                        : "font-medium text-[#526273] hover:bg-[#F2F5F8] hover:text-[#0E2A47]"
                     }`;
                   }}
                 >
@@ -285,8 +285,8 @@ export function AdminLayout() {
                     <span
                       className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
                         item.badgeTone === "danger"
-                          ? "bg-[#FEF3F2] text-[#B42318]"
-                          : "bg-[#FBF5E6] text-[#946208]"
+                          ? "bg-[#FCECE8] text-[#B83B28]"
+                          : "bg-[#FFF8E6] text-[#8A5A00]"
                       }`}
                     >
                       {item.badgeCount}
@@ -302,7 +302,7 @@ export function AdminLayout() {
           {role === "viewer" && (
             <div
               role="status"
-              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#CDDCEB] bg-[#E9F0F6] px-4 py-2.5 text-xs text-[#0F4477]"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#CFE0F2] bg-[#E8F2FC] px-4 py-2.5 text-xs text-[#0D4F8B]"
             >
               <span>
                 <strong>Read-only viewer mode:</strong>{" "}
@@ -319,7 +319,7 @@ export function AdminLayout() {
       {/* Mobile Bottom Tab Bar (Jakob's Law: exact 5 primary sections) */}
       <nav
         aria-label="Mobile admin tabs"
-        className="lg:hidden fixed inset-x-0 bottom-0 z-50 border-t border-[#E4DDD0] bg-white/96 backdrop-blur-sm pb-safe"
+        className="lg:hidden fixed inset-x-0 bottom-0 z-50 border-t border-[#E3E7EC] bg-white/96 backdrop-blur-sm pb-safe"
       >
         <div className="grid grid-cols-5">
           {navItems.map((tab) => {
@@ -333,8 +333,8 @@ export function AdminLayout() {
                   const active = isItemActive(tab, isActive);
                   return `relative flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] transition-colors ${
                     active
-                      ? "font-semibold text-[#0B2844]"
-                      : "font-medium text-[#4E5D6C] hover:text-[#111820]"
+                      ? "font-semibold text-[#0D4F8B]"
+                      : "font-medium text-[#526273] hover:text-[#0E2A47]"
                   }`;
                 }}
               >
@@ -344,8 +344,8 @@ export function AdminLayout() {
                     <span
                       className={`absolute -right-2.5 -top-1.5 inline-flex min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold leading-4 tabular-nums ${
                         tab.badgeTone === "danger"
-                          ? "bg-[#B42318] text-white"
-                          : "bg-[#C88A19] text-white"
+                          ? "bg-[#B83B28] text-white"
+                          : "bg-[#D49A00] text-white"
                       }`}
                     >
                       {tab.badgeCount}

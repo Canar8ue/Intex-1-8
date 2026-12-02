@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { CheckCircle2, FileText, Mail, Send, X } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
 import { PILLAR_LABELS, PillarId, UniversityProblem } from "../../data/mockSrcaData";
+import { InteriorHero } from "../../components/public/InteriorHero";
 
 const RUBRIC_CRITERIA = [
   { label: "Local fit & offline use", weight: "30%" },
@@ -140,56 +141,53 @@ export function UniversityBoardPage() {
   };
 
   return (
-    <div className="bg-[#FAF7F0]">
-      <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-14 sm:px-6 lg:px-8 xl:px-12 xl:py-16 space-y-12">
-        <header className="mx-auto max-w-2xl text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-5xl">
-            University Project Board
-          </h1>
-          <p className="mt-3 text-base text-[#4E5D6C]">
-            Real Solomon Islands projects for student teams. Apply, work with local staff, and
-            receive funding at each milestone.
-          </p>
-        </header>
+    <div className="bg-[#F8F4E8] pb-20">
+      <InteriorHero
+        tone="navy"
+        eyebrow="Academic Partnerships"
+        title="University Project Board"
+        summary="Real Solomon Islands projects for student teams. Apply, work with local staff, and receive funding at each milestone."
+      />
+      <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-12 sm:px-6 lg:px-8 xl:px-12 space-y-12">
 
         {/* How It Works & Scoring Band */}
-        <section className="space-y-6 rounded-2xl border border-[#E4DDD0] bg-[#F2ECE0] p-6 sm:p-8">
+        <section className="srca-card rounded-2xl border-t-4 border-t-[#0D4F8B] space-y-6 p-6 sm:p-8">
           <div className="grid gap-6 sm:grid-cols-3">
             <div>
-              <h2 className="text-base font-bold text-[#111820]">1. Apply with your team</h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#4E5D6C]">
+              <h2 className="text-base font-bold text-[#0E2A47]">1. Apply with your team</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#526273]">
                 Choose an open project below or pitch your own idea with a faculty advisor.
               </p>
             </div>
             <div>
-              <h2 className="text-base font-bold text-[#111820]">2. Proposal review</h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#4E5D6C]">
+              <h2 className="text-base font-bold text-[#0E2A47]">2. Proposal review</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#526273]">
                 Our team scores every application on 4 clear criteria out of 100 points.
               </p>
             </div>
             <div>
-              <h2 className="text-base font-bold text-[#111820]">3. Milestone funding</h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#4E5D6C]">
+              <h2 className="text-base font-bold text-[#0E2A47]">3. Milestone funding</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#526273]">
                 Approved teams receive funding in 3 steps as each milestone is completed.
               </p>
             </div>
           </div>
 
-          <div className="border-t border-[#D8CFC0] pt-5 space-y-3">
-            <p className="text-xs font-semibold text-[#111820]">How applications are scored</p>
+          <div className="border-t border-[#E3E7EC] pt-5 space-y-3">
+            <p className="text-xs font-semibold text-[#0E2A47]">How applications are scored</p>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
               {RUBRIC_CRITERIA.map((crit) => (
                 <div
                   key={crit.label}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[#E4DDD0] bg-white px-3.5 py-2.5"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[#E3E7EC] bg-[#F2F5F8] px-3.5 py-2.5"
                 >
-                  <span className="font-medium text-[#111820]">{crit.label}</span>
-                  <span className="font-bold text-[#0F4477] tabular-nums">{crit.weight}</span>
+                  <span className="font-medium text-[#0E2A47]">{crit.label}</span>
+                  <span className="font-bold text-[#0D4F8B] tabular-nums">{crit.weight}</span>
                 </div>
               ))}
             </div>
-            <p className="text-xs text-[#4E5D6C]">
-              <strong className="font-semibold text-[#111820]">Design requirements:</strong>{" "}
+            <p className="text-xs text-[#526273]">
+              <strong className="font-semibold text-[#0E2A47]">Design requirements:</strong>{" "}
               budget Android phones, slow 3G internet, limited grid power, and strict personal
               privacy.
             </p>
@@ -199,9 +197,9 @@ export function UniversityBoardPage() {
         {appSuccess && (
           <div
             role="status"
-            className="flex items-start gap-2.5 rounded-2xl border border-[#175C3E] bg-[#E8F4EE] p-4 text-sm text-[#111820]"
+            className="flex items-start gap-2.5 rounded-2xl border border-[#136F4A] bg-[#EBF4E7] p-4 text-sm text-[#0E2A47]"
           >
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#175C3E]" aria-hidden="true" />
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#136F4A]" aria-hidden="true" />
             <span>{appSuccess}</span>
           </div>
         )}
@@ -215,8 +213,8 @@ export function UniversityBoardPage() {
               onClick={() => setPillarFilter("all")}
               className={`rounded-full border px-4 py-1.5 text-xs font-medium cursor-pointer ${
                 pillarFilter === "all"
-                  ? "border-[#0F4477] bg-[#0F4477] text-white"
-                  : "border-[#E4DDD0] bg-white text-[#111820] hover:bg-[#F2ECE0]"
+                  ? "border-[#0D4F8B] bg-[#0D4F8B] text-white"
+                  : "border-[#E3E7EC] bg-white text-[#0E2A47] hover:bg-[#E8F2FC]"
               }`}
             >
               All Pillars
@@ -229,8 +227,8 @@ export function UniversityBoardPage() {
                 onClick={() => setPillarFilter(p)}
                 className={`rounded-full border px-4 py-1.5 text-xs font-medium cursor-pointer ${
                   pillarFilter === p
-                    ? "border-[#0F4477] bg-[#0F4477] text-white"
-                    : "border-[#E4DDD0] bg-white text-[#111820] hover:bg-[#F2ECE0]"
+                    ? "border-[#0D4F8B] bg-[#0D4F8B] text-white"
+                    : "border-[#E3E7EC] bg-white text-[#0E2A47] hover:bg-[#E8F2FC]"
                 }`}
               >
                 {PILLAR_LABELS[p]}
@@ -241,7 +239,7 @@ export function UniversityBoardPage() {
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as "all" | "Open" | "Funded")}
               aria-label="Filter projects by status"
-              className="rounded-full border border-[#E4DDD0] bg-white px-3.5 py-1.5 text-xs font-medium text-[#111820]"
+              className="rounded-full border border-[#E3E7EC] bg-white px-3.5 py-1.5 text-xs font-medium text-[#0E2A47]"
             >
               <option value="all">All Statuses</option>
               <option value="Open">Open</option>
@@ -251,7 +249,7 @@ export function UniversityBoardPage() {
 
           <Link
             to="/contact?type=university&source=/university-board"
-            className="inline-flex shrink-0 items-center justify-center rounded-full border border-[#0F4477] bg-white px-5 py-2 text-xs font-semibold text-[#0F4477] hover:bg-[#E9F0F6] transition-colors"
+            className="inline-flex shrink-0 items-center justify-center rounded-full border border-[#0D4F8B] bg-white px-5 py-2 text-xs font-semibold text-[#0D4F8B] hover:bg-[#E8F2FC] transition-colors"
           >
             Pitch a custom project
           </Link>

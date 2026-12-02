@@ -146,7 +146,7 @@ export function SolomonIslandsMap({
 
   if (variant === "minimal") {
     return (
-      <div className="srca-card relative rounded-2xl p-2 sm:p-4">
+      <div className="relative rounded-xl border border-[#E3E7EC] bg-[#F8F4E8] p-2 sm:p-4">
         <svg
           viewBox="0 0 600 380"
           className="w-full h-auto"

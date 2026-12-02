@@ -293,7 +293,8 @@ export function createApp(
       req.path === "/api" ||
       req.path.startsWith("/api/") ||
       req.path.startsWith("/assets/") ||
-      req.path.startsWith("/images/")
+      req.path.startsWith("/images/") ||
+      req.path.startsWith("/__demo-preview/")
     ) {
       return next();
     }

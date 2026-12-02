@@ -88,32 +88,32 @@ export function FieldHomePage() {
       title: t.catWashTitle,
       sub: t.catWashSub,
       icon: Droplets,
-      cardClass: "border-[#BDD6EB] bg-[#EDF4FA] text-[#0B335A]",
-      iconBg: "bg-[#0F4477] text-white",
+      cardClass: "border-[#E3E7EC] border-t-4 border-t-[#0D4F8B] bg-white text-[#0E2A47]",
+      iconBg: "bg-[#E8F2FC] text-[#0D4F8B]",
     },
     {
       template: "home_repair",
       title: t.catHomeTitle,
       sub: t.catHomeSub,
       icon: Wrench,
-      cardClass: "border-[#E9D19E] bg-[#FBF5E8] text-[#6B4605]",
-      iconBg: "bg-[#D49A22] text-[#0B2844]",
+      cardClass: "border-[#E3E7EC] border-t-4 border-t-[#B83B28] bg-white text-[#0E2A47]",
+      iconBg: "bg-[#FCECE8] text-[#B83B28]",
     },
     {
       template: "p13_education",
       title: t.catSchoolTitle,
       sub: t.catSchoolSub,
       icon: BookOpen,
-      cardClass: "border-[#B5DEC8] bg-[#ECF5F0] text-[#11462F]",
-      iconBg: "bg-[#175C3E] text-white",
+      cardClass: "border-[#E3E7EC] border-t-4 border-t-[#136F4A] bg-white text-[#0E2A47]",
+      iconBg: "bg-[#EBF4E7] text-[#136F4A]",
     },
     {
       template: "business_log",
       title: t.catBizTitle,
       sub: t.catBizSub,
       icon: Briefcase,
-      cardClass: "border-[#D8CFC0] bg-white text-[#111820]",
-      iconBg: "bg-[#0B2844] text-white",
+      cardClass: "border-[#E3E7EC] border-t-4 border-t-[#0E2A47] bg-white text-[#0E2A47]",
+      iconBg: "bg-[#EDF2F7] text-[#0E2A47]",
     },
   ] as const;
 
@@ -141,11 +141,11 @@ export function FieldHomePage() {
     <div className="space-y-4">
       <section>
         {firstName && (
-          <p className="text-sm font-bold text-[#175C3E]">
+          <p className="text-sm font-bold text-[#136F4A]">
             {greetingPrefix}, {firstName}
           </p>
         )}
-        <h1 className="text-2xl font-extrabold tracking-tight text-[#111820]">
+        <h1 className="text-2xl font-extrabold tracking-tight text-[#0E2A47]">
           {t.greetingTitle}
         </h1>
       </section>
@@ -159,7 +159,7 @@ export function FieldHomePage() {
               key={card.template}
               to={`/field/new?template=${card.template}`}
               data-demo-target={`field-cat-${card.template}`}
-              className={`flex min-h-[124px] flex-col justify-between rounded-2xl border-2 p-3.5 shadow-xs transition active:scale-[0.97] hover:shadow-sm ${card.cardClass}`}
+              className={`flex min-h-[124px] flex-col justify-between rounded-2xl border p-3.5 shadow-xs transition active:scale-[0.97] hover:shadow-sm ${card.cardClass}`}
             >
               <span
                 className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${card.iconBg}`}
@@ -178,7 +178,7 @@ export function FieldHomePage() {
       {/* Slim 1-Tap Voice Shortcut */}
       <Link
         to="/field/new?voice=1"
-        className="flex min-h-[58px] items-center gap-3 rounded-2xl bg-[#175C3E] px-4 py-3 text-white shadow-xs transition active:scale-[0.98] hover:bg-[#11462F]"
+        className="flex min-h-[58px] items-center gap-3 rounded-2xl bg-[#136F4A] px-4 py-3 text-white shadow-xs transition active:scale-[0.98] hover:bg-[#0E5639]"
       >
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/20">
           <Mic className="h-5 w-5 text-white" />

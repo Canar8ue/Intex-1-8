@@ -25,6 +25,7 @@ import {
   SRCA_FIELD_PROJECTS,
 } from "../../data/mockSrcaData";
 import { FIELD_STRINGS } from "../../lib/fieldI18n";
+import { isDemoIframePreview } from "../../lib/demoWalkthroughBridge";
 import { compressImageFileToWebp, createSampleTestWebp } from "../../lib/imageCompress";
 
 type WizardStep = 1 | 2 | 3;
@@ -151,6 +152,8 @@ export function FieldEntryFormPage() {
   const t = FIELD_STRINGS[fieldLang];
   const initialTemplate = (searchParams.get("template") as FieldTemplateType) || "wash_build";
   const startedFromVoice = searchParams.get("voice") === "1";
+  const demoVoiceSample =
+    isDemoIframePreview() && searchParams.get("demoVoiceSample") === "1";
   const fixEntryId = searchParams.get("fix");
   const fixEntry = fixEntryId ? fieldEntries.find((e) => e.id === fixEntryId) : undefined;
 
@@ -215,8 +218,24 @@ export function FieldEntryFormPage() {
   const [isRecording, setIsRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
   const [isProcessingVoice, setIsProcessingVoice] = useState(false);
-  const [voiceTranscript, setVoiceTranscript] = useState<string>("");
-  const [voiceDraft, setVoiceDraft] = useState<VoiceExtractedDraft | null>(null);
+  const [voiceTranscript, setVoiceTranscript] = useState<string>(
+    demoVoiceSample
+      ? "Mifala fixim wara borehole lo Auki fo 24 households. Flow hem gud tumas."
+      : ""
+  );
+  const [voiceDraft, setVoiceDraft] = useState<VoiceExtractedDraft | null>(
+    demoVoiceSample
+      ? {
+          templateType: "wash_build",
+          province: "Malaita",
+          location: "Auki",
+          beneficiaries: 24,
+          templateData: { waterSource: "Borehole", pumpFlowTested: true },
+          minorPresent: false,
+          summaryNotes: "Repaired Auki community borehole serving 24 households; clean water flow verified."
+        }
+      : null
+  );
   const [voiceAppliedBanner, setVoiceAppliedBanner] = useState(false);
   const [offlineVoiceAudio, setOfflineVoiceAudio] = useState<{
     dataUrl: string;
@@ -274,9 +293,8 @@ export function FieldEntryFormPage() {
     };
   }, []);
 
-  // Ensure every step switch starts cleanly at top of screen
+  // Ensure every step switch starts cleanly at top of screen without scrolling ancestor iframes
   useEffect(() => {
-    topRef.current?.scrollIntoView({ block: "start" });
     requestAnimationFrame(() => {
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;
