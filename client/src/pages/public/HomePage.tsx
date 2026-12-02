@@ -6,7 +6,81 @@ import { DIGITAL_GAP_SERIES, NATIONAL_CONTEXT } from "../../data/solomonStatsDat
 import { SolomonIslandsMap } from "../../components/public/SolomonIslandsMap";
 import { SupportStewardshipSection } from "../../components/public/SupportStewardshipSection";
 import { ShareMessageBand } from "../../components/public/ShareMessageBand";
-import { isDemoWalkthroughFrame } from "../../lib/demoWalkthroughBridge";
+
+/**
+ * Clean upward roll-up counter for live KPI changes without extra highlight chrome.
+ */
+function RollingNumber({ value, suffix = "" }: { value: number; suffix?: string }) {
+  const [displayValue, setDisplayValue] = useState(value);
+  const [rollTick, setRollTick] = useState(0);
+  const prevRef = useRef(value);
+
+  useEffect(() => {
+    const from = prevRef.current;
+    prevRef.current = value;
+    if (value === from) return undefined;
+
+    if (value < from) {
+      setDisplayValue(value);
+      return undefined;
+    }
+
+    const reducedMotion =
+      typeof window === "undefined" ||
+      typeof window.requestAnimationFrame !== "function" ||
+      (typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    if (reducedMotion) {
+      setDisplayValue(value);
+      return undefined;
+    }
+
+    const diff = value - from;
+    if (diff <= 12) {
+      let current = from;
+      let timerId = 0;
+      const stepNext = () => {
+        current += 1;
+        setDisplayValue(current);
+        setRollTick((t) => t + 1);
+        if (current < value) {
+          timerId = window.setTimeout(stepNext, 130);
+        }
+      };
+      stepNext();
+      return () => {
+        if (timerId) window.clearTimeout(timerId);
+      };
+    }
+
+    setRollTick((t) => t + 1);
+    const startTime = performance.now();
+    const duration = 720;
+    let rafId = 0;
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplayValue(Math.round(from + diff * eased));
+      if (progress < 1) {
+        rafId = window.requestAnimationFrame(step);
+      }
+    };
+    rafId = window.requestAnimationFrame(step);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [value]);
+
+  return (
+    <span className="inline-block overflow-hidden align-bottom">
+      <span key={rollTick} className={rollTick > 0 ? "kpi-roll-up" : "inline-block"}>
+        {displayValue.toLocaleString()}
+        {suffix}
+      </span>
+    </span>
+  );
+}
 
 /**
  * Minimalist 10-figure silhouette graphic (7 Ocean Blue, 3 neutral gray)
@@ -130,26 +204,6 @@ export function HomePage() {
   const approvedStories = fieldEntries.filter(
     (e) => e.reviewStatus === "approved" && !e.consentWithdrawn && e.consentPersonName
   );
-  const inDemoWalkthrough = isDemoWalkthroughFrame();
-  const initialRef = useRef({
-    peopleServed: inDemoWalkthrough ? 1602 : metrics.peopleServed,
-    washPeopleServed: inDemoWalkthrough ? 450 : metrics.washPeopleServed,
-    washStationsBuilt: inDemoWalkthrough ? 105 : metrics.washStationsBuilt
-  });
-  const [pulseLive, setPulseLive] = useState(false);
-
-  const peopleDelta = Math.max(0, metrics.peopleServed - initialRef.current.peopleServed);
-  const waterDelta = Math.max(0, metrics.washPeopleServed - initialRef.current.washPeopleServed);
-  const washDelta = Math.max(0, metrics.washStationsBuilt - initialRef.current.washStationsBuilt);
-
-  useEffect(() => {
-    if (peopleDelta > 0 || waterDelta > 0 || washDelta > 0) {
-      setPulseLive(true);
-      const timer = window.setTimeout(() => setPulseLive(false), 3200);
-      return () => window.clearTimeout(timer);
-    }
-    return undefined;
-  }, [peopleDelta, waterDelta, washDelta]);
 
   const defaultHeadline = "Help Communities Rise Across the Islands";
   const headlineText = homeCms?.publishedHeadline ?? defaultHeadline;
@@ -221,79 +275,37 @@ export function HomePage() {
       >
         <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8 xl:px-12">
           <div className="grid grid-cols-2 gap-6 xl:gap-10 sm:grid-cols-4 text-center">
-            <div
-              data-demo-target="kpi-people-helped"
-              className={`rounded-2xl px-3 py-3 transition-all duration-500 ${
-                peopleDelta > 0
-                  ? pulseLive
-                    ? "bg-[#E8F4EE] ring-2 ring-[#175C3E] scale-[1.03]"
-                    : "bg-[#E8F4EE]/75 ring-1 ring-[#175C3E]/40"
-                  : ""
-              }`}
-            >
+            <div data-demo-target="kpi-people-helped" className="rounded-2xl px-3 py-3">
               <p className="text-4xl font-bold font-serif-display tabular-nums text-[#0F4477] sm:text-5xl xl:text-6xl">
-                {metrics.peopleServed.toLocaleString()}
+                <RollingNumber value={metrics.peopleServed} />
               </p>
               <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
                 Total People Helped
               </p>
-              {peopleDelta > 0 && (
-                <p className="mt-1.5 inline-flex rounded-full bg-[#175C3E] px-2.5 py-0.5 text-[11px] font-bold text-white tabular-nums">
-                  +{peopleDelta} newly approved
-                </p>
-              )}
             </div>
             <div data-demo-target="kpi-students" className="rounded-2xl px-3 py-3">
               <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl xl:text-6xl">
-                {metrics.childrenInSchool}
+                <RollingNumber value={metrics.childrenInSchool} />
               </p>
               <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
                 Students Kept in School
               </p>
             </div>
-            <div
-              data-demo-target="kpi-clean-water"
-              className={`rounded-2xl px-3 py-3 transition-all duration-500 ${
-                waterDelta > 0
-                  ? pulseLive
-                    ? "bg-[#E8F4EE] ring-2 ring-[#175C3E] scale-[1.03]"
-                    : "bg-[#E8F4EE]/75 ring-1 ring-[#175C3E]/40"
-                  : ""
-              }`}
-            >
+            <div data-demo-target="kpi-clean-water" className="rounded-2xl px-3 py-3">
               <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl xl:text-6xl">
-                {metrics.washPeopleServed}+
+                <RollingNumber value={metrics.washPeopleServed} suffix="+" />
               </p>
               <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
                 People with Clean Water
               </p>
-              {waterDelta > 0 && (
-                <p className="mt-1.5 inline-flex rounded-full bg-[#175C3E] px-2.5 py-0.5 text-[11px] font-bold text-white tabular-nums">
-                  +{waterDelta} clean water
-                </p>
-              )}
             </div>
-            <div
-              data-demo-target="kpi-wash-stations"
-              className={`rounded-2xl px-3 py-3 transition-all duration-500 ${
-                washDelta > 0
-                  ? pulseLive
-                    ? "bg-[#E8F4EE] ring-2 ring-[#175C3E] scale-[1.03]"
-                    : "bg-[#E8F4EE]/75 ring-1 ring-[#175C3E]/40"
-                  : ""
-              }`}
-            >
+            <div data-demo-target="kpi-wash-stations" className="rounded-2xl px-3 py-3">
               <p className="text-4xl font-bold font-serif-display tabular-nums text-[#111820] sm:text-5xl xl:text-6xl">
-                {metrics.washStationsBuilt}
+                <RollingNumber value={metrics.washStationsBuilt} />
               </p>
               <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-[#4E5D6C]">
                 WASH Stations Built
               </p>
-              {washDelta > 0 && (
-                <p className="mt-1.5 inline-flex rounded-full bg-[#175C3E] px-2.5 py-0.5 text-[11px] font-bold text-white tabular-nums">
-                  +{washDelta} station
-                </p>
-              )}
             </div>
           </div>
           <p className="mt-8 text-center text-xs text-[#4E5D6C] tabular-nums">
