@@ -5,9 +5,9 @@ import {
   ClipboardCheck,
   ExternalLink,
   Globe,
-  Mail,
   Monitor,
   RotateCcw,
+  ShieldCheck,
   Smartphone,
   Sparkles
 } from "lucide-react";
@@ -71,15 +71,15 @@ const DEMO_STAGES: StageMeta[] = [
   },
   {
     id: "crm",
-    label: "AI Mail & CRM",
+    label: "Admin",
     routeKey: "crm",
     path: "/admin/crm?demoWalkthrough=1",
     cleanPath: "/admin/crm",
     defaultMobile: false,
     surface: "admin",
-    icon: Mail,
+    icon: ShieldCheck,
     jumpStep: 3,
-    defaultStatus: "Lite CRM · draft & approve donor update"
+    defaultStatus: "Admin · manage CRM & donor updates"
   },
   {
     id: "home-live",
@@ -99,7 +99,7 @@ const UNIQUE_IFRAME_ROUTES: { key: RouteKey; path: string; label: string }[] = [
   { key: "home", path: "/?demoWalkthrough=1", label: "Public Site" },
   { key: "field", path: "/field?demoWalkthrough=1", label: "Field App" },
   { key: "review", path: "/admin/field-review?demoWalkthrough=1", label: "Field Review" },
-  { key: "crm", path: "/admin/crm?demoWalkthrough=1", label: "AI Mail & CRM" }
+  { key: "crm", path: "/admin/crm?demoWalkthrough=1", label: "Admin" }
 ];
 
 export function SlideLiveDemo({

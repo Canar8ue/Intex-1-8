@@ -181,17 +181,6 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     thumbnail: "/images/real-womens-cafe-team.webp"
   },
   {
-    id: "brand-logo",
-    chapter: "Identity",
-    title: "A mark built to belong",
-    darkSurface: false,
-    mood: "rising",
-    audioCue: "silent",
-    transition: "portal-unfold",
-    maxStep: 3,
-    thumbnail: "/images/team-honiara-officers.webp"
-  },
-  {
     id: "three-surfaces",
     chapter: "The Platform",
     title: "One shared system",
@@ -203,6 +192,17 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     thumbnail: "/images/real-construction-crew.webp"
   },
   {
+    id: "brand-logo",
+    chapter: "Identity",
+    title: "A mark built to belong",
+    darkSurface: false,
+    mood: "rising",
+    audioCue: "silent",
+    transition: "portal-unfold",
+    maxStep: 3,
+    thumbnail: "/images/team-honiara-officers.webp"
+  },
+  {
     id: "field-pwa",
     chapter: "The Platform",
     title: "Built for the islands",
@@ -212,6 +212,17 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     transition: "louvers",
     maxStep: 3,
     thumbnail: "/images/real-small-business-classes.webp"
+  },
+  {
+    id: "crm-website",
+    chapter: "The Platform",
+    title: "CRM & public website",
+    darkSurface: false,
+    mood: "rising",
+    audioCue: "silent",
+    transition: "split-wipe",
+    maxStep: 3,
+    thumbnail: "/images/hero-solomon-community.webp"
   },
   {
     id: "live-demo",
@@ -1434,7 +1445,325 @@ function SlideFieldPwa({ isActive, step, onSetStep }: SlideProps) {
 }
 
 /* ============================================================================
- * Slide 12 — Human Verification (Non-Overlapping Privacy, Consent & 990-PF Proof)
+ * Slide 12 — CRM & Public Website (Clicker-Driven Live Desktop Browser Frame)
+ * Mirrors Slide 11's 4-step interactive rail, showcasing live desktop views:
+ * 0: Donor & Partner Website (/) -> 1: Impact Map & Governance (/impact-map) ->
+ * 2: Lite CRM & Inquiry Pipeline (/admin/crm) -> 3: Site CMS & Consent Control (/admin/cms)
+ * ============================================================================ */
+const CRM_WEBSITE_STEPS = [
+  {
+    path: "/?demoPreview=1",
+    cleanPath: "/",
+    screenTag: "Public Home",
+    title: "Donor & Partner Website",
+    summary: "Real Solomon Islands storytelling backed by live PostgreSQL totals — every headline figure updates automatically after staff approval.",
+    chips: ["Live approved metrics", "WCAG 2.2 AA", "3 pillar pages"],
+    accent: "ocean" as const,
+    icon: Globe
+  },
+  {
+    path: "/impact-map?demoPreview=1",
+    cleanPath: "/impact-map",
+    screenTag: "Impact Map",
+    title: "Impact Map & Governance",
+    summary: "Explore verified field visits across Guadalcanal, Malaita, and Makira alongside IRS 990-PF filings and business progress.",
+    chips: ["Province map filter", "Consented field photos", "990-PF governance"],
+    accent: "emerald" as const,
+    icon: Compass
+  },
+  {
+    path: "/admin/crm?demoPreview=1",
+    cleanPath: "/admin/crm",
+    screenTag: "Admin CRM",
+    title: "Lite CRM & Inquiry Pipeline",
+    summary: "Track donor, university, and business inquiries from New to Partner with owner assignment, 5-day SLA alerts, and CSV export.",
+    chips: ["5-day SLA alerts", "Repeat-contact match", "Admin CSV export"],
+    accent: "gold" as const,
+    icon: Users
+  },
+  {
+    path: "/admin/cms?demoPreview=1",
+    cleanPath: "/admin/cms",
+    screenTag: "Admin CMS",
+    title: "Site CMS & Consent Control",
+    summary: "Edit public pages with version history, revoke photo permissions in one click, and review university student applications.",
+    chips: ["Draft & publish CMS", "Instant consent revoke", "University rubric"],
+    accent: "ocean" as const,
+    icon: ClipboardCheck
+  }
+] as const;
+
+function SlideCrmWebsite({ isActive, step, onSetStep }: SlideProps) {
+  const [reloadNonces, setReloadNonces] = useState<Record<string, number>>({});
+  const screenSlotRef = useRef<HTMLDivElement>(null);
+  const [slotSize, setSlotSize] = useState<{ width: number; height: number }>({
+    width: 620,
+    height: 410
+  });
+
+  const activeStep = Math.max(0, Math.min(CRM_WEBSITE_STEPS.length - 1, step));
+  const activeCard = CRM_WEBSITE_STEPS[activeStep];
+
+  useEffect(() => {
+    const el = screenSlotRef.current;
+    if (!el) return;
+
+    const measure = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 120 && rect.height > 120) {
+        setSlotSize((prev) =>
+          Math.abs(prev.width - rect.width) < 0.5 && Math.abs(prev.height - rect.height) < 0.5
+            ? prev
+            : { width: rect.width, height: rect.height }
+        );
+      }
+    };
+
+    measure();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", measure);
+      return () => window.removeEventListener("resize", measure);
+    }
+
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const logicalDesktopWidth = 1280;
+  const iframeScale = slotSize.width / logicalDesktopWidth;
+  const logicalDesktopHeight = Math.ceil(slotSize.height / iframeScale);
+
+  const handleResetActive = () => {
+    setReloadNonces((prev) => ({
+      ...prev,
+      [activeCard.path]: (prev[activeCard.path] ?? 0) + 1
+    }));
+  };
+
+  return (
+    <div className="flex h-full w-full items-center bg-[#FAFBFD] px-6 pt-[68px] pb-[88px] sm:px-12 lg:px-16">
+      <div className="mx-auto grid w-full max-w-7xl items-center gap-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-11">
+        {/* Live Desktop Browser Frame — scaled 1280px live view synced 1-to-1 with the 4-step rail */}
+        <div className="flex flex-col items-center justify-center k-left k-d1">
+          <div
+            className="relative w-full rounded-[26px] bg-gradient-to-b from-[#253242] via-[#121923] to-[#0B111A] p-[8px] shadow-[0_28px_68px_-14px_rgba(7,28,51,0.32),0_8px_22px_-6px_rgba(7,28,51,0.18),inset_0_1px_0_rgba(255,255,255,0.2)] ring-1 ring-[#0B111A]/85"
+            style={{
+              height: "clamp(380px, calc(100vh - 235px), 560px)"
+            }}
+          >
+            {/* Concentric Inner Screen Mask (26px outer - 8px bezel = 18px inner radius) */}
+            <div
+              className="relative flex h-full w-full flex-col overflow-hidden rounded-[18px] bg-white isolate"
+              style={{ clipPath: "inset(0 round 18px)" }}
+            >
+              {/* Clean Desktop Browser Chrome */}
+              <div className="relative z-20 flex h-[34px] shrink-0 items-center justify-between gap-3 border-b border-[#E2E8EE] bg-[#F4F7FA] px-3.5">
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]" />
+                </div>
+                <div className="flex min-w-0 items-center gap-2 rounded-full border border-[#DCE5EE] bg-white px-3.5 py-0.5 text-[11px] font-medium text-[#334155]">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-[#175C3E]" aria-hidden="true" />
+                  <span className="truncate">
+                    solomonriseandcare.com{activeCard.cleanPath === "/" ? "" : activeCard.cleanPath}
+                  </span>
+                </div>
+                <span className="shrink-0 rounded-full bg-[#EBF2F9] px-2.5 py-0.5 text-[10px] font-bold text-[#0F4477]">
+                  {activeCard.screenTag}
+                </span>
+              </div>
+
+              {/* Scaled Live Desktop Viewport */}
+              <div
+                ref={screenSlotRef}
+                className="relative flex-1 min-h-0 w-full overflow-hidden bg-white"
+              >
+                {CRM_WEBSITE_STEPS.map((card, rIdx) => {
+                  const isShown = rIdx === activeStep;
+                  const nonce = reloadNonces[card.path] ?? 0;
+                  return (
+                    <div
+                      key={card.path}
+                      aria-hidden={!isShown}
+                      style={{ visibility: isShown ? "visible" : "hidden" }}
+                      className={`absolute inset-0 overflow-hidden transition-opacity duration-300 ${
+                        isShown ? "z-10 opacity-100" : "z-0 opacity-0 pointer-events-none"
+                      }`}
+                    >
+                      <iframe
+                        key={`${card.path}-${nonce}`}
+                        src={card.path}
+                        title={`Live SRCA Desktop — ${card.title}`}
+                        tabIndex={isActive && isShown ? 0 : -1}
+                        style={{
+                          width: `${logicalDesktopWidth}px`,
+                          height: `${logicalDesktopHeight}px`,
+                          transform: `scale(${iframeScale})`,
+                          transformOrigin: "top left"
+                        }}
+                        className="border-0 block"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Crisp inner bezel ring overlay */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-30 rounded-[18px] ring-1 ring-inset ring-black/10"
+              />
+            </div>
+          </div>
+
+          <div className="mt-2.5 flex items-center gap-4 text-xs">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.currentTarget.blur();
+                handleResetActive();
+              }}
+              className="inline-flex items-center gap-1.5 font-medium text-[#4E5D6C] hover:text-[#111820] cursor-pointer"
+            >
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset preview</span>
+            </button>
+            <a
+              href={activeCard.cleanPath}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 font-semibold text-[#0F4477] hover:underline"
+            >
+              <span>Open full page</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+
+        {/* 4-Step Vertical Flow Rail synced 1-to-1 with the live Desktop Preview */}
+        <div className="flex flex-col justify-center">
+          <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-[3.35rem] leading-[1.04] k-mask">
+            <span className="k-mask-text">CRM &amp; public website.</span>
+          </h2>
+          <p className="mt-2.5 text-sm font-semibold text-[#4E5D6C] sm:text-base k-up k-d1">
+            Donor storytelling, governance &amp; Lite CRM · Live database metrics · MFA-protected admin
+          </p>
+
+          <div className="mt-6 space-y-3" role="tablist" aria-label="CRM and website walkthrough screens">
+            {CRM_WEBSITE_STEPS.map((card, idx) => {
+              const Icon = card.icon;
+              const isSelected = activeStep === idx;
+              const isPassed = idx < activeStep;
+
+              const activeSurface =
+                card.accent === "emerald"
+                  ? "border-[#175C3E] bg-[#ECF6F1] shadow-md ring-4 ring-[#175C3E]/10"
+                  : card.accent === "gold"
+                    ? "border-[#C88A19] bg-[#FDF7EA] shadow-md ring-4 ring-[#C88A19]/12"
+                    : "border-[#0F4477] bg-[#EDF4FA] shadow-md ring-4 ring-[#0F4477]/10";
+
+              const iconBg =
+                card.accent === "emerald"
+                  ? isSelected
+                    ? "bg-[#175C3E] text-white"
+                    : "bg-[#E8F4EE] text-[#175C3E]"
+                  : card.accent === "gold"
+                    ? isSelected
+                      ? "bg-[#C88A19] text-white"
+                      : "bg-[#FBF5E6] text-[#946208]"
+                    : isSelected
+                      ? "bg-[#0F4477] text-white"
+                      : "bg-[#EBF2F9] text-[#0F4477]";
+
+              const chipTone =
+                card.accent === "emerald"
+                  ? "bg-white text-[#175C3E] border-[#B5DEC8]"
+                  : card.accent === "gold"
+                    ? "bg-white text-[#8A5A06] border-[#E7CE99]"
+                    : "bg-white text-[#0F4477] border-[#C5D9EC]";
+
+              const delayClass = ["k-d1", "k-d2", "k-d3", "k-d4"][idx] ?? "k-d1";
+
+              return (
+                <div key={card.title} className={`k-cascade ${delayClass}`}>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      onSetStep(idx);
+                    }}
+                    className={`w-full rounded-2xl border-2 text-left transition-all duration-300 cursor-pointer ${
+                      isSelected
+                        ? `${activeSurface} px-5 py-4`
+                        : "border-[#E2E8EE] bg-white px-5 py-3.5 hover:border-[#CBD9E8] hover:bg-[#FAFBFD]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <span
+                          className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${iconBg}`}
+                        >
+                          <Icon className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                          <h3
+                            className={`font-serif-display font-bold text-[#111820] transition-all ${
+                              isSelected ? "text-2xl" : "text-xl text-[#334155]"
+                            }`}
+                          >
+                            {card.title}
+                          </h3>
+                        </div>
+                      </div>
+
+                      <span
+                        className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold ${
+                          isSelected
+                            ? "bg-[#111820] text-white"
+                            : isPassed
+                              ? "bg-[#E8F4EE] text-[#175C3E]"
+                              : "bg-[#F1F5F9] text-[#4E5D6C]"
+                        }`}
+                      >
+                        {isPassed && <Check className="h-3 w-3" aria-hidden="true" />}
+                        <span>{card.screenTag}</span>
+                      </span>
+                    </div>
+
+                    {isSelected && (
+                      <div className="mt-3 pl-[54px] demo-fade-up">
+                        <p className="text-sm font-medium leading-relaxed text-[#243442]">
+                          {card.summary}
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {card.chips.map((chip) => (
+                            <span
+                              key={chip}
+                              className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${chipTone}`}
+                            >
+                              {chip}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+ * Slide 14 — Human Verification (Non-Overlapping Privacy, Consent & 990-PF Proof)
  * Step 0: Active consent -> Click 1: Instant Consent Withdrawal! -> Click 2: Restored + 990-PF focus
  * ============================================================================ */
 function SlideTrustAndAi({ step, onSetStep }: SlideProps) {
@@ -2805,7 +3134,7 @@ function SlideWantokFinale() {
 }
 
 /**
- * Renders the active slide by index (0..16) with clicker-driven sub-step state.
+ * Renders the active slide by index (0..17) with clicker-driven sub-step state.
  */
 export function ActiveDemoSlide({
   index,
@@ -2829,22 +3158,24 @@ export function ActiveDemoSlide({
     case 7:
       return <SlideJobsFirst {...props} />;
     case 8:
-      return <SlideLogoCraft step={props.step} onSelectStep={props.onSetStep} />;
-    case 9:
       return <SlideThreeSurfaces {...props} />;
+    case 9:
+      return <SlideLogoCraft step={props.step} onSelectStep={props.onSetStep} />;
     case 10:
       return <SlideFieldPwa {...props} />;
     case 11:
-      return <SlideLiveDemo isActive={props.isActive} step={props.step} onSetStep={props.onSetStep} />;
+      return <SlideCrmWebsite {...props} />;
     case 12:
-      return <SlideTrustAndAi {...props} />;
+      return <SlideLiveDemo isActive={props.isActive} step={props.step} onSetStep={props.onSetStep} />;
     case 13:
-      return <SlideHandingOver {...props} />;
+      return <SlideTrustAndAi {...props} />;
     case 14:
-      return <SlideRunningCosts {...props} />;
+      return <SlideHandingOver {...props} />;
     case 15:
-      return <SlideJustification {...props} />;
+      return <SlideRunningCosts {...props} />;
     case 16:
+      return <SlideJustification {...props} />;
+    case 17:
     default:
       return <SlideWantokFinale />;
   }
