@@ -43,14 +43,6 @@ export function AboutPage() {
       detail: "Former VP at Orchard Ventures (BYU, Wharton MBA).",
       initials: "DL",
       badgeTone: "bg-[#E8F2FC] text-[#0D4F8B]"
-    },
-    {
-      name: "Tanner Abbott & Austin Pence",
-      role: "BYU IS Engineering & University Desk",
-      email: "universities@solomonriseandcare.com",
-      detail: "Supporting offline field tools and university student projects.",
-      initials: "TA",
-      badgeTone: "bg-[#EBF4E7] text-[#136F4A]"
     }
   ];
 
@@ -193,7 +185,7 @@ export function AboutPage() {
 
           <Reveal>
             <h3 className="font-serif-display text-2xl font-bold text-[#0E2A47]">
-              Advisory &amp; University Desk
+              Advisory Board
             </h3>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               {additionalLeads.map((leader) => (
