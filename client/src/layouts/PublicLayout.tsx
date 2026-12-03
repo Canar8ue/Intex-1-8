@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { Lock, Menu, X } from "lucide-react";
+import { Heart, Lock, Menu, X } from "lucide-react";
 import { SrcaLogo } from "../components/brand/SrcaLogo";
 import { CookieConsentBanner } from "../components/public/CookieConsentBanner";
 import { FooterDualWave } from "../components/ui/MotionPrimitives";
@@ -11,7 +11,7 @@ const PUBLIC_NAV = [
   { to: "/impact-map", label: "Impact", end: false, activeBorder: "border-[#D49A00]", hoverBorder: "hover:border-[#F5C423]" },
   { to: "/accountability", label: "Accountability", end: false, activeBorder: "border-[#B83B28]", hoverBorder: "hover:border-[#B83B28]/60" },
   { to: "/about", label: "About", end: false, activeBorder: "border-[#B83B28]", hoverBorder: "hover:border-[#B83B28]/60" },
-  { to: "/donate", label: "Donate", end: false, activeBorder: "border-[#136F4A]", hoverBorder: "hover:border-[#136F4A]/60" }
+  { to: "/get-involved", label: "Get Involved", end: false, activeBorder: "border-[#136F4A]", hoverBorder: "hover:border-[#136F4A]/60" }
 ];
 
 export function PublicLayout() {
@@ -72,28 +72,38 @@ export function PublicLayout() {
             </nav>
 
             <Link
-              to="/get-involved"
-              className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-[#F5C423] px-5 py-2.5 text-sm font-extrabold text-[#0E2A47] hover:bg-[#E5A910] transition-colors shadow-2xs"
+              to="/donate"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full bg-[#F5C423] px-6 py-2.5 text-sm font-extrabold text-[#0E2A47] hover:bg-[#E5A910] transition-colors shadow-xs"
             >
-              Get Involved
+              <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Donate</span>
             </Link>
           </div>
 
-          <button
-            ref={menuButtonRef}
-            type="button"
-            onClick={() => setMenuOpen((v) => !v)}
-            className="lg:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#E3E7EC] bg-white p-2.5 text-[#0E2A47] hover:bg-[#F8F4E8] transition-colors cursor-pointer"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-primary-nav"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-          >
-            {menuOpen ? (
-              <X className="h-5 w-5" aria-hidden="true" />
-            ) : (
-              <Menu className="h-5 w-5" aria-hidden="true" />
-            )}
-          </button>
+          <div className="lg:hidden flex items-center gap-2">
+            <Link
+              to="/donate"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#F5C423] px-4 py-2 text-xs font-extrabold text-[#0E2A47] hover:bg-[#E5A910] transition-colors shadow-2xs"
+            >
+              <Heart className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Donate</span>
+            </Link>
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#E3E7EC] bg-white p-2.5 text-[#0E2A47] hover:bg-[#F8F4E8] transition-colors cursor-pointer"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-primary-nav"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+            >
+              {menuOpen ? (
+                <X className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
 
         {menuOpen && (
@@ -121,11 +131,12 @@ export function PublicLayout() {
             ))}
             <div className="pt-3 mt-3 border-t border-[#E3E7EC] flex flex-col gap-2.5">
               <Link
-                to="/get-involved"
+                to="/donate"
                 onClick={() => setMenuOpen(false)}
-                className="flex min-h-[44px] items-center justify-center rounded-full bg-[#F5C423] px-4 py-2.5 text-center text-sm font-extrabold text-[#0E2A47] hover:bg-[#E5A910]"
+                className="flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#F5C423] px-4 py-2.5 text-center text-sm font-extrabold text-[#0E2A47] hover:bg-[#E5A910]"
               >
-                Get Involved
+                <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Donate</span>
               </Link>
               <div className="grid grid-cols-2 gap-2">
                 <Link

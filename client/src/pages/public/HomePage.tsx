@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, Briefcase, Droplets, HeartHandshake } from "lucide-react";
+import { ArrowRight, BookOpen, Briefcase, Droplets, Heart, HeartHandshake } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
 import { DIGITAL_GAP_SERIES, NATIONAL_CONTEXT } from "../../data/solomonStatsData";
 import { SolomonIslandsMap } from "../../components/public/SolomonIslandsMap";
@@ -272,17 +272,17 @@ export function HomePage() {
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
-                to="/get-involved"
+                to="/donate"
                 className="group inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#F5C423] px-7 py-3 text-sm font-extrabold text-[#0E2A47] shadow-sm hover:bg-[#E5A910] transition-colors"
               >
-                <span>Get Involved</span>
-                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
+                <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Donate</span>
               </Link>
               <Link
-                to="/work"
+                to="/get-involved"
                 className="inline-flex min-h-[48px] items-center rounded-full border-[1.5px] border-white px-7 py-3 text-sm font-bold text-white hover:bg-white hover:text-[#0E2A47] transition-colors"
               >
-                Our Work
+                Get Involved
               </Link>
             </div>
           </div>
@@ -291,86 +291,11 @@ export function HomePage() {
         <HeroWaveDivider accentColor="#136F4A" />
       </section>
 
-      {/* 2. Three Photo-Led Pillar Cards Immediately Below Hero Wave */}
-      <section className="bg-[#F8F4E8] pt-4 pb-16 sm:pb-20">
-        <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8 xl:px-12">
-          <Reveal className="mx-auto max-w-2xl text-center">
-            <p className="srca-eyebrow text-[#0D4F8B]">
-              <span>Our Work</span>
-            </p>
-            <h2 className="mt-2.5 text-3xl font-extrabold tracking-tight text-[#0E2A47] sm:text-4xl">
-              Three Pillars of Local Self-Reliance
-            </h2>
-            <p className="mt-2 text-base text-[#526273]">
-              Local staff leading education, clean water, and paid work.
-            </p>
-          </Reveal>
-
-          <div className="mt-10 grid gap-6 lg:gap-8 md:grid-cols-3">
-            {pillars.map((item, idx) => {
-              const Icon = item.icon;
-              return (
-                <Reveal key={item.title} delay={idx === 1 ? 1 : idx === 2 ? 2 : 0}>
-                  <article className="srca-pillar-card srca-card-hover group flex h-full flex-col overflow-hidden">
-                    <div className="aspect-[4/3] w-full overflow-hidden bg-[#E8F2FC]">
-                      <img
-                        src={item.image}
-                        alt={item.imageAlt}
-                        width={800}
-                        height={600}
-                        loading="eager"
-                        decoding="async"
-                        className="h-full w-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.035]"
-                      />
-                    </div>
-
-                    <div
-                      className={`relative flex flex-1 flex-col border-t-4 bg-white p-6 xl:p-7 ${item.topBorder}`}
-                    >
-                      <div className="relative z-10 flex items-center justify-between gap-3">
-                        <span
-                          className={`inline-flex h-11 w-11 items-center justify-center rounded-full ${item.iconBg}`}
-                        >
-                          <Icon className="h-5 w-5" aria-hidden="true" />
-                        </span>
-                        <span className={`text-sm font-extrabold tabular-nums ${item.accentText}`}>
-                          {item.metric}
-                        </span>
-                      </div>
-
-                      <h3 className="relative z-10 mt-4 text-xl font-extrabold text-[#0E2A47]">
-                        {item.title}
-                      </h3>
-                      <p className="relative z-10 mt-2 text-sm leading-relaxed text-[#526273]">
-                        {item.outcome}
-                      </p>
-
-                      <div className="relative z-10 mt-auto pt-3">
-                        <Link
-                          to={item.to}
-                          className={`inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold ${item.accentText} group-hover:underline`}
-                        >
-                          <span>{item.cta}</span>
-                          <ArrowRight
-                            className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                            aria-hidden="true"
-                          />
-                        </Link>
-                      </div>
-                    </div>
-                  </article>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Compact White Horizontal Impact Strip (Clean Roll-Up Numbers & Demo Targets) */}
+      {/* Compact White Horizontal Impact Strip (Clean Roll-Up Numbers & Demo Targets) */}
       <section
         id="impact-summary"
         data-demo-target="impact-summary"
-        className="scroll-mt-24 border-y border-[#E3E7EC] bg-white py-12 sm:py-14"
+        className="scroll-mt-24 border-b border-[#E3E7EC] bg-white py-12 sm:py-14"
       >
         <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8 xl:px-12">
           <div className="grid items-center gap-8 lg:grid-cols-[1.05fr_2.2fr_auto]">
@@ -441,97 +366,20 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 4. Asymmetric Stewardship & Consented Field Spotlight */}
+      {/* 1. Where We Work */}
       <section className="bg-[#F8F4E8] py-16 sm:py-20">
-        <SupportStewardshipSection entries={approvedStories} />
-      </section>
-
-      {/* 5. Compact Real-Data Context & Locations Map */}
-      <section className="border-t border-[#E3E7EC] bg-white py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] space-y-8 px-4 sm:px-6 lg:px-8 xl:px-12">
-          <div className="grid gap-8 lg:grid-cols-2">
-            <Reveal>
-              <article className="srca-card flex h-full flex-col justify-between rounded-2xl p-6 sm:p-7 space-y-5">
-                <SevenInTenGraphic />
-                <div>
-                  <h2 className="text-2xl font-extrabold tracking-tight text-[#0E2A47]">
-                    Why It Matters
-                  </h2>
-                  <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-[#526273]">
-                    <strong className="font-semibold text-[#162636]">Seven in ten</strong> workers (
-                    <strong className="font-semibold text-[#162636]">
-                      {NATIONAL_CONTEXT.vulnerableEmploymentPct}%
-                    </strong>
-                    ) work informally, {NATIONAL_CONTEXT.belowPovertyLinePct}% live under $3.65/day,
-                    and {NATIONAL_CONTEXT.annualYouthEnteringJobMarket.toLocaleString()} youth enter
-                    the job market each year for ~
-                    {NATIONAL_CONTEXT.annualFormalJobsCreated.toLocaleString()} formal jobs.
-                  </p>
-                  <Link
-                    to="/work"
-                    className="group mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold text-[#0D4F8B] hover:underline"
-                  >
-                    <span>Explore our work</span>
-                    <ArrowRight
-                      className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </div>
-              </article>
-            </Reveal>
-
-            <Reveal delay={1}>
-              <article className="srca-card flex h-full flex-col justify-between rounded-2xl p-6 sm:p-7 space-y-5">
-                <DigitalDivideChart />
-                <div>
-                  <div className="flex flex-wrap items-baseline justify-between gap-3">
-                    <h2 className="text-2xl font-extrabold tracking-tight text-[#0E2A47]">
-                      The Digital Divide
-                    </h2>
-                    <span className="text-3xl font-extrabold tabular-nums text-[#0D4F8B]">
-                      {NATIONAL_CONTEXT.offlineCount2024Label}{" "}
-                      <span className="text-xs font-semibold text-[#526273]">offline in 2024</span>
-                    </span>
-                  </div>
-                  <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-[#526273]">
-                    <strong className="font-semibold text-[#162636]">
-                      Falling further behind online.
-                    </strong>{" "}
-                    Only{" "}
-                    <strong className="font-semibold text-[#162636]">
-                      {NATIONAL_CONTEXT.gridConnectedPct}%
-                    </strong>{" "}
-                    of homes have grid power, and {NATIONAL_CONTEXT.offlinePct2024}% of residents
-                    remain offline.
-                  </p>
-                  <Link
-                    to="/work/education"
-                    className="group mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold text-[#0D4F8B] hover:underline"
-                  >
-                    <span>Explore education</span>
-                    <ArrowRight
-                      className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </div>
-              </article>
-            </Reveal>
-          </div>
-
-          {/* Horizontal Where We Work Map Card */}
+        <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8 xl:px-12">
           <Reveal>
             <div className="srca-card grid items-center gap-8 rounded-2xl p-6 sm:p-8 lg:grid-cols-[1.2fr_0.8fr]">
               <SolomonIslandsMap entries={fieldEntries} variant="minimal" />
               <div className="space-y-4">
-                <p className="srca-eyebrow text-[#136F4A]">
-                  <span>Where We Work</span>
-                </p>
                 <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0E2A47]">
-                  Honiara hub &amp; outer islands.
+                  Where We Work
                 </h2>
                 <p className="text-sm sm:text-base leading-relaxed text-[#526273]">
+                  <strong className="font-semibold text-[#162636]">
+                    Honiara hub &amp; outer islands.
+                  </strong>{" "}
                   {metrics.localEmployees} local Honiara staff serving Guadalcanal, Malaita, and
                   Makira with local leaders.
                 </p>
@@ -548,6 +396,164 @@ export function HomePage() {
               </div>
             </div>
           </Reveal>
+        </div>
+      </section>
+
+      {/* 2. Where Your Support Goes */}
+      <section className="border-y border-[#E3E7EC] bg-white py-16 sm:py-20">
+        <SupportStewardshipSection entries={approvedStories} />
+      </section>
+
+      {/* 3. Why It Matters & 4. The Digital Divide */}
+      <section className="bg-[#F8F4E8] py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] space-y-8 px-4 sm:px-6 lg:px-8 xl:px-12">
+          {/* 3. Why It Matters */}
+          <Reveal>
+            <article className="srca-card grid items-center gap-8 rounded-2xl p-6 sm:p-8 lg:grid-cols-2 lg:gap-12">
+              <SevenInTenGraphic />
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0E2A47]">
+                  Why It Matters
+                </h2>
+                <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#526273]">
+                  <strong className="font-semibold text-[#162636]">Seven in ten</strong> workers (
+                  <strong className="font-semibold text-[#162636]">
+                    {NATIONAL_CONTEXT.vulnerableEmploymentPct}%
+                  </strong>
+                  ) work informally, {NATIONAL_CONTEXT.belowPovertyLinePct}% live under $3.65/day,
+                  and {NATIONAL_CONTEXT.annualYouthEnteringJobMarket.toLocaleString()} youth enter
+                  the job market each year for ~
+                  {NATIONAL_CONTEXT.annualFormalJobsCreated.toLocaleString()} formal jobs.
+                </p>
+                <Link
+                  to="/work"
+                  className="group mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold text-[#0D4F8B] hover:underline"
+                >
+                  <span>Explore our work</span>
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
+            </article>
+          </Reveal>
+
+          {/* 4. The Digital Divide */}
+          <Reveal delay={1}>
+            <article className="srca-card grid items-center gap-8 rounded-2xl p-6 sm:p-8 lg:grid-cols-2 lg:gap-12">
+              <div className="order-2 lg:order-1">
+                <div className="flex flex-wrap items-baseline justify-between gap-3">
+                  <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0E2A47]">
+                    The Digital Divide
+                  </h2>
+                  <span className="text-3xl sm:text-4xl font-extrabold tabular-nums text-[#0D4F8B]">
+                    {NATIONAL_CONTEXT.offlineCount2024Label}{" "}
+                    <span className="text-xs font-semibold text-[#526273]">offline in 2024</span>
+                  </span>
+                </div>
+                <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#526273]">
+                  <strong className="font-semibold text-[#162636]">
+                    Falling further behind online.
+                  </strong>{" "}
+                  Only{" "}
+                  <strong className="font-semibold text-[#162636]">
+                    {NATIONAL_CONTEXT.gridConnectedPct}%
+                  </strong>{" "}
+                  of homes have grid power, and {NATIONAL_CONTEXT.offlinePct2024}% of residents
+                  remain offline.
+                </p>
+                <Link
+                  to="/work/education"
+                  className="group mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold text-[#0D4F8B] hover:underline"
+                >
+                  <span>Explore education</span>
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
+              <div className="order-1 lg:order-2">
+                <DigitalDivideChart />
+              </div>
+            </article>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 5. Three Photo-Led Pillar Cards */}
+      <section className="border-t border-[#E3E7EC] bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8 xl:px-12">
+          <Reveal className="mx-auto max-w-2xl text-center">
+            <p className="srca-eyebrow text-[#0D4F8B]">
+              <span>Our Work</span>
+            </p>
+            <h2 className="mt-2.5 text-3xl font-extrabold tracking-tight text-[#0E2A47] sm:text-4xl">
+              Three Pillars of Local Self-Reliance
+            </h2>
+            <p className="mt-2 text-base text-[#526273]">
+              Local staff leading education, clean water, and paid work.
+            </p>
+          </Reveal>
+
+          <div className="mt-10 grid gap-6 lg:gap-8 md:grid-cols-3">
+            {pillars.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <Reveal key={item.title} delay={idx === 1 ? 1 : idx === 2 ? 2 : 0}>
+                  <article className="srca-pillar-card srca-card-hover group flex h-full flex-col overflow-hidden">
+                    <div className="aspect-[4/3] w-full overflow-hidden bg-[#E8F2FC]">
+                      <img
+                        src={item.image}
+                        alt={item.imageAlt}
+                        width={800}
+                        height={600}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.035]"
+                      />
+                    </div>
+
+                    <div
+                      className={`relative flex flex-1 flex-col border-t-4 bg-white p-6 xl:p-7 ${item.topBorder}`}
+                    >
+                      <div className="relative z-10 flex items-center justify-between gap-3">
+                        <span
+                          className={`inline-flex h-11 w-11 items-center justify-center rounded-full ${item.iconBg}`}
+                        >
+                          <Icon className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                        <span className={`text-sm font-extrabold tabular-nums ${item.accentText}`}>
+                          {item.metric}
+                        </span>
+                      </div>
+
+                      <h3 className="relative z-10 mt-4 text-xl font-extrabold text-[#0E2A47]">
+                        {item.title}
+                      </h3>
+                      <p className="relative z-10 mt-2 text-sm leading-relaxed text-[#526273]">
+                        {item.outcome}
+                      </p>
+
+                      <div className="relative z-10 mt-auto pt-3">
+                        <Link
+                          to={item.to}
+                          className={`inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold ${item.accentText} group-hover:underline`}
+                        >
+                          <span>{item.cta}</span>
+                          <ArrowRight
+                            className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                </Reveal>
+              );
+            })}
+          </div>
         </div>
       </section>
 
@@ -574,10 +580,17 @@ export function HomePage() {
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link
-                to="/get-involved"
-                className="group inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#136F4A] px-6 py-3 text-sm font-bold text-white hover:bg-[#0E5639] transition-colors shadow-2xs"
+                to="/donate"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#F5C423] px-7 py-3 text-sm font-extrabold text-[#0E2A47] hover:bg-[#E5A910] transition-colors shadow-xs"
               >
-                <span>Explore ways to get involved</span>
+                <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Donate Now</span>
+              </Link>
+              <Link
+                to="/get-involved"
+                className="group inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#136F4A] px-6 py-3 text-sm font-bold text-white hover:bg-[#0E5639] transition-colors shadow-2xs"
+              >
+                <span>Get Involved</span>
                 <ArrowRight
                   className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
                   aria-hidden="true"
@@ -585,7 +598,7 @@ export function HomePage() {
               </Link>
               <Link
                 to="/university-board"
-                className="inline-flex min-h-[48px] items-center rounded-xl border border-[#C6DBC0] bg-white px-6 py-3 text-sm font-bold text-[#0E2A47] hover:bg-[#F8F4E8] transition-colors"
+                className="inline-flex min-h-[48px] items-center rounded-full border border-[#C6DBC0] bg-white px-6 py-3 text-sm font-bold text-[#0E2A47] hover:bg-[#F8F4E8] transition-colors"
               >
                 University Board
               </Link>
