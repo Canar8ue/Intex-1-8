@@ -1,6 +1,8 @@
 import { LogOut, RefreshCw, ShieldAlert } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { usePrototype } from "../../context/PrototypeContext";
+import { isDemoIframePreview } from "../../lib/demoWalkthroughBridge";
 import { FIELD_STRINGS } from "../../lib/fieldI18n";
 
 export function FieldAccountPage() {
@@ -20,9 +22,18 @@ export function FieldAccountPage() {
     triggerOfflineConflictDemo,
   } = usePrototype();
 
+  const [searchParams] = useSearchParams();
+  const demoFocusControls =
+    isDemoIframePreview() && searchParams.get("demoFocus") === "controls";
   const t = FIELD_STRINGS[fieldLang];
   const [showQaTools, setShowQaTools] = useState(false);
   const [qaNotice, setQaNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (demoFocusControls) {
+      setWifiOnlyPhotos(true);
+    }
+  }, [demoFocusControls, setWifiOnlyPhotos]);
 
   if (!currentFieldAccount) return null;
 
@@ -41,11 +52,17 @@ export function FieldAccountPage() {
   const openConflicts = conflicts.filter((c) => !c.resolvedChoice);
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-xl font-extrabold text-[#0F2C3F]">{t.accountTitle}</h1>
+    <div className="flex flex-col gap-4">
+      <h1 className="order-1 text-xl font-extrabold text-[#0F2C3F]">
+        {demoFocusControls ? t.settingsTitle : t.accountTitle}
+      </h1>
 
       {/* Signed-in Worker Profile Card */}
-      <section className="rounded-2xl border border-[#D3E0EB] bg-white p-4 shadow-xs">
+      <section
+        className={`rounded-2xl border border-[#D3E0EB] bg-white p-4 shadow-xs ${
+          demoFocusControls ? "order-4" : "order-2"
+        }`}
+      >
         <div className="flex items-center gap-3.5">
           <div
             className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-lg font-extrabold text-white"
@@ -87,8 +104,14 @@ export function FieldAccountPage() {
       </section>
 
       {/* Phone & Data Settings */}
-      <section className="space-y-3 rounded-2xl border border-[#D3E0EB] bg-white p-4 shadow-xs">
-        <div className="text-sm font-extrabold text-[#0F2C3F]">{t.settingsTitle}</div>
+      <section
+        className={`space-y-3 rounded-2xl border border-[#D3E0EB] bg-white p-4 shadow-xs ${
+          demoFocusControls ? "order-2" : "order-3"
+        }`}
+      >
+        {!demoFocusControls && (
+          <div className="text-sm font-extrabold text-[#0F2C3F]">{t.settingsTitle}</div>
+        )}
 
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm font-semibold text-[#354B5E]">Language / Toktok</span>
@@ -137,7 +160,11 @@ export function FieldAccountPage() {
 
       {/* Open Conflicts (only shown here cleanly) */}
       {openConflicts.length > 0 && (
-        <section className="rounded-2xl border-2 border-[#D9822B] bg-[#FFF4E5] p-4">
+        <section
+          className={`rounded-2xl border-2 border-[#D9822B] bg-[#FFF4E5] p-4 ${
+            demoFocusControls ? "order-3" : "order-4"
+          }`}
+        >
           <div className="flex items-center gap-1.5 text-sm font-extrabold text-[#7A3F06]">
             <ShieldAlert className="h-4 w-4 shrink-0" />
             <span>{t.conflictTitle}</span>
@@ -180,7 +207,7 @@ export function FieldAccountPage() {
       )}
 
       {/* Collapsed Demo & QA Tools */}
-      <section className="rounded-2xl border border-[#D5E1EB] bg-white p-3.5">
+      <section className="order-5 rounded-2xl border border-[#D5E1EB] bg-white p-3.5">
         <button
           type="button"
           onClick={() => setShowQaTools((v) => !v)}

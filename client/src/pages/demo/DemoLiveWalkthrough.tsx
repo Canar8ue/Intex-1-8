@@ -363,7 +363,7 @@ export function SlideLiveDemo({
       if (clampedStep === 0) {
         publishDemoMessage({ type: "RESET_DEMO" });
         setFlowPhase("baseline");
-        setStatusLabel("Baseline front page: 1,602 people helped · 450+ clean water");
+        setStatusLabel("Baseline: 1,602 helped · 450+ water");
 
         const homeDoc = iframeRefs.current.home?.contentDocument;
         homeDoc?.defaultView?.scrollTo({ top: 0, behavior: "auto" });
@@ -410,6 +410,7 @@ export function SlideLiveDemo({
       }
 
       // STEP 2: Full Animated Cursor Form Fill + Submit in Field App!
+      // Paced cleanly (~18.4s) so judges read every step & narration aligns beat-for-beat
       if (clampedStep === 2) {
         setStatusLabel("Field App: logging Auki WASH build (+2 people helped)...");
 
@@ -425,28 +426,28 @@ export function SlideLiveDemo({
           '[data-demo-target="field-cat-wash_build"]',
           "Tap Water & WASH",
           runId,
-          { click: true, pauseAfterMs: 260 }
+          { click: true, pauseAfterMs: 720 }
         );
         if (runIdRef.current !== runId) return;
 
         // 2. Select Auki (Malaita)
         await moveCursorTo("field", '[data-demo-target="island-Auki"]', "Select Auki (Malaita)", runId, {
           click: true,
-          pauseAfterMs: 240
+          pauseAfterMs: 760
         });
         if (runIdRef.current !== runId) return;
 
         // 3. Increment people served: 1 -> 2
         await moveCursorTo("field", '[data-demo-target="people-plus"]', "Set 2 people helped", runId, {
           click: true,
-          pauseAfterMs: 280
+          pauseAfterMs: 820
         });
         if (runIdRef.current !== runId) return;
 
         // 4. Advance to Step 2 (Photo & Note)
         await moveCursorTo("field", '[data-demo-target="step1-next"]', "Next: Note & Photo", runId, {
           click: true,
-          pauseAfterMs: 300
+          pauseAfterMs: 920
         });
         if (runIdRef.current !== runId) return;
 
@@ -457,7 +458,7 @@ export function SlideLiveDemo({
           "Installed rainwater tank & wash sink for 2 family members in Auki.",
           "Typing field note...",
           runId,
-          12
+          24
         );
         if (!typedNote || runIdRef.current !== runId) return;
 
@@ -467,7 +468,7 @@ export function SlideLiveDemo({
           '[data-demo-target="sample-photo"]',
           "Compress WebP photo (<150 KB)",
           runId,
-          { click: true, pauseAfterMs: 420 }
+          { click: true, pauseAfterMs: 780 }
         );
         if (runIdRef.current !== runId) return;
 
@@ -477,7 +478,7 @@ export function SlideLiveDemo({
           '[data-demo-target="step2-next"]',
           "Next: Consent & Send",
           runId,
-          { click: true, pauseAfterMs: 300 }
+          { click: true, pauseAfterMs: 660 }
         );
         if (runIdRef.current !== runId) return;
 
@@ -487,7 +488,7 @@ export function SlideLiveDemo({
           '[data-demo-target="person-yes"]',
           "Person shown in photo",
           runId,
-          { click: true, pauseAfterMs: 200 }
+          { click: true, pauseAfterMs: 360 }
         );
         if (runIdRef.current !== runId) return;
 
@@ -496,7 +497,7 @@ export function SlideLiveDemo({
           '[data-demo-target="consent-yes"]',
           "Consent confirmed",
           runId,
-          { click: true, pauseAfterMs: 200 }
+          { click: true, pauseAfterMs: 300 }
         );
         if (runIdRef.current !== runId) return;
 
@@ -506,7 +507,7 @@ export function SlideLiveDemo({
           "Mary Talo",
           "Recording consent: Mary Talo",
           runId,
-          26
+          42
         );
         if (!typedConsent || runIdRef.current !== runId) return;
 
@@ -522,7 +523,7 @@ export function SlideLiveDemo({
 
         if (typeof window !== "undefined") window.focus();
         setFlowPhase("field-sent");
-        setStatusLabel("Sent to Honiara Field Review (+2 people awaiting approval)");
+        setStatusLabel("Sent to Honiara Field Review (+2 awaiting approval)");
         setCursor((prev) => ({
           ...prev,
           caption: "Sent to Honiara office!"
@@ -535,7 +536,7 @@ export function SlideLiveDemo({
         // Ensure pending Auki entry is present even if presenter jumped straight here
         publishDemoMessage({ type: "ENSURE_PENDING_DEMO_ENTRY" });
         setFlowPhase("field-sent");
-        setStatusLabel("Field Review: new Auki WASH report (+2 helped) arrived for human approval");
+        setStatusLabel("Field Review: Auki WASH report (+2) awaiting approval");
 
         // Ensure Pending tab is active first
         const reviewDoc = iframeRefs.current.review?.contentDocument;
@@ -551,7 +552,7 @@ export function SlideLiveDemo({
           '[data-demo-target="first-review-card"]',
           `Reviewing ${DEMO_AUKI_ENTRY_ID} · +2 people`,
           runId,
-          { pauseAfterMs: 700 }
+          { pauseAfterMs: 4800 }
         );
         if (runIdRef.current !== runId) return;
 
@@ -560,19 +561,19 @@ export function SlideLiveDemo({
           '[data-demo-target="approve-field-entry"]',
           "Click Approve & Publish",
           runId,
-          { click: true, pauseAfterMs: 550 }
+          { click: true, pauseAfterMs: 1200 }
         );
         if (runIdRef.current !== runId) return;
 
         setFlowPhase("approved");
-        setStatusLabel("Approved! Entry verified & synced to CRM and Public Home");
+        setStatusLabel("Approved! Verified & synced to CRM and Home");
 
         await moveCursorTo(
           "review",
           '[data-demo-target="review-tab-approved"]',
           "Verified in Approved queue",
           runId,
-          { click: true, pauseAfterMs: 400 }
+          { click: true, pauseAfterMs: 450 }
         );
         return;
       }
@@ -581,9 +582,9 @@ export function SlideLiveDemo({
       if (clampedStep === 4) {
         publishDemoMessage({ type: "ENSURE_APPROVED_DEMO_ENTRY" });
         setFlowPhase("approved");
-        setStatusLabel("Lite CRM: synthesizing source-cited donor update from approved data...");
+        setStatusLabel("Lite CRM: drafting source-cited donor update...");
 
-        if (!(await sleep(320, runId))) return;
+        if (!(await sleep(420, runId))) return;
 
         // If CrmPage has the Donor Updates tab, move cursor to click it first
         const crmDoc = iframeRefs.current.crm?.contentDocument;
@@ -593,7 +594,7 @@ export function SlideLiveDemo({
             '[data-demo-target="crm-tab-updates"]',
             "Open Donor Updates",
             runId,
-            { click: true, pauseAfterMs: 320 }
+            { click: true, pauseAfterMs: 700 }
           );
           if (runIdRef.current !== runId) return;
         }
@@ -603,7 +604,7 @@ export function SlideLiveDemo({
           '[data-demo-target="crm-generate-donor"]',
           "Generate AI Donor Update",
           runId,
-          { click: true, pauseAfterMs: 850 }
+          { click: true, pauseAfterMs: 5600 }
         );
         if (runIdRef.current !== runId) return;
 
@@ -612,12 +613,12 @@ export function SlideLiveDemo({
           '[data-demo-target="crm-approve-draft"]',
           "Human approval before sending",
           runId,
-          { click: true, pauseAfterMs: 500 }
+          { click: true, pauseAfterMs: 650 }
         );
         if (runIdRef.current !== runId) return;
 
         setFlowPhase("crm-drafted");
-        setStatusLabel("Donor update approved citing FE-DEMO-AUKI-01 · Ready to verify front page");
+        setStatusLabel("Donor update approved citing FE-DEMO-AUKI-01");
         return;
       }
 
@@ -625,16 +626,16 @@ export function SlideLiveDemo({
       if (clampedStep === 5) {
         publishDemoMessage({ type: "ENSURE_APPROVED_DEMO_ENTRY" });
         setFlowPhase("live-updated");
-        setStatusLabel("Front page live: 1,602 -> 1,604 people helped · 450+ -> 452+ clean water");
+        setStatusLabel("Live Home: 1,604 helped · 452+ water · 106 WASH");
 
-        if (!(await sleep(300, runId))) return;
+        if (!(await sleep(360, runId))) return;
 
         await moveCursorTo(
           "home",
           '[data-demo-target="kpi-people-helped"]',
           "Live update: 1,602 -> 1,604 (+2)",
           runId,
-          { pauseAfterMs: 850 }
+          { pauseAfterMs: 2800 }
         );
         if (runIdRef.current !== runId) return;
 
@@ -643,7 +644,7 @@ export function SlideLiveDemo({
           '[data-demo-target="kpi-clean-water"]',
           "Clean water: 450+ -> 452+ (+2)",
           runId,
-          { pauseAfterMs: 750 }
+          { pauseAfterMs: 2400 }
         );
         if (runIdRef.current !== runId) return;
 
@@ -652,7 +653,7 @@ export function SlideLiveDemo({
           '[data-demo-target="kpi-wash-stations"]',
           "WASH stations: 105 -> 106 (+1)",
           runId,
-          { pauseAfterMs: 600 }
+          { pauseAfterMs: 1400 }
         );
       }
     };
@@ -856,7 +857,7 @@ export function SlideLiveDemo({
                     {activeStage.cleanPath === "/" ? "" : activeStage.cleanPath}
                   </span>
                 </div>
-                <span className="truncate max-w-[260px] text-[11px] font-semibold text-[#0F4477]">
+                <span className="truncate max-w-[340px] text-[11px] font-semibold text-[#0F4477]">
                   {statusLabel}
                 </span>
               </div>
@@ -929,7 +930,7 @@ export function SlideLiveDemo({
 
               {/* Floating Action Pill */}
               {cursor.caption && (
-                <div className="ml-5 -mt-1 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 bg-[#071C33]/92 px-3 py-1 text-[11px] font-semibold text-white shadow-lg backdrop-blur-xs">
+                <div className="ml-4 mt-7 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 bg-[#071C33]/92 px-3 py-1 text-[11px] font-semibold text-white shadow-lg backdrop-blur-xs">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#E5B93C]" />
                   <span>{cursor.caption}</span>
                 </div>

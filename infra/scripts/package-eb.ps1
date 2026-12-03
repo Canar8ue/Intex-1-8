@@ -1,6 +1,7 @@
 param(
   [string]$VersionTag = "v1",
-  [string]$ArtifactDir = "C:\Users\jarin\.gemini\antigravity\brain\cbca9087-3ec0-4def-b410-6e85a692c4c5\scratch"
+  [string]$ArtifactDir = "C:\Users\jarin\.gemini\antigravity\brain\cbca9087-3ec0-4def-b410-6e85a692c4c5\scratch",
+  [string]$DemoPreviewAudioDir = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -29,6 +30,15 @@ Set-Content -Path (Join-Path $stageDir "Procfile") -Value "web: node dist/index.
 Copy-Item (Join-Path $repoRoot "server\dist") (Join-Path $stageDir "dist") -Recurse
 Copy-Item (Join-Path $repoRoot "client\dist") (Join-Path $stageDir "public") -Recurse
 Copy-Item (Join-Path $repoRoot "database\migrations") (Join-Path $stageDir "migrations") -Recurse
+
+if ($DemoPreviewAudioDir -and (Test-Path $DemoPreviewAudioDir)) {
+  $previewTarget = Join-Path $stageDir "public\__demo-preview"
+  New-Item -ItemType Directory -Force -Path $previewTarget | Out-Null
+  Get-ChildItem -Path $DemoPreviewAudioDir -File | Where-Object { $_.Extension -in @(".mp3", ".json") } | ForEach-Object {
+    Copy-Item $_.FullName (Join-Path $previewTarget $_.Name)
+  }
+  Write-Host "Bundled local demo preview audio into public/__demo-preview"
+}
 
 # Build ZIP with POSIX forward slashes so Linux Elastic Beanstalk unpacks directory trees reliably.
 python -c "

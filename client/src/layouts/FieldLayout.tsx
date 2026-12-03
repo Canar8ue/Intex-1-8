@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { SrcaLogo } from "../components/brand/SrcaLogo";
 import { usePrototype } from "../context/PrototypeContext";
 import type { FieldEntry } from "../data/mockSrcaData";
+import { isDemoIframePreview } from "../lib/demoWalkthroughBridge";
 import { FIELD_STRINGS } from "../lib/fieldI18n";
 
 const ISLAND_DEFAULTS: Array<{ label: string; province: FieldEntry["province"] }> = [
@@ -82,6 +83,41 @@ export function FieldLayout() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname, search]);
+
+  useEffect(() => {
+    if (!isDemoIframePreview()) return;
+    document.documentElement.classList.add("demo-phone-iframe");
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (
+        e.key === "ArrowRight" ||
+        e.key === "ArrowLeft" ||
+        e.key === "PageDown" ||
+        e.key === "PageUp" ||
+        e.key === " "
+      ) {
+        e.preventDefault();
+        window.parent.postMessage(
+          { type: "SRCA_DEMO_KEY", key: e.key, shiftKey: e.shiftKey },
+          window.location.origin
+        );
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.documentElement.classList.remove("demo-phone-iframe");
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
 
   const handleSignInSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

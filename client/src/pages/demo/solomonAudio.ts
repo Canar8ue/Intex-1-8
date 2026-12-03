@@ -163,6 +163,7 @@ class SolomonSoundEngine {
   private isAudible = false;
   private isFadingOut = false;
   private volume = 0.42;
+  private duckMultiplier = 1.0;
   private mood: DemoAudioMood = "hook";
   private stepIdx = 0;
   private timerId: number | null = null;
@@ -313,7 +314,7 @@ class SolomonSoundEngine {
           : this.mood === "rising"
             ? 0.85
             : 1.0;
-    return Math.max(0.0001, this.volume * moodMultiplier);
+    return Math.max(0.0001, this.volume * moodMultiplier * this.duckMultiplier);
   }
 
   private triggerStampingTube(ctx: AudioContext, freq: number, gainLevel = 0.24) {
@@ -628,6 +629,13 @@ class SolomonSoundEngine {
     this.volume = Math.max(0.08, Math.min(0.85, vol));
     if (this.isAudible && !this.isFadingOut && this.ctx && this.masterGain) {
       this.masterGain.gain.setTargetAtTime(this.getEffectiveGain(), this.ctx.currentTime, 0.15);
+    }
+  }
+
+  public setDuckLevel(multiplier: number) {
+    this.duckMultiplier = Math.max(0.05, Math.min(1.0, multiplier));
+    if (this.isAudible && !this.isFadingOut && this.ctx && this.masterGain) {
+      this.masterGain.gain.setTargetAtTime(this.getEffectiveGain(), this.ctx.currentTime, 0.32);
     }
   }
 
