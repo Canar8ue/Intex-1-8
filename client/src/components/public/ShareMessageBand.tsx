@@ -89,16 +89,24 @@ export function ShareMessageBand({
   const innerContent = (
     <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
       <div className="max-w-xl">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#136F4A]">
-          <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{eyebrow}</span>
-        </div>
-        <h2 className="mt-2 font-serif-display text-2xl font-bold tracking-tight text-[#0E2A47] sm:text-3xl">
+        {eyebrow && (
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#136F4A]">
+            <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{eyebrow}</span>
+          </div>
+        )}
+        <h2
+          className={`${eyebrow ? "mt-2" : ""} font-serif-display text-2xl font-bold tracking-tight text-[#0E2A47] sm:text-3xl`}
+        >
           {heading}
         </h2>
-        <p className="mt-2 text-sm sm:text-base leading-relaxed text-[#526273]">
-          <strong className="font-semibold text-[#0E2A47]">{lead}</strong> {body}
-        </p>
+        {(lead || body) && (
+          <p className="mt-1.5 text-sm sm:text-base leading-relaxed text-[#526273]">
+            {lead && <strong className="font-semibold text-[#0E2A47]">{lead}</strong>}
+            {lead && body ? " " : ""}
+            {body}
+          </p>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -147,7 +155,7 @@ export function ShareMessageBand({
   }
 
   return (
-    <section className="border-y border-[#E3E7EC] bg-[#E8F2FC]/65 py-12 sm:py-14">
+    <section className="border-y border-[#E3E7EC] bg-[#E8F2FC]/65 py-10 sm:py-12">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">{innerContent}</div>
     </section>
   );

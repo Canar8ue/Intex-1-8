@@ -6,7 +6,6 @@ import {
   ChevronDown,
   Heart,
   Mail,
-  PhoneCall,
   ShieldCheck
 } from "lucide-react";
 import { SrcaLogo } from "../../components/brand/SrcaLogo";
@@ -26,24 +25,22 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAJOR_GIFT_CONTACTS = [
   {
     name: "Corey & Janis Lindley",
-    role: "Orchard Charities · Major & Asset Gifts",
     email: "partnerships@solomonriseandcare.com",
     photo: "/images/team-corey-janis.webp",
     initials: "CJ"
   },
   {
     name: "Devin Lindley",
-    role: "Financial & Tax Documentation Strategy",
     email: "contact@solomonriseandcare.com",
     initials: "DL"
   }
 ];
 
 const ALLOCATION_SLICES = [
-  { label: "Education & Scholarships", pct: 42, color: "#0D4F8B" },
-  { label: "Clean Water & Homes", pct: 34, color: "#136F4A" },
-  { label: "Local Jobs & Pilots", pct: 20.2, color: "#D49A00" },
-  { label: "Operations & Admin", pct: ADMIN_PCT, color: "#94A7BC" }
+  { label: "Education", pct: 42, color: "#0D4F8B" },
+  { label: "Water & Homes", pct: 34, color: "#136F4A" },
+  { label: "Local Jobs", pct: 20.2, color: "#D49A00" },
+  { label: "Admin", pct: ADMIN_PCT, color: "#94A7BC" }
 ];
 
 function isValidPhone(raw: string): boolean {
@@ -101,7 +98,6 @@ export function DonatePage() {
       ? Math.round(parsedCustom)
       : activeStep.amountUsd;
 
-  // Preload step images for the active track so dragging the slider swaps photos instantaneously
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.Image !== "function") return;
     activeTrack.steps.forEach((step) => {
@@ -136,13 +132,11 @@ export function DonatePage() {
   const handlePledgeSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!donorName.trim() || !EMAIL_REGEX.test(donorEmail.trim())) {
-      setPledgeError(
-        "Please enter your name and a valid email address so we can send giving instructions and your receipt."
-      );
+      setPledgeError("Please enter your name and a valid email address.");
       return;
     }
     if (!donorConsent) {
-      setPledgeError("Please check the consent box so our team can follow up with your receipt.");
+      setPledgeError("Please check the consent box to receive giving details.");
       return;
     }
 
@@ -200,7 +194,7 @@ export function DonatePage() {
       setPledgeSubmitting(false);
       return;
     } catch {
-      // Fallback to local prototype state when backend is unavailable (e.g. unit tests)
+      // Fallback to local prototype state when backend is unavailable
     }
 
     setPledgeSubmittedId(created.id);
@@ -215,11 +209,11 @@ export function DonatePage() {
     const isPhone = !isEmail && isValidPhone(trimmed);
 
     if (!isEmail && !isPhone) {
-      setMajorError("Please enter a valid email address or phone number so our team can reach you.");
+      setMajorError("Please enter a valid email address or phone number.");
       return;
     }
     if (!majorConsent) {
-      setMajorError("Please check the consent box so our stewardship team can call or email you.");
+      setMajorError("Please check the consent box so we can reach out.");
       return;
     }
 
@@ -270,7 +264,7 @@ export function DonatePage() {
       setMajorSubmitting(false);
       return;
     } catch {
-      // Fallback to local prototype state when backend is unavailable (e.g. unit tests)
+      // Fallback to local prototype state when backend is unavailable
     }
 
     setMajorSubmittedInfo({ id: created.id, contact: trimmed });
@@ -279,19 +273,18 @@ export function DonatePage() {
     setMajorSubmitting(false);
   };
 
-  // Compute SVG donut ring stroke offsets
   const donutRadius = 68;
   const donutCircumference = 2 * Math.PI * donutRadius;
   let runningOffset = 0;
 
   return (
     <div className="bg-white">
-      {/* Section 1: Asymmetric 2-Column Split Hero */}
-      <section className="bg-white pt-12 pb-14 sm:pt-20 sm:pb-20">
+      {/* Section 1: Minimal 2-Column Split Hero */}
+      <section className="bg-white pt-14 pb-14 sm:pt-20 sm:pb-20">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-start">
-            {/* Left Column: Value Proposition & Trust */}
-            <div className="pt-2 lg:pt-8">
+            {/* Left Column */}
+            <div className="pt-2 lg:pt-10">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D4F8B]">
                 Make a Difference
               </p>
@@ -299,44 +292,22 @@ export function DonatePage() {
                 Give to Solomon Rise &amp; Care.
               </h1>
               <p className="mt-5 max-w-md text-base sm:text-lg leading-relaxed text-[#526273]">
-                Your support funds school fees, clean home water stations, and steady local jobs in
-                the Solomon Islands.
+                Your gift funds schools, clean water, and local jobs in the Solomon Islands.
               </p>
 
-              <ul className="mt-8 space-y-3.5 text-sm text-[#526273]">
+              <ul className="mt-8 space-y-3 text-sm text-[#526273]">
                 <li className="flex items-center gap-3">
                   <ShieldCheck className="h-5 w-5 shrink-0 text-[#0D4F8B]" aria-hidden="true" />
-                  <span>
-                    Verified 501(c)(3) via {ORCHARD_CHARITIES_990PF.name} (EIN{" "}
-                    {ORCHARD_CHARITIES_990PF.ein})
-                  </span>
+                  <span>Verified 501(c)(3) · EIN {ORCHARD_CHARITIES_990PF.ein}</span>
                 </li>
                 <li className="flex items-center gap-3">
                   <CheckCircle2 className="h-5 w-5 shrink-0 text-[#136F4A]" aria-hidden="true" />
-                  <span>
-                    Transparent reporting · {LATEST_FILING.directGrantPct}% direct charitable grants
-                  </span>
+                  <span>{LATEST_FILING.directGrantPct}% direct charitable grants</span>
                 </li>
               </ul>
-
-              <div className="mt-8 flex flex-wrap items-center gap-5 text-sm">
-                <a
-                  href="#large-and-asset-gifts"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-[#0D4F8B] hover:underline"
-                >
-                  <span>$5,000+ or non-cash assets?</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <Link
-                  to="/contact?type=donor&source=/donate"
-                  className="inline-flex min-h-[44px] items-center font-medium text-[#526273] hover:text-[#0E2A47] hover:underline"
-                >
-                  Custom inquiry
-                </Link>
-              </div>
             </div>
 
-            {/* Right Column: Clean Centered Donation Card */}
+            {/* Right Column: Clean Donation Card */}
             <div
               id="pledge-card"
               className="scroll-mt-24 rounded-xl border border-[#E3E7EC] bg-white p-6 sm:p-8 shadow-sm"
@@ -351,7 +322,6 @@ export function DonatePage() {
                   <CheckCircle2 className="h-4 w-4 text-[#0D4F8B]" aria-hidden="true" />
                 </p>
 
-                {/* Large Editable Serif Amount Box */}
                 <div className="mt-6 flex items-center justify-center gap-2">
                   <span
                     className="font-serif-display text-4xl sm:text-5xl font-bold text-[#0E2A47]"
@@ -368,7 +338,9 @@ export function DonatePage() {
                     min={1}
                     max={1000000}
                     step={1}
-                    value={customAmountInput !== null ? customAmountInput : String(activeStep.amountUsd)}
+                    value={
+                      customAmountInput !== null ? customAmountInput : String(activeStep.amountUsd)
+                    }
                     onChange={(e) => {
                       setCustomAmountInput(e.target.value);
                       setPledgeSubmittedId(null);
@@ -377,10 +349,9 @@ export function DonatePage() {
                   />
                 </div>
                 <p className="mt-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#526273]">
-                  USD · {activeTrack.label}
+                  USD
                 </p>
 
-                {/* Monthly Checkbox */}
                 <label
                   htmlFor="hero-monthly-toggle"
                   className="mt-6 inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2.5 text-sm text-[#0E2A47]"
@@ -398,7 +369,6 @@ export function DonatePage() {
                   <span>Make this a monthly donation</span>
                 </label>
 
-                {/* Primary Pill CTA */}
                 <button
                   type="button"
                   aria-expanded={pledgeOpen}
@@ -411,18 +381,16 @@ export function DonatePage() {
                   <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>
                     {pledgeOpen
-                      ? "Hide pledge form"
-                      : `Pledge $${effectiveAmount.toLocaleString()}${frequency === "monthly" ? "/mo" : ""} & Get Giving Instructions`}
+                      ? "Hide form"
+                      : `Pledge $${effectiveAmount.toLocaleString()}${frequency === "monthly" ? "/mo" : ""}`}
                   </span>
                 </button>
 
                 <p className="mt-3.5 text-xs text-[#526273]">
-                  No card charged here · Wire, check &amp; DAF details sent via{" "}
-                  {ORCHARD_CHARITIES_990PF.name}
+                  No card charged · Wire, check &amp; DAF via {ORCHARD_CHARITIES_990PF.name}
                 </p>
               </div>
 
-              {/* Clean Inline Receipt / Pledge Form */}
               {pledgeOpen && (
                 <form
                   ref={pledgeFormRef}
@@ -430,15 +398,6 @@ export function DonatePage() {
                   noValidate
                   className="mt-6 border-t border-[#E3E7EC] pt-6 space-y-4 text-left"
                 >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h2 className="text-base font-bold text-[#0E2A47]">
-                      Where should we send giving instructions?
-                    </h2>
-                    <span className="text-xs text-[#526273]">
-                      ${effectiveAmount.toLocaleString()} {frequency === "monthly" ? "monthly" : "one-time"}
-                    </span>
-                  </div>
-
                   {pledgeSubmittedId && (
                     <div
                       role="status"
@@ -448,16 +407,10 @@ export function DonatePage() {
                         className="h-5 w-5 shrink-0 text-[#136F4A] mt-0.5"
                         aria-hidden="true"
                       />
-                      <div>
-                        <p className="font-semibold">
-                          Thank you — gift reference {pledgeSubmittedId} recorded.
-                        </p>
-                        <p className="mt-1 text-xs text-[#526273]">
-                          Our U.S. team at {ORCHARD_CHARITIES_990PF.name} (501(c)(3), EIN{" "}
-                          {ORCHARD_CHARITIES_990PF.ein}) will email wire/check giving instructions
-                          and your tax-deductible receipt directly.
-                        </p>
-                      </div>
+                      <p className="font-semibold">
+                        Thank you — gift reference {pledgeSubmittedId} recorded. Giving details will
+                        be emailed shortly.
+                      </p>
                     </div>
                   )}
 
@@ -537,7 +490,7 @@ export function DonatePage() {
                         type="text"
                         value={donorNote}
                         onChange={(e) => setDonorNote(e.target.value)}
-                        placeholder="Dedication or question"
+                        placeholder="Optional dedication"
                         className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#E3E7EC] bg-white px-3.5 py-2 text-sm"
                       />
                     </div>
@@ -545,7 +498,7 @@ export function DonatePage() {
 
                   <label
                     htmlFor="pledge-donor-consent"
-                    className="flex min-h-[44px] cursor-pointer items-start gap-2.5 text-xs text-[#526273]"
+                    className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-xs text-[#526273]"
                   >
                     <input
                       id="pledge-donor-consent"
@@ -555,12 +508,9 @@ export function DonatePage() {
                       required
                       aria-invalid={Boolean(pledgeError && !donorConsent)}
                       aria-describedby={pledgeError ? "pledge-form-error" : undefined}
-                      className="mt-0.5 h-4 w-4 shrink-0 accent-[#0D4F8B]"
+                      className="h-4 w-4 shrink-0 accent-[#0D4F8B]"
                     />
-                    <span>
-                      I consent to SRCA storing this request to send giving details and my tax
-                      receipt. *
-                    </span>
+                    <span>I consent to SRCA storing this request to send giving details. *</span>
                   </label>
 
                   <button
@@ -576,7 +526,7 @@ export function DonatePage() {
           </div>
 
           {/* Centered Scroll Cue */}
-          <div className="mt-14 sm:mt-20 text-center">
+          <div className="mt-16 sm:mt-20 text-center">
             <h2 className="font-serif-display text-2xl font-bold text-[#0E2A47]">
               Where Your Money Goes
             </h2>
@@ -599,7 +549,6 @@ export function DonatePage() {
         className="scroll-mt-20 border-y border-[#E3E7EC] bg-[#F8F4E8]/60 py-16 sm:py-24"
       >
         <div className="mx-auto max-w-5xl px-6 lg:px-8">
-          {/* Minimal Focus Area Pills */}
           <div className="flex flex-wrap items-center justify-center gap-2">
             {DONATE_TRACKS.map((track) => {
               const isSelected = track.id === activeTrack.id;
@@ -622,9 +571,9 @@ export function DonatePage() {
           </div>
 
           <div className="mt-12 grid gap-12 lg:grid-cols-2 lg:items-center">
-            {/* Left Column: Visual Impact Preview & Range Slider */}
-            <div className="text-center space-y-6" aria-live="polite">
-              <div className="mx-auto aspect-[16/10] w-full max-w-sm overflow-hidden rounded-xl border border-[#E3E7EC] bg-white shadow-2xs">
+            {/* Left Column: Clean 1-Line Impact Preview + Slider */}
+            <div className="text-center space-y-5" aria-live="polite">
+              <div className="mx-auto aspect-[16/10] w-full max-w-xs overflow-hidden rounded-xl border border-[#E3E7EC] bg-white shadow-2xs">
                 <img
                   key={activeStep.image}
                   src={activeStep.image}
@@ -639,13 +588,10 @@ export function DonatePage() {
                 <p className="font-serif-display text-5xl font-bold tabular-nums text-[#0E2A47]">
                   ${activeStep.amountUsd.toLocaleString()}
                 </p>
-                <p className="mt-1 text-xs font-medium uppercase tracking-[0.14em] text-[#526273]">
-                  {frequency === "monthly" ? "per month" : "one-time gift"}
+                <p className="mt-1 text-xs text-[#526273]">
+                  {frequency === "monthly" ? "per month" : "one-time"}
                 </p>
-                <p className="mt-3 text-base font-semibold text-[#0E2A47]">
-                  {activeStep.impactTitle}
-                </p>
-                <p className="mt-1 text-sm text-[#526273]">{activeStep.impactDetail}</p>
+                <p className="mt-3 text-base text-[#526273]">{activeStep.impactTitle}</p>
               </div>
 
               <div className="pt-1">
@@ -676,7 +622,7 @@ export function DonatePage() {
                         type="button"
                         aria-pressed={isCurrent}
                         onClick={() => setActiveStepIndex(idx)}
-                        className={`min-h-[40px] min-w-[42px] rounded-full px-2 text-xs tabular-nums transition-colors cursor-pointer ${
+                        className={`min-h-[40px] min-w-[40px] rounded-full px-1.5 text-xs tabular-nums transition-colors cursor-pointer ${
                           isCurrent
                             ? "font-bold text-[#0D4F8B]"
                             : "font-medium text-[#526273] hover:text-[#0E2A47]"
@@ -695,7 +641,7 @@ export function DonatePage() {
               <div className="mx-auto flex justify-center">
                 <SrcaLogo variant="icon" tone="color" className="h-9 w-9" />
               </div>
-              <p className="mt-3 text-xs text-[#526273]">Give toward {activeTrack.label}</p>
+              <p className="mt-3 text-xs text-[#526273]">Donate to</p>
               <p className="mt-0.5 inline-flex items-center gap-1.5 text-base font-bold text-[#0E2A47]">
                 <span>Solomon Rise &amp; Care</span>
                 <CheckCircle2 className="h-4 w-4 text-[#0D4F8B]" aria-hidden="true" />
@@ -738,7 +684,7 @@ export function DonatePage() {
               </button>
 
               <p className="mt-3.5 text-xs text-[#526273]">
-                Tax-deductible U.S. receipts issued by {ORCHARD_CHARITIES_990PF.name}
+                Tax receipt via {ORCHARD_CHARITIES_990PF.name}
               </p>
             </div>
           </div>
@@ -749,13 +695,12 @@ export function DonatePage() {
       <section className="bg-white py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-start">
-            {/* Left: Stewardship Ratio Bar */}
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D4F8B]">
-                FY{LATEST_FILING.taxYear} IRS Form 990-PF
+                FY{LATEST_FILING.taxYear} 990-PF
               </p>
               <h2 className="mt-2.5 font-serif-display text-3xl font-bold tracking-tight text-[#0E2A47] sm:text-4xl">
-                Direct Grant Ratio
+                Direct Grants
               </h2>
 
               <p className="mt-6 font-serif-display text-5xl sm:text-6xl font-bold tabular-nums text-[#0E2A47]">
@@ -763,8 +708,7 @@ export function DonatePage() {
               </p>
               <p className="mt-2 text-sm text-[#526273] tabular-nums">
                 ${LATEST_FILING.grantsPaidUsd.toLocaleString()} of $
-                {LATEST_FILING.totalExpensesUsd.toLocaleString()} in direct charitable grants (3-year
-                average: {ORCHARD_CHARITIES_990PF.threeYearSummary.directGrantPct}%)
+                {LATEST_FILING.totalExpensesUsd.toLocaleString()} granted directly
               </p>
 
               <div className="mt-6 h-4 w-full overflow-hidden rounded-full bg-[#E8EEF4]">
@@ -774,18 +718,17 @@ export function DonatePage() {
                 />
               </div>
 
-              <div className="mt-6">
+              <div className="mt-5">
                 <Link
                   to="/accountability"
                   className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#0D4F8B] hover:underline"
                 >
-                  <span>Inspect public 990-PF filings</span>
+                  <span>View 990-PF</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
             </div>
 
-            {/* Right: Where It Goes Donut Breakdown */}
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D4F8B]">
                 Transparency
@@ -799,7 +742,7 @@ export function DonatePage() {
                   viewBox="0 0 180 180"
                   className="h-48 w-48"
                   role="img"
-                  aria-label="Program allocation donut chart: 42% Education, 34% Clean Water and Homes, 20.2% Local Jobs, 3.8% Operations and Admin"
+                  aria-label="Program allocation donut chart: 42% Education, 34% Water and Homes, 20.2% Local Jobs, 3.8% Admin"
                 >
                   <g transform="rotate(-90 90 90)">
                     {ALLOCATION_SLICES.map((slice) => {
@@ -824,7 +767,7 @@ export function DonatePage() {
                   </g>
                 </svg>
 
-                <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 text-xs text-[#526273]">
+                <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#526273]">
                   {ALLOCATION_SLICES.map((slice) => (
                     <li key={slice.label} className="inline-flex items-center gap-2">
                       <span
@@ -843,38 +786,31 @@ export function DonatePage() {
         </div>
       </section>
 
-      {/* Section 4: Zero-Cost Share Band */}
+      {/* Section 4: Compact Zero-Cost Share Strip */}
       <ShareMessageBand
         variant="section"
-        eyebrow="No Budget Needed"
+        eyebrow=""
         heading="No money to donate? Share instead."
-        lead="Sharing helps."
-        body="Pass our link to a friend, congregation, or university group."
+        lead=""
+        body=""
       />
 
-      {/* Section 5: Large Donations & Non-Liquid Assets */}
+      {/* Section 5: Major & Non-Liquid Assets */}
       <section id="large-and-asset-gifts" className="scroll-mt-20 bg-white pt-16 pb-24 sm:pt-20">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
-          <div className="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 items-start">
+          <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-start">
             <div className="space-y-6">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8A5A00]">
-                  Major &amp; Non-Cash Giving
+                  Major Gifts
                 </p>
                 <h2 className="mt-2.5 font-serif-display text-3xl font-bold tracking-tight text-[#0E2A47] sm:text-4xl">
                   Large Donations &amp; Non-Liquid Assets
                 </h2>
-                <p className="mt-4 text-base leading-relaxed text-[#526273]">
-                  Coordinate wire gifts,{" "}
-                  <strong className="font-semibold text-[#0E2A47]">
-                    fine art and paintings, gold, silver, stocks, DAFs, IRAs, and real estate
-                  </strong>{" "}
-                  through{" "}
-                  <strong className="font-semibold text-[#0E2A47]">
-                    {ORCHARD_CHARITIES_990PF.name}
-                  </strong>{" "}
-                  (EIN {ORCHARD_CHARITIES_990PF.ein}), with{" "}
-                  <strong className="font-semibold text-[#0E2A47]">IRS Form 8283</strong> sign-off.
+                <p className="mt-3 text-base leading-relaxed text-[#526273]">
+                  Wire gifts, fine art and paintings, gold, silver, stocks, DAFs, IRAs, and real
+                  estate via {ORCHARD_CHARITIES_990PF.name} (EIN {ORCHARD_CHARITIES_990PF.ein}) with
+                  IRS Form 8283.
                 </p>
               </div>
 
@@ -882,7 +818,7 @@ export function DonatePage() {
                 {MAJOR_GIFT_CONTACTS.map((person) => (
                   <div
                     key={person.email}
-                    className="flex items-center gap-4 rounded-xl border border-[#E3E7EC] bg-white p-4"
+                    className="flex items-center gap-3.5 rounded-xl border border-[#E3E7EC] bg-white p-4"
                   >
                     {person.photo ? (
                       <img
@@ -892,24 +828,23 @@ export function DonatePage() {
                         height={96}
                         loading="lazy"
                         decoding="async"
-                        className="h-12 w-12 shrink-0 rounded-full object-cover border border-[#E3E7EC]"
+                        className="h-11 w-11 shrink-0 rounded-full object-cover border border-[#E3E7EC]"
                       />
                     ) : (
                       <div
                         aria-hidden="true"
-                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#E3E7EC] bg-[#E8F2FC] text-xs font-bold text-[#0D4F8B]"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#E3E7EC] bg-[#E8F2FC] text-xs font-bold text-[#0D4F8B]"
                       >
                         {person.initials}
                       </div>
                     )}
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-[#0E2A47]">{person.name}</p>
-                      <p className="text-xs text-[#526273]">{person.role}</p>
                       <a
                         href={`mailto:${person.email}?subject=${encodeURIComponent(
                           "Major or Non-Liquid Asset Gift Inquiry"
                         )}`}
-                        className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-medium text-[#0D4F8B] hover:underline break-all"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0D4F8B] hover:underline break-all"
                       >
                         <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>{person.email}</span>
@@ -920,23 +855,15 @@ export function DonatePage() {
               </div>
             </div>
 
-            {/* Clean 1-Field Callback Request Card */}
+            {/* 1-Field Callback Card */}
             <form
               onSubmit={handleMajorCallbackSubmit}
               noValidate
-              className="rounded-xl border border-[#E3E7EC] bg-white p-7 sm:p-9 shadow-sm space-y-5"
+              className="rounded-xl border border-[#E3E7EC] bg-white p-7 sm:p-8 shadow-sm space-y-4"
             >
-              <div className="flex items-center gap-3">
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E8F2FC] text-[#0D4F8B]">
-                  <PhoneCall className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 className="text-lg font-bold text-[#0E2A47]">
-                    We&apos;ll call or email to set it up
-                  </h3>
-                  <p className="text-xs text-[#526273]">Personal reply in 1–2 business days.</p>
-                </div>
-              </div>
+              <h3 className="font-serif-display text-xl font-bold text-[#0E2A47]">
+                Request a call or email
+              </h3>
 
               {majorSubmittedInfo && (
                 <div
@@ -947,14 +874,11 @@ export function DonatePage() {
                     className="h-5 w-5 shrink-0 text-[#136F4A] mt-0.5"
                     aria-hidden="true"
                   />
-                  <div>
-                    <p className="font-semibold">Request {majorSubmittedInfo.id} received.</p>
-                    <p className="mt-1 text-xs text-[#526273]">
-                      Our stewardship team will reach out to{" "}
-                      <strong className="text-[#0E2A47]">{majorSubmittedInfo.contact}</strong>{" "}
-                      directly.
-                    </p>
-                  </div>
+                  <p className="text-xs text-[#526273]">
+                    Our stewardship team will reach out to{" "}
+                    <strong className="text-[#0E2A47]">{majorSubmittedInfo.contact}</strong>{" "}
+                    directly.
+                  </p>
                 </div>
               )}
 
@@ -962,7 +886,7 @@ export function DonatePage() {
                 <div
                   id="major-callback-error"
                   role="alert"
-                  className="rounded-xl border border-[#B42318] bg-[#FEF3F2] p-3.5 text-sm text-[#B42318]"
+                  className="rounded-xl border border-[#B42318] bg-[#FEF3F2] p-3 text-sm text-[#B42318]"
                 >
                   {majorError}
                 </div>
@@ -985,13 +909,13 @@ export function DonatePage() {
                   required
                   aria-invalid={Boolean(majorError && !majorContact.trim())}
                   aria-describedby={majorError ? "major-callback-error" : undefined}
-                  className="mt-2 min-h-[48px] w-full rounded-lg border border-[#E3E7EC] bg-white px-4 py-2.5 text-base text-[#0E2A47] placeholder:text-[#526273] focus:border-[#0D4F8B] focus:outline-none"
+                  className="mt-1.5 min-h-[46px] w-full rounded-lg border border-[#E3E7EC] bg-white px-4 py-2.5 text-sm text-[#0E2A47] placeholder:text-[#526273] focus:border-[#0D4F8B] focus:outline-none"
                 />
               </div>
 
               <label
                 htmlFor="major-gift-consent"
-                className="flex min-h-[44px] cursor-pointer items-start gap-2.5 text-xs text-[#526273]"
+                className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-xs text-[#526273]"
               >
                 <input
                   id="major-gift-consent"
@@ -1001,11 +925,10 @@ export function DonatePage() {
                   required
                   aria-invalid={Boolean(majorError && !majorConsent)}
                   aria-describedby={majorError ? "major-callback-error" : undefined}
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#0D4F8B]"
+                  className="h-4 w-4 shrink-0 accent-[#0D4F8B]"
                 />
                 <span>
-                  I consent to SRCA &amp; Orchard Charities contacting me by email or phone
-                  regarding this gift inquiry (reply STOP or email to opt out). *
+                  I consent to SRCA &amp; Orchard Charities contacting me about this gift. *
                 </span>
               </label>
 
@@ -1019,37 +942,14 @@ export function DonatePage() {
             </form>
           </div>
 
-          {/* Quiet 501(c)(3) & Legal Disclaimer Footer */}
-          <div className="mt-14 border-t border-[#E3E7EC] pt-8 space-y-2 text-center text-xs text-[#526273]">
-            <p>
-              U.S. 501(c)(3) gifts via{" "}
-              <strong className="font-semibold text-[#0E2A47]">{ORCHARD_CHARITIES_990PF.name}</strong>{" "}
-              (EIN {ORCHARD_CHARITIES_990PF.ein}) ·{" "}
-              <strong className="font-semibold text-[#136F4A]">
-                {LATEST_FILING.directGrantPct}%
-              </strong>{" "}
-              direct grants ·{" "}
-              <Link
-                to="/accountability"
-                className="font-semibold text-[#0D4F8B] underline underline-offset-2 hover:text-[#093B6A]"
-              >
-                View 990-PF
-              </Link>{" "}
-              ·{" "}
-              <Link
-                to="/terms"
-                className="font-semibold text-[#0D4F8B] underline underline-offset-2 hover:text-[#093B6A]"
-              >
-                Terms &amp; Disclaimers
-              </Link>
-            </p>
-            <p className="mx-auto max-w-3xl text-[11px] leading-relaxed text-[#526273]">
-              No goods or services are provided in exchange for charitable contributions (IRC §
-              170(f)(8)); written receipts are issued by {ORCHARD_CHARITIES_990PF.name}. Educational
-              information only — not tax or legal advice; consult your qualified CPA regarding
-              deductibility or IRS Form 8283.
-            </p>
-          </div>
+          {/* Minimal Legal Footer */}
+          <p className="mt-14 border-t border-[#E3E7EC] pt-7 text-center text-[11px] leading-relaxed text-[#526273]">
+            501(c)(3) gifts via {ORCHARD_CHARITIES_990PF.name} (EIN {ORCHARD_CHARITIES_990PF.ein}).
+            No goods or services provided (IRC § 170(f)(8)); not tax advice.{" "}
+            <Link to="/terms" className="font-medium text-[#0D4F8B] underline">
+              Terms
+            </Link>
+          </p>
         </div>
       </section>
     </div>
