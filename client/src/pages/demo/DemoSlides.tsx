@@ -1,21 +1,25 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
+  BookOpen,
   Check,
   CheckCircle2,
   ClipboardCheck,
   Cloud,
   Code2,
+  Compass,
   Database,
   ExternalLink,
   EyeOff,
   FileSpreadsheet,
+  Gauge,
   Globe,
   KeyRound,
   Lock,
   Mail,
   MessageCircle,
   Mic,
+  Quote,
   RefreshCw,
   RotateCcw,
   Server,
@@ -252,6 +256,17 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     transition: "split-wipe",
     maxStep: 2,
     thumbnail: "/images/hero-solomon-community.webp"
+  },
+  {
+    id: "justification",
+    chapter: "Proof",
+    title: "Why these choices work",
+    darkSurface: false,
+    mood: "rising",
+    audioCue: "silent",
+    transition: "portal-unfold",
+    maxStep: 2,
+    thumbnail: "/images/team-honiara-officers.webp"
   },
   {
     id: "wantok-finale",
@@ -1132,8 +1147,44 @@ const FIELD_PHONE_STEPS = [
 
 function SlideFieldPwa({ isActive, step, onSetStep }: SlideProps) {
   const [reloadNonces, setReloadNonces] = useState<Record<string, number>>({});
+  const screenSlotRef = useRef<HTMLDivElement>(null);
+  const [slotSize, setSlotSize] = useState<{ width: number; height: number }>({
+    width: 296,
+    height: 530
+  });
+
   const activeStep = Math.max(0, Math.min(FIELD_PHONE_STEPS.length - 1, step));
   const activeCard = FIELD_PHONE_STEPS[activeStep];
+
+  useEffect(() => {
+    const el = screenSlotRef.current;
+    if (!el) return;
+
+    const measure = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 80 && rect.height > 120) {
+        setSlotSize((prev) =>
+          Math.abs(prev.width - rect.width) < 0.5 && Math.abs(prev.height - rect.height) < 0.5
+            ? prev
+            : { width: rect.width, height: rect.height }
+        );
+      }
+    };
+
+    measure();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", measure);
+      return () => window.removeEventListener("resize", measure);
+    }
+
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const logicalPhoneWidth = 390;
+  const iframeScale = slotSize.width / logicalPhoneWidth;
+  const logicalPhoneHeight = Math.ceil(slotSize.height / iframeScale);
 
   const handleResetActive = () => {
     setReloadNonces((prev) => ({
@@ -1143,49 +1194,102 @@ function SlideFieldPwa({ isActive, step, onSetStep }: SlideProps) {
   };
 
   return (
-    <div className="flex h-full w-full items-center bg-white px-6 pt-16 pb-24 sm:px-12 lg:px-16">
-      <div className="mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:gap-14">
-        {/* True-proportion Android Phone Frame (logical 390x690 viewport scaled cleanly to 316x559) */}
-        <div className="flex flex-col items-center k-left k-d1">
-          <div className="relative w-[336px] rounded-[2.6rem] border-[10px] border-[#111820] bg-[#111820] shadow-[0_24px_60px_rgba(7,28,51,0.22)] overflow-clip">
-            <div className="flex items-center justify-between bg-[#111820] px-5 py-2 text-[10px] font-semibold text-white/80">
-              <span>Android PWA</span>
-              <span className="h-1.5 w-14 rounded-full bg-white/25" aria-hidden="true" />
-              <span className="text-[#86EFAC]">{activeCard.screenTag}</span>
-            </div>
-            <div className="relative h-[559px] w-[316px] bg-[#F7F5EF] overflow-clip rounded-[1.85rem]">
-              {FIELD_PHONE_STEPS.map((card, rIdx) => {
-                const isShown = rIdx === activeStep;
-                const nonce = reloadNonces[card.path] ?? 0;
-                return (
-                  <div
-                    key={card.path}
-                    aria-hidden={!isShown}
-                    style={{ visibility: isShown ? "visible" : "hidden" }}
-                    className={`absolute inset-0 transition-opacity duration-300 ${
-                      isShown ? "z-10 opacity-100" : "z-0 opacity-0 pointer-events-none"
-                    }`}
-                  >
-                    <iframe
-                      key={`${card.path}-${nonce}`}
-                      src={card.path}
-                      title={`Live SRCA Field App — ${card.title}`}
-                      tabIndex={isActive && isShown ? 0 : -1}
-                      style={{
-                        width: "390px",
-                        height: "690px",
-                        transform: "scale(0.810256)",
-                        transformOrigin: "top left"
-                      }}
-                      className="border-0 block"
-                    />
-                  </div>
-                );
-              })}
+    <div className="flex h-full w-full items-center bg-white px-6 pt-[68px] pb-[88px] sm:px-12 lg:px-16">
+      <div className="mx-auto grid w-full max-w-7xl items-center gap-8 lg:grid-cols-[0.76fr_1.24fr] lg:gap-12">
+        {/* Precision Android Hardware Mockup — concentric 40px/32px radii, viewport-height responsive, zero corner clipping */}
+        <div className="flex flex-col items-center justify-center k-left k-d1">
+          <div
+            className="relative shrink-0 rounded-[40px] bg-gradient-to-b from-[#253242] via-[#121923] to-[#0B111A] p-[8px] shadow-[0_28px_68px_-14px_rgba(7,28,51,0.34),0_8px_22px_-6px_rgba(7,28,51,0.2),inset_0_1px_0_rgba(255,255,255,0.22)] ring-1 ring-[#0B111A]/85"
+            style={{
+              height: "clamp(476px, calc(100vh - 210px), 664px)",
+              aspectRatio: "312 / 590"
+            }}
+          >
+            {/* Subtle Android side hardware keys */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-[3px] top-[20%] h-11 w-[3px] rounded-r-sm bg-[#273444]"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-[3px] top-[34%] h-7 w-[3px] rounded-r-sm bg-[#273444]"
+            />
+
+            {/* Concentric Inner Screen Mask (40px outer - 8px bezel = exact 32px inner radius) */}
+            <div
+              className="relative flex h-full w-full flex-col overflow-hidden rounded-[32px] bg-[#F2F5F8] isolate"
+              style={{ clipPath: "inset(0 round 32px)" }}
+            >
+              {/* Seamless Android Status Bar matched to FieldLayout's #0E2A47 header */}
+              <div className="relative z-20 flex h-[26px] shrink-0 items-center justify-between bg-[#0E2A47] px-5 pt-0.5 text-[10px] font-semibold tracking-tight text-white/90">
+                <span className="tabular-nums">9:41</span>
+                <span
+                  aria-hidden="true"
+                  className="h-2.5 w-2.5 rounded-full bg-[#060B12] ring-1 ring-white/15 shadow-inner"
+                />
+                <span className="inline-flex items-center gap-1.5 text-[9.5px] font-semibold text-[#86EFAC]">
+                  <span>{activeCard.screenTag}</span>
+                  <span className="inline-flex items-center" aria-hidden="true">
+                    <span className="flex h-[9px] w-[15px] items-center rounded-[2.5px] border border-white/65 p-[1px]">
+                      <span className="h-full w-[82%] rounded-[1px] bg-white/90" />
+                    </span>
+                    <span className="ml-[1px] h-[4px] w-[1.5px] rounded-r-[1px] bg-white/65" />
+                  </span>
+                </span>
+              </div>
+
+              {/* Scaled Live Field PWA Viewport */}
+              <div
+                ref={screenSlotRef}
+                className="relative flex-1 min-h-0 w-full overflow-hidden bg-[#F2F5F8]"
+              >
+                {FIELD_PHONE_STEPS.map((card, rIdx) => {
+                  const isShown = rIdx === activeStep;
+                  const nonce = reloadNonces[card.path] ?? 0;
+                  return (
+                    <div
+                      key={card.path}
+                      aria-hidden={!isShown}
+                      style={{ visibility: isShown ? "visible" : "hidden" }}
+                      className={`absolute inset-0 overflow-hidden transition-opacity duration-300 ${
+                        isShown ? "z-10 opacity-100" : "z-0 opacity-0 pointer-events-none"
+                      }`}
+                    >
+                      <iframe
+                        key={`${card.path}-${nonce}`}
+                        src={card.path}
+                        title={`Live SRCA Field App — ${card.title}`}
+                        tabIndex={isActive && isShown ? 0 : -1}
+                        style={{
+                          width: `${logicalPhoneWidth}px`,
+                          height: `${logicalPhoneHeight}px`,
+                          transform: `scale(${iframeScale})`,
+                          transformOrigin: "top left"
+                        }}
+                        className="border-0 block"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Seamless Android Gesture Navigation Chin — keeps bottom tab buttons cleanly above the 32px bottom curve */}
+              <div
+                aria-hidden="true"
+                className="relative z-20 flex h-[18px] shrink-0 items-center justify-center bg-white"
+              >
+                <span className="h-[4px] w-24 rounded-full bg-[#111820]/20" />
+              </div>
+
+              {/* Crisp inner bezel ring overlay */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-30 rounded-[32px] ring-1 ring-inset ring-black/15"
+              />
             </div>
           </div>
 
-          <div className="mt-3 flex items-center gap-4 text-xs">
+          <div className="mt-2.5 flex items-center gap-4 text-xs">
             <button
               type="button"
               onClick={(e) => {
@@ -2219,7 +2323,432 @@ function SlideAboutTeam() {
 }
 
 /* ============================================================================
- * Slide 16 — Closing Finale: "Wantok" + Scannable QR Code
+ * Slide 16 — Why These Choices Work (Local Insight, Empirical UX & Measured Proof)
+ * 0: Local Insight (Elder Teibi) -> 1: UX & Donor Proof -> 2: Measured Results
+ * ============================================================================ */
+const JUSTIFICATION_TABS = [
+  { id: "local", label: "Local Insight" },
+  { id: "ux", label: "UX & Donor Proof" },
+  { id: "measured", label: "Measured Results" }
+] as const;
+
+const LOCAL_INSIGHT_ROWS = [
+  {
+    reality: "English & Pijin open NGO and office paths",
+    choice: "1-Tap Pijin toggle & Z.ai Pijin voice",
+    icon: Mic,
+    tone: "bg-[#E8F4EE] text-[#175C3E]"
+  },
+  {
+    reality: "Practical skills & small stalls beat degrees alone",
+    choice: "Jobs First & honest pre-launch pilots",
+    icon: Compass,
+    tone: "bg-[#FBF5E6] text-[#946208]"
+  },
+  {
+    reality: "Wantok relationships, elders & church leaders first",
+    choice: "Named contacts & 1-field callback",
+    icon: Users,
+    tone: "bg-[#EBF2F9] text-[#0F4477]"
+  },
+  {
+    reality: "Village-based life across 900+ outer islands",
+    choice: "260 KB isolated offline Field PWA",
+    icon: Smartphone,
+    tone: "bg-[#E8F4EE] text-[#175C3E]"
+  }
+] as const;
+
+const UX_RESEARCH_CARDS = [
+  {
+    stat: "+80%",
+    accentText: "text-[#0F4477]",
+    accentBg: "bg-[#EBF2F9]",
+    decision: "96.2% 990-PF Proof Card",
+    detail: "Neutralizing overhead aversion lifts donation rates +80% and total dollars +75%.",
+    citation: "Gneezy et al., Science (N = 40k)"
+  },
+  {
+    stat: "~1%",
+    accentText: "text-[#175C3E]",
+    accentBg: "bg-[#E8F4EE]",
+    decision: "Single Spotlight, No Carousel",
+    detail: "Only ~1% click carousels; one identifiable subject outperforms stacked appeals.",
+    citation: "Notre Dame · Västfjäll (2014)"
+  },
+  {
+    stat: "+124%",
+    accentText: "text-[#946208]",
+    accentBg: "bg-[#FBF5E6]",
+    decision: "Home-Only Hero & Short Copy",
+    detail: "Only 43% pass 5-second clarity; concise scannable copy lifts usability +124%.",
+    citation: "Nielsen Norman Group"
+  },
+  {
+    stat: "60–70%",
+    accentText: "text-[#0F4477]",
+    accentBg: "bg-[#EDF4FA]",
+    decision: "Slider + 1-Field Callback",
+    detail: "Most DAF gifts are non-cash assets; cutting form fields drops abandonment up to 35%.",
+    citation: "Fidelity · Baymard Institute"
+  }
+] as const;
+
+const MEASURED_PROOF_BARS = [
+  {
+    label: "Field PWA First Load",
+    target: "Under 1 MB budget",
+    value: "260 KB",
+    pct: 26,
+    barColor: "bg-[#175C3E]",
+    valueColor: "text-[#175C3E]"
+  },
+  {
+    label: "Staff Portal First Load",
+    target: "Under 1 MB budget",
+    value: "285 KB",
+    pct: 29,
+    barColor: "bg-[#0F4477]",
+    valueColor: "text-[#0F4477]"
+  },
+  {
+    label: "Core JS Entry Chunk (gzip)",
+    target: "Route-split React.lazy",
+    value: "89.6 KB",
+    pct: 18,
+    barColor: "bg-[#24609B]",
+    valueColor: "text-[#0F4477]"
+  },
+  {
+    label: "AI Prompt-Injection & PII Suite",
+    target: "Default-OFF · zero beneficiary PII",
+    value: "9 of 9",
+    pct: 100,
+    barColor: "bg-[#175C3E]",
+    valueColor: "text-[#175C3E]"
+  },
+  {
+    label: "WCAG 2.2 AA Contrast & Labels",
+    target: "0 failing pairs vs 81% web avg",
+    value: "100%",
+    pct: 100,
+    barColor: "bg-[#D49A22]",
+    valueColor: "text-[#946208]"
+  }
+] as const;
+
+function SlideJustification({ step, onSetStep }: SlideProps) {
+  const tabIdx = Math.max(0, Math.min(JUSTIFICATION_TABS.length - 1, step));
+
+  return (
+    <div className="flex h-full w-full flex-col bg-[#FAFBFD] px-6 pt-[72px] pb-[92px] sm:px-12 lg:px-16">
+      <div className="mx-auto flex h-full w-full max-w-7xl flex-col">
+        <div className="shrink-0 flex flex-wrap items-end justify-between gap-4 border-b border-[#E2E8EE] pb-4">
+          <div>
+            <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-[3.1rem] leading-[1.05] k-mask">
+              <span className="k-mask-text">Why these choices work</span>
+            </h2>
+            <p className="mt-1.5 text-xs font-medium text-[#4E5D6C] k-up k-d1">
+              Firsthand Solomon Islands insight · Published UX research · Measured engineering proof
+            </p>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Design and engineering justification"
+            className="inline-flex flex-wrap rounded-full border border-[#E2E8EE] bg-white p-1 k-right k-d1"
+          >
+            {JUSTIFICATION_TABS.map((tab, idx) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={tabIdx === idx}
+                onClick={() => onSetStep(idx)}
+                className={`rounded-full px-4 py-2 text-xs font-semibold transition-all duration-300 cursor-pointer ${
+                  tabIdx === idx
+                    ? "bg-[#0F4477] text-white shadow-xs"
+                    : "text-[#4E5D6C] hover:text-[#111820]"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-1 items-center min-h-0 pt-3">
+          {/* Step 0: Firsthand Solomon Islands Cultural Validation (Elder Teibi) */}
+          {tabIdx === 0 && (
+            <div
+              key="just-local"
+              className="w-full grid items-stretch gap-6 lg:grid-cols-[0.92fr_1.08fr]"
+            >
+              <div className="flex flex-col justify-between rounded-3xl bg-[#0F4477] p-7 text-white shadow-lg k-hinge-l k-d1">
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#E5B93C]">
+                      <Quote className="h-4 w-4" aria-hidden="true" />
+                      <span>Firsthand Local Input</span>
+                    </span>
+                    <span className="rounded-full bg-white/12 px-3 py-1 text-[11px] font-semibold text-[#DCE8F5]">
+                      Honiara &amp; Outer Islands
+                    </span>
+                  </div>
+
+                  <blockquote className="mt-5 font-serif-display text-xl font-semibold leading-snug text-white sm:text-2xl">
+                    &ldquo;Our culture is communal and relational — over 70 languages living
+                    village-style even in Honiara. Practical skills, English and Pijin, and trusted
+                    community connections open doors more than a degree alone.&rdquo;
+                  </blockquote>
+                </div>
+
+                <div className="mt-6 border-t border-white/18 pt-4">
+                  <p className="text-sm font-bold text-white">Elder Teibi</p>
+                  <p className="text-xs text-[#CBD9E8]">
+                    Solomon Islander · Consulted directly via Austin Pence
+                  </p>
+                  <div className="mt-3.5 flex flex-wrap gap-2">
+                    {["70+ languages", "Wantok & church trust", "Informal economy"].map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full bg-white/12 px-3 py-1 text-[11px] font-semibold text-[#E2ECF5]"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-col justify-between gap-3">
+                {LOCAL_INSIGHT_ROWS.map((row, idx) => {
+                  const Icon = row.icon;
+                  const delay = ["k-d1", "k-d2", "k-d3", "k-d4"][idx] ?? "k-d1";
+                  return (
+                    <div
+                      key={row.choice}
+                      className={`flex items-center gap-4 rounded-2xl border border-[#E2E8EE] bg-white px-5 py-4 shadow-2xs k-cascade ${delay}`}
+                    >
+                      <span
+                        className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${row.tone}`}
+                      >
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <div className="flex flex-1 flex-wrap items-center justify-between gap-2 min-w-0">
+                        <p className="text-sm font-medium text-[#4E5D6C]">{row.reality}</p>
+                        <div className="inline-flex items-center gap-2 text-sm font-bold text-[#111820]">
+                          <ArrowRight
+                            className="h-4 w-4 shrink-0 text-[#94A3B8]"
+                            aria-hidden="true"
+                          />
+                          <span>{row.choice}</span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Step 1: Empirical UX & Donor Psychology Research + Feedback Triage */}
+          {tabIdx === 1 && (
+            <div key="just-ux" className="w-full flex flex-col gap-5">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {UX_RESEARCH_CARDS.map((card, idx) => (
+                  <div
+                    key={card.decision}
+                    className={`flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-5 shadow-2xs demo-tilt-in ${
+                      idx === 1
+                        ? "demo-stagger-1"
+                        : idx === 2
+                          ? "demo-stagger-2"
+                          : idx === 3
+                            ? "demo-stagger-3"
+                            : ""
+                    }`}
+                  >
+                    <div>
+                      <span
+                        className={`inline-flex rounded-2xl px-3.5 py-1.5 font-serif-display text-3xl font-bold tabular-nums ${card.accentBg} ${card.accentText}`}
+                      >
+                        {card.stat}
+                      </span>
+                      <h3 className="mt-4 font-serif-display text-lg font-bold leading-snug text-[#111820]">
+                        {card.decision}
+                      </h3>
+                      <p className="mt-2 text-xs leading-relaxed text-[#4E5D6C]">{card.detail}</p>
+                    </div>
+                    <p className="mt-4 border-t border-[#EDF2F7] pt-3 text-[11px] font-semibold text-[#0F4477]">
+                      {card.citation}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Disciplined Supporter Feedback Triage (3 Rounds) */}
+              <div className="grid gap-4 rounded-3xl border border-[#E2E8EE] bg-white p-5 shadow-2xs lg:grid-cols-2 demo-fade-up demo-stagger-2">
+                <div className="flex items-start gap-3.5">
+                  <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E8F4EE] text-[#175C3E]">
+                    <Check className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wide text-[#175C3E]">
+                      Implemented · 3 Feedback Rounds
+                    </p>
+                    <p className="mt-1 text-sm font-medium text-[#111820]">
+                      15+ WCAG 2.2 AA &amp; UX fixes — high-contrast focus rings, mobile 990-PF
+                      cards, map label de-collision, Pijin language tags, and accessible dialogs.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5 border-t border-[#EDF2F7] pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5">
+                  <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FBF5E6] text-[#946208]">
+                    <BookOpen className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wide text-[#946208]">
+                      Deliberately Rejected · Protecting Honesty
+                    </p>
+                    <p className="mt-1 text-sm font-medium text-[#111820]">
+                      Refused invented employee or revenue bars on pre-launch business pilots,
+                      refused dense donate-page bloat, and kept zero PCI card scope.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 2: Measured Engineering & Verification Proof */}
+          {tabIdx === 2 && (
+            <div
+              key="just-measured"
+              className="w-full grid items-stretch gap-6 lg:grid-cols-[0.94fr_1.06fr]"
+            >
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex flex-col justify-between rounded-3xl bg-[#175C3E] p-6 text-white shadow-md demo-pop-in">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#B6E6CE]">
+                      Automated CI
+                    </span>
+                    <CheckCircle2 className="h-5 w-5 text-[#E5B93C]" aria-hidden="true" />
+                  </div>
+                  <div className="mt-4">
+                    <p className="font-serif-display text-4xl font-bold tabular-nums sm:text-5xl">
+                      42 of 42
+                    </p>
+                    <p className="mt-1.5 text-xs font-medium text-[#D6EEE2]">
+                      27 server · 15 client · 0 TS errors
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-col justify-between rounded-3xl border border-[#D2E0EE] bg-[#EBF2F9] p-6 demo-pop-in demo-stagger-1">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#0F4477]">
+                      30-Case AI Eval
+                    </span>
+                    <Gauge className="h-5 w-5 text-[#0F4477]" aria-hidden="true" />
+                  </div>
+                  <div className="mt-4">
+                    <p className="font-serif-display text-4xl font-bold text-[#0F4477] tabular-nums sm:text-5xl">
+                      96.7%
+                    </p>
+                    <p className="mt-1.5 text-xs font-medium text-[#334155]">
+                      100% type · 100% spam detection
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-col justify-between rounded-3xl border border-[#E7CE99] bg-[#FBF5E6] p-6 demo-pop-in demo-stagger-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#946208]">
+                      Lighthouse A11y
+                    </span>
+                    <ShieldCheck className="h-5 w-5 text-[#946208]" aria-hidden="true" />
+                  </div>
+                  <div className="mt-4">
+                    <p className="font-serif-display text-4xl font-bold text-[#946208] tabular-nums sm:text-5xl">
+                      92–100
+                    </p>
+                    <p className="mt-1.5 text-xs font-medium text-[#6B4706]">
+                      100 on Contact, Accountability &amp; Admin
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-col justify-between rounded-3xl bg-[#0F4477] p-6 text-white shadow-md demo-pop-in demo-stagger-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#B8D4EE]">
+                      Offline Retry
+                    </span>
+                    <WifiOff className="h-5 w-5 text-[#E5B93C]" aria-hidden="true" />
+                  </div>
+                  <div className="mt-4">
+                    <p className="font-serif-display text-4xl font-bold tabular-nums sm:text-5xl">
+                      10 of 10
+                    </p>
+                    <p className="mt-1.5 text-xs font-medium text-[#DCE8F5]">
+                      Zero lost or duplicate UUID records
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-6 shadow-2xs gap-3.5">
+                {MEASURED_PROOF_BARS.map((row, idx) => (
+                  <div
+                    key={row.label}
+                    className={`demo-fade-up ${
+                      idx === 1
+                        ? "demo-stagger-1"
+                        : idx === 2
+                          ? "demo-stagger-2"
+                          : idx === 3
+                            ? "demo-stagger-3"
+                            : idx === 4
+                              ? "demo-stagger-4"
+                              : ""
+                    }`}
+                  >
+                    <div className="flex items-baseline justify-between gap-3">
+                      <div className="min-w-0">
+                        <span className="text-sm font-bold text-[#111820]">{row.label}</span>
+                        <span className="ml-2 text-xs font-medium text-[#4E5D6C]">
+                          {row.target}
+                        </span>
+                      </div>
+                      <span
+                        className={`shrink-0 font-serif-display text-lg font-bold tabular-nums ${row.valueColor}`}
+                      >
+                        {row.value}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-[#EDF2F7]">
+                      <div
+                        className={`h-full rounded-full demo-bar-width ${row.barColor}`}
+                        style={{
+                          width: `${row.pct}%`,
+                          animationDelay: `${idx * 75}ms`
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+ * Slide 17 — Closing Finale: "Wantok" + Scannable QR Code
  * ============================================================================ */
 function SlideWantokFinale() {
   return (
@@ -2276,7 +2805,7 @@ function SlideWantokFinale() {
 }
 
 /**
- * Renders the active slide by index (0..15) with clicker-driven sub-step state.
+ * Renders the active slide by index (0..16) with clicker-driven sub-step state.
  */
 export function ActiveDemoSlide({
   index,
@@ -2314,6 +2843,8 @@ export function ActiveDemoSlide({
     case 14:
       return <SlideRunningCosts {...props} />;
     case 15:
+      return <SlideJustification {...props} />;
+    case 16:
     default:
       return <SlideWantokFinale />;
   }

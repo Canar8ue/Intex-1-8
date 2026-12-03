@@ -830,68 +830,88 @@ export function SlideLiveDemo({
           className="relative flex flex-1 min-h-0 items-center justify-center rounded-3xl border border-[#E2E8EE] bg-gradient-to-br from-[#EAF1F8] via-[#EDF2F7] to-[#E5EFEA] p-2.5 sm:p-3.5 overflow-hidden k-tilt k-d1"
         >
           <div
-            className={`relative flex h-full flex-col overflow-hidden bg-white transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`relative flex h-full flex-col overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               isPhone
-                ? "w-[374px] max-w-full rounded-[2.5rem] border-[10px] border-[#111820] shadow-[0_28px_72px_rgba(23,92,62,0.32),0_0_0_4px_rgba(23,92,62,0.16)]"
-                : "w-full rounded-2xl border border-[#CBD9E8] shadow-[0_18px_45px_rgba(7,28,51,0.14)]"
+                ? "w-[374px] max-w-full rounded-[40px] bg-[#121923] p-[8px] shadow-[0_28px_72px_rgba(23,92,62,0.32),0_0_0_4px_rgba(23,92,62,0.16)]"
+                : "w-full rounded-2xl border border-[#CBD9E8] bg-white shadow-[0_18px_45px_rgba(7,28,51,0.14)]"
             }`}
           >
-            {/* Device Top Bar (Phone Speaker Bar OR Desktop Browser Chrome) */}
-            {isPhone ? (
-              <div className="flex shrink-0 items-center justify-between bg-[#111820] px-5 py-2 text-[11px] font-semibold text-white/80">
-                <span>SRCA Mobile</span>
-                <span className="h-1.5 w-16 rounded-full bg-white/30" aria-hidden="true" />
-                <span className="text-[#86EFAC]">{activeStage.label}</span>
-              </div>
-            ) : (
-              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E2E8EE] bg-[#F7F9FB] px-4 py-2">
-                <div className="flex items-center gap-1.5" aria-hidden="true">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]" />
+            <div
+              className={`relative flex h-full w-full flex-col overflow-hidden bg-white isolate ${
+                isPhone ? "rounded-[32px]" : ""
+              }`}
+              style={isPhone ? { clipPath: "inset(0 round 32px)" } : undefined}
+            >
+              {/* Device Top Bar (Seamless Phone Status Bar OR Desktop Browser Chrome) */}
+              {isPhone ? (
+                <div className="flex h-[28px] shrink-0 items-center justify-between bg-[#0E2A47] px-5 text-[10.5px] font-semibold text-white/90">
+                  <span className="tabular-nums">9:41</span>
+                  <span
+                    className="h-2.5 w-2.5 rounded-full bg-[#060B12] ring-1 ring-white/15"
+                    aria-hidden="true"
+                  />
+                  <span className="text-[#86EFAC]">{activeStage.label}</span>
                 </div>
-                <div className="flex items-center gap-2 rounded-full border border-[#DCE5EE] bg-white px-4 py-1 text-xs font-medium text-[#334155]">
-                  <span className="h-2 w-2 rounded-full bg-[#175C3E]" aria-hidden="true" />
-                  <span className="truncate">
-                    solomonriseandcare.com
-                    {activeStage.cleanPath === "/" ? "" : activeStage.cleanPath}
+              ) : (
+                <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E2E8EE] bg-[#F7F9FB] px-4 py-2">
+                  <div className="flex items-center gap-1.5" aria-hidden="true">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]" />
+                  </div>
+                  <div className="flex items-center gap-2 rounded-full border border-[#DCE5EE] bg-white px-4 py-1 text-xs font-medium text-[#334155]">
+                    <span className="h-2 w-2 rounded-full bg-[#175C3E]" aria-hidden="true" />
+                    <span className="truncate">
+                      solomonriseandcare.com
+                      {activeStage.cleanPath === "/" ? "" : activeStage.cleanPath}
+                    </span>
+                  </div>
+                  <span className="truncate max-w-[340px] text-[11px] font-semibold text-[#0F4477]">
+                    {statusLabel}
                   </span>
                 </div>
-                <span className="truncate max-w-[340px] text-[11px] font-semibold text-[#0F4477]">
-                  {statusLabel}
-                </span>
-              </div>
-            )}
+              )}
 
-            {/* Single Preloaded 4-Route Live Iframe Stack */}
-            <div className="relative flex-1 min-h-0 w-full overflow-hidden bg-white">
-              {UNIQUE_IFRAME_ROUTES.map((route) => {
-                const isShown = activeStage.routeKey === route.key;
-                const nonce = reloadNonces[route.key];
-                return (
-                  <div
-                    key={route.key}
-                    aria-hidden={!isShown}
-                    style={{ visibility: isShown ? "visible" : "hidden" }}
-                    className={`absolute inset-0 h-full w-full transition-opacity duration-300 ${
-                      isShown
-                        ? "z-20 opacity-100 pointer-events-auto"
-                        : "z-0 opacity-0 pointer-events-none"
-                    }`}
-                  >
-                    <iframe
-                      ref={(node) => {
-                        iframeRefs.current[route.key] = node;
-                      }}
-                      key={`${route.key}-${nonce}`}
-                      src={route.path}
-                      title={`Live SRCA ${route.label}`}
-                      tabIndex={isActive && isShown ? 0 : -1}
-                      className="h-full w-full border-0"
-                    />
-                  </div>
-                );
-              })}
+              {/* Single Preloaded 4-Route Live Iframe Stack */}
+              <div className="relative flex-1 min-h-0 w-full overflow-hidden bg-white">
+                {UNIQUE_IFRAME_ROUTES.map((route) => {
+                  const isShown = activeStage.routeKey === route.key;
+                  const nonce = reloadNonces[route.key];
+                  return (
+                    <div
+                      key={route.key}
+                      aria-hidden={!isShown}
+                      style={{ visibility: isShown ? "visible" : "hidden" }}
+                      className={`absolute inset-0 h-full w-full transition-opacity duration-300 ${
+                        isShown
+                          ? "z-20 opacity-100 pointer-events-auto"
+                          : "z-0 opacity-0 pointer-events-none"
+                      }`}
+                    >
+                      <iframe
+                        ref={(node) => {
+                          iframeRefs.current[route.key] = node;
+                        }}
+                        key={`${route.key}-${nonce}`}
+                        src={route.path}
+                        title={`Live SRCA ${route.label}`}
+                        tabIndex={isActive && isShown ? 0 : -1}
+                        className="h-full w-full border-0"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Seamless Android Gesture Chin in Phone Mode — prevents curved bezel corners from cutting into the bottom nav */}
+              {isPhone && (
+                <div
+                  aria-hidden="true"
+                  className="flex h-[16px] shrink-0 items-center justify-center bg-white"
+                >
+                  <span className="h-[4px] w-24 rounded-full bg-[#111820]/20" />
+                </div>
+              )}
             </div>
           </div>
 

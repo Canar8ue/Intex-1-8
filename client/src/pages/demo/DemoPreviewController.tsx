@@ -344,7 +344,7 @@ export function useDemoPreview({
         goToSlideRef.current(firstCue.slideIndex, firstCue.step);
       }
 
-      // If starting right on a music slide (Slide 2 step 1, Slide 3, or Slide 16), arm bamboo audio cleanly
+      // If starting right on a music slide (Slide 2 step 1, Slide 3, or Slide 17), arm bamboo audio cleanly
       const startMeta = DEMO_SLIDES[firstCue.slideIndex];
       if (firstCue.slideIndex === 0 || (firstCue.slideIndex === 1 && firstCue.step === 0)) {
         solomonAudio.stop();
@@ -427,7 +427,7 @@ export function useDemoPreview({
           if (!ok) return;
         }
 
-        // On Slide 16 closing breath, gently swell the bamboo panpipes back up!
+        // On Slide 17 closing breath, gently swell the bamboo panpipes back up!
         if (cue.nextAction === "end" && cue.musicMode === "duck") {
           solomonAudio.setDuckLevel(0.95);
         }
