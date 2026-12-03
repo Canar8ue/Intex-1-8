@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, BookOpen, Briefcase, Droplets, ExternalLink, Heart } from "lucide-react";
+import { ArrowRight, BookOpen, Briefcase, Droplets, ExternalLink } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
 import { PILLAR_LABELS, PillarId } from "../../data/mockSrcaData";
 import { NATIONAL_CONTEXT } from "../../data/solomonStatsData";
@@ -234,10 +234,9 @@ export function OurWorkPage() {
             <div className="flex flex-wrap gap-3">
               <Link
                 to="/donate"
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#0D4F8B] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#093B6A] transition-colors shadow-xs"
+                className="inline-flex min-h-[46px] items-center rounded-full bg-[#0D4F8B] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#093B6A] transition-colors shadow-xs"
               >
-                <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Donate Now</span>
+                Donate Now
               </Link>
               <Link
                 to="/impact-map"
@@ -364,10 +363,9 @@ export function OurWorkPage() {
               <div className="pt-2">
                 <Link
                   to="/donate"
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#0D4F8B] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#093B6A] transition-colors shadow-xs"
+                  className="inline-flex min-h-[46px] items-center rounded-full bg-[#0D4F8B] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#093B6A] transition-colors shadow-xs"
                 >
-                  <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Donate to {PILLAR_LABELS[activePillar]}</span>
+                  Donate to {PILLAR_LABELS[activePillar]}
                 </Link>
               </div>
             </div>

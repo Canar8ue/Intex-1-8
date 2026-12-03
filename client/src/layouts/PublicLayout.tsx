@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { Heart, Lock, Menu, X } from "lucide-react";
+import { Lock, Menu, X } from "lucide-react";
 import { SrcaLogo } from "../components/brand/SrcaLogo";
 import { CookieConsentBanner } from "../components/public/CookieConsentBanner";
 import { FooterDualWave } from "../components/ui/MotionPrimitives";
@@ -73,20 +73,18 @@ export function PublicLayout() {
 
             <Link
               to="/donate"
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full bg-[#F5C423] px-6 py-2.5 text-sm font-extrabold text-[#0E2A47] hover:bg-[#E5A910] transition-colors shadow-xs"
+              className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-[#F5C423] px-6 py-2.5 text-sm font-extrabold text-[#0E2A47] hover:bg-[#E5A910] transition-colors shadow-xs"
             >
-              <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Donate</span>
+              Donate
             </Link>
           </div>
 
           <div className="lg:hidden flex items-center gap-2">
             <Link
               to="/donate"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#F5C423] px-4 py-2 text-xs font-extrabold text-[#0E2A47] hover:bg-[#E5A910] transition-colors shadow-2xs"
+              className="inline-flex min-h-[40px] items-center rounded-full bg-[#F5C423] px-4 py-2 text-xs font-extrabold text-[#0E2A47] hover:bg-[#E5A910] transition-colors shadow-2xs"
             >
-              <Heart className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Donate</span>
+              Donate
             </Link>
             <button
               ref={menuButtonRef}
@@ -133,10 +131,9 @@ export function PublicLayout() {
               <Link
                 to="/donate"
                 onClick={() => setMenuOpen(false)}
-                className="flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#F5C423] px-4 py-2.5 text-center text-sm font-extrabold text-[#0E2A47] hover:bg-[#E5A910]"
+                className="flex min-h-[46px] items-center justify-center rounded-full bg-[#F5C423] px-4 py-2.5 text-center text-sm font-extrabold text-[#0E2A47] hover:bg-[#E5A910]"
               >
-                <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Donate</span>
+                Donate
               </Link>
               <div className="grid grid-cols-2 gap-2">
                 <Link

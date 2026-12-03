@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, Briefcase, Droplets, Heart, HeartHandshake } from "lucide-react";
+import { ArrowRight, BookOpen, Briefcase, Droplets, HeartHandshake } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
 import { DIGITAL_GAP_SERIES, NATIONAL_CONTEXT } from "../../data/solomonStatsData";
 import { SolomonIslandsMap } from "../../components/public/SolomonIslandsMap";
@@ -273,10 +273,9 @@ export function HomePage() {
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 to="/donate"
-                className="group inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#F5C423] px-7 py-3 text-sm font-extrabold text-[#0E2A47] shadow-sm hover:bg-[#E5A910] transition-colors"
+                className="inline-flex min-h-[48px] items-center rounded-full bg-[#F5C423] px-7 py-3 text-sm font-extrabold text-[#0E2A47] shadow-sm hover:bg-[#E5A910] transition-colors"
               >
-                <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Donate</span>
+                Donate
               </Link>
               <Link
                 to="/get-involved"
@@ -581,10 +580,9 @@ export function HomePage() {
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link
                 to="/donate"
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#F5C423] px-7 py-3 text-sm font-extrabold text-[#0E2A47] hover:bg-[#E5A910] transition-colors shadow-xs"
+                className="inline-flex min-h-[48px] items-center rounded-full bg-[#F5C423] px-7 py-3 text-sm font-extrabold text-[#0E2A47] hover:bg-[#E5A910] transition-colors shadow-xs"
               >
-                <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Donate Now</span>
+                Donate Now
               </Link>
               <Link
                 to="/get-involved"
