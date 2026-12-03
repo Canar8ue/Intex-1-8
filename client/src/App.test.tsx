@@ -300,9 +300,10 @@ describe("SRCA Prototype Routes", () => {
     expect(screen.getByRole("tab", { name: /Pijin & English Voice/i })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Offline & Pijin Controls/i })).toBeInTheDocument();
 
-    // Verify Slide 12 keeps Phone preview sticky across ArrowRight navigation
+    // Verify Slide 12 runs purely manually (no Replay / automated cursor) and keeps Phone preview sticky across ArrowRight navigation
     fireEvent.click(screen.getByRole("button", { name: /Open slide overview/i }));
     fireEvent.click(await screen.findByRole("button", { name: /Live in production/i }));
+    expect(screen.queryByRole("button", { name: /Replay step animation/i })).not.toBeInTheDocument();
     const phoneBtn = await screen.findByRole("button", { name: /Phone preview/i });
     fireEvent.click(phoneBtn);
     expect(phoneBtn).toHaveAttribute("aria-pressed", "true");
