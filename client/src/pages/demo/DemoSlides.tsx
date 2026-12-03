@@ -221,7 +221,7 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     mood: "demo",
     audioCue: "silent",
     transition: "waves",
-    maxStep: 5,
+    maxStep: 4,
     thumbnail: "/images/pillar-education.webp"
   },
   {
