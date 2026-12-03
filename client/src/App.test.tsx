@@ -68,9 +68,7 @@ describe("SRCA Prototype Routes", () => {
     // Moving slider updates amount & impact preview
     const slider = screen.getByLabelText(/Selected gift amount/i);
     fireEvent.change(slider, { target: { value: "2" } });
-    expect(
-      screen.getByRole("button", { name: /Pledge \$100 & Get Giving Instructions/i })
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Pledge \$100$/i })).toBeInTheDocument();
     expect(screen.getByText(/1 student Chromebook or digital literacy seat/i)).toBeInTheDocument();
 
     // Switching across the 3 category sliders updates focus-specific impacts
@@ -93,7 +91,7 @@ describe("SRCA Prototype Routes", () => {
     expect(screen.getByText(/Devin Lindley/i)).toBeInTheDocument();
 
     // Quick pledge submission works cleanly
-    fireEvent.click(screen.getByRole("button", { name: /Pledge \$50 & Get Giving Instructions/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^Pledge \$50$/i }));
     fireEvent.change(screen.getByLabelText(/Full name/i), { target: { value: "Alex Donor" } });
     fireEvent.change(screen.getByLabelText(/Email for tax receipt/i), {
       target: { value: "alex@example.com" }
