@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Heart } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
 import { SRCA_BUSINESSES } from "../../data/mockSrcaData";
 import { NATIONAL_CONTEXT } from "../../data/solomonStatsData";
@@ -165,12 +166,21 @@ export function BusinessesPage() {
               Mentor a local crew or partner with Honiara staff on a new pilot.
             </p>
           </div>
-          <Link
-            to="/contact?type=business&source=/businesses"
-            className="inline-flex min-h-[46px] shrink-0 items-center justify-center rounded-full bg-[#0D4F8B] px-7 py-2.5 text-sm font-semibold text-white hover:bg-[#093B6A] transition-colors"
-          >
-            Partner with us
-          </Link>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <Link
+              to="/donate"
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#0D4F8B] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#093B6A] transition-colors shadow-xs"
+            >
+              <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Donate Now</span>
+            </Link>
+            <Link
+              to="/contact?type=business&source=/businesses"
+              className="inline-flex min-h-[46px] items-center justify-center rounded-full border border-[#CFE0F2] bg-white px-6 py-2.5 text-sm font-semibold text-[#0E2A47] hover:bg-[#F8F4E8] transition-colors"
+            >
+              Partner with us
+            </Link>
+          </div>
         </div>
       </section>
     </div>

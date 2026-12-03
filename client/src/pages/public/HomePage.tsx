@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Heart } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
 import { DIGITAL_GAP_SERIES, NATIONAL_CONTEXT } from "../../data/solomonStatsData";
 import { SolomonIslandsMap } from "../../components/public/SolomonIslandsMap";
@@ -246,10 +246,17 @@ export function HomePage() {
               {homeCms?.publishedSummary ??
                 "School fees, clean water, safe homes, and local jobs across the Solomon Islands."}
             </p>
-            <div className="mt-8 flex lg:justify-end">
+            <div className="mt-8 flex flex-wrap items-center gap-3 lg:justify-end">
+              <Link
+                to="/donate"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-white px-8 py-3 text-sm font-semibold text-[#0F4477] shadow-xs hover:bg-[#EBF2F9] transition-colors"
+              >
+                <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Donate</span>
+              </Link>
               <Link
                 to="/get-involved"
-                className="inline-flex items-center rounded-full bg-white px-8 py-3 text-sm font-semibold text-[#0F4477] shadow-xs hover:bg-[#EBF2F9] transition-colors"
+                className="inline-flex min-h-[48px] items-center rounded-full border border-white/80 px-7 py-3 text-sm font-semibold text-white hover:bg-white/15 transition-colors"
               >
                 Get Involved
               </Link>
@@ -315,10 +322,47 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Alternating 50/50 Real-Data Narrative Band */}
+      {/* 1. WHERE WE WORK */}
+      <section className="bg-white py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8 xl:px-12">
+          <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-24">
+            <div>
+              <SolomonIslandsMap entries={fieldEntries} variant="minimal" />
+            </div>
+
+            <div className="max-w-lg xl:max-w-xl">
+              <h2 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl xl:text-[2.625rem]">
+                Where We Work
+              </h2>
+              <p className="mt-4 text-base xl:text-lg leading-relaxed text-[#4E5D6C]">
+                <strong className="font-semibold text-[#111820]">
+                  Honiara hub &amp; outer islands.
+                </strong>{" "}
+                From Honiara, {metrics.localEmployees} local staff partner with Church leaders and
+                Relief Society teams across Guadalcanal and Makira.
+              </p>
+              <div className="mt-7">
+                <Link
+                  to="/impact-map"
+                  className="inline-flex items-center rounded-full bg-[#0F4477] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#0B335A] transition-colors"
+                >
+                  See Our Locations
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. WHERE YOUR SUPPORT GOES */}
+      <section className="border-y border-[#E2E8EE] bg-[#F7F9FB] py-20 sm:py-24">
+        <SupportStewardshipSection entries={approvedStories} />
+      </section>
+
+      {/* 3. WHY IT MATTERS & 4. THE DIGITAL DIVIDE */}
       <section className="bg-white py-20 sm:py-28">
         <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] space-y-24 px-4 sm:space-y-28 xl:space-y-32 sm:px-6 lg:px-8 xl:px-12">
-          {/* Row 1: WHY IT MATTERS - Seven in Ten */}
+          {/* 3. WHY IT MATTERS - Seven in Ten */}
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-24">
             <SevenInTenGraphic />
             <div className="max-w-lg xl:max-w-xl">
@@ -352,7 +396,7 @@ export function HomePage() {
             </div>
           </div>
 
-          {/* Row 2: THE DIGITAL DIVIDE - Falling Further Behind Online */}
+          {/* 4. THE DIGITAL DIVIDE - Falling Further Behind Online */}
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-24">
             <div className="max-w-lg xl:max-w-xl order-2 lg:order-1">
               <h2 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl xl:text-[2.625rem]">
@@ -389,40 +433,7 @@ export function HomePage() {
               <DigitalDivideChart />
             </div>
           </div>
-
-          {/* Row 3: WHERE WE WORK - Four Provinces. One Local Team. */}
-          <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-24">
-            <div>
-              <SolomonIslandsMap entries={fieldEntries} variant="minimal" />
-            </div>
-
-            <div className="max-w-lg xl:max-w-xl">
-              <h2 className="text-3xl font-bold tracking-tight text-[#111820] sm:text-4xl xl:text-[2.625rem]">
-                Where We Work
-              </h2>
-              <p className="mt-4 text-base xl:text-lg leading-relaxed text-[#4E5D6C]">
-                <strong className="font-semibold text-[#111820]">
-                  Honiara hub &amp; outer islands.
-                </strong>{" "}
-                From Honiara, {metrics.localEmployees} local staff partner with Church leaders and
-                Relief Society teams across Guadalcanal and Makira.
-              </p>
-              <div className="mt-7">
-                <Link
-                  to="/impact-map"
-                  className="inline-flex items-center rounded-full bg-[#0F4477] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#0B335A] transition-colors"
-                >
-                  See Our Locations
-                </Link>
-              </div>
-            </div>
-          </div>
         </div>
-      </section>
-
-      {/* Evidence-Backed Support Stewardship & Single Consented Field Spotlight */}
-      <section className="border-y border-[#E2E8EE] bg-[#F7F9FB] py-20 sm:py-24">
-        <SupportStewardshipSection entries={approvedStories} />
       </section>
 
       {/* Free Advocacy: Share SRCA's Work */}
@@ -441,8 +452,15 @@ export function HomePage() {
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
+              to="/donate"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#0F4477] px-7 py-3 text-sm font-semibold text-white hover:bg-[#0B335A] transition-colors shadow-xs"
+            >
+              <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Donate Now</span>
+            </Link>
+            <Link
               to="/get-involved"
-              className="rounded-full bg-[#0F4477] px-7 py-3 text-sm font-medium text-white hover:bg-[#0B335A] transition-colors"
+              className="rounded-full border border-[#B9CDE1] bg-white px-6 py-3 text-sm font-medium text-[#111820] hover:bg-[#F7F9FB] transition-colors"
             >
               Get Involved
             </Link>

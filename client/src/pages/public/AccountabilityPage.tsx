@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Building2, Download, ExternalLink, Landmark, ShieldCheck } from "lucide-react";
+import { Building2, Download, ExternalLink, Heart, Landmark, ShieldCheck } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
 import { InteriorHero } from "../../components/public/InteriorHero";
 import { Reveal } from "../../components/ui/MotionPrimitives";
@@ -130,6 +130,13 @@ export function AccountabilityPage() {
               </h2>
 
               <div className="rounded-xl border border-[#E3E7EC] bg-white p-6 space-y-5 shadow-2xs">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className="font-serif-display text-5xl sm:text-6xl font-extrabold leading-none tabular-nums text-[#0D4F8B]">
+                    {latest.directGrantPct}%
+                  </span>
+                  <span className="text-sm font-bold text-[#0E2A47]">direct to grants</span>
+                </div>
+
                 <div>
                   <div className="flex items-center justify-between text-xs font-medium text-[#0E2A47]">
                     <span>Direct Charitable Grants Paid</span>
@@ -167,6 +174,16 @@ export function AccountabilityPage() {
                   {ORCHARD_CHARITIES_990PF.threeYearSummary.totalExpensesUsd.toLocaleString()}).
                   Directors: {ORCHARD_CHARITIES_990PF.directors}.
                 </p>
+
+                <div className="pt-1">
+                  <Link
+                    to="/donate"
+                    className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#0D4F8B] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#093B6A] transition-colors shadow-xs"
+                  >
+                    <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Donate with Confidence</span>
+                  </Link>
+                </div>
               </div>
             </div>
 

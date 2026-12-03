@@ -1,6 +1,6 @@
 import { CSSProperties, FormEvent, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, CheckCircle2, Heart, Mail } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronDown, ChevronUp, Heart, Mail } from "lucide-react";
 import { SrcaLogo } from "../../components/brand/SrcaLogo";
 import { ShareMessageBand } from "../../components/public/ShareMessageBand";
 import { usePrototype } from "../../context/PrototypeContext";
@@ -129,6 +129,12 @@ export function DonatePage() {
         [activeTrack.id]: bestIdx
       }));
     }
+  };
+
+  const handleStepAmount = (delta: number) => {
+    const rawNext = effectiveAmount === 1 && delta === 5 ? 5 : effectiveAmount + delta;
+    const next = Math.min(1000000, Math.max(1, rawNext));
+    handleCustomAmountChange(String(next));
   };
 
   const handlePledgeSubmit = async (e: FormEvent) => {
@@ -315,10 +321,10 @@ export function DonatePage() {
             </div>
           </div>
 
-          <div className="mt-10 sm:mt-12 grid gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14 lg:items-center">
-            {/* Left Column: Photo, Prominent Impact Headline & Range Slider */}
-            <div className="text-center space-y-6" aria-live="polite">
-              <div className="mx-auto aspect-[16/10] w-full max-w-md overflow-hidden rounded-2xl border border-[#E3E7EC] bg-[#F8F4E8] shadow-2xs">
+          <div className="mt-10 sm:mt-12 grid gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14 lg:items-start">
+            {/* Left Column: Photo, Fixed-Height Impact Headline & Range Slider */}
+            <div className="text-center space-y-5" aria-live="polite">
+              <div className="mx-auto aspect-[16/10] w-full max-w-lg overflow-hidden rounded-2xl border border-[#E3E7EC] bg-[#F8F4E8] shadow-2xs">
                 <img
                   key={activeStep.image}
                   src={activeStep.image}
@@ -329,11 +335,13 @@ export function DonatePage() {
                 />
               </div>
 
-              <p className="mx-auto max-w-md font-serif-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0E2A47] leading-snug">
-                {activeStep.impactTitle}
-              </p>
+              <div className="mx-auto flex h-[6.5rem] sm:h-[7.5rem] max-w-lg items-center justify-center px-1">
+                <p className="font-serif-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0E2A47] leading-snug text-balance">
+                  {activeStep.impactTitle}
+                </p>
+              </div>
 
-              <div className="mx-auto max-w-md pt-1">
+              <div className="mx-auto max-w-lg">
                 <label htmlFor="donate-impact-slider" className="sr-only">
                   Selected gift amount
                 </label>
@@ -390,29 +398,49 @@ export function DonatePage() {
                   <CheckCircle2 className="h-4 w-4 text-[#0D4F8B]" aria-hidden="true" />
                 </p>
 
-                {/* Editable Dollar Amount */}
-                <div className="mt-6 flex items-center justify-center gap-2">
-                  <span
-                    className="font-serif-display text-4xl sm:text-5xl font-bold text-[#0E2A47]"
-                    aria-hidden="true"
-                  >
-                    $
-                  </span>
-                  <label htmlFor="donate-custom-amount" className="sr-only">
-                    Gift amount in US dollars
-                  </label>
-                  <input
-                    id="donate-custom-amount"
-                    type="number"
-                    min={1}
-                    max={1000000}
-                    step={1}
-                    value={
-                      customAmountInput !== null ? customAmountInput : String(activeStep.amountUsd)
-                    }
-                    onChange={(e) => handleCustomAmountChange(e.target.value)}
-                    className="w-36 sm:w-44 rounded-xl border border-[#E3E7EC] bg-[#F8FAFC] px-3 py-2 text-center font-serif-display text-4xl sm:text-5xl font-bold tabular-nums text-[#0E2A47] transition-colors hover:border-[#CFD6DF] focus:border-[#0D4F8B] focus:bg-white focus:outline-none"
-                  />
+                {/* Editable Dollar Amount with Always-Visible Up/Down Stepper */}
+                <div className="mt-6 flex items-center justify-center">
+                  <div className="inline-flex items-stretch overflow-hidden rounded-xl border border-[#CFD6DF] bg-[#F8FAFC] transition-colors focus-within:border-[#0D4F8B] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0D4F8B]/15">
+                    <span
+                      className="flex items-center pl-4 pr-1 font-serif-display text-4xl sm:text-5xl font-bold text-[#0E2A47] select-none"
+                      aria-hidden="true"
+                    >
+                      $
+                    </span>
+                    <label htmlFor="donate-custom-amount" className="sr-only">
+                      Gift amount in US dollars
+                    </label>
+                    <input
+                      id="donate-custom-amount"
+                      type="number"
+                      min={1}
+                      max={1000000}
+                      step={1}
+                      value={
+                        customAmountInput !== null ? customAmountInput : String(activeStep.amountUsd)
+                      }
+                      onChange={(e) => handleCustomAmountChange(e.target.value)}
+                      className="w-32 sm:w-40 bg-transparent px-2 py-2.5 text-center font-serif-display text-4xl sm:text-5xl font-bold tabular-nums text-[#0E2A47] focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    />
+                    <div className="flex flex-col border-l border-[#CFD6DF] divide-y divide-[#CFD6DF] bg-white">
+                      <button
+                        type="button"
+                        onClick={() => handleStepAmount(5)}
+                        aria-label="Increase gift amount by $5"
+                        className="flex flex-1 w-10 items-center justify-center text-[#0E2A47] hover:bg-[#E8F2FC] hover:text-[#0D4F8B] active:bg-[#DCE9F8] transition-colors cursor-pointer"
+                      >
+                        <ChevronUp className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleStepAmount(-5)}
+                        aria-label="Decrease gift amount by $5"
+                        className="flex flex-1 w-10 items-center justify-center text-[#0E2A47] hover:bg-[#E8F2FC] hover:text-[#0D4F8B] active:bg-[#DCE9F8] transition-colors cursor-pointer"
+                      >
+                        <ChevronDown className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
                 </div>
                 <p className="mt-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#526273]">
                   USD{frequency === "monthly" ? " · Monthly" : ""}

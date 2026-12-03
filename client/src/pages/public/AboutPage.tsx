@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Heart } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
 import { InteriorHero } from "../../components/public/InteriorHero";
 import { CountUpNumber, Reveal } from "../../components/ui/MotionPrimitives";
@@ -274,12 +274,19 @@ export function AboutPage() {
               <p className="text-sm leading-relaxed text-[#526273]">
                 Fund school fees and WASH builds, mentor a local crew, or sponsor a university team.
               </p>
-              <div className="pt-2 flex flex-wrap items-center gap-4">
+              <div className="pt-2 flex flex-wrap items-center gap-3">
+                <Link
+                  to="/donate"
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#0D4F8B] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#093B6A] transition-colors shadow-xs"
+                >
+                  <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Donate Now</span>
+                </Link>
                 <Link
                   to="/get-involved"
-                  className="inline-flex min-h-[44px] items-center rounded-full bg-[#0D4F8B] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#093B6A] transition-colors"
+                  className="inline-flex min-h-[46px] items-center rounded-full border border-[#E3E7EC] bg-white px-5 py-2.5 text-sm font-semibold text-[#0E2A47] hover:bg-[#F8F4E8] transition-colors"
                 >
-                  Build alongside us
+                  Get Involved
                 </Link>
                 <Link
                   to="/accountability"
