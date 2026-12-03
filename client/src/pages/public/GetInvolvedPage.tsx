@@ -1,19 +1,15 @@
 import { Link } from "react-router-dom";
 import { Mail } from "lucide-react";
-import { usePrototype } from "../../context/PrototypeContext";
-import { MEHRD_SCHOOL_FEE_CAPS, ORCHARD_CHARITIES_990PF } from "../../data/solomonStatsData";
+import { MEHRD_SCHOOL_FEE_CAPS } from "../../data/solomonStatsData";
 import { ShareMessageBand } from "../../components/public/ShareMessageBand";
 import { InteriorHero } from "../../components/public/InteriorHero";
 import { Reveal } from "../../components/ui/MotionPrimitives";
 
 export function GetInvolvedPage() {
-  const { metrics } = usePrototype();
-
   const paths = [
     {
-      eyebrow: "Give",
       title: "Individual Donors",
-      description: `Fund school fees (${metrics.childrenInSchool} students), water stations (${metrics.washStationsBuilt}), and local wages.`,
+      description: "Fund school fees, home water stations, and steady local wages.",
       contactName: "Corey & Janis Lindley",
       contactEmail: "partnerships@solomonriseandcare.com",
       primaryCta: "Donate",
@@ -22,9 +18,8 @@ export function GetInvolvedPage() {
       secondaryTo: "/contact?type=donor&source=/get-involved"
     },
     {
-      eyebrow: "Grants",
       title: "Foundations & Grantmakers",
-      description: `Review Orchard Charities 990-PF filings (${ORCHARD_CHARITIES_990PF.threeYearSummary.directGrantPct}% direct grants) or discuss a grant.`,
+      description: "Review public 990-PF filings or discuss a direct program grant.",
       contactName: "Devin Lindley",
       contactEmail: "contact@solomonriseandcare.com",
       primaryCta: "View 990-PF Filings",
@@ -33,7 +28,6 @@ export function GetInvolvedPage() {
       secondaryTo: "/contact?type=funder&source=/get-involved"
     },
     {
-      eyebrow: "Academic",
       title: "Universities & Student Teams",
       description:
         "Build a Solomon Islands field project with a local lead and milestone funding.",
@@ -45,9 +39,8 @@ export function GetInvolvedPage() {
       secondaryTo: "/contact?type=university&source=/get-involved"
     },
     {
-      eyebrow: "Mentorship",
       title: "Businesses, Mentors & Volunteers",
-      description: `Mentor our ${metrics.localEmployees} staff or partner with our Honiara café, farm, and Makira pilots.`,
+      description: "Mentor local staff or partner with our Honiara café, farm, and Makira pilots.",
       contactName: "SR&C Honiara Office",
       contactEmail: "field@solomonriseandcare.com",
       primaryCta: "Explore our businesses",
@@ -63,11 +56,10 @@ export function GetInvolvedPage() {
     <div className="bg-white">
       <InteriorHero
         tone="navy"
-        eyebrow="Partner With Us"
         title="Get Involved"
         maxWidth="6xl"
         align="center"
-        summary="Support education, clean water, and local jobs in the Solomon Islands."
+        summary="Four direct ways to support education, clean water, and local jobs."
       />
 
       {/* Pathways Grid */}
@@ -81,18 +73,14 @@ export function GetInvolvedPage() {
                   className="flex flex-col justify-between rounded-xl border border-[#E3E7EC] bg-white p-7 sm:p-8 shadow-2xs transition-shadow hover:shadow-md"
                 >
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D4F8B]">
-                      {item.eyebrow}
-                    </p>
-                    <h2 className="mt-2 font-serif-display text-2xl font-bold text-[#0E2A47]">
+                    <h2 className="font-serif-display text-2xl font-bold text-[#0E2A47]">
                       {item.title}
                     </h2>
-                    <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-[#526273]">
+                    <p className="mt-2 text-sm sm:text-base leading-relaxed text-[#526273]">
                       {item.description}
                     </p>
                     <p className="mt-5 text-xs text-[#526273]">
-                      <span className="font-semibold text-[#0E2A47]">Contact:</span>{" "}
-                      {item.contactName} ·{" "}
+                      <span className="font-semibold text-[#0E2A47]">{item.contactName}</span> ·{" "}
                       <a
                         href={`mailto:${item.contactEmail}`}
                         className="inline-flex items-center gap-1 font-medium text-[#0D4F8B] hover:underline"
@@ -137,14 +125,11 @@ export function GetInvolvedPage() {
         <div className="mx-auto max-w-6xl px-6 lg:px-8">
           <Reveal className="space-y-8">
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D4F8B]">
-                Local Benchmark
-              </p>
-              <h2 className="mt-2 font-serif-display text-3xl font-bold text-[#0E2A47]">
+              <h2 className="font-serif-display text-3xl font-bold text-[#0E2A47]">
                 What a Year of School Costs in Honiara
               </h2>
               <p className="mt-2 text-sm sm:text-base text-[#526273]">
-                Official Solomon Islands government school fee limits (
+                Official Solomon Islands government school fee caps (
                 {MEHRD_SCHOOL_FEE_CAPS.exchangeRateNote}).
               </p>
             </div>
@@ -162,7 +147,7 @@ export function GetInvolvedPage() {
                     ~${cap.approxUsdPerYear} USD
                   </p>
                   <p className="mt-1 text-xs text-[#526273] tabular-nums">
-                    SBD ${cap.sbdPerYear.toLocaleString()} per year
+                    SBD ${cap.sbdPerYear.toLocaleString()} / year
                   </p>
                 </div>
               ))}
@@ -172,20 +157,12 @@ export function GetInvolvedPage() {
               <p className="text-xs text-[#526273]">
                 Source: {MEHRD_SCHOOL_FEE_CAPS.sourceLabel}
               </p>
-              <div className="flex flex-wrap items-center gap-4">
-                <Link
-                  to="/donate"
-                  className="inline-flex min-h-[44px] items-center rounded-full bg-[#0D4F8B] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#093B6A] transition-colors"
-                >
-                  Donate now
-                </Link>
-                <Link
-                  to="/accountability"
-                  className="text-sm font-semibold text-[#0D4F8B] hover:underline"
-                >
-                  990-PF Filings
-                </Link>
-              </div>
+              <Link
+                to="/donate"
+                className="inline-flex min-h-[44px] items-center rounded-full bg-[#0D4F8B] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#093B6A] transition-colors"
+              >
+                Donate now
+              </Link>
             </div>
           </Reveal>
         </div>
@@ -193,7 +170,13 @@ export function GetInvolvedPage() {
 
       {/* Full-Width Zero-Cost Share Band */}
       <div className="pb-10 bg-[#E8F2FC]/65">
-        <ShareMessageBand variant="section" />
+        <ShareMessageBand
+          variant="section"
+          eyebrow=""
+          heading="Share Our Message"
+          lead=""
+          body=""
+        />
       </div>
     </div>
   );

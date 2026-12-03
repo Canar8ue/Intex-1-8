@@ -12,11 +12,10 @@ export function BusinessesPage() {
     <div className="bg-white">
       <InteriorHero
         tone="navy"
-        eyebrow="Job Creation"
         title="SR&C-Owned Business Pilots"
         maxWidth="6xl"
         align="center"
-        summary={`Jobs first, then ownership — ${metrics.localEmployees} local staff building experience inside SR&C pilots.`}
+        summary="Jobs first, then ownership — building real work experience before spin-out."
       />
 
       {/* Quiet 3-Column Serif Stat Strip */}
@@ -88,26 +87,25 @@ export function BusinessesPage() {
 
                     <div className={`space-y-6 ${idx % 2 === 1 ? "lg:order-1" : ""}`}>
                       <div>
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-[#526273]">
-                          <span className="font-semibold uppercase tracking-[0.18em] text-[#0D4F8B]">
+                        <p className="text-xs font-medium text-[#526273] tabular-nums">
+                          <span className="font-semibold uppercase tracking-[0.14em] text-[#0D4F8B]">
                             {biz.province}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span>{biz.startedDate}</span>
-                          <span aria-hidden="true">·</span>
-                          <span className="tabular-nums">Source {biz.sourceEntryId}</span>
-                        </div>
-                        <h2 className="mt-2.5 font-serif-display text-3xl font-bold text-[#0E2A47] sm:text-4xl">
+                          </span>{" "}
+                          · {biz.startedDate} · {biz.sourceEntryId}
+                        </p>
+                        <h2 className="mt-2 font-serif-display text-3xl font-bold text-[#0E2A47] sm:text-4xl">
                           {biz.name}
                         </h2>
-                        <p className="mt-3 text-base leading-relaxed text-[#526273]">{biz.summary}</p>
+                        <p className="mt-3 text-base leading-relaxed text-[#526273]">
+                          {biz.summary}
+                        </p>
                       </div>
 
                       <div className="rounded-xl border border-[#E3E7EC] bg-white p-6 space-y-5 shadow-2xs">
                         <div className="grid grid-cols-2 gap-4">
                           <div>
                             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#526273]">
-                              Pilot Status
+                              Status
                             </p>
                             <p className="mt-1 text-sm font-bold text-[#0E2A47]">
                               {biz.pilotStage ?? "Active 6-Month Pilot"}
@@ -115,7 +113,7 @@ export function BusinessesPage() {
                           </div>
                           <div>
                             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#526273]">
-                              Lead Team &amp; Partner
+                              Lead Team
                             </p>
                             <p className="mt-1 text-sm font-bold text-[#136F4A]">
                               {biz.leadTeam ?? "SR&C Honiara Team"}
@@ -123,7 +121,7 @@ export function BusinessesPage() {
                           </div>
                         </div>
 
-                        <div className="border-t border-[#E3E7EC] pt-4 space-y-2.5">
+                        <div className="border-t border-[#E3E7EC] pt-4">
                           <div className="grid grid-cols-3 gap-2.5 text-[11px] font-medium">
                             {["Scoping", "6-Month Pilot", "Local Spin-Out"].map((stage, sIdx) => {
                               const active = sIdx + 1 <= biz.stageStep;
@@ -145,9 +143,6 @@ export function BusinessesPage() {
                               );
                             })}
                           </div>
-                          <p className="text-xs text-[#526273]">
-                            Source: {biz.sourceCitation ?? `SR&C ${metrics.asOfDate} Field Report`}
-                          </p>
                         </div>
                       </div>
                     </div>
@@ -167,7 +162,7 @@ export function BusinessesPage() {
               Pitch a social enterprise
             </h2>
             <p className="mt-1 text-sm sm:text-base text-[#526273]">
-              Mentor a local crew or partner with Honiara staff on a new business pilot.
+              Mentor a local crew or partner with Honiara staff on a new pilot.
             </p>
           </div>
           <Link

@@ -7,9 +7,9 @@ import { InteriorHero } from "../../components/public/InteriorHero";
 
 const RUBRIC_CRITERIA = [
   { label: "Local fit & offline use", weight: "30%" },
-  { label: "Works on budget Android & 3G", weight: "25%" },
+  { label: "Budget Android & 3G", weight: "25%" },
   { label: "Community impact", weight: "25%" },
-  { label: "Easy for staff to maintain", weight: "20%" }
+  { label: "Staff maintainability", weight: "20%" }
 ];
 
 const ACADEMIC_PARTNERS = [
@@ -31,7 +31,6 @@ export function UniversityBoardPage() {
   const [pillarFilter, setPillarFilter] = useState<PillarId | "all">("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "Open" | "Funded">("all");
 
-  // Application Modal State + Native <dialog> Focus Management
   const [applyProblem, setApplyProblem] = useState<UniversityProblem | null>(null);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
@@ -51,7 +50,6 @@ export function UniversityBoardPage() {
   const [appError, setAppError] = useState<string | null>(null);
   const [appSuccess, setAppSuccess] = useState<string | null>(null);
 
-  // Milestone Progress Report Form State
   const [reportingMilestoneId, setReportingMilestoneId] = useState<string | null>(null);
   const [reportText, setReportText] = useState("");
   const [reportUrl, setReportUrl] = useState("");
@@ -188,57 +186,29 @@ export function UniversityBoardPage() {
     <div className="bg-white">
       <InteriorHero
         tone="navy"
-        eyebrow="Academic Partnerships"
         title="University Project Board"
         maxWidth="6xl"
         align="center"
-        summary="Solomon Islands field projects for student teams, with milestone-gated funding."
+        summary="Open Solomon Islands field projects for student teams — reviewed on 4 criteria and funded across 3 milestones."
       />
 
-      {/* How It Works & Scoring Band */}
-      <section className="border-b border-[#E3E7EC] bg-[#F8F4E8]/60 py-12 sm:py-14">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8 space-y-8">
-          <div className="grid gap-6 sm:grid-cols-3">
-            <div>
-              <h2 className="text-base font-bold text-[#0E2A47]">Apply with your team</h2>
-              <p className="mt-1 text-sm text-[#526273]">
-                Pick an open project below or pitch your own.
-              </p>
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-[#0E2A47]">Proposal review</h2>
-              <p className="mt-1 text-sm text-[#526273]">
-                Scored out of 100 on 4 clear field criteria.
-              </p>
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-[#0E2A47]">Milestone funding</h2>
-              <p className="mt-1 text-sm text-[#526273]">
-                Funding releases across 3 verified milestones.
-              </p>
-            </div>
+      {/* Compact Scoring Rubric Strip */}
+      <section className="border-b border-[#E3E7EC] bg-[#F8F4E8]/60 py-8 sm:py-10">
+        <div className="mx-auto max-w-7xl px-6 lg:px-8 space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+            {RUBRIC_CRITERIA.map((crit) => (
+              <div
+                key={crit.label}
+                className="flex items-center justify-between gap-2 rounded-lg border border-[#E3E7EC] bg-white px-4 py-3"
+              >
+                <span className="font-medium text-[#0E2A47]">{crit.label}</span>
+                <span className="font-bold text-[#0D4F8B] tabular-nums">{crit.weight}</span>
+              </div>
+            ))}
           </div>
-
-          <div className="border-t border-[#E3E7EC] pt-6 space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#526273]">
-              Scoring criteria
-            </p>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
-              {RUBRIC_CRITERIA.map((crit) => (
-                <div
-                  key={crit.label}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-[#E3E7EC] bg-white px-4 py-3"
-                >
-                  <span className="font-medium text-[#0E2A47]">{crit.label}</span>
-                  <span className="font-bold text-[#0D4F8B] tabular-nums">{crit.weight}</span>
-                </div>
-              ))}
-            </div>
-            <p className="text-xs text-[#526273]">
-              <strong className="font-semibold text-[#0E2A47]">Requirements:</strong> budget
-              Android, 3G/offline support, low power, and strict privacy.
-            </p>
-          </div>
+          <p className="text-center text-xs text-[#526273]">
+            All student projects must run offline on budget Android phones, 3G, and low power.
+          </p>
         </div>
       </section>
 
@@ -344,26 +314,23 @@ export function UniversityBoardPage() {
                       </p>
                       <p className="mt-3 text-xs text-[#526273] tabular-nums">
                         <strong className="font-semibold text-[#0E2A47]">
-                          ${problem.milestoneBudgetUsd.toLocaleString()} budget
+                          ${problem.milestoneBudgetUsd.toLocaleString()}
                         </strong>{" "}
-                        · {problem.timelineWeeks} weeks · Local lead: {problem.sponsorLead}
+                        · {problem.timelineWeeks} wks · Lead: {problem.sponsorLead}
                       </p>
                     </div>
 
-                    <div className="space-y-1.5">
-                      <p className="text-xs font-semibold text-[#0E2A47]">Milestones</p>
-                      <ul className="space-y-1 text-xs leading-relaxed text-[#526273]">
-                        {problem.milestones.map((m) => (
-                          <li key={m} className="flex items-start gap-2">
-                            <span
-                              className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0D4F8B]"
-                              aria-hidden="true"
-                            />
-                            <span>{m}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                    <ul className="space-y-1 text-xs leading-relaxed text-[#526273]">
+                      {problem.milestones.map((m) => (
+                        <li key={m} className="flex items-start gap-2">
+                          <span
+                            className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0D4F8B]"
+                            aria-hidden="true"
+                          />
+                          <span>{m}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E3E7EC] pt-4 text-xs">
@@ -377,7 +344,7 @@ export function UniversityBoardPage() {
                         Apply as a student team
                       </button>
                     ) : (
-                      <span className="font-semibold text-[#136F4A]">Funded · In progress</span>
+                      <span className="font-semibold text-[#136F4A]">Funded</span>
                     )}
                   </div>
                 </article>
@@ -390,17 +357,9 @@ export function UniversityBoardPage() {
       {/* Active Funded Teams */}
       <section className="border-y border-[#E3E7EC] bg-[#F8F4E8]/60 py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-6 lg:px-8 space-y-6">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D4F8B]">
-              In Progress
-            </p>
-            <h2 className="mt-2 font-serif-display text-3xl font-bold text-[#0E2A47]">
-              Active Funded Teams
-            </h2>
-            <p className="mt-1 text-sm text-[#526273]">
-              Teams submit a milestone update to unlock each payment.
-            </p>
-          </div>
+          <h2 className="font-serif-display text-3xl font-bold text-[#0E2A47]">
+            Active Funded Teams
+          </h2>
 
           {reportNotice && (
             <div
@@ -429,7 +388,7 @@ export function UniversityBoardPage() {
                       {app.teamName} · {app.universityName}
                     </h3>
                     <p className="text-xs text-[#526273]">
-                      {app.programName} · Score: {app.totalScore} of 100 · Advisor:{" "}
+                      {app.programName} · Score: {app.totalScore}/100 · Advisor:{" "}
                       {app.facultyAdvisor || "Faculty Supervised"}
                     </p>
                   </div>
@@ -562,15 +521,11 @@ export function UniversityBoardPage() {
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-2 items-center">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D4F8B]">
-                University Desk
-              </p>
-              <h2 className="mt-2 font-serif-display text-3xl font-bold text-[#0E2A47]">
+              <h2 className="font-serif-display text-3xl font-bold text-[#0E2A47]">
                 Questions about a university project?
               </h2>
               <p className="mt-2.5 text-sm sm:text-base text-[#526273]">
-                Email Austin Pence or Tanner Abbott about course fit, faculty sponsorship, or data
-                guidelines.
+                Email Austin Pence or Tanner Abbott about course fit or faculty sponsorship.
               </p>
               <a
                 href="mailto:universities@solomonriseandcare.com"

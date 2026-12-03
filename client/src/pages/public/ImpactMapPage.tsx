@@ -21,7 +21,7 @@ export function ImpactMapPage() {
 
   return (
     <div className="bg-white">
-      {/* Top 4-Column Quiet Serif KPI Strip */}
+      {/* Top 4-Column Serif KPI Strip */}
       <section
         aria-label="Verified program totals"
         className="border-b border-[#E3E7EC] bg-[#F8F4E8]/60 py-10 sm:py-12"
@@ -65,15 +65,12 @@ export function ImpactMapPage() {
       {/* Interactive Archipelago Map */}
       <Reveal className="bg-white py-14 sm:py-18">
         <div className="mx-auto max-w-7xl px-6 lg:px-8 space-y-7">
-          <div className="text-center space-y-2.5">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D4F8B]">
-              Field Impact · {metrics.asOfDate}
-            </p>
+          <div className="text-center space-y-2">
             <h1 className="font-serif-display text-3xl font-bold tracking-tight text-[#0E2A47] sm:text-4xl">
-              Select a pin on the map to explore active sites
+              Select a pin to explore active sites
             </h1>
             <p className="text-sm text-[#526273]">
-              Verified Honiara operations and outer-island projects across the Solomon Islands.
+              Verified Honiara operations and outer-island projects ({metrics.asOfDate}).
             </p>
           </div>
 
@@ -127,66 +124,59 @@ export function ImpactMapPage() {
               Ready to support local families?
             </h2>
             <p className="mt-1 text-sm sm:text-base text-[#526273]">
-              Your gift funds school fees, clean home water, and steady jobs across the islands.
+              Fund school fees, clean home water, and steady jobs across the islands.
             </p>
           </div>
           <Link
             to="/donate"
             className="inline-flex min-h-[46px] shrink-0 items-center justify-center rounded-full bg-[#0D4F8B] px-7 py-2.5 text-sm font-semibold text-white hover:bg-[#093B6A] transition-colors"
           >
-            Get involved
+            Donate
           </Link>
         </div>
       </section>
 
-      {/* Outcomes Narrative + Clean 3-Metric Card */}
-      <Reveal className="bg-white pt-16 pb-24 sm:pt-24 sm:pb-28">
+      {/* Verification Standard + Unique National Context (No Repeated Top KPIs) */}
+      <Reveal className="bg-white pt-16 pb-24 sm:pt-20 sm:pb-28">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
             <div className="max-w-xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D4F8B]">
-                Outcomes
-              </p>
-              <h2 className="mt-2.5 font-serif-display text-3xl font-bold tracking-tight text-[#0E2A47] sm:text-4xl">
+              <h2 className="font-serif-display text-3xl font-bold tracking-tight text-[#0E2A47] sm:text-4xl">
                 Verification Standard
               </h2>
               <p className="mt-4 text-base leading-relaxed text-[#526273]">
-                <strong className="font-semibold text-[#0E2A47]">Verified on the ground.</strong>{" "}
-                Local staff log counts, WASH builds, GPS coordinates, and consent offline on
-                Android. Nothing publishes to this page until an administrator reviews and approves
-                the entry.
-              </p>
-              <p className="mt-4 text-base leading-relaxed text-[#526273]">
-                National context: {NATIONAL_CONTEXT.belowPovertyLinePct}% live under $3.65/day,{" "}
-                {NATIONAL_CONTEXT.gridConnectedPct}% have grid power, and{" "}
-                {NATIONAL_CONTEXT.offlinePct2024}% remain offline.
+                Local staff log counts, WASH builds, GPS coordinates, and photo consent offline on
+                Android. Nothing publishes here until an administrator reviews and approves the
+                report.
               </p>
             </div>
 
             <div className="rounded-2xl border border-[#E3E7EC] bg-white p-8 shadow-sm">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D4F8B]">
-                Impact Delivered
-              </p>
-              <div className="mt-6 divide-y divide-[#E3E7EC]">
+              <div className="divide-y divide-[#E3E7EC]">
                 <div className="pb-5">
                   <p className="font-serif-display text-4xl font-bold tabular-nums text-[#0E2A47]">
-                    {metrics.childrenInSchool}
+                    {NATIONAL_CONTEXT.belowPovertyLinePct}%
                   </p>
-                  <p className="mt-1 text-sm text-[#526273]">Students kept in school (P-13)</p>
+                  <p className="mt-1 text-sm text-[#526273]">
+                    Solomon Islanders living under $3.65/day
+                  </p>
                 </div>
                 <div className="py-5">
                   <p className="font-serif-display text-4xl font-bold tabular-nums text-[#0E2A47]">
-                    {metrics.washStationsBuilt}
+                    {NATIONAL_CONTEXT.offlinePct2024}%
                   </p>
                   <p className="mt-1 text-sm text-[#526273]">
-                    Home WASH stations ({metrics.washPeopleServed}+ people served)
+                    Population without regular internet ({NATIONAL_CONTEXT.gridConnectedPct}% grid
+                    power)
                   </p>
                 </div>
                 <div className="pt-5">
                   <p className="font-serif-display text-4xl font-bold tabular-nums text-[#0E2A47]">
                     {metrics.microloansIssuedMin}+
                   </p>
-                  <p className="mt-1 text-sm text-[#526273]">Past microloans studied</p>
+                  <p className="mt-1 text-sm text-[#526273]">
+                    Past microloans studied before building SRCA&apos;s jobs-first model
+                  </p>
                 </div>
               </div>
             </div>

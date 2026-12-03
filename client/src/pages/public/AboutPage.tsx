@@ -3,18 +3,13 @@ import { ArrowRight } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
 import { InteriorHero } from "../../components/public/InteriorHero";
 import { CountUpNumber, Reveal } from "../../components/ui/MotionPrimitives";
-import {
-  ORCHARD_CHARITIES_990PF,
-  SRCA_ORGANIZATION,
-  SRCA_PROGRAM_BASELINE
-} from "../../data/solomonStatsData";
+import { SRCA_ORGANIZATION, SRCA_PROGRAM_BASELINE } from "../../data/solomonStatsData";
 
 interface LeaderCard {
   name: string;
   role: string;
   email: string;
   detail: string;
-  photo?: string;
   initials: string;
   badgeTone: string;
 }
@@ -33,7 +28,7 @@ export function AboutPage() {
 
   const honiaraTeam = {
     name: "Honiara Operations Team",
-    role: `${metrics.localEmployees} Local Staff · Guadalcanal`,
+    role: "Guadalcanal Field & WASH Operations",
     email: "field@solomonriseandcare.com",
     detail:
       "Local officers running WASH builds, school aid, and home repair crews across Guadalcanal and outer islands.",
@@ -45,7 +40,7 @@ export function AboutPage() {
       name: "Devin Lindley",
       role: "Advisory Board · CFO, Skill Struck",
       email: "contact@solomonriseandcare.com",
-      detail: "CFO at Skill Struck; former VP at Orchard Ventures (BYU, Wharton MBA).",
+      detail: "Former VP at Orchard Ventures (BYU, Wharton MBA).",
       initials: "DL",
       badgeTone: "bg-[#E8F2FC] text-[#0D4F8B]"
     },
@@ -81,12 +76,12 @@ export function AboutPage() {
     {
       label: "How Needs Are Found",
       tone: "text-[#B83B28]",
-      body: "Independent Solomon Islands trust partnering with local Church leaders, Relief Society teams, and P-13 education funds."
+      body: "Independent trust partnering with local Church leaders, Relief Society teams, and P-13 education funds."
     },
     {
       label: "How It's Run",
       tone: "text-[#8A5A00]",
-      body: "Local Honiara staff funded via Orchard Charities, building self-sustaining pilots."
+      body: "Local Honiara staff building community infrastructure and self-sustaining business pilots."
     }
   ];
 
@@ -98,7 +93,7 @@ export function AboutPage() {
         title="About Solomon Rise & Care"
         maxWidth="6xl"
         align="center"
-        summary={`Founded in ${SRCA_PROGRAM_BASELINE.foundedYear} in Honiara by Corey & Janis Lindley. ${metrics.localEmployees.toLocaleString()} local staff funded via ${ORCHARD_CHARITIES_990PF.name}.`}
+        summary={`Founded in ${SRCA_PROGRAM_BASELINE.foundedYear} in Honiara to expand education, clean water, and local jobs across the Solomon Islands.`}
       />
 
       {/* Clean 3-Column Quiet Serif KPI Strip */}
