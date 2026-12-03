@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Heart } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { FieldEntry } from "../../data/mockSrcaData";
 import { ORCHARD_CHARITIES_990PF } from "../../data/solomonStatsData";
 
@@ -75,10 +75,9 @@ export function SupportStewardshipSection({ entries }: SupportStewardshipSection
           <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E8EE] pt-5">
             <Link
               to="/donate"
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#0F4477] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#0B335A] transition-colors"
+              className="inline-flex min-h-[46px] items-center rounded-full bg-[#0F4477] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#0B335A] transition-colors"
             >
-              <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Donate Now</span>
+              Donate Now
             </Link>
             <Link
               to="/accountability"

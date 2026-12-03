@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Building2, Download, ExternalLink, Heart, Landmark, ShieldCheck } from "lucide-react";
+import { Building2, Download, ExternalLink, Landmark, ShieldCheck } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
 import { InteriorHero } from "../../components/public/InteriorHero";
 import { Reveal } from "../../components/ui/MotionPrimitives";
@@ -178,10 +178,9 @@ export function AccountabilityPage() {
                 <div className="pt-1">
                   <Link
                     to="/donate"
-                    className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#0D4F8B] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#093B6A] transition-colors shadow-xs"
+                    className="inline-flex min-h-[46px] items-center rounded-full bg-[#0D4F8B] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#093B6A] transition-colors shadow-xs"
                   >
-                    <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Donate with Confidence</span>
+                    Donate with Confidence
                   </Link>
                 </div>
               </div>

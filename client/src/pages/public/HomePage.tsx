@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronDown, Heart } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
 import { DIGITAL_GAP_SERIES, NATIONAL_CONTEXT } from "../../data/solomonStatsData";
 import { SolomonIslandsMap } from "../../components/public/SolomonIslandsMap";
@@ -249,10 +249,9 @@ export function HomePage() {
             <div className="mt-8 flex flex-wrap items-center gap-3 lg:justify-end">
               <Link
                 to="/donate"
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-white px-8 py-3 text-sm font-semibold text-[#0F4477] shadow-xs hover:bg-[#EBF2F9] transition-colors"
+                className="inline-flex min-h-[48px] items-center rounded-full bg-white px-8 py-3 text-sm font-semibold text-[#0F4477] shadow-xs hover:bg-[#EBF2F9] transition-colors"
               >
-                <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Donate</span>
+                Donate
               </Link>
               <Link
                 to="/get-involved"
@@ -453,10 +452,9 @@ export function HomePage() {
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
               to="/donate"
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#0F4477] px-7 py-3 text-sm font-semibold text-white hover:bg-[#0B335A] transition-colors shadow-xs"
+              className="inline-flex min-h-[46px] items-center rounded-full bg-[#0F4477] px-7 py-3 text-sm font-semibold text-white hover:bg-[#0B335A] transition-colors shadow-xs"
             >
-              <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Donate Now</span>
+              Donate Now
             </Link>
             <Link
               to="/get-involved"

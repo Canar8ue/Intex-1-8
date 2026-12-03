@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
-import { Heart, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { SrcaLogo } from "../components/brand/SrcaLogo";
 import { CookieConsentBanner } from "../components/public/CookieConsentBanner";
 
@@ -54,20 +54,18 @@ export function PublicLayout() {
           <div className="hidden lg:flex items-center gap-4">
             <Link
               to="/donate"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0F4477] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#0B335A] transition-colors shadow-xs"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-[#0F4477] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#0B335A] transition-colors shadow-xs"
             >
-              <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Donate</span>
+              Donate
             </Link>
           </div>
 
           <div className="lg:hidden flex items-center gap-2">
             <Link
               to="/donate"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#0F4477] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B335A] transition-colors"
+              className="inline-flex min-h-[40px] items-center rounded-full bg-[#0F4477] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B335A] transition-colors"
             >
-              <Heart className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Donate</span>
+              Donate
             </Link>
             <button
               type="button"
@@ -107,10 +105,9 @@ export function PublicLayout() {
               <Link
                 to="/donate"
                 onClick={() => setMenuOpen(false)}
-                className="flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#0F4477] px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#0B335A]"
+                className="flex min-h-[46px] items-center justify-center rounded-full bg-[#0F4477] px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#0B335A]"
               >
-                <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Donate</span>
+                Donate
               </Link>
             </div>
           </nav>

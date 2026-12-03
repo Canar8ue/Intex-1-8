@@ -1,6 +1,6 @@
 import { CSSProperties, FormEvent, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, CheckCircle2, ChevronDown, ChevronUp, Heart, Mail } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronDown, ChevronUp, Mail } from "lucide-react";
 import { SrcaLogo } from "../../components/brand/SrcaLogo";
 import { ShareMessageBand } from "../../components/public/ShareMessageBand";
 import { usePrototype } from "../../context/PrototypeContext";
@@ -470,14 +470,11 @@ export function DonatePage() {
                     setPledgeOpen((open) => !open);
                     setPledgeError(null);
                   }}
-                  className="mt-5 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-[#0D4F8B] px-6 py-3 text-sm font-semibold text-white hover:bg-[#093B6A] transition-colors cursor-pointer"
+                  className="mt-5 inline-flex min-h-[50px] w-full items-center justify-center rounded-full bg-[#0D4F8B] px-6 py-3 text-sm font-semibold text-white hover:bg-[#093B6A] transition-colors cursor-pointer"
                 >
-                  <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>
-                    {pledgeOpen
-                      ? "Hide form"
-                      : `Pledge $${effectiveAmount.toLocaleString()}${frequency === "monthly" ? "/mo" : ""}`}
-                  </span>
+                  {pledgeOpen
+                    ? "Hide form"
+                    : `Pledge $${effectiveAmount.toLocaleString()}${frequency === "monthly" ? "/mo" : ""}`}
                 </button>
 
                 <p className="mt-3.5 text-xs text-[#526273]">
