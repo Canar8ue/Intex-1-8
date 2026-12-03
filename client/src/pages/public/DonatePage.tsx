@@ -1,13 +1,6 @@
-import { CSSProperties, FormEvent, useEffect, useRef, useState } from "react";
+import { CSSProperties, FormEvent, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  CheckCircle2,
-  ChevronDown,
-  Heart,
-  Mail,
-  ShieldCheck
-} from "lucide-react";
+import { ArrowRight, CheckCircle2, Heart, Mail } from "lucide-react";
 import { SrcaLogo } from "../../components/brand/SrcaLogo";
 import { ShareMessageBand } from "../../components/public/ShareMessageBand";
 import { usePrototype } from "../../context/PrototypeContext";
@@ -50,7 +43,6 @@ function isValidPhone(raw: string): boolean {
 
 export function DonatePage() {
   const { submitInquiry } = usePrototype();
-  const pledgeFormRef = useRef<HTMLFormElement | null>(null);
 
   const [selectedFocus, setSelectedFocus] = useState<DonateFocusId>("mix");
   const [stepByFocus, setStepByFocus] = useState<Record<DonateFocusId, number>>({
@@ -73,7 +65,7 @@ export function DonatePage() {
   const [pledgeSubmittedId, setPledgeSubmittedId] = useState<string | null>(null);
   const [pledgeSubmitting, setPledgeSubmitting] = useState(false);
 
-  // Simple 1-field callback request for Large Donations & Non-Liquid Assets
+  // 1-field callback request for Large Donations & Non-Liquid Assets
   const [majorContact, setMajorContact] = useState("");
   const [majorConsent, setMajorConsent] = useState(false);
   const [majorError, setMajorError] = useState<string | null>(null);
@@ -121,12 +113,22 @@ export function DonatePage() {
     setPledgeSubmittedId(null);
   };
 
-  const openAndFocusPledgeForm = () => {
-    setPledgeOpen(true);
-    setPledgeError(null);
-    window.setTimeout(() => {
-      pledgeFormRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 60);
+  const handleCustomAmountChange = (raw: string) => {
+    setCustomAmountInput(raw);
+    setPledgeSubmittedId(null);
+    const num = Number(raw);
+    if (Number.isFinite(num) && num >= 1) {
+      let bestIdx = 0;
+      for (let i = 0; i < activeTrack.steps.length; i++) {
+        if (activeTrack.steps[i].amountUsd <= num) {
+          bestIdx = i;
+        }
+      }
+      setStepByFocus((prev) => ({
+        ...prev,
+        [activeTrack.id]: bestIdx
+      }));
+    }
   };
 
   const handlePledgeSubmit = async (e: FormEvent) => {
@@ -279,38 +281,104 @@ export function DonatePage() {
 
   return (
     <div className="bg-white">
-      {/* Section 1: Minimal 2-Column Split Hero */}
-      <section className="bg-white pt-14 pb-14 sm:pt-20 sm:pb-20">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
-          <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-start">
-            {/* Left Column */}
-            <div className="pt-2 lg:pt-10">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D4F8B]">
-                Make a Difference
-              </p>
-              <h1 className="mt-3 font-serif-display text-4xl font-bold tracking-tight text-[#0E2A47] sm:text-5xl lg:text-6xl leading-[1.08]">
-                Give to Solomon Rise &amp; Care.
-              </h1>
-              <p className="mt-5 max-w-md text-base sm:text-lg leading-relaxed text-[#526273]">
-                Your gift funds schools, clean water, and local jobs in the Solomon Islands.
+      {/* Primary Top Section: Interactive Impact Explorer + Editable Donation Card */}
+      <section
+        id="tier-breakdown"
+        aria-label="Interactive donation slider"
+        className="bg-white pt-10 pb-16 sm:pt-14 sm:pb-24"
+      >
+        <div className="mx-auto max-w-6xl px-6 lg:px-8">
+          <div className="text-center">
+            <h1 className="font-serif-display text-3xl font-bold tracking-tight text-[#0E2A47] sm:text-4xl lg:text-5xl">
+              Give to Solomon Rise &amp; Care.
+            </h1>
+
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+              {DONATE_TRACKS.map((track) => {
+                const isSelected = track.id === activeTrack.id;
+                return (
+                  <button
+                    key={track.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => handleSelectFocus(track.id)}
+                    className={`min-h-[44px] rounded-full border px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                      isSelected
+                        ? "border-[#0D4F8B] bg-[#0D4F8B] text-white"
+                        : "border-[#E3E7EC] bg-white text-[#0E2A47] hover:border-[#0D4F8B]/50 hover:bg-[#E8F2FC]/50"
+                    }`}
+                  >
+                    {track.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mt-10 sm:mt-12 grid gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14 lg:items-center">
+            {/* Left Column: Photo, Prominent Impact Headline & Range Slider */}
+            <div className="text-center space-y-6" aria-live="polite">
+              <div className="mx-auto aspect-[16/10] w-full max-w-md overflow-hidden rounded-2xl border border-[#E3E7EC] bg-[#F8F4E8] shadow-2xs">
+                <img
+                  key={activeStep.image}
+                  src={activeStep.image}
+                  alt={activeStep.imageAlt}
+                  width={640}
+                  height={400}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+
+              <p className="mx-auto max-w-md font-serif-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0E2A47] leading-snug">
+                {activeStep.impactTitle}
               </p>
 
-              <ul className="mt-8 space-y-3 text-sm text-[#526273]">
-                <li className="flex items-center gap-3">
-                  <ShieldCheck className="h-5 w-5 shrink-0 text-[#0D4F8B]" aria-hidden="true" />
-                  <span>Verified 501(c)(3) · EIN {ORCHARD_CHARITIES_990PF.ein}</span>
-                </li>
-                <li className="flex items-center gap-3">
-                  <CheckCircle2 className="h-5 w-5 shrink-0 text-[#136F4A]" aria-hidden="true" />
-                  <span>{LATEST_FILING.directGrantPct}% direct charitable grants</span>
-                </li>
-              </ul>
+              <div className="mx-auto max-w-md pt-1">
+                <label htmlFor="donate-impact-slider" className="sr-only">
+                  Selected gift amount
+                </label>
+                <div className="flex min-h-[44px] items-center">
+                  <input
+                    id="donate-impact-slider"
+                    type="range"
+                    min={0}
+                    max={activeTrack.steps.length - 1}
+                    step={1}
+                    value={activeStepIndex}
+                    onChange={(e) => setActiveStepIndex(Number(e.target.value))}
+                    aria-valuetext={`$${activeStep.amountUsd.toLocaleString()}${frequency === "monthly" ? " per month" : ""} — ${activeStep.impactTitle}`}
+                    style={{ "--slider-pct": `${sliderPct}%` } as CSSProperties}
+                    className="donate-slider"
+                  />
+                </div>
+
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-1">
+                  {activeTrack.steps.map((step, idx) => {
+                    const isCurrent = idx === activeStepIndex && customAmountInput === null;
+                    return (
+                      <button
+                        key={step.amountUsd}
+                        type="button"
+                        aria-pressed={isCurrent}
+                        onClick={() => setActiveStepIndex(idx)}
+                        className={`min-h-[40px] min-w-[40px] rounded-full px-1.5 text-xs tabular-nums transition-colors cursor-pointer ${
+                          isCurrent
+                            ? "font-bold text-[#0D4F8B]"
+                            : "font-medium text-[#526273] hover:text-[#0E2A47]"
+                        }`}
+                      >
+                        {step.shortLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
 
-            {/* Right Column: Clean Donation Card */}
+            {/* Right Column: Clean Editable Donation Card */}
             <div
               id="pledge-card"
-              className="scroll-mt-24 rounded-xl border border-[#E3E7EC] bg-white p-6 sm:p-8 shadow-sm"
+              className="rounded-2xl border border-[#E3E7EC] bg-white p-7 sm:p-9 shadow-sm"
             >
               <div className="text-center">
                 <div className="mx-auto flex justify-center">
@@ -322,6 +390,7 @@ export function DonatePage() {
                   <CheckCircle2 className="h-4 w-4 text-[#0D4F8B]" aria-hidden="true" />
                 </p>
 
+                {/* Editable Dollar Amount */}
                 <div className="mt-6 flex items-center justify-center gap-2">
                   <span
                     className="font-serif-display text-4xl sm:text-5xl font-bold text-[#0E2A47]"
@@ -341,20 +410,17 @@ export function DonatePage() {
                     value={
                       customAmountInput !== null ? customAmountInput : String(activeStep.amountUsd)
                     }
-                    onChange={(e) => {
-                      setCustomAmountInput(e.target.value);
-                      setPledgeSubmittedId(null);
-                    }}
-                    className="w-36 sm:w-44 rounded-xl border border-[#E3E7EC] bg-white px-3 py-2 text-center font-serif-display text-4xl sm:text-5xl font-bold tabular-nums text-[#0E2A47] focus:border-[#0D4F8B] focus:outline-none"
+                    onChange={(e) => handleCustomAmountChange(e.target.value)}
+                    className="w-36 sm:w-44 rounded-xl border border-[#E3E7EC] bg-[#F8FAFC] px-3 py-2 text-center font-serif-display text-4xl sm:text-5xl font-bold tabular-nums text-[#0E2A47] transition-colors hover:border-[#CFD6DF] focus:border-[#0D4F8B] focus:bg-white focus:outline-none"
                   />
                 </div>
                 <p className="mt-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#526273]">
-                  USD
+                  USD{frequency === "monthly" ? " · Monthly" : ""}
                 </p>
 
                 <label
                   htmlFor="hero-monthly-toggle"
-                  className="mt-6 inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2.5 text-sm text-[#0E2A47]"
+                  className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2.5 text-sm text-[#0E2A47]"
                 >
                   <input
                     id="hero-monthly-toggle"
@@ -387,13 +453,13 @@ export function DonatePage() {
                 </button>
 
                 <p className="mt-3.5 text-xs text-[#526273]">
-                  No card charged · Wire, check &amp; DAF via {ORCHARD_CHARITIES_990PF.name}
+                  501(c)(3) via {ORCHARD_CHARITIES_990PF.name} (EIN {ORCHARD_CHARITIES_990PF.ein}) ·
+                  No card charged
                 </p>
               </div>
 
               {pledgeOpen && (
                 <form
-                  ref={pledgeFormRef}
                   onSubmit={handlePledgeSubmit}
                   noValidate
                   className="mt-6 border-t border-[#E3E7EC] pt-6 space-y-4 text-left"
@@ -444,7 +510,10 @@ export function DonatePage() {
                     </div>
 
                     <div className="text-sm">
-                      <label htmlFor="pledge-donor-email" className="block font-medium text-[#0E2A47]">
+                      <label
+                        htmlFor="pledge-donor-email"
+                        className="block font-medium text-[#0E2A47]"
+                      >
                         Email for tax receipt *
                       </label>
                       <input
@@ -524,194 +593,28 @@ export function DonatePage() {
               )}
             </div>
           </div>
-
-          {/* Centered Scroll Cue */}
-          <div className="mt-16 sm:mt-20 text-center">
-            <h2 className="font-serif-display text-2xl font-bold text-[#0E2A47]">
-              Where Your Money Goes
-            </h2>
-            <p className="mt-1 text-sm text-[#526273]">See what each dollar funds.</p>
-            <a
-              href="#tier-breakdown"
-              aria-label="Scroll to impact tier explorer"
-              className="mt-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E3E7EC] bg-white text-[#526273] hover:border-[#0D4F8B] hover:text-[#0D4F8B] transition-colors"
-            >
-              <ChevronDown className="h-4 w-4" aria-hidden="true" />
-            </a>
-          </div>
         </div>
       </section>
 
-      {/* Section 2: Interactive Impact Tier Explorer */}
-      <section
-        id="tier-breakdown"
-        aria-label="Interactive donation slider"
-        className="scroll-mt-20 border-y border-[#E3E7EC] bg-[#F8F4E8]/60 py-16 sm:py-24"
-      >
-        <div className="mx-auto max-w-5xl px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {DONATE_TRACKS.map((track) => {
-              const isSelected = track.id === activeTrack.id;
-              return (
-                <button
-                  key={track.id}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => handleSelectFocus(track.id)}
-                  className={`min-h-[44px] rounded-full border px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-                    isSelected
-                      ? "border-[#0D4F8B] bg-[#0D4F8B] text-white"
-                      : "border-[#E3E7EC] bg-white text-[#0E2A47] hover:border-[#0D4F8B]/50 hover:bg-[#E8F2FC]/50"
-                  }`}
-                >
-                  {track.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="mt-12 grid gap-12 lg:grid-cols-2 lg:items-center">
-            {/* Left Column: Clean 1-Line Impact Preview + Slider */}
-            <div className="text-center space-y-5" aria-live="polite">
-              <div className="mx-auto aspect-[16/10] w-full max-w-xs overflow-hidden rounded-xl border border-[#E3E7EC] bg-white shadow-2xs">
-                <img
-                  key={activeStep.image}
-                  src={activeStep.image}
-                  alt={activeStep.imageAlt}
-                  width={640}
-                  height={400}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-
-              <div>
-                <p className="font-serif-display text-5xl font-bold tabular-nums text-[#0E2A47]">
-                  ${activeStep.amountUsd.toLocaleString()}
-                </p>
-                <p className="mt-1 text-xs text-[#526273]">
-                  {frequency === "monthly" ? "per month" : "one-time"}
-                </p>
-                <p className="mt-3 text-base text-[#526273]">{activeStep.impactTitle}</p>
-              </div>
-
-              <div className="pt-1">
-                <label htmlFor="donate-impact-slider" className="sr-only">
-                  Selected gift amount
-                </label>
-                <div className="flex min-h-[44px] items-center">
-                  <input
-                    id="donate-impact-slider"
-                    type="range"
-                    min={0}
-                    max={activeTrack.steps.length - 1}
-                    step={1}
-                    value={activeStepIndex}
-                    onChange={(e) => setActiveStepIndex(Number(e.target.value))}
-                    aria-valuetext={`$${activeStep.amountUsd.toLocaleString()}${frequency === "monthly" ? " per month" : ""} — ${activeStep.impactTitle}`}
-                    style={{ "--slider-pct": `${sliderPct}%` } as CSSProperties}
-                    className="donate-slider"
-                  />
-                </div>
-
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-1">
-                  {activeTrack.steps.map((step, idx) => {
-                    const isCurrent = idx === activeStepIndex;
-                    return (
-                      <button
-                        key={step.amountUsd}
-                        type="button"
-                        aria-pressed={isCurrent}
-                        onClick={() => setActiveStepIndex(idx)}
-                        className={`min-h-[40px] min-w-[40px] rounded-full px-1.5 text-xs tabular-nums transition-colors cursor-pointer ${
-                          isCurrent
-                            ? "font-bold text-[#0D4F8B]"
-                            : "font-medium text-[#526273] hover:text-[#0E2A47]"
-                        }`}
-                      >
-                        {step.shortLabel}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column: Synced Conversion Card */}
-            <div className="rounded-xl border border-[#E3E7EC] bg-white p-7 sm:p-9 text-center shadow-sm">
-              <div className="mx-auto flex justify-center">
-                <SrcaLogo variant="icon" tone="color" className="h-9 w-9" />
-              </div>
-              <p className="mt-3 text-xs text-[#526273]">Donate to</p>
-              <p className="mt-0.5 inline-flex items-center gap-1.5 text-base font-bold text-[#0E2A47]">
-                <span>Solomon Rise &amp; Care</span>
-                <CheckCircle2 className="h-4 w-4 text-[#0D4F8B]" aria-hidden="true" />
-              </p>
-
-              <p className="mt-6 font-serif-display text-5xl font-bold tabular-nums text-[#0E2A47]">
-                ${activeStep.amountUsd.toLocaleString()}
-              </p>
-              <p className="mt-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#526273]">
-                USD
-              </p>
-
-              <label
-                htmlFor="tier-monthly-toggle"
-                className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2.5 text-sm text-[#0E2A47]"
-              >
-                <input
-                  id="tier-monthly-toggle"
-                  type="checkbox"
-                  checked={frequency === "monthly"}
-                  onChange={(e) => {
-                    setFrequency(e.target.checked ? "monthly" : "once");
-                    setPledgeSubmittedId(null);
-                  }}
-                  className="h-4 w-4 rounded accent-[#0D4F8B]"
-                />
-                <span>Make this a monthly donation</span>
-              </label>
-
-              <button
-                type="button"
-                onClick={openAndFocusPledgeForm}
-                className="mt-5 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-[#0D4F8B] px-6 py-3 text-sm font-semibold text-white hover:bg-[#093B6A] transition-colors cursor-pointer"
-              >
-                <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>
-                  Continue with ${activeStep.amountUsd.toLocaleString()}
-                  {frequency === "monthly" ? "/mo" : ""}
-                </span>
-              </button>
-
-              <p className="mt-3.5 text-xs text-[#526273]">
-                Tax receipt via {ORCHARD_CHARITIES_990PF.name}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Section 3: Goal & Financial Transparency */}
-      <section className="bg-white py-16 sm:py-24">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+      {/* Section 2: Financial Transparency */}
+      <section className="border-y border-[#E3E7EC] bg-[#F8F4E8]/60 py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-start">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D4F8B]">
-                FY{LATEST_FILING.taxYear} 990-PF
-              </p>
-              <h2 className="mt-2.5 font-serif-display text-3xl font-bold tracking-tight text-[#0E2A47] sm:text-4xl">
+              <h2 className="font-serif-display text-3xl font-bold tracking-tight text-[#0E2A47] sm:text-4xl">
                 Direct Grants
               </h2>
 
-              <p className="mt-6 font-serif-display text-5xl sm:text-6xl font-bold tabular-nums text-[#0E2A47]">
+              <p className="mt-5 font-serif-display text-5xl sm:text-6xl font-bold tabular-nums text-[#0E2A47]">
                 {LATEST_FILING.directGrantPct}%
               </p>
               <p className="mt-2 text-sm text-[#526273] tabular-nums">
                 ${LATEST_FILING.grantsPaidUsd.toLocaleString()} of $
-                {LATEST_FILING.totalExpensesUsd.toLocaleString()} granted directly
+                {LATEST_FILING.totalExpensesUsd.toLocaleString()} granted directly (FY
+                {LATEST_FILING.taxYear} 990-PF)
               </p>
 
-              <div className="mt-6 h-4 w-full overflow-hidden rounded-full bg-[#E8EEF4]">
+              <div className="mt-6 h-4 w-full overflow-hidden rounded-full bg-[#DCE6F0]">
                 <div
                   className="h-full rounded-full bg-[#0D4F8B]"
                   style={{ width: `${LATEST_FILING.directGrantPct}%` }}
@@ -730,14 +633,11 @@ export function DonatePage() {
             </div>
 
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D4F8B]">
-                Transparency
-              </p>
-              <h2 className="mt-2.5 font-serif-display text-3xl font-bold tracking-tight text-[#0E2A47] sm:text-4xl">
+              <h2 className="font-serif-display text-3xl font-bold tracking-tight text-[#0E2A47] sm:text-4xl">
                 Where It Goes
               </h2>
 
-              <div className="mt-8 flex flex-col items-center">
+              <div className="mt-6 flex flex-col items-center">
                 <svg
                   viewBox="0 0 180 180"
                   className="h-48 w-48"
@@ -786,7 +686,7 @@ export function DonatePage() {
         </div>
       </section>
 
-      {/* Section 4: Compact Zero-Cost Share Strip */}
+      {/* Section 3: Compact Zero-Cost Share Strip */}
       <ShareMessageBand
         variant="section"
         eyebrow=""
@@ -795,16 +695,13 @@ export function DonatePage() {
         body=""
       />
 
-      {/* Section 5: Major & Non-Liquid Assets */}
+      {/* Section 4: Major & Non-Liquid Assets */}
       <section id="large-and-asset-gifts" className="scroll-mt-20 bg-white pt-16 pb-24 sm:pt-20">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-start">
             <div className="space-y-6">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8A5A00]">
-                  Major Gifts
-                </p>
-                <h2 className="mt-2.5 font-serif-display text-3xl font-bold tracking-tight text-[#0E2A47] sm:text-4xl">
+                <h2 className="font-serif-display text-3xl font-bold tracking-tight text-[#0E2A47] sm:text-4xl">
                   Large Donations &amp; Non-Liquid Assets
                 </h2>
                 <p className="mt-3 text-base leading-relaxed text-[#526273]">
@@ -942,7 +839,6 @@ export function DonatePage() {
             </form>
           </div>
 
-          {/* Minimal Legal Footer */}
           <p className="mt-14 border-t border-[#E3E7EC] pt-7 text-center text-[11px] leading-relaxed text-[#526273]">
             501(c)(3) gifts via {ORCHARD_CHARITIES_990PF.name} (EIN {ORCHARD_CHARITIES_990PF.ein}).
             No goods or services provided (IRC § 170(f)(8)); not tax advice.{" "}

@@ -11,8 +11,6 @@ interface PillarViewConfig {
   approach: string;
   image: string;
   alt: string;
-  statLabel: string;
-  statValue: string;
   icon: typeof BookOpen;
   accentText: string;
   iconBg: string;
@@ -25,13 +23,11 @@ export function OurWorkPage() {
 
   const pillarConfigs: Record<PillarId, PillarViewConfig> = {
     "education": {
-      goal: `Keep ${metrics.childrenInSchool.toLocaleString()} students (Nursery–Form 7) in school.`,
+      goal: "Keep students (Nursery–Form 7) in school with fees, uniforms, books, and BYU Pathway mentoring.",
       approach:
-        "Church P-13 scholarships covering fees (SBD $1,200–$4,000/yr), uniforms, books, and BYU Pathway.",
+        "Partnering with Church P-13 education funds to cover tuition (SBD $1,200–$4,000/yr) and build digital literacy.",
       image: "/images/pillar-education.webp?v=8",
       alt: "Solomon Islands uniformed school students with local teachers and SRCA founders Corey and Janis Lindley",
-      statLabel: "Students Kept in School",
-      statValue: metrics.childrenInSchool.toLocaleString(),
       icon: BookOpen,
       accentText: "text-[#0D4F8B]",
       iconBg: "bg-[#E8F2FC] text-[#0D4F8B]",
@@ -49,12 +45,10 @@ export function OurWorkPage() {
       ]
     },
     "basic-human-needs": {
-      goal: "Safe water, storm-safe homes, and food for families.",
+      goal: "Deliver safe water, storm-safe homes, and food support for vulnerable families.",
       approach: `${metrics.washStationsBuilt.toLocaleString()} Home WASH Stations (${metrics.washPeopleServed.toLocaleString()}+ served), cyclone home repairs, and food for ${metrics.widowsAndMothersFed.toLocaleString()} widows and mothers.`,
       image: "/images/real-wash-station.webp?v=8",
       alt: "Solomon Islander women beside a newly installed rainwater tank and concrete wash sink",
-      statLabel: "WASH Stations Built",
-      statValue: metrics.washStationsBuilt.toLocaleString(),
       icon: Droplets,
       accentText: "text-[#8A5A00]",
       iconBg: "bg-[#FFF8E6] text-[#8A5A00]",
@@ -72,12 +66,10 @@ export function OurWorkPage() {
       ]
     },
     "job-creation": {
-      goal: `Jobs first, then ownership — ${NATIONAL_CONTEXT.annualYouthEnteringJobMarket.toLocaleString()} youth/yr for ~${NATIONAL_CONTEXT.annualFormalJobsCreated.toLocaleString()} formal jobs.`,
-      approach: `${metrics.localEmployees.toLocaleString()} local staff plus SR&C-owned pilots (Café, Farming, Makira HER).`,
+      goal: `Jobs first, then ownership — ${NATIONAL_CONTEXT.annualYouthEnteringJobMarket.toLocaleString()} youth/yr competing for ~${NATIONAL_CONTEXT.annualFormalJobsCreated.toLocaleString()} formal jobs.`,
+      approach: "Steady local employment alongside SR&C-owned pilots (Café, Farming, and Makira HER).",
       image: "/images/real-construction-crew.webp?v=8",
       alt: "SR&C Honiara construction crew standing beside a completed WASH facility and rainwater tank",
-      statLabel: "Local Staff Employed",
-      statValue: metrics.localEmployees.toLocaleString(),
       icon: Briefcase,
       accentText: "text-[#136F4A]",
       iconBg: "bg-[#EBF4E7] text-[#136F4A]",
@@ -103,11 +95,10 @@ export function OurWorkPage() {
       <div className="bg-white">
         <InteriorHero
           tone="emerald"
-          eyebrow="Our Work"
           title="Three Pillars of Local Self-Reliance"
           maxWidth="6xl"
           align="center"
-          summary={`Education, clean water, and local jobs across the Solomon Islands (${metrics.asOfDate}).`}
+          summary={`Verified programs across the Solomon Islands (${metrics.asOfDate}).`}
         >
           <nav className="inline-flex flex-wrap justify-center gap-2" aria-label="Program pillars">
             <Link
@@ -170,7 +161,7 @@ export function OurWorkPage() {
           </div>
         </section>
 
-        {/* Clean 3-Column Pillar Cards */}
+        {/* Clean 3-Column Pillar Cards (No Repeated KPI Strip Numbers) */}
         <section aria-label="Program pillar directory" className="bg-white py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-6 lg:px-8">
             <div className="grid gap-8 md:grid-cols-3">
@@ -197,29 +188,20 @@ export function OurWorkPage() {
                       />
                     </div>
                     <div className="flex flex-1 flex-col p-6">
-                      <div className="flex items-center justify-between gap-3">
-                        <span
-                          className={`inline-flex h-10 w-10 items-center justify-center rounded-full ${cfg.iconBg}`}
-                        >
-                          <Icon className="h-5 w-5" aria-hidden="true" />
-                        </span>
-                        <div className="text-right">
-                          <p className="font-serif-display text-xl font-bold tabular-nums text-[#0E2A47]">
-                            {cfg.statValue}
-                          </p>
-                          <p className="text-[11px] font-medium text-[#526273]">{cfg.statLabel}</p>
-                        </div>
-                      </div>
+                      <span
+                        className={`inline-flex h-10 w-10 items-center justify-center rounded-full ${cfg.iconBg}`}
+                      >
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
 
-                      <h2 className="mt-5 font-serif-display text-2xl font-bold text-[#0E2A47]">
+                      <h2 className="mt-4 font-serif-display text-2xl font-bold text-[#0E2A47]">
                         {PILLAR_LABELS[id]}
                       </h2>
-                      <p className="mt-2 text-sm font-medium text-[#0E2A47]">{cfg.goal}</p>
-                      <p className="mt-2 text-sm leading-relaxed text-[#526273]">{cfg.approach}</p>
+                      <p className="mt-2 text-sm leading-relaxed text-[#526273]">{cfg.goal}</p>
 
                       <div className="mt-auto flex items-center justify-between gap-3 border-t border-[#E3E7EC] pt-4 mt-6 text-xs">
                         <span className="text-[#526273] tabular-nums">
-                          {pillarApprovedCount} approved{" "}
+                          {pillarApprovedCount} verified{" "}
                           {pillarApprovedCount === 1 ? "report" : "reports"}
                         </span>
                         <Link
@@ -294,7 +276,6 @@ export function OurWorkPage() {
     <div className="bg-white">
       <InteriorHero
         tone="emerald"
-        eyebrow="Our Work"
         title={PILLAR_LABELS[activePillar]}
         maxWidth="6xl"
         align="center"
@@ -346,25 +327,14 @@ export function OurWorkPage() {
               </div>
             )}
 
-            <div className="space-y-6">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D4F8B]">
-                  Overview
-                </p>
-                <h2 className="mt-2 font-serif-display text-3xl font-bold text-[#0E2A47]">
-                  Program Goal &amp; Field Approach
-                </h2>
-                <p className="mt-3 text-base leading-relaxed text-[#526273]">{details.goal}</p>
-              </div>
-
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#136F4A]">
-                  Field Approach
-                </p>
-                <p className="mt-2 text-sm sm:text-base leading-relaxed text-[#526273]">
-                  {details.approach}
-                </p>
-              </div>
+            <div className="space-y-5">
+              <h2 className="font-serif-display text-3xl font-bold text-[#0E2A47]">
+                Program Goal &amp; Field Approach
+              </h2>
+              <p className="text-base leading-relaxed text-[#0E2A47]">{details.goal}</p>
+              <p className="text-sm sm:text-base leading-relaxed text-[#526273]">
+                {details.approach}
+              </p>
 
               <div className="grid grid-cols-2 gap-8 border-t border-[#E3E7EC] pt-6">
                 <div>
@@ -393,20 +363,13 @@ export function OurWorkPage() {
         <section className="border-t border-[#E3E7EC] bg-[#F8F4E8]/60 py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-6 lg:px-8">
             <Reveal>
-              <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#136F4A]">
-                    Guadalcanal Field Crew
-                  </p>
-                  <h2 className="mt-2 font-serif-display text-3xl font-bold text-[#0E2A47]">
-                    Home Repair: Before &amp; After
-                  </h2>
-                  <p className="mt-1.5 text-sm sm:text-base text-[#526273]">
-                    Replacing damaged corrugated shelters with elevated, storm-safe homes and clean
-                    water tanks.
-                  </p>
-                </div>
-              </div>
+              <h2 className="font-serif-display text-3xl font-bold text-[#0E2A47]">
+                Home Repair: Before &amp; After
+              </h2>
+              <p className="mt-1.5 text-sm sm:text-base text-[#526273]">
+                Replacing damaged tin shelters with elevated, storm-safe homes and clean water
+                tanks.
+              </p>
 
               <div className="mt-8 grid gap-6 md:grid-cols-2">
                 <figure className="relative overflow-hidden rounded-xl border border-[#E3E7EC] bg-white">
@@ -423,7 +386,7 @@ export function OurWorkPage() {
                     className="aspect-[4/3] w-full object-cover"
                   />
                   <figcaption className="px-5 py-3.5 text-xs font-medium text-[#526273]">
-                    Before — Damaged tin shelter exposed to heavy rain and storms
+                    Damaged tin shelter exposed to heavy rain and storms
                   </figcaption>
                 </figure>
 
@@ -441,7 +404,7 @@ export function OurWorkPage() {
                     className="aspect-[4/3] w-full object-cover"
                   />
                   <figcaption className="px-5 py-3.5 text-xs font-medium text-[#136F4A]">
-                    After — Elevated cyclone-resilient home with covered porch &amp; rainwater tank
+                    Elevated cyclone-resilient home with covered porch &amp; rainwater tank
                   </figcaption>
                 </figure>
               </div>
@@ -455,14 +418,7 @@ export function OurWorkPage() {
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <Reveal>
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D4F8B]">
-                  Verified Entries
-                </p>
-                <h2 className="mt-2 font-serif-display text-3xl font-bold text-[#0E2A47]">
-                  Field Records
-                </h2>
-              </div>
+              <h2 className="font-serif-display text-3xl font-bold text-[#0E2A47]">Field Records</h2>
               <Link
                 to={`/contact?pillar=${activePillar}&source=/work/${activePillar}`}
                 className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#0D4F8B] hover:underline"
@@ -550,10 +506,7 @@ export function OurWorkPage() {
       <section className="border-t border-[#E3E7EC] bg-white pt-14 pb-24">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <h2 className="font-serif-display text-2xl font-bold text-[#0E2A47]">External Sources</h2>
-          <p className="mt-1 text-sm text-[#526273]">
-            Official government and multilateral data.
-          </p>
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <div className="mt-5 grid gap-4 md:grid-cols-2">
             {details.resources.map((res) => (
               <a
                 key={res.href + res.title}

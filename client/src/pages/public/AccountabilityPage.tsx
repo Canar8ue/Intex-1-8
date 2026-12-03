@@ -18,8 +18,7 @@ export function AccountabilityPage() {
   const documents = [
     {
       title: `SRCA 2026 Donor Stewardship Brief`,
-      format: `PDF · 5 KB · ${metrics.childrenInSchool.toLocaleString()} students · ${metrics.washStationsBuilt.toLocaleString()} WASH · ${metrics.localEmployees.toLocaleString()} staff`,
-      updated: metrics.asOfDate,
+      format: `PDF · 5 KB · Program counts as of ${metrics.asOfDate}`,
       href: "/docs/SRCA-2026-Donor-Stewardship-Brief.pdf",
       kind: "pdf" as const,
       fileName: "SRCA-2026-Donor-Stewardship-Brief.pdf"
@@ -27,7 +26,6 @@ export function AccountabilityPage() {
     {
       title: "Governance, Verification & Photo Consent Charter",
       format: "PDF · 4 KB · Dual-review publishing, minor protection & withdrawal SLA",
-      updated: metrics.asOfDate,
       href: "/docs/SRCA-Governance-and-Consent-Charter.pdf",
       kind: "pdf" as const,
       fileName: "SRCA-Governance-and-Consent-Charter.pdf"
@@ -35,15 +33,13 @@ export function AccountabilityPage() {
     {
       title: `Charitable Trust Registration Summary (${SRCA_ORGANIZATION.registration})`,
       format: `PDF · 4 KB · ${SRCA_ORGANIZATION.physicalAddress}`,
-      updated: "Charitable Trust Act",
       href: "/docs/SRCA-Charitable-Trust-Registration-Summary.pdf",
       kind: "pdf" as const,
       fileName: "SRCA-Charitable-Trust-Registration-Summary.pdf"
     },
     {
       title: "Orchard Charities IRS Form 990-PF (2022–2024)",
-      format: `Public IRS Record · EIN ${ORCHARD_CHARITIES_990PF.ein} (U.S. 501(c)(3) Funding Partner)`,
-      updated: "ProPublica Nonprofit Explorer",
+      format: `Public IRS Record · ProPublica Nonprofit Explorer`,
       href: ORCHARD_CHARITIES_990PF.propublicaUrl,
       kind: "external" as const
     }
@@ -53,7 +49,6 @@ export function AccountabilityPage() {
     <div className="bg-white">
       <InteriorHero
         tone="navy"
-        eyebrow="Accountability"
         title={
           accCms?.publishedHeadline &&
           accCms.publishedHeadline !== "Verified stewardship & public filings."
@@ -65,15 +60,9 @@ export function AccountabilityPage() {
         summary={
           accCms?.publishedSummary &&
           accCms.publishedSummary !==
-            "Public Orchard Charities IRS 990-PF filings (EIN 87-1167341) and SRCA field records." ? (
-            accCms.publishedSummary
-          ) : (
-            <>
-              U.S. 501(c)(3) partner ({ORCHARD_CHARITIES_990PF.name}, EIN{" "}
-              {ORCHARD_CHARITIES_990PF.ein}) and on-island trust ({SRCA_ORGANIZATION.legalName},{" "}
-              {SRCA_ORGANIZATION.registration}).
-            </>
-          )
+            "Public Orchard Charities IRS 990-PF filings (EIN 87-1167341) and SRCA field records."
+            ? accCms.publishedSummary
+            : "Two-entity structure, IRS Form 990-PF history, and downloadable governance charters."
         }
       />
 
@@ -81,7 +70,7 @@ export function AccountabilityPage() {
       <section aria-label="Legal entity structure" className="bg-white py-14 sm:py-18">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="grid gap-6 lg:grid-cols-2">
-            <article className="rounded-xl border border-[#E3E7EC] bg-white p-7 shadow-2xs space-y-3.5">
+            <article className="rounded-xl border border-[#E3E7EC] bg-white p-7 shadow-2xs space-y-3">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#0D4F8B]">
                 <Landmark className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>U.S. Tax-Exempt Funding Partner</span>
@@ -94,21 +83,13 @@ export function AccountabilityPage() {
                 {ORCHARD_CHARITIES_990PF.rulingDate}
               </p>
               <p className="text-sm leading-relaxed text-[#526273]">
-                Handles U.S. tax receipts and IRS Form 8283 filings.{" "}
-                <strong className="font-semibold text-[#0E2A47]">
-                  {latest.directGrantPct}% of FY{latest.taxYear} expenses
-                </strong>{" "}
-                ({ORCHARD_CHARITIES_990PF.threeYearSummary.directGrantPct}% 3-yr avg) went to
-                grants.
-              </p>
-              <p className="rounded-lg border border-[#E3E7EC] bg-[#F8FAFC] px-4 py-3 text-xs leading-relaxed text-[#526273]">
-                <strong className="text-[#0E2A47]">Note:</strong> Multi-cause private foundation.
-                Table below shows Orchard Charities 990-PF filings; SRCA standalone audit
+                Issues U.S. tax receipts and IRS Form 8283 sign-off. Multi-cause private foundation;
+                filings below cover Orchard Charities while SRCA&apos;s standalone audit is
                 forthcoming.
               </p>
             </article>
 
-            <article className="rounded-xl border border-[#E3E7EC] bg-white p-7 shadow-2xs space-y-3.5">
+            <article className="rounded-xl border border-[#E3E7EC] bg-white p-7 shadow-2xs space-y-3">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#136F4A]">
                 <Building2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>On-Island Operating Trust</span>
@@ -121,28 +102,19 @@ export function AccountabilityPage() {
                 Honiara
               </p>
               <p className="text-sm leading-relaxed text-[#526273]">
-                Local trust with{" "}
-                <strong className="font-semibold text-[#0E2A47]">
-                  {metrics.localEmployees.toLocaleString()} Honiara staff
-                </strong>{" "}
-                running scholarships, WASH builds, home repairs, and business pilots.
+                Local trust running scholarships, WASH builds, home repairs, and business pilots
+                with {metrics.localEmployees.toLocaleString()} staff.
               </p>
-              <ul className="space-y-2 rounded-lg border border-[#E3E7EC] bg-[#F8FAFC] px-4 py-3 text-xs leading-relaxed text-[#526273]">
-                <li className="flex items-start gap-2">
-                  <ShieldCheck
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#136F4A]"
-                    aria-hidden="true"
-                  />
-                  <span>{SRCA_ORGANIZATION.accountingPolicy}</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <ShieldCheck
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#136F4A]"
-                    aria-hidden="true"
-                  />
-                  <span>Admin review &amp; revocable photo consent on every published report.</span>
-                </li>
-              </ul>
+              <p className="flex items-start gap-2 text-xs leading-relaxed text-[#526273]">
+                <ShieldCheck
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#136F4A]"
+                  aria-hidden="true"
+                />
+                <span>
+                  {SRCA_ORGANIZATION.accountingPolicy} Admin review &amp; revocable photo consent on
+                  every published report.
+                </span>
+              </p>
             </article>
           </div>
         </div>
@@ -152,15 +124,10 @@ export function AccountabilityPage() {
       <section className="border-y border-[#E3E7EC] bg-[#F8F4E8]/60 py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <Reveal className="grid gap-12 lg:grid-cols-[0.95fr_1.25fr] items-start">
-            <div className="space-y-6">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D4F8B]">
-                  EIN {ORCHARD_CHARITIES_990PF.ein} · {latest.taxYear} IRS Form 990-PF
-                </p>
-                <h2 className="mt-2 font-serif-display text-3xl font-bold text-[#0E2A47]">
-                  {ORCHARD_CHARITIES_990PF.name} Disbursement Ratio
-                </h2>
-              </div>
+            <div className="space-y-5">
+              <h2 className="font-serif-display text-3xl font-bold text-[#0E2A47]">
+                FY{latest.taxYear} Disbursement Ratio
+              </h2>
 
               <div className="rounded-xl border border-[#E3E7EC] bg-white p-6 space-y-5 shadow-2xs">
                 <div>
@@ -193,22 +160,17 @@ export function AccountabilityPage() {
                   </div>
                 </div>
 
-                <div className="border-t border-[#E3E7EC] pt-4 space-y-1.5 text-xs text-[#526273] leading-relaxed">
-                  <p>
-                    <strong className="text-[#0E2A47]">3-yr total (2022–2024):</strong> $
-                    {ORCHARD_CHARITIES_990PF.threeYearSummary.grantsPaidUsd.toLocaleString()} of $
-                    {ORCHARD_CHARITIES_990PF.threeYearSummary.totalExpensesUsd.toLocaleString()} in
-                    grants ({ORCHARD_CHARITIES_990PF.threeYearSummary.directGrantPct}%).
-                  </p>
-                  <p>
-                    Directors: {ORCHARD_CHARITIES_990PF.directors} (IRS ruling{" "}
-                    {ORCHARD_CHARITIES_990PF.rulingDate}).
-                  </p>
-                </div>
+                <p className="border-t border-[#E3E7EC] pt-4 text-xs text-[#526273] leading-relaxed">
+                  <strong className="text-[#0E2A47]">3-year average (2022–2024):</strong>{" "}
+                  {ORCHARD_CHARITIES_990PF.threeYearSummary.directGrantPct}% direct grants ($
+                  {ORCHARD_CHARITIES_990PF.threeYearSummary.grantsPaidUsd.toLocaleString()} of $
+                  {ORCHARD_CHARITIES_990PF.threeYearSummary.totalExpensesUsd.toLocaleString()}).
+                  Directors: {ORCHARD_CHARITIES_990PF.directors}.
+                </p>
               </div>
             </div>
 
-            <div className="space-y-3">
+            <div>
               {/* Mobile Stacked Cards */}
               <div className="grid gap-3 sm:hidden">
                 {ORCHARD_CHARITIES_990PF.filings.map((row) => (
@@ -312,17 +274,9 @@ export function AccountabilityPage() {
         <div className="mx-auto max-w-7xl px-6 lg:px-8 space-y-14">
           <Reveal>
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D4F8B]">
-                  Records
-                </p>
-                <h2 className="mt-2 font-serif-display text-3xl font-bold text-[#0E2A47]">
-                  Documents &amp; Public Filings
-                </h2>
-                <p className="mt-1 text-sm text-[#526273]">
-                  Direct PDFs for donors and grantmakers.
-                </p>
-              </div>
+              <h2 className="font-serif-display text-3xl font-bold text-[#0E2A47]">
+                Documents &amp; Public Filings
+              </h2>
               <Link
                 to="/impact-map#field-reports"
                 className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#0D4F8B] hover:underline"
@@ -339,9 +293,7 @@ export function AccountabilityPage() {
                 >
                   <div>
                     <p className="font-semibold text-[#0E2A47]">{doc.title}</p>
-                    <p className="mt-0.5 text-xs text-[#526273]">
-                      {doc.format} · {doc.updated}
-                    </p>
+                    <p className="mt-0.5 text-xs text-[#526273]">{doc.format}</p>
                   </div>
                   {doc.kind === "external" ? (
                     <a
@@ -372,36 +324,29 @@ export function AccountabilityPage() {
           {/* U.S. Federal & State Nonprofit Compliance Notice */}
           <section
             aria-label="U.S. nonprofit compliance and public inspection"
-            className="rounded-xl border border-[#E3E7EC] bg-[#F8F4E8]/50 p-6 sm:p-8 space-y-3 text-xs leading-relaxed text-[#526273]"
+            className="rounded-xl border border-[#E3E7EC] bg-[#F8F4E8]/50 p-6 sm:p-7 space-y-2.5 text-xs leading-relaxed text-[#526273]"
           >
-            <h2 className="text-base font-bold text-[#0E2A47]">
+            <h2 className="text-sm font-bold text-[#0E2A47]">
               U.S. Federal &amp; State Nonprofit Disclosures
             </h2>
-            <ul className="space-y-2.5">
+            <ul className="space-y-2">
               <li>
                 <strong className="font-semibold text-[#0E2A47]">
                   IRS Public Inspection (IRC § 6104(d)):
                 </strong>{" "}
-                {ORCHARD_CHARITIES_990PF.name}&apos;s three most recent Forms 990-PF and IRS
-                501(c)(3) determination records are publicly inspectable above and available upon
+                Three most recent Forms 990-PF and 501(c)(3) records are available above and upon
                 written request.
               </li>
               <li>
                 <strong className="font-semibold text-[#0E2A47]">
                   International Grant Oversight (IRC § 4945(h) &amp; OFAC):
                 </strong>{" "}
-                As a U.S. 501(c)(3) private foundation making grants to{" "}
-                {SRCA_ORGANIZATION.legalName} ({SRCA_ORGANIZATION.registration}),{" "}
-                {ORCHARD_CHARITIES_990PF.name} exercises written expenditure responsibility,
-                documentary reporting, and U.S. sanctions compliance oversight.
+                {ORCHARD_CHARITIES_990PF.name} maintains written expenditure responsibility and U.S.
+                sanctions compliance for grants to {SRCA_ORGANIZATION.legalName}.
               </li>
               <li>
-                <strong className="font-semibold text-[#0E2A47]">
-                  Charitable Solicitation &amp; Accessible Formats:
-                </strong>{" "}
-                {ORCHARD_CHARITIES_990PF.name} is based in {ORCHARD_CHARITIES_990PF.cityState}.
-                Donors in any U.S. state may request current financial statements or an accessible
-                HTML/text alternative to any PDF filing via{" "}
+                <strong className="font-semibold text-[#0E2A47]">Accessible Formats:</strong>{" "}
+                Request HTML or plain-text alternatives to any filing via{" "}
                 <a
                   href="mailto:contact@solomonriseandcare.com"
                   className="font-semibold text-[#0D4F8B] underline"
@@ -414,26 +359,25 @@ export function AccountabilityPage() {
           </section>
 
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#526273]">
-            <span>Need a custom institutional funder packet?</span>
             <Link
               to="/contact?type=funder"
               className="inline-flex min-h-[44px] items-center font-semibold text-[#0D4F8B] underline"
             >
-              Contact our stewardship team
+              Request institutional funder packet
             </Link>
             <span aria-hidden="true">·</span>
             <Link
               to="/privacy"
               className="inline-flex min-h-[44px] items-center font-semibold text-[#0D4F8B] underline"
             >
-              Privacy Policy
+              Privacy
             </Link>
             <span aria-hidden="true">·</span>
             <Link
               to="/terms"
               className="inline-flex min-h-[44px] items-center font-semibold text-[#0D4F8B] underline"
             >
-              Terms &amp; Disclaimers
+              Terms
             </Link>
             <span aria-hidden="true">·</span>
             <Link
