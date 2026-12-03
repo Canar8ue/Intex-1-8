@@ -191,6 +191,14 @@ export function WorkersMapPanel({
                 <path key={idx} d={d} />
               ))}
             </g>
+            <g stroke="#7E9C8E" strokeWidth="0.85" strokeLinecap="round" aria-hidden="true">
+              {ISLAND_LABELS.map((lbl) => (
+                <g key={`${lbl.name}-leader`}>
+                  <line x1={lbl.lineStartX} y1={lbl.lineStartY} x2={lbl.targetX} y2={lbl.targetY} />
+                  <circle cx={lbl.targetX} cy={lbl.targetY} r="1.4" fill="#5F8A76" stroke="none" />
+                </g>
+              ))}
+            </g>
             <g
               fill="#4E6E61"
               fontFamily="var(--font-sans)"
