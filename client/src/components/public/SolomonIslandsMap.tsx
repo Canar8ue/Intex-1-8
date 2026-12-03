@@ -29,8 +29,8 @@ const SITE_MARKERS: SiteMarker[] = [
     statusLabel: "Active HQ",
     x: PROJECTED_SITE_COORDS.Honiara.x,
     y: PROJECTED_SITE_COORDS.Honiara.y,
-    labelDx: -56,
-    labelDy: -8,
+    labelDx: -78,
+    labelDy: 4,
     summary: "HQ: 110 local staff, 977 students, 105 WASH stations, and 6-month pilots.",
     photoUrl: "/images/real-honiara-team.webp",
     photoAlt: "SRCA Honiara local staff team in Guadalcanal"
@@ -42,7 +42,7 @@ const SITE_MARKERS: SiteMarker[] = [
     statusLabel: "Church Branch",
     x: PROJECTED_SITE_COORDS.Ulawa.x,
     y: PROJECTED_SITE_COORDS.Ulawa.y,
-    labelDx: 10,
+    labelDx: 11,
     labelDy: 4,
     summary: "Ulawa Branch organized Nov 3, 2024 (81 members) under Honiara District.",
     photoUrl: "/images/island-ulawa-makira.webp",
@@ -55,8 +55,8 @@ const SITE_MARKERS: SiteMarker[] = [
     statusLabel: "Pilot Scoping",
     x: PROJECTED_SITE_COORDS.Kirakira.x,
     y: PROJECTED_SITE_COORDS.Kirakira.y,
-    labelDx: 11,
-    labelDy: 4,
+    labelDx: 12,
+    labelDy: -8,
     summary: "Scoping World Vision HER reusable-pad pilot in Makira-Ulawa.",
     photoUrl: "/images/real-small-business-classes.webp",
     photoAlt: "Solomon Islands women's small business class for Makira HER scoping"
@@ -68,7 +68,7 @@ const SITE_MARKERS: SiteMarker[] = [
     statusLabel: "District Outreach",
     x: PROJECTED_SITE_COORDS.Auki.x,
     y: PROJECTED_SITE_COORDS.Auki.y,
-    labelDx: 11,
+    labelDx: -38,
     labelDy: 4,
     summary: "Honiara District Church congregation outreach on Malaita.",
     photoUrl: "/images/island-auki-malaita.webp",
@@ -232,6 +232,17 @@ export function SolomonIslandsMap({
                   stroke="#FFFFFF"
                   strokeWidth="2"
                 />
+                {marker.id === "honiara" && (
+                  <line
+                    x1={marker.x - 28}
+                    y1={marker.y}
+                    x2={marker.x - 11}
+                    y2={marker.y}
+                    stroke="#94A3B8"
+                    strokeWidth="0.9"
+                    aria-hidden="true"
+                  />
+                )}
                 <text
                   x={marker.x + marker.labelDx}
                   y={marker.y + marker.labelDy}
@@ -355,6 +366,17 @@ export function SolomonIslandsMap({
                   stroke="#FFFFFF"
                   strokeWidth="2.2"
                 />
+                {marker.id === "honiara" && (
+                  <line
+                    x1={marker.x - 28}
+                    y1={marker.y}
+                    x2={marker.x - 13}
+                    y2={marker.y}
+                    stroke="#94A3B8"
+                    strokeWidth="0.9"
+                    aria-hidden="true"
+                  />
+                )}
                 <text
                   x={marker.x + marker.labelDx}
                   y={marker.y + marker.labelDy}

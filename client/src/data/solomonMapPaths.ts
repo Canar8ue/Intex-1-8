@@ -43,38 +43,38 @@ export const SOLOMON_ISLAND_PATHS: string[] = [
 export const ISLAND_LABELS: { name: string; x: number; y: number }[] = [
   {
     "name": "Choiseul",
-    "x": 173.4,
-    "y": 54.1
+    "x": 214.0,
+    "y": 38.0
   },
   {
     "name": "Western Province",
-    "x": 203.8,
-    "y": 146.5
+    "x": 196.0,
+    "y": 184.0
   },
   {
     "name": "Santa Isabel",
-    "x": 303.0,
-    "y": 111.4
+    "x": 346.0,
+    "y": 94.0
   },
   {
     "name": "Guadalcanal",
-    "x": 370.0,
-    "y": 238.0
+    "x": 372.0,
+    "y": 250.0
   },
   {
     "name": "Malaita",
-    "x": 438.0,
-    "y": 185.0
+    "x": 468.0,
+    "y": 156.0
   },
   {
     "name": "Makira",
-    "x": 462.0,
-    "y": 292.0
+    "x": 472.0,
+    "y": 306.0
   },
   {
     "name": "Rennell",
-    "x": 374.2,
-    "y": 340.1
+    "x": 378.0,
+    "y": 365.0
   }
 ];
 
