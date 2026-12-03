@@ -7,6 +7,8 @@ export interface DonateStep {
   shortLabel: string;
   impactTitle: string;
   impactDetail: string;
+  image: string;
+  imageAlt: string;
 }
 
 export interface DonateTrack {
@@ -32,64 +34,72 @@ export const DONATE_TRACKS: DonateTrack[] = [
         amountUsd: 5,
         shortLabel: "$5",
         impactTitle: "School exercise books & pencils for 1 student",
-        impactDetail:
-          "Covers classroom notebooks, pens, and basic learning stationery for one Solomon Islands child."
+        impactDetail: "Notebooks, pens, and classroom supplies for one child.",
+        image: "/images/donate/school-supplies.webp",
+        imageAlt: "Stack of ruled classroom notebooks, wooden pencils, and pens on a school desk"
       },
       {
         amountUsd: 50,
         shortLabel: "$50",
         impactTitle: "Clean drinking water & staple groceries for a family for 1 month",
-        impactDetail:
-          "Helps supply safe water treatment and basic food support for a widow-led or rural household."
+        impactDetail: "Safe water treatment and staple food for a vulnerable household.",
+        image: "/images/donate/water-groceries.webp",
+        imageAlt: "Rice, fresh tropical greens, root vegetables, and clean drinking water on a wooden table"
       },
       {
         amountUsd: 100,
         shortLabel: "$100",
         impactTitle: "1 student Chromebook or digital literacy seat",
-        impactDetail:
-          "Contributes toward a refurbished classroom laptop and basic computer training in Honiara."
+        impactDetail: "Classroom laptop and basic computer training in Honiara.",
+        image: "/images/donate/student-chromebook.webp",
+        imageAlt: "Student Chromebook laptop open beside a notebook on a wooden classroom desk"
       },
       {
         amountUsd: 250,
         shortLabel: "$250",
         impactTitle: "1 full year of Junior Secondary school tuition",
-        impactDetail:
-          "Covers the official Honiara MEHRD Junior Secondary day-student fee cap (~SBD $2,000/yr)."
+        impactDetail: "Covers the MEHRD Junior Secondary fee cap (~SBD $2,000/yr).",
+        image: "/images/donate/uniform-textbooks.webp",
+        imageAlt: "Folded school uniform shirt and stack of secondary school textbooks"
       },
       {
         amountUsd: 500,
         shortLabel: "$500",
         impactTitle: "1 full year of Senior Secondary fees plus uniforms",
-        impactDetail:
-          "Covers the MEHRD Senior Secondary day fee cap (~SBD $4,000/yr) and required school books."
+        impactDetail: "Covers the MEHRD Senior Secondary cap (~SBD $4,000/yr) and books.",
+        image: "/images/pillar-education.webp",
+        imageAlt: "Solomon Islands students in school uniform with teachers and SRCA coordinators"
       },
       {
         amountUsd: 1000,
         shortLabel: "$1k",
         impactTitle: "1 complete Home WASH Station for a family cluster",
-        impactDetail:
-          "Funds rainwater collection, filtration, and concrete wash-basin materials built by local crews."
+        impactDetail: "Rainwater tank, filtration, and wash basin built by local crews.",
+        image: "/images/real-wash-station.webp",
+        imageAlt: "Solomon Islander women beside a newly installed Home WASH Station rainwater tank"
       },
       {
         amountUsd: 2500,
         shortLabel: "$2.5k",
         impactTitle: "Cyclone-safe home repair & local crew wages",
-        impactDetail:
-          "Rebuilds storm-damaged roofing, framing, and safe flooring while paying local tradespeople."
+        impactDetail: "Storm-safe roofing, framing, and local tradesperson wages.",
+        image: "/images/real-home-repair-after.webp",
+        imageAlt: "Completed elevated cyclone-safe blue home with covered porch and rainwater tank"
       },
       {
         amountUsd: 5000,
         shortLabel: "$5k",
         impactTitle: "Full classroom scholarship cohort & business seed support",
-        impactDetail:
-          "Supports multiple students through P-13 scholarships alongside local job-creation capital."
+        impactDetail: "P-13 scholarships paired with local job-creation capital.",
+        image: "/images/real-honiara-team.webp",
+        imageAlt: "Solomon Rise and Care Association local Honiara operations team"
       }
     ]
   },
   {
     id: "education",
     label: "Education",
-    tagline: "Keep 977 students in school with fees, uniforms, books, and digital skills.",
+    tagline: "Fees, uniforms, books, and digital skills.",
     pillars: ["education"],
     image: "/images/pillar-education.webp",
     imageAlt: "Solomon Islands students in school uniform with teachers and SRCA coordinators",
@@ -98,64 +108,72 @@ export const DONATE_TRACKS: DonateTrack[] = [
         amountUsd: 5,
         shortLabel: "$5",
         impactTitle: "Notebooks & stationery for 1 student",
-        impactDetail:
-          "Equips one student with ruled exercise books, pencils, and exam supplies for the term."
+        impactDetail: "Exercise books, pencils, and exam supplies for the term.",
+        image: "/images/donate/school-supplies.webp",
+        imageAlt: "Ruled exercise books, sharpened pencils, and pens on a wooden school desk"
       },
       {
         amountUsd: 50,
         shortLabel: "$50",
         impactTitle: "School uniform & textbooks for 1 child",
-        impactDetail:
-          "Provides a complete required uniform set and core reading materials for a P-13 scholar."
+        impactDetail: "Required uniform set and core books for a P-13 scholar.",
+        image: "/images/donate/uniform-textbooks.webp",
+        imageAlt: "Neatly folded school uniform and stacked textbooks on a wooden bench"
       },
       {
         amountUsd: 100,
         shortLabel: "$100",
         impactTitle: "1 student Chromebook for hands-on computer classes",
-        impactDetail:
-          "Equips a Honiara student with a durable learning device for typing, coding, and BYU Pathway prep."
+        impactDetail: "Durable device for typing, coding, and BYU Pathway prep.",
+        image: "/images/donate/student-chromebook.webp",
+        imageAlt: "Student Chromebook laptop open on a classroom table beside a notebook"
       },
       {
         amountUsd: 250,
         shortLabel: "$250",
         impactTitle: "1 year of Junior Secondary tuition (Forms 1–3)",
-        impactDetail:
-          "Meets the MEHRD urban day-school cap (~SBD $2,000/yr) so a teen stays in class."
+        impactDetail: "Covers the MEHRD urban fee cap (~SBD $2,000/yr).",
+        image: "/images/pillar-education.webp",
+        imageAlt: "Solomon Islands uniformed students standing with local educators"
       },
       {
         amountUsd: 500,
         shortLabel: "$500",
         impactTitle: "1 year of Senior Secondary tuition (Forms 4–7)",
-        impactDetail:
-          "Covers the MEHRD Senior Secondary cap (~SBD $4,000/yr) plus required exam registration."
+        impactDetail: "Covers the MEHRD Senior cap (~SBD $4,000/yr) and exams.",
+        image: "/images/real-small-business-classes.webp",
+        imageAlt: "Students and learners seated inside an SRCA classroom session in Honiara"
       },
       {
         amountUsd: 1000,
         shortLabel: "$1k",
         impactTitle: "Full primary scholarships for 6 children for 1 year",
-        impactDetail:
-          "Covers annual primary tuition (~SBD $1,200/student) and books for six elementary students."
+        impactDetail: "Annual primary tuition (~SBD $1,200/student) and books.",
+        image: "/images/hero-solomon-community-sm.webp",
+        imageAlt: "Coastal Solomon Islands community supported by SRCA programs"
       },
       {
         amountUsd: 2500,
         shortLabel: "$2.5k",
         impactTitle: "25 student Chromebooks or a complete digital lab set",
-        impactDetail:
-          "Expands practical computing access for youth and BYU Pathway learners in Honiara."
+        impactDetail: "Computing access for Honiara youth and BYU Pathway students.",
+        image: "/images/donate/digital-lab.webp",
+        imageAlt: "Row of student Chromebooks set up along a classroom table"
       },
       {
         amountUsd: 5000,
         shortLabel: "$5k",
         impactTitle: "10 Senior Secondary scholarships for a full academic year",
-        impactDetail:
-          "Funds tuition, uniforms, and mentoring for ten high school students preparing for college or trades."
+        impactDetail: "Tuition, uniforms, and mentoring for ten high school students.",
+        image: "/images/real-honiara-team.webp",
+        imageAlt: "SRCA Honiara education and field operations staff"
       }
     ]
   },
   {
     id: "basic-human-needs",
     label: "Clean Water & Homes",
-    tagline: "Home WASH stations, storm-resilient home repairs, and widow food support.",
+    tagline: "Home WASH stations, storm repairs, and widow food support.",
     pillars: ["basic-human-needs"],
     image: "/images/real-wash-station.webp",
     imageAlt: "Solomon Islander women next to a newly installed Home WASH Station rainwater tank",
@@ -164,64 +182,72 @@ export const DONATE_TRACKS: DonateTrack[] = [
         amountUsd: 5,
         shortLabel: "$5",
         impactTitle: "Safe water purification & soap kit for 1 household",
-        impactDetail:
-          "Supplies hygiene soap and household water treatment tablets for immediate daily protection."
+        impactDetail: "Hygiene soap and water treatment tablets for daily use.",
+        image: "/images/donate/water-tap-soap.webp",
+        imageAlt: "Clear water running from a brass tap over a concrete basin with soap bars"
       },
       {
         amountUsd: 50,
         shortLabel: "$50",
         impactTitle: "Clean water & staple food pack for a family for 1 month",
-        impactDetail:
-          "Supports safe drinking water maintenance and rice, greens, and protein for a widow-led family."
+        impactDetail: "Safe drinking water and groceries for a widow-led family.",
+        image: "/images/donate/water-groceries.webp",
+        imageAlt: "Family food pack of rice, fresh vegetables, fruit, and clean drinking water"
       },
       {
         amountUsd: 100,
         shortLabel: "$100",
         impactTitle: "Clean water piping & tap hardware for 1 WASH stand",
-        impactDetail:
-          "Purchases durable PVC fittings, brass taps, and concrete basin supplies for a family home."
+        impactDetail: "PVC fittings, brass taps, and concrete basin supplies.",
+        image: "/images/donate/plumbing-hardware.webp",
+        imageAlt: "New PVC water pipes, elbow joints, and brass faucets for a WASH stand"
       },
       {
         amountUsd: 250,
         shortLabel: "$250",
         impactTitle: "Emergency storm relief & food for 5 widow households",
-        impactDetail:
-          "Delivers tarps, bedding, and nutritious pantry staples to vulnerable mothers and elders."
+        impactDetail: "Tarps, bedding, and pantry staples for mothers and elders.",
+        image: "/images/hero-solomon-community-sm.webp",
+        imageAlt: "Coastal Solomon Islands village supported with storm relief and groceries"
       },
       {
         amountUsd: 500,
         shortLabel: "$500",
         impactTitle: "Rainwater storage tank & guttering for a family home",
-        impactDetail:
-          "Installs rooftop catchment gutters and storage capacity to keep drinking water safe year-round."
+        impactDetail: "Rooftop gutters and tank storage for year-round clean water.",
+        image: "/images/donate/rainwater-tank.webp",
+        imageAlt: "Large green polyethylene rainwater tank connected to roof guttering beside a timber home"
       },
       {
         amountUsd: 1000,
         shortLabel: "$1k",
         impactTitle: "1 complete Home WASH Station serving 4–6 neighbors",
-        impactDetail:
-          "Funds tank, concrete pad, greywater drainage, and local construction labor from start to finish."
+        impactDetail: "Tank, concrete pad, drainage, and local construction labor.",
+        image: "/images/real-wash-station.webp",
+        imageAlt: "Completed SRCA Home WASH Station rainwater tank and concrete wash basin"
       },
       {
         amountUsd: 2500,
         shortLabel: "$2.5k",
         impactTitle: "Cyclone-safe roof & wall rebuild for 1 vulnerable home",
-        impactDetail:
-          "Reinforces timber framing, corrugated iron roofing, and lockable doors before storm season."
+        impactDetail: "Timber framing, iron roofing, and lockable doors.",
+        image: "/images/real-home-repair-after.webp",
+        imageAlt: "Elevated cyclone-resilient home rebuilt by the SRCA Guadalcanal crew"
       },
       {
         amountUsd: 5000,
         shortLabel: "$5k",
         impactTitle: "5 neighborhood Home WASH Stations across Honiara or outer islands",
-        impactDetail:
-          "Brings daily clean running water and sanitation access to 20+ residents in underserved settlements."
+        impactDetail: "Clean running water and sanitation for 20+ residents.",
+        image: "/images/island-auki-malaita.webp",
+        imageAlt: "Auki harbor and coastal settlements in Malaita Province, Solomon Islands"
       }
     ]
   },
   {
     id: "job-creation",
     label: "Local Jobs & Businesses",
-    tagline: "Real steady employment first, plus locally run SRCA pilot enterprises.",
+    tagline: "Steady local jobs first, then locally run pilots.",
     pillars: ["job-creation"],
     image: "/images/real-womens-cafe-team.webp",
     imageAlt: "SR&C women's enterprise team planning the Honiara Café & Shave Ice pilot",
@@ -230,57 +256,65 @@ export const DONATE_TRACKS: DonateTrack[] = [
         amountUsd: 5,
         shortLabel: "$5",
         impactTitle: "Hands-on job-readiness workbook for 1 youth trainee",
-        impactDetail:
-          "Covers budgeting, customer service, and small-business bookkeeping sheets in local training."
+        impactDetail: "Budgeting, customer service, and bookkeeping guides.",
+        image: "/images/donate/school-supplies.webp",
+        imageAlt: "Notebooks and pens used for local youth job-readiness training"
       },
       {
         amountUsd: 50,
         shortLabel: "$50",
         impactTitle: "1 week of paid apprenticeship wages for 1 local worker",
-        impactDetail:
-          "Helps fund steady local paychecks while trainees learn reliable schedules and craft skills."
+        impactDetail: "Steady local paycheck during hands-on craft training.",
+        image: "/images/real-small-business-classes.webp",
+        imageAlt: "Local trainees learning practical business and job skills in Honiara"
       },
       {
         amountUsd: 100,
         shortLabel: "$100",
         impactTitle: "Work boots, tools & safety gear for 1 construction crew member",
-        impactDetail:
-          "Equips a Honiara tradesperson with personal protective gear and basic hand tools."
+        impactDetail: "Protective gear and hand tools for a Honiara tradesperson.",
+        image: "/images/donate/work-tools.webp",
+        imageAlt: "Leather work boots, hammer, measuring tape, hand saw, and gloves on a timber bench"
       },
       {
         amountUsd: 250,
         shortLabel: "$250",
         impactTitle: "Seedlings, compost & drip irrigation for 1 farming plot",
-        impactDetail:
-          "Stocks the Guadalcanal Farming & Gardens pilot with productive crops and market packaging."
+        impactDetail: "Crops and supplies for the Guadalcanal Farming pilot.",
+        image: "/images/donate/garden-farm.webp",
+        imageAlt: "Tropical vegetable seedlings growing in raised garden beds with drip irrigation"
       },
       {
         amountUsd: 500,
         shortLabel: "$500",
         impactTitle: "1 month of full-time local crew wages & supervision",
-        impactDetail:
-          "Supports steady salaried employment for a skilled Solomon Islander building community projects."
+        impactDetail: "Salaried employment for a local builder on community projects.",
+        image: "/images/real-construction-crew.webp",
+        imageAlt: "SRCA Honiara local construction crew standing beside a completed WASH facility"
       },
       {
         amountUsd: 1000,
         shortLabel: "$1k",
         impactTitle: "Kitchen & point-of-sale equipment for the Honiara Café pilot",
-        impactDetail:
-          "Helps expand daily revenue and women-led shift hours at SRCA's Café & Shave Ice Shop."
+        impactDetail: "Expands shifts at SRCA's women-led Café & Shave Ice Shop.",
+        image: "/images/real-womens-cafe-team.webp",
+        imageAlt: "SRCA women's enterprise team preparing the Honiara Café pilot"
       },
       {
         amountUsd: 2500,
         shortLabel: "$2.5k",
         impactTitle: "Working capital for Makira HER women's enterprise group",
-        impactDetail:
-          "Funds inventory, transport, and cooperative bookkeeping training for rural women producers."
+        impactDetail: "Inventory, transport, and bookkeeping training in Makira.",
+        image: "/images/island-ulawa-makira.webp",
+        imageAlt: "Ulawa Island coastal community in Makira Province, Solomon Islands"
       },
       {
         amountUsd: 5000,
         shortLabel: "$5k",
         impactTitle: "Launch capital for a new locally staffed micro-enterprise",
-        impactDetail:
-          "Covers startup equipment, initial payroll runway, and mentorship toward self-sufficiency."
+        impactDetail: "Startup equipment, payroll runway, and local mentorship.",
+        image: "/images/real-honiara-team.webp",
+        imageAlt: "SRCA Honiara staff leading locally operated business pilots"
       }
     ]
   }

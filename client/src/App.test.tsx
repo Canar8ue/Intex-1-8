@@ -68,7 +68,9 @@ describe("SRCA Prototype Routes", () => {
     // Moving slider updates amount & impact preview
     const slider = screen.getByLabelText(/Selected gift amount/i);
     fireEvent.change(slider, { target: { value: "2" } });
-    expect(screen.getByRole("button", { name: "Donate $100" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Pledge \$100 & Get Giving Instructions/i })
+    ).toBeInTheDocument();
     expect(screen.getByText(/1 student Chromebook or digital literacy seat/i)).toBeInTheDocument();
 
     // Switching across the 3 category sliders updates focus-specific impacts
@@ -86,18 +88,18 @@ describe("SRCA Prototype Routes", () => {
     expect(screen.getByRole("heading", { name: /Large Donations & Non-Liquid Assets/i })).toBeInTheDocument();
     expect(screen.getByText(/fine art and paintings, gold, silver/i)).toBeInTheDocument();
     expect(screen.getAllByText(/87-1167341/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/IRS Form 8283/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/IRS Form 8283/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/Corey & Janis Lindley/i)).toBeInTheDocument();
     expect(screen.getByText(/Devin Lindley/i)).toBeInTheDocument();
 
     // Quick pledge submission works cleanly
-    fireEvent.click(screen.getByRole("button", { name: /Donate \$50/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Pledge \$50 & Get Giving Instructions/i }));
     fireEvent.change(screen.getByLabelText(/Full name/i), { target: { value: "Alex Donor" } });
     fireEvent.change(screen.getByLabelText(/Email for tax receipt/i), {
       target: { value: "alex@example.com" }
     });
     fireEvent.click(screen.getByLabelText(/I consent to SRCA storing this request/i));
-    fireEvent.click(screen.getByRole("button", { name: /Confirm & get receipt details/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Confirm pledge & get receipt details/i }));
     expect(await screen.findByText(/Thank you — gift reference/i)).toBeInTheDocument();
   });
 

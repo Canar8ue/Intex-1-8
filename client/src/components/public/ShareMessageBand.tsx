@@ -89,16 +89,15 @@ export function ShareMessageBand({
   const innerContent = (
     <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
       <div className="max-w-xl">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#175C3E]">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#136F4A]">
           <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{eyebrow}</span>
         </div>
-        <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#111820] sm:text-3xl">
+        <h2 className="mt-2 font-serif-display text-2xl font-bold tracking-tight text-[#0E2A47] sm:text-3xl">
           {heading}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-[#4E5D6C]">
-          <strong className="font-semibold text-[#111820]">{lead}</strong>{" "}
-          {body}
+        <p className="mt-2 text-sm sm:text-base leading-relaxed text-[#526273]">
+          <strong className="font-semibold text-[#0E2A47]">{lead}</strong> {body}
         </p>
       </div>
 
@@ -106,7 +105,7 @@ export function ShareMessageBand({
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-2 rounded-full bg-[#0F4477] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#0B335A] transition-colors cursor-pointer"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0D4F8B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#093B6A] transition-colors cursor-pointer"
         >
           {copied ? (
             <>
@@ -127,9 +126,11 @@ export function ShareMessageBand({
             href={item.href}
             target={item.external ? "_blank" : undefined}
             rel={item.external ? "noreferrer" : undefined}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE6EF] bg-white px-4 py-2.5 text-sm font-medium text-[#111820] hover:bg-[#F7F9FB] hover:border-[#B9CDE1] transition-colors"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#E3E7EC] bg-white px-4 py-2.5 text-sm font-medium text-[#0E2A47] hover:bg-[#F8F4E8] hover:border-[#CFD6DF] transition-colors"
           >
-            {item.label === "Email" && <Mail className="h-3.5 w-3.5 text-[#0F4477]" aria-hidden="true" />}
+            {item.label === "Email" && (
+              <Mail className="h-3.5 w-3.5 text-[#0D4F8B]" aria-hidden="true" />
+            )}
             <span>{item.label}</span>
           </a>
         ))}
@@ -139,15 +140,15 @@ export function ShareMessageBand({
 
   if (variant === "card") {
     return (
-      <section className="rounded-2xl border border-[#E2E8EE] bg-[#F7F9FB] p-7 sm:p-8">
+      <section className="rounded-xl border border-[#E3E7EC] bg-white p-6 sm:p-8 shadow-2xs">
         {innerContent}
       </section>
     );
   }
 
   return (
-    <section className="bg-white py-14 border-b border-[#E2E8EE]">
-      <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8 xl:px-12">{innerContent}</div>
+    <section className="border-y border-[#E3E7EC] bg-[#E8F2FC]/65 py-12 sm:py-14">
+      <div className="mx-auto max-w-7xl px-6 lg:px-8">{innerContent}</div>
     </section>
   );
 }

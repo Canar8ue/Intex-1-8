@@ -13,6 +13,9 @@ import { UniversityBoardPage } from "./pages/public/UniversityBoardPage";
 import { ContactPage } from "./pages/public/ContactPage";
 import { DonatePage } from "./pages/public/DonatePage";
 import { PrivacyPolicyPage } from "./pages/public/PrivacyPolicyPage";
+import { AccessibilityPage } from "./pages/public/AccessibilityPage";
+import { TermsPage } from "./pages/public/TermsPage";
+import { NotFoundPage } from "./pages/public/NotFoundPage";
 
 const AdminLayout = lazy(() =>
   import("./layouts/AdminLayout").then((m) => ({ default: m.AdminLayout }))
@@ -114,6 +117,8 @@ const ROUTE_TITLES: { match: (path: string) => boolean; title: string }[] = [
   { match: (p) => p.startsWith("/university-board"), title: "University Project Board — SRCA" },
   { match: (p) => p.startsWith("/contact"), title: "Contact — Solomon Rise & Care Association" },
   { match: (p) => p.startsWith("/privacy"), title: "Privacy Policy — SRCA" },
+  { match: (p) => p.startsWith("/accessibility"), title: "Accessibility Statement (WCAG 2.2 AA) — SRCA" },
+  { match: (p) => p.startsWith("/terms"), title: "Terms of Use & Legal Disclaimers — SRCA" },
   { match: (p) => p.startsWith("/field"), title: "SRCA Field PWA — Offline Operations" },
   { match: (p) => p.startsWith("/admin"), title: "SRCA Staff Admin Portal" },
   { match: (p) => p.startsWith("/demo"), title: "Wantok — SRCA Presentation" }
@@ -172,6 +177,9 @@ export function AppRoutes() {
           <Route path="/university-board" element={<UniversityBoardPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
+          <Route path="/accessibility" element={<AccessibilityPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
 
         <Route path="/admin" element={<AdminLayout />}>
