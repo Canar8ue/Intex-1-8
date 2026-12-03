@@ -107,6 +107,30 @@ function RealArchipelagoSvg({ minimal }: { minimal: boolean }) {
         ))}
       </g>
       <g
+        stroke={minimal ? "#94A3B8" : "#7E9C8E"}
+        strokeWidth="0.85"
+        strokeLinecap="round"
+        aria-hidden="true"
+      >
+        {ISLAND_LABELS.map((lbl) => (
+          <g key={`${lbl.name}-leader`}>
+            <line
+              x1={lbl.lineStartX}
+              y1={lbl.lineStartY}
+              x2={lbl.targetX}
+              y2={lbl.targetY}
+            />
+            <circle
+              cx={lbl.targetX}
+              cy={lbl.targetY}
+              r="1.4"
+              fill={minimal ? "#64748B" : "#5F8A76"}
+              stroke="none"
+            />
+          </g>
+        ))}
+      </g>
+      <g
         fill={minimal ? "#64748B" : "#4E6E61"}
         fontFamily="var(--font-sans)"
         fontSize={minimal ? "8.5" : "9"}

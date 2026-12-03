@@ -40,41 +40,79 @@ export const SOLOMON_ISLAND_PATHS: string[] = [
   "M 210.5 73.4 L 210.5 74.9 L 210.3 75.7 L 207.1 76.5 L 205.5 79.5 L 205.4 78.8 L 205.2 78.4 L 198.1 77.0 L 197.3 76.2 L 197.0 75.0 L 197.6 73.6 L 195.2 74.8 L 195.1 75.7 L 190.5 73.6 L 187.3 73.3 L 185.5 73.9 L 183.3 70.6 L 182.5 69.7 L 181.7 69.4 L 179.2 70.3 L 179.7 69.4 L 179.1 68.4 L 173.9 65.7 L 168.2 59.0 L 167.5 57.0 L 165.7 55.9 L 159.2 46.5 L 153.7 43.6 L 145.5 36.4 L 145.1 35.5 L 144.6 32.2 L 144.6 30.9 L 145.1 30.1 L 147.1 28.3 L 150.8 28.8 L 152.8 31.2 L 154.3 30.9 L 156.6 31.6 L 158.2 32.8 L 161.3 36.4 L 162.2 37.1 L 164.9 39.0 L 167.5 39.7 L 171.3 42.3 L 173.9 43.5 L 177.8 44.7 L 179.0 46.3 L 180.9 46.5 L 185.6 51.6 L 186.6 58.1 L 189.7 63.9 L 190.6 63.3 L 190.9 63.0 L 191.4 64.1 L 192.2 64.9 L 195.3 65.9 L 196.7 69.2 L 200.0 70.6 L 201.8 72.7 L 202.2 72.7 L 202.3 71.7 L 205.4 72.3 L 209.4 71.3 L 210.2 71.9 Z"
 ];
 
-export const ISLAND_LABELS: { name: string; x: number; y: number }[] = [
+export interface IslandLabel {
+  name: string;
+  x: number;
+  y: number;
+  lineStartX: number;
+  lineStartY: number;
+  targetX: number;
+  targetY: number;
+}
+
+export const ISLAND_LABELS: IslandLabel[] = [
   {
-    "name": "Choiseul",
-    "x": 214.0,
-    "y": 38.0
+    name: "Choiseul",
+    x: 214.0,
+    y: 38.0,
+    lineStartX: 186.0,
+    lineStartY: 36.5,
+    targetX: 179.0,
+    targetY: 46.3
   },
   {
-    "name": "Western Province",
-    "x": 196.0,
-    "y": 184.0
+    name: "Western Province",
+    x: 196.0,
+    y: 184.0,
+    lineStartX: 196.0,
+    lineStartY: 173.0,
+    targetX: 200.3,
+    targetY: 159.2
   },
   {
-    "name": "Santa Isabel",
-    "x": 346.0,
-    "y": 94.0
+    name: "Santa Isabel",
+    x: 346.0,
+    y: 94.0,
+    lineStartX: 334.0,
+    lineStartY: 98.0,
+    targetX: 324.5,
+    targetY: 113.4
   },
   {
-    "name": "Guadalcanal",
-    "x": 372.0,
-    "y": 250.0
+    name: "Guadalcanal",
+    x: 372.0,
+    y: 250.0,
+    lineStartX: 372.0,
+    lineStartY: 239.0,
+    targetX: 373.5,
+    targetY: 226.1
   },
   {
-    "name": "Malaita",
-    "x": 468.0,
-    "y": 156.0
+    name: "Malaita",
+    x: 468.0,
+    y: 156.0,
+    lineStartX: 444.0,
+    lineStartY: 153.5,
+    targetX: 422.4,
+    targetY: 154.0
   },
   {
-    "name": "Makira",
-    "x": 472.0,
-    "y": 306.0
+    name: "Makira",
+    x: 472.0,
+    y: 306.0,
+    lineStartX: 472.0,
+    lineStartY: 295.0,
+    targetX: 476.0,
+    targetY: 285.2
   },
   {
-    "name": "Rennell",
-    "x": 378.0,
-    "y": 365.0
+    name: "Rennell",
+    x: 378.0,
+    y: 365.0,
+    lineStartX: 378.0,
+    lineStartY: 354.0,
+    targetX: 384.3,
+    targetY: 347.8
   }
 ];
 

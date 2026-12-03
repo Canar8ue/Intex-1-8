@@ -530,6 +530,27 @@ export function ArchipelagoStageMap({
         ))}
       </g>
 
+      {/* Island label leader lines */}
+      <g
+        stroke={darkMode ? "rgba(226,236,245,0.42)" : "#7E9C8E"}
+        strokeWidth="0.85"
+        strokeLinecap="round"
+        aria-hidden="true"
+      >
+        {ISLAND_LABELS.map((lbl) => (
+          <g key={`${lbl.name}-leader`}>
+            <line x1={lbl.lineStartX} y1={lbl.lineStartY} x2={lbl.targetX} y2={lbl.targetY} />
+            <circle
+              cx={lbl.targetX}
+              cy={lbl.targetY}
+              r="1.4"
+              fill={darkMode ? "rgba(226,236,245,0.65)" : "#5F8A76"}
+              stroke="none"
+            />
+          </g>
+        ))}
+      </g>
+
       {/* Island labels */}
       <g
         fill={darkMode ? "rgba(226,236,245,0.68)" : "#4E6E61"}
