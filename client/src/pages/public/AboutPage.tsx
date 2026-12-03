@@ -131,45 +131,12 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* How Our Work Stays Local */}
-      <section className="bg-white py-16 sm:py-20">
-        <div className="mx-auto max-w-6xl px-6 lg:px-8">
-          <Reveal>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D4F8B]">
-              Our Model
-            </p>
-            <h2 className="mt-2 font-serif-display text-3xl font-bold tracking-tight text-[#0E2A47] sm:text-4xl">
-              How our work stays local
-            </h2>
-          </Reveal>
-
-          <Reveal delay={1} className="mt-8 grid gap-6 md:grid-cols-2">
-            {principles.map((item) => (
-              <div
-                key={item.label}
-                className="rounded-xl border border-[#E3E7EC] bg-white p-7 shadow-2xs"
-              >
-                <h3 className={`text-xs font-semibold uppercase tracking-[0.18em] ${item.tone}`}>
-                  {item.label}
-                </h3>
-                <p className="mt-3 text-base leading-relaxed text-[#0E2A47]">{item.body}</p>
-              </div>
-            ))}
-          </Reveal>
-        </div>
-      </section>
-
       {/* People Behind the Work */}
-      <section className="border-y border-[#E3E7EC] bg-[#F8F4E8]/60 py-16 sm:py-20">
+      <section className="bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-6 lg:px-8 space-y-12">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D4F8B]">
-              Leadership
-            </p>
-            <h2 className="mt-2 font-serif-display text-3xl font-bold tracking-tight text-[#0E2A47]">
-              People behind the work
-            </h2>
-          </div>
+          <h2 className="font-serif-display text-3xl font-bold tracking-tight text-[#0E2A47] sm:text-4xl">
+            People behind the work
+          </h2>
 
           <Reveal className="grid gap-6 lg:grid-cols-2">
             <article className="overflow-hidden rounded-xl border border-[#E3E7EC] bg-white shadow-2xs flex flex-col sm:flex-row">
@@ -263,15 +230,37 @@ export function AboutPage() {
         </div>
       </section>
 
+      {/* How Our Work Stays Local */}
+      <section className="border-y border-[#E3E7EC] bg-[#F8F4E8]/60 py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-6 lg:px-8">
+          <Reveal>
+            <h2 className="font-serif-display text-3xl font-bold tracking-tight text-[#0E2A47] sm:text-4xl">
+              How our work stays local
+            </h2>
+          </Reveal>
+
+          <Reveal delay={1} className="mt-8 grid gap-6 md:grid-cols-2">
+            {principles.map((item) => (
+              <div
+                key={item.label}
+                className="rounded-xl border border-[#E3E7EC] bg-white p-7 shadow-2xs"
+              >
+                <h3 className={`text-xs font-semibold uppercase tracking-[0.18em] ${item.tone}`}>
+                  {item.label}
+                </h3>
+                <p className="mt-3 text-base leading-relaxed text-[#0E2A47]">{item.body}</p>
+              </div>
+            ))}
+          </Reveal>
+        </div>
+      </section>
+
       {/* Partners & Pathways Forward */}
       <section className="bg-white pt-16 pb-24 sm:pt-20">
         <div className="mx-auto max-w-6xl px-6 lg:px-8">
           <Reveal className="grid gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D4F8B]">
-                Community
-              </p>
-              <h2 className="mt-2 font-serif-display text-3xl font-bold text-[#0E2A47]">
+              <h2 className="font-serif-display text-3xl font-bold text-[#0E2A47]">
                 Partners &amp; Ecosystem
               </h2>
               <ul className="mt-6 divide-y divide-[#E3E7EC] border-y border-[#E3E7EC] text-sm">
