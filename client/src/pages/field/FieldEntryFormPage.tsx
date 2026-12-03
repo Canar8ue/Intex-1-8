@@ -1268,7 +1268,7 @@ export function FieldEntryFormPage() {
                       type="button"
                       onClick={() => {
                         const sample =
-                          "Mifala fixim wara borehole lo Auki fo 24 households. Flow hem gud tumas.";
+                          "Mifala fixim wara borehole lo Auki fo 24 pipol. Flow hem gud tumas.";
                         setManualVoiceText(sample);
                         runVoiceExtract({ transcriptText: sample });
                       }}
@@ -1298,8 +1298,8 @@ export function FieldEntryFormPage() {
                     }}
                     placeholder={
                       fieldLang === "pis"
-                        ? "Eksampol: Mifala fiksim 1 baehol lo Auki fo 24 famelis..."
-                        : "e.g. Fixed 1 borehole in Auki for 24 families..."
+                        ? "Eksampol: Mifala fiksim 1 baehol lo Auki fo 24 pipol..."
+                        : "e.g. Fixed 1 borehole in Auki for 24 people..."
                     }
                     className="w-full rounded-lg border border-[#CBD8E3] p-2.5 text-sm"
                   />
