@@ -101,7 +101,7 @@ export function SrcaLogo({
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 264 48"
+      viewBox="0 0 290 48"
       className={className}
       role="img"
       aria-label="Solomon Rise and Care Association"
@@ -119,14 +119,14 @@ export function SrcaLogo({
       </text>
       <text
         x="60"
-        y="38"
+        y="39"
         fontFamily="var(--font-sans)"
-        fontSize="10.5"
-        fontWeight="500"
+        fontSize="11.5"
+        fontWeight="600"
         letterSpacing="0.06em"
         fill={muted}
       >
-        SOLOMON ISLANDS
+        ASSOCIATION · SOLOMON ISLANDS
       </text>
     </svg>
   );

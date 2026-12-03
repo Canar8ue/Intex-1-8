@@ -137,7 +137,14 @@ function RealArchipelagoSvg({ minimal }: { minimal: boolean }) {
         letterSpacing="0.06em"
       >
         {ISLAND_LABELS.map((lbl) => (
-          <text key={lbl.name} x={lbl.x} y={lbl.y} textAnchor="middle" className="select-none">
+          <text
+            key={lbl.name}
+            x={lbl.x}
+            y={lbl.y}
+            textAnchor="middle"
+            textDecoration="underline"
+            className="select-none"
+          >
             {lbl.name.toUpperCase()}
           </text>
         ))}

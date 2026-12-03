@@ -321,8 +321,13 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 1. WHERE WE WORK */}
-      <section className="bg-white py-20 sm:py-24">
+      {/* 1. WHERE YOUR SUPPORT GOES */}
+      <section className="border-b border-[#E2E8EE] bg-[#F7F9FB] py-20 sm:py-24">
+        <SupportStewardshipSection entries={approvedStories} />
+      </section>
+
+      {/* 2. WHERE WE WORK */}
+      <section className="border-b border-[#E2E8EE] bg-white py-20 sm:py-24">
         <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8 xl:px-12">
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-24">
             <div>
@@ -351,11 +356,6 @@ export function HomePage() {
             </div>
           </div>
         </div>
-      </section>
-
-      {/* 2. WHERE YOUR SUPPORT GOES */}
-      <section className="border-y border-[#E2E8EE] bg-[#F7F9FB] py-20 sm:py-24">
-        <SupportStewardshipSection entries={approvedStories} />
       </section>
 
       {/* 3. WHY IT MATTERS & 4. THE DIGITAL DIVIDE */}
