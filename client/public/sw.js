@@ -1,6 +1,5 @@
-const CACHE_NAME = "srca-field-shell-v2";
+const CACHE_NAME = "srca-field-shell-v3";
 const APP_SHELL_URLS = [
-  "/",
   "/field",
   "/field/new",
   "/field/inbox",

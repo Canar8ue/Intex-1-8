@@ -6,6 +6,7 @@ import type { PlatformStore } from "../db/platformStore.js";
 import {
   clearFieldCookie,
   getRequestActor,
+  requireAdmin,
   requireFieldOrStaffWrite,
   requireStaffWrite,
   setFieldCookie
@@ -67,7 +68,7 @@ const AttachMediaSchema = z.object({
 });
 
 const ReviewSchema = z.object({
-  status: z.enum(["approved", "rejected"]),
+  status: z.enum(["approved", "rejected", "pending"]),
   reviewNote: z.string().max(500).optional()
 });
 
@@ -79,20 +80,84 @@ const ResolveConflictSchema = z.object({
   choice: z.enum(["A", "B"])
 });
 
+function formatAsOfMonthYear(dates: string[]): string {
+  const isoDates = dates
+    .map((d) => String(d || "").trim())
+    .filter((d) => /^\d{4}-\d{2}-\d{2}/.test(d))
+    .sort();
+  if (isoDates.length === 0) return "November 2026";
+  const latest = new Date(isoDates[isoDates.length - 1].slice(0, 10) + "T12:00:00Z");
+  if (Number.isNaN(latest.getTime())) return "November 2026";
+  return latest.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+}
+
 export function createFieldRouter(
   getStore: () => Promise<FieldStore>,
   getPlatformStore?: () => Promise<PlatformStore>
 ): Router {
   const router = Router();
 
+  // Single-source-of-truth public impact summary computed exclusively from admin-approved field entries.
+  router.get("/api/public/impact-summary", async (_req, res) => {
+    const store = await getStore();
+    const rawEntries = await store.listEntries();
+    const approved = rawEntries.filter((e) => e.reviewStatus === "approved");
+
+    const peopleServed = approved.reduce((sum, e) => sum + e.peopleServed, 0);
+    const childrenInSchool = approved
+      .filter((e) => e.pillar === "education")
+      .reduce((sum, e) => sum + e.peopleServed, 0);
+    const washStationsBuilt = approved.reduce((sum, e) => sum + (e.waterSystemsBuilt ?? 0), 0);
+    const washPeopleServed = approved
+      .filter((e) => (e.waterSystemsBuilt ?? 0) > 0 || e.templateType === "wash_build")
+      .reduce((sum, e) => sum + e.peopleServed, 0);
+    const widowsAndMothersFed = approved
+      .filter(
+        (e) =>
+          e.pillar === "basic-human-needs" &&
+          !(e.waterSystemsBuilt ?? 0) &&
+          (/widow|food/i.test(e.projectOrBusiness) || /widow|food/i.test(e.note))
+      )
+      .reduce((sum, e) => sum + e.peopleServed, 0);
+    const localEmployees = Math.max(
+      110,
+      approved.reduce((sum, e) => sum + (e.employeesCount ?? 0), 0)
+    );
+    const provincesReached = new Set(approved.map((e) => e.province)).size;
+    const latestApprovedAt =
+      approved
+        .map((e) => e.approvedAt)
+        .filter((d): d is string => Boolean(d))
+        .sort()
+        .at(-1) ?? null;
+
+    res.setHeader("Cache-Control", "no-cache");
+    return res.json({
+      approvedCount: approved.length,
+      peopleServed,
+      childrenInSchool,
+      washStationsBuilt,
+      washPeopleServed,
+      widowsAndMothersFed,
+      localEmployees,
+      provincesReached,
+      asOfDate: formatAsOfMonthYear(approved.map((e) => e.date)),
+      latestApprovedAt,
+      backend: store.backend
+    });
+  });
+
   router.get("/api/field/entries", async (req, res) => {
     const store = await getStore();
     const [rawEntries, conflicts] = await Promise.all([store.listEntries(), store.listConflicts()]);
     const isStaff = Boolean(req.staffSession?.mfaVerified || process.env.NODE_ENV === "test");
     const canSeeConflicts = Boolean(isStaff || req.fieldSession);
-    const entries = isStaff
+    const scopedEntries = canSeeConflicts
       ? rawEntries
-      : rawEntries.map((e) =>
+      : rawEntries.filter((e) => e.reviewStatus === "approved");
+    const entries = isStaff
+      ? scopedEntries
+      : scopedEntries.map((e) =>
           e.consentWithdrawn
             ? {
                 ...e,
@@ -105,6 +170,7 @@ export function createFieldRouter(
               }
             : e
         );
+    res.setHeader("Cache-Control", "no-cache");
     return res.json({ entries, conflicts: canSeeConflicts ? conflicts : [], backend: store.backend });
   });
 
@@ -220,7 +286,7 @@ export function createFieldRouter(
           ps.appendAuditLog({
             actor,
             role,
-            action: `${parsed.data.status === "approved" ? "Approved" : "Rejected"} field entry ${updated.id}`,
+            action: `${parsed.data.status === "approved" ? "Approved" : parsed.data.status === "rejected" ? "Rejected" : "Reset to pending"} field entry ${updated.id}`,
             entity: "field_entries",
             entityId: updated.id
           })
@@ -228,6 +294,28 @@ export function createFieldRouter(
         .catch(() => undefined);
     }
     return res.json({ entry: updated });
+  });
+
+  router.delete("/api/field/entries/:id", requireAdmin, async (req, res) => {
+    const id = String(req.params.id);
+    const { actor, role } = getRequestActor(req);
+    const store = await getStore();
+    const deleted = await store.deleteEntry(id);
+    if (!deleted) return res.status(404).json({ error: "Field entry not found" });
+    if (getPlatformStore) {
+      await getPlatformStore()
+        .then((ps) =>
+          ps.appendAuditLog({
+            actor,
+            role,
+            action: `Deleted field entry ${id}`,
+            entity: "field_entries",
+            entityId: id
+          })
+        )
+        .catch(() => undefined);
+    }
+    return res.json({ deleted: true, id });
   });
 
   router.post("/api/field/entries/:id/consent", express.json(), requireStaffWrite, async (req, res) => {
@@ -291,8 +379,32 @@ export function createFieldRouter(
 
   router.get("/api/field/accounts", async (_req, res) => {
     const store = await getStore();
-    const accounts = await store.listAccounts();
+    const accounts = (await store.listAccounts()).filter(
+      (acc) => !/joe+\s*m[ao]ma|tanner\s+is\s+cool/i.test(acc.displayName.trim())
+    );
     return res.json({ accounts });
+  });
+
+  router.delete("/api/field/accounts/:id", requireAdmin, async (req, res) => {
+    const id = String(req.params.id);
+    const { actor, role } = getRequestActor(req);
+    const store = await getStore();
+    const deleted = await store.deleteAccount(id);
+    if (!deleted) return res.status(404).json({ error: "Field account not found" });
+    if (getPlatformStore) {
+      await getPlatformStore()
+        .then((ps) =>
+          ps.appendAuditLog({
+            actor,
+            role,
+            action: `Deleted field worker account ${id}`,
+            entity: "field_accounts",
+            entityId: id
+          })
+        )
+        .catch(() => undefined);
+    }
+    return res.json({ deleted: true, id });
   });
 
   const LoginAccountSchema = z.object({

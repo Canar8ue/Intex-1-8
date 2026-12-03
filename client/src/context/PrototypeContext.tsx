@@ -206,6 +206,7 @@ interface PrototypeContextValue {
   runTenEntryOfflineTest: () => number;
   triggerOfflineConflictDemo: () => Promise<void>;
   refreshFieldEntries: () => Promise<void>;
+  ensureRouteData: (pathname: string) => void;
 }
 
 const PrototypeContext = createContext<PrototypeContextValue | null>(null);
@@ -313,6 +314,10 @@ export function PrototypeProvider({
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(INITIAL_AUDIT_LOGS);
 
   const hydratedRef = useRef(false);
+  const authSessionRequestedRef = useRef(effectiveInitialSession !== null);
+  const fieldAccountsRequestedRef = useRef(false);
+  const universityBoardRequestedRef = useRef(false);
+  const lastFieldRefreshRef = useRef(0);
   const fieldEntriesRef = useRef<FieldEntry[]>(fieldEntries);
   const donorUpdatesRef = useRef<DonorUpdateDraft[]>(donorUpdates);
   useEffect(() => {
@@ -352,6 +357,7 @@ export function PrototypeProvider({
 
   const refreshFieldEntries = useCallback(async () => {
     if (isOfflineMode || demoPreviewMode) return;
+    lastFieldRefreshRef.current = Date.now();
     try {
       const resp = await fetch("/api/field/entries", { credentials: "include" });
       if (!resp.ok) return;
@@ -370,19 +376,25 @@ export function PrototypeProvider({
     }
   }, [isOfflineMode, demoPreviewMode]);
 
-  const refreshPublicPlatformData = useCallback(async () => {
+  const refreshCmsPages = useCallback(async () => {
     if (isOfflineMode || demoPreviewMode) return;
     try {
-      const [cmsRes, uniRes] = await Promise.all([
-        fetch("/api/cms/pages", { credentials: "include" }),
-        fetch("/api/university/board", { credentials: "include" })
-      ]);
+      const cmsRes = await fetch("/api/cms/pages", { credentials: "include" });
       if (cmsRes.ok) {
         const cmsData = (await cmsRes.json()) as { pages?: CmsPageItem[] };
         if (Array.isArray(cmsData.pages) && cmsData.pages.length > 0) {
           setCmsPages(cmsData.pages);
         }
       }
+    } catch {
+      // Offline / unit-test fallback preserves seeded state
+    }
+  }, [isOfflineMode, demoPreviewMode]);
+
+  const refreshUniversityBoard = useCallback(async () => {
+    if (isOfflineMode || demoPreviewMode) return;
+    try {
+      const uniRes = await fetch("/api/university/board", { credentials: "include" });
       if (uniRes.ok) {
         const uniData = (await uniRes.json()) as {
           problems?: UniversityProblem[];
@@ -402,7 +414,108 @@ export function PrototypeProvider({
     } catch {
       // Offline / unit-test fallback preserves seeded state
     }
-  }, [isOfflineMode]);
+  }, [isOfflineMode, demoPreviewMode]);
+
+  const refreshFieldAccounts = useCallback(async () => {
+    if (isOfflineMode || demoPreviewMode) return;
+    try {
+      const r = await fetch("/api/field/accounts", { credentials: "include" });
+      if (!r.ok) return;
+      const data = (await r.json()) as { accounts?: FieldAccount[] } | null;
+      if (data && Array.isArray(data.accounts) && data.accounts.length > 0) {
+        setFieldAccounts(sanitizeFieldAccounts(data.accounts));
+      }
+    } catch {
+      // Safe fallback to cached/seeded accounts when offline
+    }
+  }, [isOfflineMode, demoPreviewMode]);
+
+  const checkStaffSession = useCallback(() => {
+    if (effectiveInitialSession !== null || authSessionRequestedRef.current) return;
+    authSessionRequestedRef.current = true;
+    setAuthLoading(true);
+    fetch("/api/auth/session", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { authenticated?: boolean; session?: StaffSession | null } | null) => {
+        if (data?.authenticated && data.session) {
+          setStaffSession(data.session);
+          setRole(data.session.role);
+          setMfaVerified(Boolean(data.session.mfaVerified));
+        } else {
+          setStaffSession(null);
+          setMfaVerified(false);
+        }
+      })
+      .catch(() => {
+        setStaffSession(null);
+        setMfaVerified(false);
+      })
+      .finally(() => {
+        setAuthLoading(false);
+      });
+  }, [effectiveInitialSession]);
+
+  const refreshPublicPlatformData = useCallback(async () => {
+    await Promise.all([refreshCmsPages(), refreshUniversityBoard()]);
+  }, [refreshCmsPages, refreshUniversityBoard]);
+
+  const ensureRouteData = useCallback(
+    (pathname: string) => {
+      if (demoPreviewMode) return;
+      const browserOnline = typeof navigator === "undefined" || navigator.onLine !== false;
+      if (pathname.startsWith("/admin")) {
+        checkStaffSession();
+        if (browserOnline && !isOfflineMode) {
+          if (!universityBoardRequestedRef.current) {
+            universityBoardRequestedRef.current = true;
+            void refreshUniversityBoard();
+          }
+          if (!fieldAccountsRequestedRef.current) {
+            fieldAccountsRequestedRef.current = true;
+            void refreshFieldAccounts();
+          }
+        }
+      } else if (pathname.startsWith("/field")) {
+        if (browserOnline && !isOfflineMode && !fieldAccountsRequestedRef.current) {
+          fieldAccountsRequestedRef.current = true;
+          void refreshFieldAccounts();
+        }
+      } else if (
+        pathname.startsWith("/university-board") ||
+        pathname.startsWith("/contact") ||
+        pathname.startsWith("/get-involved")
+      ) {
+        if (browserOnline && !isOfflineMode && !universityBoardRequestedRef.current) {
+          universityBoardRequestedRef.current = true;
+          void refreshUniversityBoard();
+        }
+      }
+
+      if (
+        browserOnline &&
+        !isOfflineMode &&
+        !demoWalkthroughMode &&
+        (pathname === "/" ||
+          pathname.startsWith("/impact-map") ||
+          pathname.startsWith("/work") ||
+          pathname.startsWith("/about") ||
+          pathname.startsWith("/businesses"))
+      ) {
+        if (Date.now() - lastFieldRefreshRef.current > 4000) {
+          void refreshFieldEntries();
+        }
+      }
+    },
+    [
+      checkStaffSession,
+      demoPreviewMode,
+      demoWalkthroughMode,
+      isOfflineMode,
+      refreshFieldAccounts,
+      refreshFieldEntries,
+      refreshUniversityBoard
+    ]
+  );
 
   const refreshStaffPlatformData = useCallback(async () => {
     if (isOfflineMode || demoPreviewMode) return;
@@ -458,35 +571,22 @@ export function PrototypeProvider({
     ]);
   }, [refreshPublicPlatformData, refreshStaffPlatformData, staffSession?.mfaVerified]);
 
-  // Hydrate staff cookie session on mount (unless explicitly seeded in tests or embedded demo preview)
+  // Live refresh approved field entries when returning to the tab (keeps Home KPIs synced with Admin approvals)
   useEffect(() => {
-    if (effectiveInitialSession !== null) return;
-    let active = true;
-    fetch("/api/auth/session", { credentials: "include" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: { authenticated?: boolean; session?: StaffSession | null } | null) => {
-        if (!active) return;
-        if (data?.authenticated && data.session) {
-          setStaffSession(data.session);
-          setRole(data.session.role);
-          setMfaVerified(Boolean(data.session.mfaVerified));
-        } else {
-          setStaffSession(null);
-          setMfaVerified(false);
-        }
-      })
-      .catch(() => {
-        if (!active) return;
-        setStaffSession(null);
-        setMfaVerified(false);
-      })
-      .finally(() => {
-        if (active) setAuthLoading(false);
-      });
-    return () => {
-      active = false;
+    if (demoPreviewMode || demoWalkthroughMode || typeof window === "undefined") return;
+    const handleLiveRefresh = () => {
+      if (isOfflineMode) return;
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      if (Date.now() - lastFieldRefreshRef.current < 5000) return;
+      void refreshFieldEntries();
     };
-  }, [effectiveInitialSession]);
+    window.addEventListener("focus", handleLiveRefresh);
+    document.addEventListener("visibilitychange", handleLiveRefresh);
+    return () => {
+      window.removeEventListener("focus", handleLiveRefresh);
+      document.removeEventListener("visibilitychange", handleLiveRefresh);
+    };
+  }, [demoPreviewMode, demoWalkthroughMode, isOfflineMode, refreshFieldEntries]);
 
   // Synchronize sandboxed demo state across Slide 11 embedded frames (never mutates server/IndexedDB)
   useEffect(() => {
@@ -645,16 +745,7 @@ export function PrototypeProvider({
       const browserOnline = typeof navigator === "undefined" || navigator.onLine !== false;
       if (browserOnline) {
         refreshFieldEntries();
-        refreshPublicPlatformData();
-        fetch("/api/field/accounts", { credentials: "include" })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((data: { accounts?: FieldAccount[] } | null) => {
-            if (!active || !data) return;
-            if (Array.isArray(data.accounts) && data.accounts.length > 0) {
-              setFieldAccounts(sanitizeFieldAccounts(data.accounts));
-            }
-          })
-          .catch(() => undefined);
+        refreshCmsPages();
         if (Array.isArray(meta.pendingAccounts) && meta.pendingAccounts.length > 0) {
           flushPendingAccounts(meta.pendingAccounts);
         }
@@ -664,7 +755,7 @@ export function PrototypeProvider({
     return () => {
       active = false;
     };
-  }, [flushPendingAccounts, refreshFieldEntries, refreshPublicPlatformData]);
+  }, [flushPendingAccounts, refreshCmsPages, refreshFieldEntries]);
 
   // Refresh protected staff datasets whenever MFA session activates
   useEffect(() => {
@@ -838,6 +929,7 @@ export function PrototypeProvider({
         setOfflinePinHashes((prev) => ({ ...prev, [data.account!.id]: hashed }));
         setCurrentFieldAccount(data.account);
         setLastRecordedByState(data.account.displayName);
+        void refreshFieldEntries();
         return { ok: true };
       } catch {
         // Fall through to offline verification when network unreachable
@@ -880,6 +972,7 @@ export function PrototypeProvider({
         setFieldAccounts((prev) => [...prev, data.account!]);
         setCurrentFieldAccount(data.account);
         setLastRecordedByState(data.account.displayName);
+        void refreshFieldEntries();
         return { ok: true };
       } catch {
         // Offline local fallback creation
@@ -2234,7 +2327,8 @@ export function PrototypeProvider({
         uploadPendingWifiPhotos,
         runTenEntryOfflineTest,
         triggerOfflineConflictDemo,
-        refreshFieldEntries
+        refreshFieldEntries,
+        ensureRouteData
       }}
     >
       {children}

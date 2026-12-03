@@ -13,6 +13,11 @@
   h1, h2, h3 {
     font-family: var(--font-display);
     letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p, li {
+    text-wrap: pretty;
   }
 
   .font-serif-display {
@@ -24,8 +29,23 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--focus-ring, var(--accent));
     outline-offset: 2px;
+  }
+
+  .srca-map-pin:focus-visible .srca-map-focus-ring {
+    opacity: 1;
+  }
+
+  footer,
+  .srca-dark-surface {
+    --focus-ring: #F5C423;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 }
 
@@ -1069,7 +1089,7 @@
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 10px;
+  height: 18px;
   border-radius: 9999px;
   background: linear-gradient(
     to right,
@@ -1082,7 +1102,7 @@
 }
 
 .donate-slider::-webkit-slider-runnable-track {
-  height: 10px;
+  height: 18px;
   border-radius: 9999px;
   background: transparent;
 }
@@ -1090,40 +1110,55 @@
 .donate-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 26px;
-  height: 26px;
-  margin-top: -8px;
+  width: 36px;
+  height: 36px;
+  margin-top: -9px;
   border-radius: 9999px;
   background: #FFFFFF;
-  border: 3px solid var(--accent);
-  box-shadow: 0 2px 6px rgba(17, 24, 32, 0.16);
-  transition: transform 150ms ease, border-color 150ms ease;
+  border: 4px solid var(--accent);
+  box-shadow: 0 3px 10px rgba(14, 42, 71, 0.22);
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .donate-slider:hover::-webkit-slider-thumb {
-  transform: scale(1.06);
+  transform: scale(1.07);
   border-color: var(--accent-hover);
+  box-shadow: 0 4px 14px rgba(14, 42, 71, 0.28);
 }
 
 .donate-slider::-moz-range-track {
-  height: 10px;
+  height: 18px;
   border-radius: 9999px;
   background: transparent;
 }
 
 .donate-slider::-moz-range-thumb {
-  width: 26px;
-  height: 26px;
+  width: 36px;
+  height: 36px;
   border-radius: 9999px;
   background: #FFFFFF;
-  border: 3px solid var(--accent);
-  box-shadow: 0 2px 6px rgba(17, 24, 32, 0.16);
-  transition: transform 150ms ease, border-color 150ms ease;
+  border: 4px solid var(--accent);
+  box-shadow: 0 3px 10px rgba(14, 42, 71, 0.22);
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .donate-slider:hover::-moz-range-thumb {
-  transform: scale(1.06);
+  transform: scale(1.07);
   border-color: var(--accent-hover);
+  box-shadow: 0 4px 14px rgba(14, 42, 71, 0.28);
+}
+
+@media (pointer: coarse) {
+  .donate-slider::-webkit-slider-thumb {
+    width: 44px;
+    height: 44px;
+    margin-top: -13px;
+  }
+
+  .donate-slider::-moz-range-thumb {
+    width: 44px;
+    height: 44px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1236,27 +1271,14 @@
   transform: scaleX(1);
 }
 
-@keyframes srcaLineRise {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 108%, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
 .srca-hero-line-mask {
   display: block;
-  overflow: hidden;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
 }
 
 .srca-hero-line {
   display: block;
-  animation: srcaLineRise 760ms cubic-bezier(0.16, 1, 0.3, 1) var(--line-d, 0ms) both;
+  opacity: 1;
+  transform: none;
 }
 
 @keyframes srcaKenBurns {
@@ -1294,35 +1316,32 @@
   animation-play-state: paused !important;
 }
 
+/* Content stays visible by default (never trapped at opacity: 0 before scroll) */
 .srca-reveal {
-  opacity: 0;
-  transform: translate3d(0, 14px, 0);
-  transition:
-    opacity 520ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 1;
+  transform: none;
 }
 
 .srca-reveal.is-visible {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: none;
 }
 
 .srca-delay-1 {
-  transition-delay: 90ms;
+  transition-delay: 0ms;
 }
 
 .srca-delay-2 {
-  transition-delay: 180ms;
+  transition-delay: 0ms;
 }
 
 .srca-delay-3 {
-  transition-delay: 270ms;
+  transition-delay: 0ms;
 }
 
 .srca-bar-reveal {
   transform-origin: bottom;
-  transform: scaleY(0);
-  transition: transform 760ms cubic-bezier(0.16, 1, 0.3, 1) var(--bar-d, 0ms);
+  transform: scaleY(1);
 }
 
 .is-visible .srca-bar-reveal {
@@ -1331,8 +1350,7 @@
 
 .srca-bar-x-reveal {
   transform-origin: left;
-  transform: scaleX(0);
-  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1) 120ms;
+  transform: scaleX(1);
 }
 
 .is-visible .srca-bar-x-reveal {
@@ -1340,16 +1358,13 @@
 }
 
 .srca-fig-reveal {
-  opacity: 0;
-  transform: translate3d(0, 8px, 0) scale(0.92);
-  transition:
-    opacity 420ms ease-out var(--fig-d, 0ms),
-    transform 480ms cubic-bezier(0.34, 1.35, 0.64, 1) var(--fig-d, 0ms);
+  opacity: 1;
+  transform: none;
 }
 
 .is-visible .srca-fig-reveal {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: none;
 }
 
 @keyframes srcaMapPulse {

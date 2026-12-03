@@ -284,7 +284,7 @@ export function FieldHomePage() {
                 </div>
                 <Link
                   to={`/field/new?template=${returnedEntries[0].templateType || "general"}&fix=${encodeURIComponent(returnedEntries[0].id)}`}
-                  className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#C26D10] px-3 text-xs font-bold text-white"
+                  className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#8A4B08] px-3 text-xs font-bold text-white"
                 >
                   {t.returnedAlertBtn}
                 </Link>

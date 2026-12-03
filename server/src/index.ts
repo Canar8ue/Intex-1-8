@@ -39,12 +39,22 @@ if (process.env.NODE_ENV !== "test") {
   }
 }
 
+/**
+ * Creates a PostgreSQL connection pool targeting private-VPC AWS RDS (or local Postgres).
+ * In production, enables TLS; when PGSSLROOTCERT is provided, verifies the RDS CA bundle strictly.
+ */
 function createDbPool(): Pool | null {
   let pool: Pool | null = null;
+  const prodSsl =
+    process.env.NODE_ENV === "production"
+      ? process.env.PGSSLROOTCERT && fs.existsSync(process.env.PGSSLROOTCERT)
+        ? { rejectUnauthorized: true, ca: fs.readFileSync(process.env.PGSSLROOTCERT, "utf-8") }
+        : { rejectUnauthorized: false }
+      : undefined;
   if (process.env.DATABASE_URL) {
     pool = new Pool({
       connectionString: process.env.DATABASE_URL,
-      ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : undefined,
+      ssl: prodSsl,
       connectionTimeoutMillis: 4000
     });
   } else if (process.env.PGHOST && process.env.PGUSER && process.env.PGPASSWORD) {
@@ -54,7 +64,7 @@ function createDbPool(): Pool | null {
       database: process.env.PGDATABASE ?? "srca_db",
       user: process.env.PGUSER,
       password: process.env.PGPASSWORD,
-      ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : undefined,
+      ssl: prodSsl,
       connectionTimeoutMillis: 4000
     });
   }
@@ -94,6 +104,7 @@ export function createApp(
   app.use(
     helmet({
       frameguard: { action: "sameorigin" },
+      referrerPolicy: { policy: "strict-origin-when-cross-origin" },
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
@@ -110,6 +121,15 @@ export function createApp(
       }
     })
   );
+
+  // Restrict browser capabilities strictly to own-origin Field PWA needs and disable ad-cohort tracking
+  app.use((_req, res, next) => {
+    res.setHeader(
+      "Permissions-Policy",
+      "camera=(self), microphone=(self), geolocation=(self), payment=(), interest-cohort=()"
+    );
+    next();
+  });
 
   const allowedOrigins = buildAllowedOrigins();
   app.use(
@@ -283,7 +303,43 @@ export function createApp(
         maxAge: isProduction ? "7d" : 0
       })
     );
+    app.use(
+      "/.well-known",
+      express.static(path.join(publicDir, ".well-known"), {
+        dotfiles: "allow",
+        index: false,
+        maxAge: isProduction ? "1d" : 0
+      })
+    );
     app.use(express.static(publicDir, { index: false, maxAge: isProduction ? "1h" : 0 }));
+  }
+
+  const KNOWN_SPA_EXACT = new Set([
+    "/",
+    "/about",
+    "/work",
+    "/work/education",
+    "/work/basic-human-needs",
+    "/work/job-creation",
+    "/impact-map",
+    "/businesses",
+    "/accountability",
+    "/get-involved",
+    "/donate",
+    "/university-board",
+    "/contact",
+    "/privacy",
+    "/accessibility",
+    "/terms",
+    "/demo",
+    "/prototypes"
+  ]);
+  const KNOWN_SPA_PREFIXES = ["/admin", "/field", "/prototypes/"];
+
+  function isKnownSpaPath(reqPath: string): boolean {
+    const normalized = reqPath.length > 1 && reqPath.endsWith("/") ? reqPath.slice(0, -1) : reqPath;
+    if (KNOWN_SPA_EXACT.has(normalized)) return true;
+    return KNOWN_SPA_PREFIXES.some((prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`) || (prefix.endsWith("/") && normalized.startsWith(prefix)));
   }
 
   // Express 5 safe SPA history fallback supporting both GET and HEAD (skips /api and missing static assets).
@@ -294,6 +350,7 @@ export function createApp(
       req.path.startsWith("/api/") ||
       req.path.startsWith("/assets/") ||
       req.path.startsWith("/images/") ||
+      req.path.startsWith("/docs/") ||
       req.path.startsWith("/__demo-preview/")
     ) {
       return next();
@@ -301,6 +358,9 @@ export function createApp(
     const indexPath = path.join(publicDir, "index.html");
     if (fs.existsSync(indexPath)) {
       res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+      if (!isKnownSpaPath(req.path)) {
+        return res.status(404).sendFile(indexPath);
+      }
       return res.sendFile(indexPath);
     }
     return res.status(404).json({ error: "Frontend bundle not found" });
@@ -322,12 +382,16 @@ export function createApp(
           ? Number((err as { statusCode: number }).statusCode)
           : 500;
     const message = err instanceof Error ? err.message : "Internal server error";
+    const safeMessage =
+      status === 413
+        ? "Request payload too large"
+        : isProduction && status >= 500
+          ? "Internal server error"
+          : message;
     if (req.path === "/api" || req.path.startsWith("/api/")) {
-      return res.status(status).json({
-        error: status === 413 ? "Request payload too large" : message
-      });
+      return res.status(status).json({ error: safeMessage });
     }
-    return res.status(status).send(status >= 500 ? "Internal Server Error" : message);
+    return res.status(status).send(status >= 500 ? "Internal Server Error" : safeMessage);
   });
 
   return app;

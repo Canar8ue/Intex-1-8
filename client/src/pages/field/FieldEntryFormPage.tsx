@@ -916,7 +916,7 @@ export function FieldEntryFormPage() {
                     onClick={() => setRepairWorkType(rt)}
                     className={`min-h-[42px] rounded-xl border px-3 text-xs font-bold ${
                       repairWorkType === rt
-                        ? "border-[#C26D10] bg-[#C26D10] text-white"
+                        ? "border-[#8A4B08] bg-[#8A4B08] text-white"
                         : "border-[#DFCAA7] bg-white text-[#523815]"
                     }`}
                   >
@@ -1029,7 +1029,7 @@ export function FieldEntryFormPage() {
                         if (next) setPersonInPhoto(true);
                       }}
                       className={`min-h-[38px] rounded-lg px-3 font-bold ${
-                        childrenInHousehold ? "bg-[#C26D10] text-white" : "bg-white text-[#4E5D6C]"
+                        childrenInHousehold ? "bg-[#8A4B08] text-white" : "bg-white text-[#4E5D6C]"
                       }`}
                     >
                       {childrenInHousehold ? t.yesLabel : t.noLabel}
@@ -1328,7 +1328,7 @@ export function FieldEntryFormPage() {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder={t.notesBoxPlaceholder}
-              className="mt-2 w-full rounded-2xl border border-[#CBD8E3] bg-[#F8FAFC] p-3 text-sm text-[#0F2C3F] placeholder:text-[#66788A]"
+              className="mt-2 w-full rounded-2xl border border-[#CBD8E3] bg-[#F8FAFC] p-3 text-sm text-[#0F2C3F] placeholder:text-[#4E5D6C]"
             />
           </div>
 

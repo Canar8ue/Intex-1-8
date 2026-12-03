@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Lock, Menu, X } from "lucide-react";
 import { SrcaLogo } from "../components/brand/SrcaLogo";
@@ -16,11 +16,25 @@ const PUBLIC_NAV = [
 
 export function PublicLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const { pathname } = useLocation();
 
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setMenuOpen(false);
+        window.setTimeout(() => menuButtonRef.current?.focus(), 0);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F4E8] text-[#162636]">
@@ -66,18 +80,25 @@ export function PublicLayout() {
           </div>
 
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
-            className="lg:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#E3E7EC] bg-white p-2.5 text-[#0E2A47] hover:bg-[#F8F4E8] transition-colors"
+            className="lg:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#E3E7EC] bg-white p-2.5 text-[#0E2A47] hover:bg-[#F8F4E8] transition-colors cursor-pointer"
             aria-expanded={menuOpen}
+            aria-controls="mobile-primary-nav"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
           >
-            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {menuOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
           </button>
         </div>
 
         {menuOpen && (
           <nav
+            id="mobile-primary-nav"
             className="lg:hidden border-t border-[#E3E7EC] bg-white px-4 py-5 space-y-1.5 shadow-md"
             aria-label="Mobile navigation"
           >
@@ -106,19 +127,28 @@ export function PublicLayout() {
               >
                 Get Involved
               </Link>
-              <Link
-                to="/admin"
-                onClick={() => setMenuOpen(false)}
-                className="flex min-h-[44px] items-center justify-center rounded-full border border-[#E3E7EC] bg-[#F2F5F8] px-4 py-2.5 text-center text-sm font-semibold text-[#0E2A47] hover:bg-[#E8F2FC]"
-              >
-                Staff Portal
-              </Link>
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  to="/field"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex min-h-[44px] items-center justify-center rounded-full border border-[#E3E7EC] bg-[#F2F5F8] px-4 py-2.5 text-center text-sm font-semibold text-[#0E2A47] hover:bg-[#E8F2FC]"
+                >
+                  Field App
+                </Link>
+                <Link
+                  to="/admin"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex min-h-[44px] items-center justify-center rounded-full border border-[#E3E7EC] bg-[#F2F5F8] px-4 py-2.5 text-center text-sm font-semibold text-[#0E2A47] hover:bg-[#E8F2FC]"
+                >
+                  Staff Portal
+                </Link>
+              </div>
             </div>
           </nav>
         )}
       </header>
 
-      <main id="main-content" className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1">
         <Outlet />
       </main>
 
@@ -136,8 +166,9 @@ export function PublicLayout() {
                   Advancing education, clean water, safe homes, and local livelihoods across the
                   Solomon Islands with local Church and community leadership.
                 </p>
-                <p className="text-[11px] font-medium text-[#8FA8C2]">
-                  Charitable Trust CT 134 of 2026 · Honiara, Solomon Islands
+                <p className="text-[11px] font-medium text-[#B9CBE0]">
+                  Charitable Trust CT 134 of 2026 (Honiara) · U.S. 501(c)(3) Partner: Orchard
+                  Charities (EIN 87-1167341)
                 </p>
               </div>
 
@@ -145,13 +176,13 @@ export function PublicLayout() {
                 <h2 className="text-xs font-extrabold uppercase tracking-[0.14em] text-white">
                   Explore
                 </h2>
-                <div className="mt-2 mb-4 h-[2px] w-6 rounded-full bg-[#F5C423]" aria-hidden="true" />
-                <ul className="space-y-2.5 text-xs font-medium text-[#D8E5F0]">
-                  <li><Link to="/work" className="hover:text-white transition-colors">Our Work</Link></li>
-                  <li><Link to="/impact-map" className="hover:text-white transition-colors">Impact Map</Link></li>
-                  <li><Link to="/businesses" className="hover:text-white transition-colors">Our Businesses</Link></li>
-                  <li><Link to="/accountability" className="hover:text-white transition-colors">Accountability</Link></li>
-                  <li><Link to="/about" className="hover:text-white transition-colors">About SRCA</Link></li>
+                <div className="mt-2 mb-2 h-[2px] w-6 rounded-full bg-[#F5C423]" aria-hidden="true" />
+                <ul className="text-xs font-medium text-[#D8E5F0]">
+                  <li><Link to="/work" className="inline-flex min-h-[44px] items-center hover:text-white transition-colors">Our Work</Link></li>
+                  <li><Link to="/impact-map" className="inline-flex min-h-[44px] items-center hover:text-white transition-colors">Impact Map</Link></li>
+                  <li><Link to="/businesses" className="inline-flex min-h-[44px] items-center hover:text-white transition-colors">Our Businesses</Link></li>
+                  <li><Link to="/accountability" className="inline-flex min-h-[44px] items-center hover:text-white transition-colors">Accountability</Link></li>
+                  <li><Link to="/about" className="inline-flex min-h-[44px] items-center hover:text-white transition-colors">About SRCA</Link></li>
                 </ul>
               </div>
 
@@ -159,13 +190,13 @@ export function PublicLayout() {
                 <h2 className="text-xs font-extrabold uppercase tracking-[0.14em] text-white">
                   Take Action
                 </h2>
-                <div className="mt-2 mb-4 h-[2px] w-6 rounded-full bg-[#F5C423]" aria-hidden="true" />
-                <ul className="space-y-2.5 text-xs font-medium text-[#D8E5F0]">
-                  <li><Link to="/get-involved" className="hover:text-white transition-colors">Ways to Partner</Link></li>
-                  <li><Link to="/donate" className="hover:text-white transition-colors">Donate</Link></li>
-                  <li><Link to="/university-board" className="hover:text-white transition-colors">University Board</Link></li>
-                  <li><Link to="/contact" className="hover:text-white transition-colors">Contact Us</Link></li>
-                  <li><Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
+                <div className="mt-2 mb-2 h-[2px] w-6 rounded-full bg-[#F5C423]" aria-hidden="true" />
+                <ul className="text-xs font-medium text-[#D8E5F0]">
+                  <li><Link to="/get-involved" className="inline-flex min-h-[44px] items-center hover:text-white transition-colors">Ways to Partner</Link></li>
+                  <li><Link to="/donate" className="inline-flex min-h-[44px] items-center hover:text-white transition-colors">Donate</Link></li>
+                  <li><Link to="/university-board" className="inline-flex min-h-[44px] items-center hover:text-white transition-colors">University Board</Link></li>
+                  <li><Link to="/contact" className="inline-flex min-h-[44px] items-center hover:text-white transition-colors">Contact Us</Link></li>
+                  <li><Link to="/privacy" className="inline-flex min-h-[44px] items-center hover:text-white transition-colors">Privacy Policy</Link></li>
                 </ul>
               </div>
 
@@ -174,28 +205,28 @@ export function PublicLayout() {
                   Contact
                 </h2>
                 <div className="mt-2 mb-4 h-[2px] w-6 rounded-full bg-[#F5C423]" aria-hidden="true" />
-                <div className="space-y-2.5 text-xs text-[#D8E5F0]">
+                <div className="space-y-2 text-xs text-[#D8E5F0]">
                   <p>Ace Compound, Honiara · Guadalcanal</p>
                   <p>
                     <Link
                       to="/contact"
-                      className="font-semibold text-[#F5C423] hover:text-[#FFE071] hover:underline"
+                      className="inline-flex min-h-[44px] items-center font-semibold text-[#F5C423] hover:text-[#FFE071] hover:underline"
                     >
                       contact@solomonriseandcare.com
                     </Link>
                   </p>
-                  <div className="pt-2 flex flex-wrap items-center gap-3">
+                  <div className="pt-1 flex flex-wrap items-center gap-3">
                     <Link
                       to="/field"
-                      className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/8 px-3 py-1 text-[11px] font-semibold text-white hover:bg-white/16 transition-colors"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/20 bg-white/8 px-4 py-2 text-xs font-semibold text-white hover:bg-white/16 transition-colors"
                     >
                       Field App
                     </Link>
                     <Link
                       to="/admin"
-                      className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/8 px-3 py-1 text-[11px] font-semibold text-white hover:bg-white/16 transition-colors"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/20 bg-white/8 px-4 py-2 text-xs font-semibold text-white hover:bg-white/16 transition-colors"
                     >
-                      <Lock className="h-3 w-3 text-[#F5C423]" aria-hidden="true" />
+                      <Lock className="h-3.5 w-3.5 text-[#F5C423]" aria-hidden="true" />
                       <span>Staff Portal</span>
                     </Link>
                   </div>
@@ -203,9 +234,19 @@ export function PublicLayout() {
               </div>
             </div>
 
-            <div className="mt-10 flex flex-col gap-3 border-t border-white/15 pt-6 text-xs text-[#9BB2CA] sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-10 flex flex-col gap-3 border-t border-white/15 pt-6 text-xs text-[#B9CBE0] sm:flex-row sm:items-center sm:justify-between">
               <p>© 2026 Solomon Rise &amp; Care Association. All rights reserved.</p>
-              <p>Field-verified reporting · Consented photography</p>
+              <nav aria-label="Legal and accessibility links" className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <Link to="/accessibility" className="inline-flex min-h-[44px] items-center hover:text-white underline-offset-2 hover:underline">
+                  Accessibility (WCAG 2.2 AA)
+                </Link>
+                <Link to="/privacy" className="inline-flex min-h-[44px] items-center hover:text-white underline-offset-2 hover:underline">
+                  Privacy &amp; Consent
+                </Link>
+                <Link to="/terms" className="inline-flex min-h-[44px] items-center hover:text-white underline-offset-2 hover:underline">
+                  Terms &amp; Disclaimers
+                </Link>
+              </nav>
             </div>
           </div>
 

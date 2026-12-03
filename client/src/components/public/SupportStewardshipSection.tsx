@@ -89,17 +89,15 @@ export function SupportStewardshipSection({ entries }: SupportStewardshipSection
             <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[#0E2A47]">
               Where Your Support Goes
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#384B5E]">
-              Funded primarily by{" "}
+            <p className="mt-2.5 text-sm leading-relaxed text-[#384B5E]">
               <strong className="font-semibold text-[#0E2A47]">
                 {ORCHARD_CHARITIES_990PF.name}
               </strong>{" "}
-              (EIN {ORCHARD_CHARITIES_990PF.ein}):{" "}
+              (EIN {ORCHARD_CHARITIES_990PF.ein}) directed{" "}
               <strong className="font-semibold text-[#0D4F8B]">
                 {LATEST_FILING.directGrantPct}%
               </strong>{" "}
-              of {LATEST_FILING.taxYear} expenses went directly to grants (
-              {ORCHARD_CHARITIES_990PF.threeYearSummary.directGrantPct}% three-year average).
+              of {LATEST_FILING.taxYear} expenses straight to grants.
             </p>
 
             {/* Verified Two-Segment Disbursement Bar */}

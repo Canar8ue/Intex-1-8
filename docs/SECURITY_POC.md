@@ -1,14 +1,36 @@
-# Security Proof & Threat Model Matrix
+# Security Verification Matrix & STRIDE Threat Model
 
-| Control / Rubric Item | Implementation Plan | Verification Target |
+This document maps every security, privacy, and compliance control in the SRCA platform to its live implementation and automated test proof, followed by a concise threat model.
+
+---
+
+## 1. Implemented Controls & Verification Map
+
+| Security Control | Implementation Details | Code & Automated Test Proof |
 |---|---|---|
-| Transport Security (HTTPS) | Cloudflare Full (Strict) TLS + ALB HTTPS listener with HTTP-to-HTTPS redirect | `https://solomonriseandcare.com` |
-| Authentication & MFA | Staff login with password hashing + TOTP MFA challenge | `/admin/login` |
-| RBAC Authorization | Server-enforced `admin`, `editor`, `viewer` roles (e.g., CSV export restricted to `admin`) | `tests/security/` |
-| Session Cookie Hygiene | `HttpOnly`, `Secure`, `SameSite=Lax` session cookies + explicit cookie preferences banner | `server/src/middleware/` |
-| HTTP Security Headers | `helmet()` CSP, `X-Content-Type-Options`, HSTS in production | `server/src/index.ts` |
-| Input Validation & SQLi Prevention | `zod` request validation + parameterized `pg` queries everywhere | `server/src/controllers/` |
-| Rate Limiting & Spam Defense | `express-rate-limit` on public inquiry submissions + AI spam classification | `server/src/index.ts` |
-| Secret Hygiene | `.env` gitignored; production secrets in AWS Secrets Manager & EB env properties | `.gitignore`, `.env.example` |
-| Privacy & Consent | Guardian consent required for minors; instant removal upon withdrawal; zero PII sent to AI APIs | `client/src/pages/admin/ConsentRegistryPage.tsx` |
-| Audit Logging | Immutable log of CRM exports, role changes, publishes, field approvals, and consent withdrawals | `client/src/pages/admin/AuditLogPage.tsx` |
+| **Transport Security (HTTPS)** | Cloudflare Full (Strict) TLS + AWS ALB HTTPS listener with automatic HTTP → HTTPS redirect; `app.set("trust proxy", 2)` in production | `infra/cloudformation/vpc.yaml`, `infra/eb/srca-prod-saved-config.json`, `server/src/index.ts` |
+| **Password + TOTP MFA Auth** | `crypto.scryptSync` per-user salted password hashes with `crypto.timingSafeEqual`; RFC 6238 6-digit TOTP MFA (+/- 1 window) with production `SRCA_STAFF_MFA_CODE` / `SRCA_STRICT_MFA` enforcement | `server/src/middleware/auth.ts`, `server/src/routes/platformRoutes.ts`, `server/src/platform.test.ts` |
+| **Server-Enforced RBAC** | Three staff roles (`admin`, `editor`, `viewer`) + isolated `field` role. `viewer` is strictly read-only (`403` on writes); CSV export, inquiry/entry/account deletion, role preview switching, and university funding release require `admin` | `server/src/middleware/auth.ts`, `server/src/routes/platformRoutes.ts`, `server/src/routes/fieldRoutes.ts`, `server/src/platform.test.ts` |
+| **Cookie Hygiene** | HMAC-SHA256 signed `HttpOnly`, `SameSite=Lax`, `Secure` (production) session cookies (`srca_session` 8h, `srca_field_session` 30d); isolated signing subkey derivation; explicit visitor preference cookie (`srca_cookie_consent`) | `server/src/middleware/auth.ts`, `client/src/components/public/CookieConsentBanner.tsx` |
+| **HTTP Security Headers & CSP** | `helmet()` enforcing `default-src 'self'`, `script-src 'self' https://static.cloudflareinsights.com`, `object-src 'none'`, `frame-ancestors 'self'`, HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(self), microphone=(self), geolocation=(self), payment=(), interest-cohort=()`; RFC 9116 `/.well-known/security.txt` | `server/src/index.ts`, `client/public/.well-known/security.txt`, `server/src/platform.test.ts` |
+| **ADA / WCAG 2.2 AA & U.S. Legal Compliance** | Mathematical `>= 4.5:1` contrast verification across public/field/admin views, visible `:focus-visible` outlines on light/dark surfaces and SVG map pins, skip links & screen-reader live route announcements, `lang="pis"` Pijin tagging, dedicated `/accessibility` & `/terms` pages, COPPA/UCPA/CCPA/GPC privacy policy, client+server `Sec-GPC: 1` opt-out enforcement, TCPA callback consent, CAN-SPAM `List-Unsubscribe` + physical address email footer, and IRC § 170(f)(8)/§ 4945(h)/§ 6104(d) disclosures | `client/src/pages/public/{AccessibilityPage,TermsPage,PrivacyPolicyPage,AccountabilityPage,DonatePage}.tsx`, `client/src/components/public/CookieConsentBanner.tsx`, `server/src/services/mailTransport.ts`, `client/src/App.test.tsx`, `server/src/platform.test.ts` |
+| **Input Validation & SQLi Defense** | Strict `zod` schemas on every API write route; 100% parameterized SQL queries (`$1`/`?`) across PostgreSQL and SQLite stores (zero string concatenation) | `server/src/routes/*.ts`, `server/src/db/*.ts` |
+| **CSV Formula Injection Defense** | Admin CSV exports neutralize cells beginning with `=`, `+`, `-`, `@`, `\t`, or `\r` (`sanitizeCsvCell`) | `server/src/routes/platformRoutes.ts`, `server/src/platform.test.ts` |
+| **Rate Limiting & Anti-Spam** | `express-rate-limit` on `/api/auth/login` (10/15m), `/api/field/accounts/login` & `/register`, `/api/contact` (honeypot + rate limit), `/api/mail/inbound` (constant-time `timingSafeEqual` webhook secret), and `/api/university/applications` | `server/src/routes/platformRoutes.ts`, `server/src/routes/fieldRoutes.ts`, `server/src/routes/mailRoutes.ts` |
+| **AI Prompt-Injection Guardrails** | Zero-width/HTML sanitization, deterministic pre-LLM injection scoring, cryptographic per-request nonce tags, outbound secret/URL blocking, default-OFF AI toggle, zero beneficiary PII sent to AI | `server/src/services/promptGuard.ts`, `server/src/services/aiAgent.ts`, `server/src/mailAi.test.ts` |
+| **Secret & Error Hygiene** | `.env` gitignored; production secrets stored in AWS Secrets Manager / EB environment properties; production `500` responses hide raw internal error strings | `.gitignore`, `.env.example`, `server/src/index.ts`, `docs/TEST_CREDENTIALS.md` |
+| **Consent & Minor Protection** | Guardian name required on minor photos; public `GET /api/field/entries` excludes unapproved drafts; withdrawing consent returns HTTP `403` (`no-store`) on `/api/field/media/:id` and redacts story/names immediately | `server/src/routes/fieldRoutes.ts`, `server/src/db/fieldStore.ts`, `server/src/fieldSync.test.ts` |
+| **Immutable Audit Log** | Logs staff logins/logouts, role switches, CRM edits/deletes/exports, CMS publishes/rollbacks, field approvals/deletions, consent withdrawals, conflict resolutions, and milestone funding releases | `server/src/db/platformStore.ts`, `client/src/pages/admin/AuditLogPage.tsx` |
+
+---
+
+## 2. Short Threat Model (STRIDE)
+
+| Threat Category | Realistic Attack Scenario | Architectural Mitigation | Residual Risk & Operational Control |
+|---|---|---|---|
+| **Spoofing** | Credential stuffing or MFA bypass against `/admin`; forged inbound email webhooks | Per-route `authLimiter` (10 req/15m), scrypt hashes + constant-time compare, RFC 6238 TOTP MFA, HMAC-SHA256 signed cookies, `timingSafeEqual` on `MAIL_WEBHOOK_SECRET`, SPF/DKIM/DMARC on `solomonriseandcare.com` | Staff must rotate `SRCA_STAFF_MFA_CODE` / TOTP secrets on personnel changes; set `SRCA_STRICT_MFA=true` in production. |
+| **Tampering** | SQL injection in forms/filters; modifying session cookies; overwriting offline field counts | 100% parameterized queries (`pg`/`node:sqlite`), Zod validation, HMAC signature verification on every request, `clientUuid` deduplication + explicit Version A/B conflict preservation | RDS sits in private VPC subnets (`10.42.11.0/24`, `10.42.12.0/24`) reachable only from `AppSecurityGroup` on port 5432. |
+| **Repudiation** | Disputed CRM export, consent change, or unauthorized funding release | Every privileged mutation writes actor, role, entity, entity ID, and timestamp to `admin_audit_logs` | Audit table has no public or admin delete endpoint; backed up daily via RDS automated snapshots. |
+| **Information Disclosure** | Public access to unapproved field entries, minor photos after consent withdrawal, or DB error stacks | Unauthenticated `/api/field/entries` filters strictly to `approved`; withdrawn media returns `403` + `no-store`; production `500` middleware redacts raw messages; zero beneficiary PII sent to DeepSeek/Z.ai | Automated tests (`fieldSync.test.ts`, `platform.test.ts`) assert redaction and viewer/field isolation on every CI build. |
+| **Denial of Service** | Spam flood on `/contact`, oversized JSON payloads, or bandwidth exhaustion on Solomon Islands phones | Route-scoped body limits (`1mb` default, `3mb` authenticated field sync), `express-rate-limit` + hidden honeypot field, Cloudflare WAF/DDoS edge, isolated Field PWA precache (`scope: "/field"`) | Monitor ALB 4xx/5xx metrics and Cloudflare rate events via AWS CloudWatch. |
+| **Elevation of Privilege & Prompt Injection** | `viewer` attempting writes, `editor` releasing milestone funds, or malicious email hijacking DeepSeek to leak data/send unauthorized URLs | Server-side `requireAdmin` / `requireStaffWrite` middleware (client UI never trusted), `originalRole === "admin"` check on role preview, `promptGuard.ts` nonce boundaries + high-risk escalation to Human Review + default-OFF AI | Admin reviews all AI drafts manually; run `npm run test` on every PR via `.github/workflows/ci.yml`. |

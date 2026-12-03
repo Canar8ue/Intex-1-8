@@ -47,7 +47,7 @@ export const DEFAULT_SEEDED_FIELD_ACCOUNTS: FieldAccount[] = [
 
 export function sanitizeFieldAccounts(accounts: FieldAccount[]): FieldAccount[] {
   return accounts
-    .filter((acc) => !/joe+\s*m[ao]ma/i.test(acc.displayName.trim()))
+    .filter((acc) => !/joe+\s*m[ao]ma|tanner\s+is\s+cool/i.test(acc.displayName.trim()))
     .map((acc) =>
       acc.id === "ACC-AUSTIN" || acc.displayName.trim().toLowerCase() === "austin pence"
         ? { ...acc, displayName: "David R." }

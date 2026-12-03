@@ -43,11 +43,17 @@ describe("SRCA Prototype Routes", () => {
     expect(screen.getAllByText(/SR&C Women's Enterprise Team/i).length).toBeGreaterThan(0);
   });
 
-  it("renders static Verified Field Reports grid on Impact Map", async () => {
+  it("renders interactive Verified Field Reports grid on Impact Map", async () => {
     renderRoute("/impact-map");
     expect(await screen.findByText("Verified Field Reports")).toBeInTheDocument();
     expect(screen.getByText(/SR&C Education Program/i)).toBeInTheDocument();
     expect(screen.getByText(/Verified report FE-2026-041/i)).toBeInTheDocument();
+
+    // Clicking a verified field report card opens its detail dialog and Escape closes it
+    fireEvent.click(screen.getByRole("button", { name: /View details for .*FE-2026-041/i }));
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("renders conditional university field on the Contact page", async () => {
@@ -65,11 +71,18 @@ describe("SRCA Prototype Routes", () => {
     expect(screen.getByRole("button", { name: "$5" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "$50" })).toBeInTheDocument();
 
-    // Moving slider updates amount & impact preview
+    // Moving slider updates amount, impact preview, and step-specific image
     const slider = screen.getByLabelText(/Selected gift amount/i);
+    const initialImg = screen.getByAltText(/Rice, fresh tropical greens/i) as HTMLImageElement;
+    expect(initialImg.getAttribute("src")).toContain("/images/donate/water-groceries.webp");
+
     fireEvent.change(slider, { target: { value: "2" } });
-    expect(screen.getByRole("button", { name: "Donate $100" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Pledge \$100 & Get Giving Instructions/i })
+    ).toBeInTheDocument();
     expect(screen.getByText(/1 student Chromebook or digital literacy seat/i)).toBeInTheDocument();
+    const chromebookImg = screen.getByAltText(/Student Chromebook laptop/i) as HTMLImageElement;
+    expect(chromebookImg.getAttribute("src")).toContain("/images/donate/student-chromebook.webp");
 
     // Switching across the 3 category sliders updates focus-specific impacts
     fireEvent.click(screen.getByRole("button", { name: "Education" }));
@@ -86,19 +99,27 @@ describe("SRCA Prototype Routes", () => {
     expect(screen.getByRole("heading", { name: /Large Donations & Non-Liquid Assets/i })).toBeInTheDocument();
     expect(screen.getByText(/fine art and paintings, gold, silver/i)).toBeInTheDocument();
     expect(screen.getAllByText(/87-1167341/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/IRS Form 8283/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/IRS Form 8283/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/Corey & Janis Lindley/i)).toBeInTheDocument();
     expect(screen.getByText(/Devin Lindley/i)).toBeInTheDocument();
 
     // Quick pledge submission works cleanly
-    fireEvent.click(screen.getByRole("button", { name: /Donate \$50/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Pledge \$50 & Get Giving Instructions/i }));
     fireEvent.change(screen.getByLabelText(/Full name/i), { target: { value: "Alex Donor" } });
     fireEvent.change(screen.getByLabelText(/Email for tax receipt/i), {
       target: { value: "alex@example.com" }
     });
     fireEvent.click(screen.getByLabelText(/I consent to SRCA storing this request/i));
-    fireEvent.click(screen.getByRole("button", { name: /Confirm & get receipt details/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Confirm pledge & get receipt details/i }));
     expect(await screen.findByText(/Thank you — gift reference/i)).toBeInTheDocument();
+
+    // Simple 1-field Major / Non-Liquid Asset callback works with a phone number
+    fireEvent.change(screen.getByLabelText(/Email or phone number/i), {
+      target: { value: "(801) 555-0192" }
+    });
+    fireEvent.click(screen.getByLabelText(/I consent to SRCA & Orchard Charities contacting me/i));
+    fireEvent.click(screen.getByRole("button", { name: /Have Our Team Contact Me/i }));
+    expect(await screen.findByText(/Our stewardship team will reach out to/i)).toBeInTheDocument();
   });
 
   it("renders real SR&C business pilots, Our Work WASH data, and Accountability 990-PF cleanly", async () => {
@@ -127,10 +148,13 @@ describe("SRCA Prototype Routes", () => {
     renderRoute("/admin");
     expect(await screen.findByRole("heading", { name: /Staff Sign-In & MFA/i })).toBeInTheDocument();
     const emailInput = screen.getByLabelText(/Staff email/i) as HTMLInputElement;
-    const passwordInput = screen.getByLabelText(/Password/i) as HTMLInputElement;
+    const passwordInput = screen.getByLabelText(/^Password$/i) as HTMLInputElement;
     const codeInput = screen.getByLabelText(/6-digit authenticator code/i) as HTMLInputElement;
     expect(emailInput.value).toBe("");
     expect(passwordInput.value).toBe("");
+    expect(passwordInput.type).toBe("password");
+    fireEvent.click(screen.getByRole("button", { name: /Show password/i }));
+    expect(passwordInput.type).toBe("text");
     expect(codeInput.value).toBe("");
     expect(screen.queryByText(/Quick Demo Accounts/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/DemoAdmin!2026/i)).not.toBeInTheDocument();
@@ -348,5 +372,77 @@ describe("SRCA Prototype Routes", () => {
     expect(metrics.washStationsBuilt).toBe(105);
     expect(metrics.localEmployees).toBe(110);
     expect(metrics.widowsAndMothersFed).toBe(65);
+  });
+
+  it("renders dedicated /work hub, unique /work/education images, Accountability PDFs, Escape-closable dialog, and 404 route", async () => {
+    renderRoute("/work");
+    expect(
+      await screen.findByRole("heading", { name: /Three Pillars of Local Self-Reliance/i })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Explore education/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Explore basic human needs/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Explore job creation/i })).toBeInTheDocument();
+
+    cleanup();
+    const { container } = renderRoute("/work/education");
+    expect(await screen.findByRole("heading", { name: /Program Goal & Field Approach/i })).toBeInTheDocument();
+    const eduImages = Array.from(container.querySelectorAll("img")).filter((img) =>
+      img.getAttribute("src")?.includes("pillar-education.webp")
+    );
+    expect(eduImages).toHaveLength(1);
+
+    cleanup();
+    renderRoute("/accountability");
+    expect((await screen.findAllByText(/U\.S\. Tax-Exempt Funding Partner/i)).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/On-Island Operating Trust/i).length).toBeGreaterThan(0);
+    const pdfLinks = screen.getAllByRole("link", { name: /Download PDF/i });
+    expect(pdfLinks).toHaveLength(3);
+    expect(pdfLinks[0]).toHaveAttribute("href", "/docs/SRCA-2026-Donor-Stewardship-Brief.pdf");
+
+    cleanup();
+    renderRoute("/university-board");
+    const applyButtons = await screen.findAllByRole("button", { name: /Apply as a student team/i });
+    fireEvent.click(applyButtons[0]);
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    cleanup();
+    renderRoute("/this-page-does-not-exist");
+    expect(await screen.findByRole("heading", { name: /We couldn't find that page/i })).toBeInTheDocument();
+  });
+
+  it("updates Home front-page KPIs live when an admin approves a pending field entry", async () => {
+    renderRoute("/admin/workers", MOCK_ADMIN_SESSION);
+    expect(await screen.findByRole("heading", { name: /^Workers$/i })).toBeInTheDocument();
+
+    // Approve pending seeded entry FE-2026-043 (24 people served in Auki) via Admin Workers hub
+    const approveBtn = await screen.findByRole("button", { name: /Approve & Publish/i });
+    fireEvent.click(approveBtn);
+
+    // Navigate to Public Home inside the same session -> Total People Helped increases from 1,602 to 1,626
+    const publicSiteLinks = screen.getAllByRole("link", { name: /Public Site/i });
+    fireEvent.click(publicSiteLinks[0]);
+    expect(await screen.findByText("1,626")).toBeInTheDocument();
+  });
+
+  it("renders ADA /accessibility statement, U.S. /terms disclaimers, and COPPA/UCPA/GPC /privacy disclosures", async () => {
+    renderRoute("/accessibility");
+    expect(await screen.findByRole("heading", { name: /Accessibility Statement/i })).toBeInTheDocument();
+    expect(screen.getByText(/WCAG 2\.2 Level AA & ADA Title III Alignment/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /\(801\) 361-1064/i })).toHaveAttribute("href", "tel:+18013611064");
+
+    cleanup();
+    renderRoute("/terms");
+    expect(await screen.findByRole("heading", { name: /Terms of Use & Legal Disclaimers/i })).toBeInTheDocument();
+    expect(screen.getAllByText(/IRC § 170\(f\)\(8\)/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/No Tax, Legal, or Investment Advice/i)).toBeInTheDocument();
+
+    cleanup();
+    renderRoute("/privacy");
+    expect(await screen.findByRole("heading", { name: /Privacy & Consent Policy/i })).toBeInTheDocument();
+    expect(screen.getByText(/Children's Privacy \(COPPA\)/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Global Privacy Control/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Utah UCPA, California CCPA\/CPRA/i)).toBeInTheDocument();
   });
 });

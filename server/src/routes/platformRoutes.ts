@@ -36,6 +36,10 @@ const publicApplyLimiter = rateLimit({
   legacyHeaders: false
 });
 
+/**
+ * Neutralizes CSV/Excel formula injection (DDE/spreadsheet payloads starting with =, +, -, @, tab, CR)
+ * before admin-only CRM exports are downloaded.
+ */
 function sanitizeCsvCell(val: unknown): string {
   const s = String(val ?? "");
   const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
@@ -144,9 +148,14 @@ export function createPlatformRouter(
     return res.json({ authenticated: true, session: updated });
   });
 
-  // --- Visitor Cookie Preferences (real HTTP Cookie) ---
+  // --- Visitor Cookie Preferences (real HTTP Cookie + U.S. Global Privacy Control Sec-GPC) ---
   router.post("/api/preferences/cookies", express.json(), (req, res) => {
-    const choice = req.body?.choice === "accepted" ? "accepted" : "essential";
+    const gpcHonored = String(req.header("sec-gpc") || "").trim() === "1";
+    const choice = gpcHonored
+      ? "essential"
+      : req.body?.choice === "accepted"
+        ? "accepted"
+        : "essential";
     res.cookie(COOKIE_CONSENT_NAME, choice, {
       httpOnly: false,
       sameSite: "lax",
@@ -154,7 +163,7 @@ export function createPlatformRouter(
       path: "/",
       maxAge: 180 * 24 * 60 * 60 * 1000
     });
-    return res.json({ ok: true, choice });
+    return res.json({ ok: true, choice, gpcHonored });
   });
 
   // --- Lite CRM & AI Donor Updates ---
@@ -610,9 +619,10 @@ export function createPlatformRouter(
     }
   );
 
+  // Financial milestone releases are restricted strictly to Admin accounts
   router.post(
     "/api/admin/university/milestones/:id/release",
-    requireStaffWrite,
+    requireAdmin,
     async (req, res) => {
       const store = await getPlatformStore();
       const { actor, role } = getRequestActor(req);

@@ -186,7 +186,7 @@ export function FieldInboxPage() {
       {/* Direct Honiara Office Chat Header */}
       <div className="flex items-center gap-3 border-b border-[#E5E8EC] px-4 py-3">
         <div className="relative shrink-0">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0084FF] text-xs font-extrabold text-white">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0D4F8B] text-xs font-extrabold text-white">
             SR
           </div>
           {!isOfflineMode && (
@@ -220,7 +220,7 @@ export function FieldInboxPage() {
               <div
                 className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-sm leading-snug whitespace-pre-line ${
                   isMe
-                    ? "rounded-br-xs bg-[#0084FF] text-white"
+                    ? "rounded-br-xs bg-[#0D4F8B] text-white"
                     : "rounded-bl-xs bg-[#EBEEF2] text-[#050505]"
                 }`}
               >
@@ -260,7 +260,7 @@ export function FieldInboxPage() {
           type="submit"
           disabled={isOfflineMode || !draftText.trim() || sending}
           aria-label="Send message"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0084FF] text-white transition disabled:bg-[#BCC0C4] cursor-pointer"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0D4F8B] text-white transition disabled:bg-[#BCC0C4] cursor-pointer"
         >
           <Send className="h-4 w-4" />
         </button>

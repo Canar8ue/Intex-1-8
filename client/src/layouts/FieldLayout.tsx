@@ -38,12 +38,17 @@ export function FieldLayout() {
     fieldAccounts,
     loginFieldAccount,
     registerFieldAccount,
+    ensureRouteData,
   } = usePrototype();
 
   const { pathname, search } = useLocation();
   const t = FIELD_STRINGS[fieldLang];
   const pendingCount = offlineQueue.length;
   const [unreadChats, setUnreadChats] = useState(0);
+
+  useEffect(() => {
+    ensureRouteData("/field");
+  }, [ensureRouteData]);
 
   useEffect(() => {
     if (!currentFieldAccount || isOfflineMode) {
@@ -153,15 +158,24 @@ export function FieldLayout() {
     });
     setAuthBusy(false);
     if (!res.ok) {
-      setAuthError(res.error || "Could not create account.");
+      setAuthError(
+        res.error ||
+          (fieldLang === "pis" ? "No save mekem niu akaon nao." : "Could not create account.")
+      );
     }
   };
 
   // GATE SCREEN WHEN NOT SIGNED IN
   if (!currentFieldAccount) {
     return (
-      <div className="min-h-screen bg-[#F2F5F8] text-[#111820]">
-        <header className="border-b border-white/12 bg-[#0E2A47] text-white">
+      <div lang={fieldLang === "pis" ? "pis" : "en"} className="min-h-screen bg-[#F2F5F8] text-[#111820]">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-[#F5C423] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-[#0E2A47]"
+        >
+          Skip to main content
+        </a>
+        <header className="srca-dark-surface border-b border-white/12 bg-[#0E2A47] text-white">
           <div className="mx-auto flex max-w-lg items-center justify-between gap-2 px-3 py-2.5">
             <div className="flex items-center gap-2.5">
               <SrcaLogo variant="icon" tone="white" className="h-8 w-8 shrink-0" />
@@ -170,9 +184,10 @@ export function FieldLayout() {
                 <div className="text-[11px] font-medium text-white/75">Solomon Rise</div>
               </div>
             </div>
-            <div className="flex rounded-full border border-white/20 bg-white/10 p-0.5">
+            <div className="flex rounded-full border border-white/20 bg-white/10 p-0.5" role="group" aria-label="Language">
               <button
                 type="button"
+                aria-pressed={fieldLang === "en"}
                 onClick={() => setFieldLang("en")}
                 className={`min-h-[44px] rounded-full px-3 text-xs font-bold transition ${
                   fieldLang === "en" ? "bg-[#F5C423] text-[#0E2A47]" : "text-white/85 hover:text-white"
@@ -182,6 +197,7 @@ export function FieldLayout() {
               </button>
               <button
                 type="button"
+                aria-pressed={fieldLang === "pis"}
                 onClick={() => setFieldLang("pis")}
                 className={`min-h-[44px] rounded-full px-3 text-xs font-bold transition ${
                   fieldLang === "pis" ? "bg-[#F5C423] text-[#0E2A47]" : "text-white/85 hover:text-white"
@@ -193,7 +209,7 @@ export function FieldLayout() {
           </div>
         </header>
 
-        <main className="mx-auto max-w-lg px-4 py-5">
+        <main id="main-content" tabIndex={-1} className="mx-auto max-w-lg px-4 py-5">
           <h1 className="text-2xl font-extrabold text-[#111820]">{t.signInTitle}</h1>
 
           <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-2xl bg-[#EAE3D5] p-1">
@@ -269,7 +285,7 @@ export function FieldLayout() {
                   className="srca-card space-y-3 rounded-2xl p-4"
                 >
                   <label htmlFor="worker-pin" className="flex items-center gap-1.5 text-sm font-bold">
-                    <Lock className="h-4 w-4 text-[#0D4F8B]" />
+                    <Lock className="h-4 w-4 text-[#0D4F8B]" aria-hidden="true" />
                     <span>{t.enterPin}</span>
                   </label>
                   <input
@@ -285,7 +301,7 @@ export function FieldLayout() {
                   <p className="text-[11px] font-medium text-[#4E5D6C]">{t.demoPinHint}</p>
 
                   {authError && (
-                    <p className="rounded-xl bg-[#FEF3F2] px-3 py-2 text-xs font-bold text-[#B42318]">
+                    <p role="alert" className="rounded-xl bg-[#FEF3F2] px-3 py-2 text-xs font-bold text-[#B42318]">
                       {authError}
                     </p>
                   )}
@@ -314,7 +330,7 @@ export function FieldLayout() {
                   type="text"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  placeholder="e.g. Samuel K."
+                  placeholder={fieldLang === "pis" ? "Olsem Samuel K." : "e.g. Samuel K."}
                   className="min-h-[48px] w-full rounded-xl border-2 border-[#D8CFC0] px-3.5 text-base font-semibold"
                 />
               </div>
@@ -326,6 +342,7 @@ export function FieldLayout() {
                     <button
                       key={chip.label}
                       type="button"
+                      aria-pressed={newIsland === chip.label}
                       onClick={() => {
                         setNewIsland(chip.label);
                         setNewProvince(chip.province);
@@ -353,13 +370,13 @@ export function FieldLayout() {
                   maxLength={4}
                   value={newPin}
                   onChange={(e) => setNewPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
-                  placeholder="4 digits (e.g. 1234)"
+                  placeholder={fieldLang === "pis" ? "4 namba (olsem 1234)" : "4 digits (e.g. 1234)"}
                   className="min-h-[48px] w-full rounded-xl border-2 border-[#D8CFC0] px-3.5 text-lg font-extrabold tracking-widest"
                 />
               </div>
 
               {authError && (
-                <p className="rounded-xl bg-[#FEF3F2] px-3 py-2 text-xs font-bold text-[#B42318]">
+                <p role="alert" className="rounded-xl bg-[#FEF3F2] px-3 py-2 text-xs font-bold text-[#B42318]">
                   {authError}
                 </p>
               )}
@@ -379,9 +396,15 @@ export function FieldLayout() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F2F5F8] text-[#111820]">
+    <div lang={fieldLang === "pis" ? "pis" : "en"} className="flex min-h-screen flex-col bg-[#F2F5F8] text-[#111820]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-[#F5C423] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-[#0E2A47]"
+      >
+        Skip to main content
+      </a>
       {/* Deep Lagoon Navy Header Bar */}
-      <header className="sticky top-0 z-30 border-b border-white/12 bg-[#0E2A47] text-white shadow-xs">
+      <header className="srca-dark-surface sticky top-0 z-30 border-b border-white/12 bg-[#0E2A47] text-white shadow-xs">
         <div className="mx-auto flex max-w-lg items-center justify-between gap-2 px-3 py-2">
           <Link
             to="/field/account"
@@ -418,6 +441,7 @@ export function FieldLayout() {
             >
               <button
                 type="button"
+                aria-pressed={fieldLang === "en"}
                 onClick={() => setFieldLang("en")}
                 className={`min-h-[44px] rounded-full px-3 text-xs font-bold transition ${
                   fieldLang === "en"
@@ -429,6 +453,7 @@ export function FieldLayout() {
               </button>
               <button
                 type="button"
+                aria-pressed={fieldLang === "pis"}
                 onClick={() => setFieldLang("pis")}
                 className={`min-h-[44px] rounded-full px-3 text-xs font-bold transition ${
                   fieldLang === "pis"
@@ -444,20 +469,32 @@ export function FieldLayout() {
               type="button"
               onClick={() => setIsOfflineMode(!isOfflineMode)}
               title={t.tapOnlineTest}
+              aria-label={
+                pendingCount > 0
+                  ? `${isOfflineMode ? t.offlineStatus : t.online}, ${pendingCount} queued`
+                  : isOfflineMode
+                    ? t.offlineStatus
+                    : t.online
+              }
               className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-xs font-bold transition ${
                 isOfflineMode
                   ? "border border-[#E5B93C] bg-[#FBF5E6] text-[#946208]"
-                  : "border border-[#6DD5AC]/40 bg-[#136F4A] text-white"
+                  : pendingCount > 0
+                    ? "border border-[#F5C423] bg-[#8A5A00] text-white"
+                    : "border border-[#6DD5AC]/40 bg-[#136F4A] text-white"
               }`}
             >
-              {isOfflineMode ? <WifiOff className="h-3.5 w-3.5" /> : <Wifi className="h-3.5 w-3.5" />}
-              <span>{isOfflineMode ? t.offlineStatus : t.online}</span>
+              {isOfflineMode ? <WifiOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Wifi className="h-3.5 w-3.5" aria-hidden="true" />}
+              <span>
+                {isOfflineMode ? t.offlineStatus : t.online}
+                {pendingCount > 0 ? ` · ${pendingCount}` : ""}
+              </span>
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-lg flex-1 overflow-x-hidden px-4 pb-28 pt-4">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-lg flex-1 overflow-x-hidden px-4 pb-28 pt-4">
         <Outlet />
       </main>
 
@@ -476,7 +513,7 @@ export function FieldLayout() {
               }`
             }
           >
-            <Home className="h-5 w-5" />
+            <Home className="h-5 w-5" aria-hidden="true" />
             <span>{t.navHome}</span>
             {pendingCount > 0 && (
               <span className="absolute right-4 top-1.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#D49A22] px-1 text-[10px] font-bold text-[#0B2844]">
@@ -495,7 +532,7 @@ export function FieldLayout() {
               }`
             }
           >
-            <PlusCircle className="h-5 w-5" />
+            <PlusCircle className="h-5 w-5" aria-hidden="true" />
             <span>{t.navNew}</span>
           </NavLink>
 
@@ -507,7 +544,7 @@ export function FieldLayout() {
               }`
             }
           >
-            <MessageCircle className="h-5 w-5" />
+            <MessageCircle className="h-5 w-5" aria-hidden="true" />
             <span>{t.navMessages}</span>
             {unreadChats > 0 && (
               <span className="absolute right-4 top-1.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#0D4F8B] px-1 text-[10px] font-bold text-white">

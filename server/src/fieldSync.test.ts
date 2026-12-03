@@ -464,4 +464,89 @@ describe("SRCA Field Operations & Offline Sync API", () => {
     expect(rejectBody.entry.reviewStatus).toBe("rejected");
     expect(rejectBody.entry.approvedAt).toBeUndefined();
   });
+
+  it("computes /api/public/impact-summary strictly from approved entries and updates live on approval", async () => {
+    const { baseUrl } = await makeTempEnv();
+
+    const beforeRes = await fetch(`${baseUrl}/api/public/impact-summary`);
+    expect(beforeRes.status).toBe(200);
+    const before = (await beforeRes.json()) as {
+      peopleServed: number;
+      washStationsBuilt: number;
+      washPeopleServed: number;
+      childrenInSchool: number;
+      localEmployees: number;
+    };
+    expect(before.peopleServed).toBe(1602);
+    expect(before.washStationsBuilt).toBe(105);
+    expect(before.washPeopleServed).toBe(450);
+
+    // Sync a new pending WASH entry helping 3 people — must NOT affect public summary before approval
+    const syncRes = await fetch(`${baseUrl}/api/field/sync`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-srca-role": "editor" },
+      body: JSON.stringify({
+        clientUuid: "public-summary-live-test-1",
+        templateType: "wash_build",
+        projectOrBusiness: "Home WASH Stations (Honiara & Guadalcanal)",
+        province: "Malaita",
+        siteName: "Auki",
+        pillar: "basic-human-needs",
+        entryType: "people served",
+        date: "2026-12-03",
+        peopleServed: 3,
+        waterSystemsBuilt: 1,
+        note: "Installed rainwater tank for Auki family.",
+        recordedBy: "Sione K."
+      })
+    });
+    expect(syncRes.status).toBe(201);
+    const syncedId = ((await syncRes.json()) as { entries: { id: string }[] }).entries[0].id;
+
+    const whilePending = (await (await fetch(`${baseUrl}/api/public/impact-summary`)).json()) as {
+      peopleServed: number;
+      washStationsBuilt: number;
+    };
+    expect(whilePending.peopleServed).toBe(1602);
+    expect(whilePending.washStationsBuilt).toBe(105);
+
+    // Approve in Admin -> /api/public/impact-summary updates immediately to 1605 and 106!
+    const approveRes = await fetch(`${baseUrl}/api/field/entries/${syncedId}/review`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-srca-role": "admin" },
+      body: JSON.stringify({ status: "approved" })
+    });
+    expect(approveRes.status).toBe(200);
+
+    const after = (await (await fetch(`${baseUrl}/api/public/impact-summary`)).json()) as {
+      peopleServed: number;
+      washStationsBuilt: number;
+      washPeopleServed: number;
+      asOfDate: string;
+    };
+    expect(after.peopleServed).toBe(1605);
+    expect(after.washStationsBuilt).toBe(106);
+    expect(after.washPeopleServed).toBe(453);
+    expect(after.asOfDate).toBe("December 2026");
+
+    // Admin-only DELETE removes test entry cleanly; editor/viewer blocked with 403
+    const editorDel = await fetch(`${baseUrl}/api/field/entries/${syncedId}`, {
+      method: "DELETE",
+      headers: { "x-srca-role": "editor" }
+    });
+    expect(editorDel.status).toBe(403);
+
+    const adminDel = await fetch(`${baseUrl}/api/field/entries/${syncedId}`, {
+      method: "DELETE",
+      headers: { "x-srca-role": "admin" }
+    });
+    expect(adminDel.status).toBe(200);
+
+    const afterDelete = (await (await fetch(`${baseUrl}/api/public/impact-summary`)).json()) as {
+      peopleServed: number;
+      washStationsBuilt: number;
+    };
+    expect(afterDelete.peopleServed).toBe(1602);
+    expect(afterDelete.washStationsBuilt).toBe(105);
+  });
 });

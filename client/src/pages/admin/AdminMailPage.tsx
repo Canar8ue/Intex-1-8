@@ -507,15 +507,15 @@ export function AdminMailPage() {
           </button>
         </div>
 
-        <div className="flex w-full lg:flex-1 lg:max-w-md items-center gap-2 rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-2">
-          <Search className="h-3.5 w-3.5 text-[#4E5D6C] shrink-0" />
+        <div className="flex w-full lg:flex-1 lg:max-w-md items-center gap-2 rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-2 focus-within:border-[#0D4F8B] focus-within:ring-2 focus-within:ring-[#0D4F8B]/40">
+          <Search className="h-3.5 w-3.5 text-[#4E5D6C] shrink-0" aria-hidden="true" />
           <input
             type="search"
             value={searchQ}
             onChange={(e) => setSearchQ(e.target.value)}
             placeholder="Search sender, subject, summary, or tag..."
             aria-label="Search mail messages"
-            className="w-full bg-transparent text-xs text-[#111820] focus:outline-none"
+            className="w-full bg-transparent text-xs text-[#111820] focus-visible:outline-none"
           />
         </div>
 

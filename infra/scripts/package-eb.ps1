@@ -1,6 +1,6 @@
 param(
   [string]$VersionTag = "v1",
-  [string]$ArtifactDir = "C:\Users\jarin\.gemini\antigravity\brain\cbca9087-3ec0-4def-b410-6e85a692c4c5\scratch",
+  [string]$ArtifactDir = (Join-Path ([System.IO.Path]::GetTempPath()) "srca-eb-artifacts"),
   [string]$DemoPreviewAudioDir = ""
 )
 

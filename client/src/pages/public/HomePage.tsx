@@ -1,6 +1,6 @@
-import { type CSSProperties, useEffect, useState } from "react";
+import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, Briefcase, Droplets, HeartHandshake, Pause, Play } from "lucide-react";
+import { ArrowRight, BookOpen, Briefcase, Droplets, HeartHandshake } from "lucide-react";
 import { usePrototype } from "../../context/PrototypeContext";
 import { DIGITAL_GAP_SERIES, NATIONAL_CONTEXT } from "../../data/solomonStatsData";
 import { SolomonIslandsMap } from "../../components/public/SolomonIslandsMap";
@@ -12,29 +12,10 @@ import {
   Reveal,
   RollingNumber
 } from "../../components/ui/MotionPrimitives";
-import { isDemoWalkthroughFrame } from "../../lib/demoWalkthroughBridge";
 
-const HERO_SLIDES = [
-  {
-    src: "/images/island-auki-malaita.webp",
-    alt: "Auki harbor, palm coastline, outrigger canoes, and mountain ridge in Malaita, Solomon Islands",
-    objectPosition: "object-[center_45%]",
-    eager: true
-  },
-  {
-    src: "/images/hero-solomon-community.webp?v=8",
-    srcSet: "/images/hero-solomon-community-sm.webp?v=8 768w, /images/hero-solomon-community.webp?v=8 1440w",
-    alt: "Coastal village jetty, palms, and calm lagoon in the Solomon Islands",
-    objectPosition: "object-center",
-    eager: false
-  },
-  {
-    src: "/images/island-ulawa-makira.webp",
-    alt: "Coastal village shoreline and turquoise lagoon on Ulawa Island in Makira, Solomon Islands",
-    objectPosition: "object-[center_42%]",
-    eager: false
-  }
-];
+const HERO_IMAGE_SRC = "/images/island-auki-malaita.webp";
+const HERO_IMAGE_ALT =
+  "Auki harbor, palm coastline, outrigger canoes, and mountain ridge in Malaita, Solomon Islands";
 
 /**
  * Minimalist 10-figure silhouette graphic (7 Lagoon Blue, 3 warm neutral gray)
@@ -56,7 +37,7 @@ function SevenInTenGraphic() {
           const x = 32 + col * 64;
           const y = 16 + row * 70;
           const active = idx < 7;
-          const fill = active ? "#0D4F8B" : "#CBD2DA";
+          const fill = active ? "#0D4F8B" : "#7A8B9C";
           return (
             <g key={idx} transform={`translate(${x}, ${y})`}>
               <g
@@ -73,9 +54,17 @@ function SevenInTenGraphic() {
           );
         })}
       </svg>
-      <p className="mt-3 text-center text-xs text-[#526273]">
-        World Bank / ILOSTAT (2025)
-      </p>
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-medium text-[#526273]">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#0D4F8B]" aria-hidden="true" />
+          Informal ({NATIONAL_CONTEXT.vulnerableEmploymentPct}%)
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#7A8B9C]" aria-hidden="true" />
+          Formal / Other (31.3%)
+        </span>
+        <span className="text-[#526273]/80">· World Bank / ILOSTAT (2025)</span>
+      </div>
     </div>
   );
 }
@@ -148,8 +137,8 @@ function DigitalDivideChart() {
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <p className="font-bold uppercase tracking-[0.1em] text-[#0D4F8B] tabular-nums">
-          Global gap widened {NATIONAL_CONTEXT.gapIncreasePts} pts
+        <p className="font-bold text-[#0D4F8B] tabular-nums">
+          +{NATIONAL_CONTEXT.gapIncreasePts} percentage-point gap vs. global internet average
         </p>
         <p className="text-[11px] text-[#526273]">World Bank / ITU (2019–2024)</p>
       </div>
@@ -163,25 +152,6 @@ export function HomePage() {
   const approvedStories = fieldEntries.filter(
     (e) => e.reviewStatus === "approved" && !e.consentWithdrawn && e.consentPersonName
   );
-  const inDemoWalkthrough = isDemoWalkthroughFrame();
-
-  const [slideIdx, setSlideIdx] = useState(0);
-  const [motionPaused, setMotionPaused] = useState(false);
-
-  useEffect(() => {
-    if (inDemoWalkthrough || motionPaused) return undefined;
-    if (
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return undefined;
-    }
-    const timer = window.setInterval(() => {
-      setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 7000);
-    return () => window.clearInterval(timer);
-  }, [inDemoWalkthrough, motionPaused]);
 
   const defaultHeadline = "Help Communities Rise Across the Islands";
   const headlineText = homeCms?.publishedHeadline ?? defaultHeadline;
@@ -232,43 +202,33 @@ export function HomePage() {
 
   return (
     <div className="bg-[#F8F4E8]">
-      {/* 1. Bright Seamless Split-Blend Lagoon Blue Hero + Repeatable Woven Texture + Sand Wave */}
-      <section
-        className={`relative flex min-h-[450px] sm:min-h-[500px] lg:min-h-[540px] flex-col justify-between overflow-hidden bg-gradient-to-br from-[#083868] via-[#0D4F8B] to-[#1262A8] ${
-          motionPaused ? "srca-motion-paused" : ""
-        }`}
-      >
+      {/* 1. Bright Split-Blend Lagoon Blue Hero + Repeatable Woven Texture + Sand Wave Cutout */}
+      <section className="srca-dark-surface relative flex min-h-[450px] sm:min-h-[500px] lg:min-h-[540px] flex-col justify-between overflow-hidden bg-gradient-to-br from-[#083868] via-[#0D4F8B] to-[#1262A8]">
         <PacificWeaveTexture
           fade="left"
           className="pointer-events-none absolute inset-0 z-[1] text-[#6BC5F8]/22"
         />
 
-        {/* Mobile background image stack with dark-Lagoon readability scrim */}
+        {/* Mobile background image with high-contrast directional dark scrim (>= 7:1 contrast) */}
         <div className="pointer-events-none absolute inset-0 z-[2] overflow-hidden md:hidden">
-          {HERO_SLIDES.map((slide, idx) => {
-            const isActive = idx === slideIdx;
-            return (
-              <img
-                key={`mobile-${slide.src}`}
-                src={slide.src}
-                srcSet={slide.srcSet}
-                sizes="100vw"
-                width={1440}
-                height={810}
-                loading={slide.eager ? "eager" : "lazy"}
-                decoding="async"
-                alt=""
-                aria-hidden="true"
-                className={`absolute inset-0 h-full w-full object-cover ${slide.objectPosition} transition-opacity duration-1000 ${
-                  isActive ? "opacity-100 srca-ken-burns" : "opacity-0"
-                }`}
-              />
-            );
-          })}
-          <div className="absolute inset-0 bg-[#083868]/74" aria-hidden="true" />
+          <img
+            src={HERO_IMAGE_SRC}
+            alt=""
+            aria-hidden="true"
+            width={1440}
+            height={810}
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+            className="h-full w-full object-cover object-[center_45%]"
+          />
+          <div
+            className="absolute inset-0 bg-gradient-to-b from-[#071D38]/92 via-[#08305E]/84 to-[#083868]/72"
+            aria-hidden="true"
+          />
         </div>
 
-        {/* Desktop seamlessly masked right-aligned photography stack (zero hard left seam) */}
+        {/* Desktop seamlessly masked right-aligned photograph (zero hard left seam) */}
         <div
           className="pointer-events-none absolute inset-y-0 right-0 z-[2] hidden md:block w-[64%] lg:w-[66%] overflow-hidden"
           style={{
@@ -278,67 +238,39 @@ export function HomePage() {
               "linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.06) 10%, rgba(0,0,0,0.45) 26%, rgba(0,0,0,0.88) 44%, #000 62%)"
           }}
         >
-          {HERO_SLIDES.map((slide, idx) => {
-            const isActive = idx === slideIdx;
-            return (
-              <img
-                key={slide.src}
-                src={slide.src}
-                srcSet={slide.srcSet}
-                sizes="(min-width: 768px) 66vw, 100vw"
-                width={1440}
-                height={810}
-                loading={slide.eager ? "eager" : "lazy"}
-                decoding="async"
-                fetchPriority={slide.eager ? "high" : undefined}
-                alt={slide.alt}
-                aria-hidden={!isActive}
-                className={`absolute inset-0 h-full w-full object-cover ${slide.objectPosition} transition-opacity duration-1000 ${
-                  isActive ? "opacity-100 srca-ken-burns" : "opacity-0"
-                }`}
-              />
-            );
-          })}
+          <img
+            src={HERO_IMAGE_SRC}
+            sizes="(min-width: 768px) 66vw, 100vw"
+            width={1440}
+            height={810}
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+            alt={HERO_IMAGE_ALT}
+            className="h-full w-full object-cover object-[center_45%]"
+          />
         </div>
 
-        <div className="relative z-10 mx-auto w-full max-w-7xl 2xl:max-w-[90rem] px-4 pt-12 pb-10 sm:px-8 sm:pt-16 sm:pb-12 lg:px-14 lg:pt-20 lg:pb-14">
-          <div className="max-w-xl">
+        <div className="relative z-10 mx-auto my-auto w-full max-w-7xl 2xl:max-w-[90rem] px-4 pt-12 pb-10 sm:px-8 sm:pt-16 sm:pb-12 lg:px-14 lg:pt-20 lg:pb-14">
+          <div className="max-w-2xl">
             <p className="srca-eyebrow text-[#F5C423]">
               <span>Solomon Rise &amp; Care</span>
             </p>
-            <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[3.25rem] leading-[1.08]">
+            <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[3.25rem] leading-[1.12] text-balance">
               {isDefaultHeadline ? (
                 <>
-                  <span className="srca-hero-line-mask">
-                    <span className="srca-hero-line" style={{ "--line-d": "0ms" } as CSSProperties}>
-                      Help Communities Rise
-                    </span>
-                  </span>
-                  <span className="srca-hero-line-mask">
-                    <span className="srca-hero-line" style={{ "--line-d": "110ms" } as CSSProperties}>
-                      Across the Islands
-                    </span>
-                  </span>
+                  <span className="block sm:whitespace-nowrap">Help Communities Rise</span>
+                  <span className="block sm:whitespace-nowrap">Across the Islands</span>
                 </>
               ) : (
-                <span className="srca-hero-line-mask">
-                  <span className="srca-hero-line" style={{ "--line-d": "0ms" } as CSSProperties}>
-                    {headlineText}
-                  </span>
-                </span>
+                headlineText
               )}
             </h1>
-            <p
-              className="srca-hero-line mt-4 max-w-lg text-base sm:text-lg leading-relaxed text-white/92"
-              style={{ "--line-d": "200ms" } as CSSProperties}
-            >
+            <p className="mt-4 max-w-lg text-base sm:text-lg leading-relaxed text-white/95 text-balance">
               {homeCms?.publishedSummary ??
                 "School fees, clean water, safe homes, and local jobs across the Solomon Islands."}
             </p>
-            <div
-              className="srca-hero-line mt-7 flex flex-wrap items-center gap-3"
-              style={{ "--line-d": "280ms" } as CSSProperties}
-            >
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 to="/get-involved"
                 className="group inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#F5C423] px-7 py-3 text-sm font-extrabold text-[#0E2A47] shadow-sm hover:bg-[#E5A910] transition-colors"
@@ -352,48 +284,6 @@ export function HomePage() {
               >
                 Our Work
               </Link>
-            </div>
-
-            {/* Discreet Slide Progress & Motion Pause Toggle neatly below CTA buttons */}
-            <div className="mt-8 flex items-center gap-3">
-              <div className="flex items-center gap-1.5" aria-label="Hero photo indicators">
-                {HERO_SLIDES.map((s, idx) => (
-                  <button
-                    key={s.src}
-                    type="button"
-                    onClick={() => setSlideIdx(idx)}
-                    aria-label={`Show hero photo ${idx + 1}`}
-                    aria-current={idx === slideIdx ? "true" : undefined}
-                    className="relative h-1.5 w-7 overflow-hidden rounded-full bg-white/30 cursor-pointer"
-                  >
-                    {idx === slideIdx && (
-                      <span
-                        key={`${slideIdx}-${motionPaused ? "p" : "r"}`}
-                        className="srca-hero-progress block h-full w-full rounded-full bg-[#F5C423]"
-                      />
-                    )}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={() => setMotionPaused((v) => !v)}
-                aria-pressed={motionPaused}
-                aria-label={motionPaused ? "Play hero motion" : "Pause hero motion"}
-                className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-white/25 bg-[#083868]/65 px-3 py-1 text-[11px] font-semibold text-white/90 hover:bg-[#083868] transition-colors cursor-pointer"
-              >
-                {motionPaused ? (
-                  <>
-                    <Play className="h-3 w-3" aria-hidden="true" />
-                    <span>Play</span>
-                  </>
-                ) : (
-                  <>
-                    <Pause className="h-3 w-3" aria-hidden="true" />
-                    <span>Pause</span>
-                  </>
-                )}
-              </button>
             </div>
           </div>
         </div>
@@ -409,10 +299,10 @@ export function HomePage() {
               <span>Our Work</span>
             </p>
             <h2 className="mt-2.5 text-3xl font-extrabold tracking-tight text-[#0E2A47] sm:text-4xl">
-              Three pillars. One purpose.
+              Three Pillars of Local Self-Reliance
             </h2>
-            <p className="mt-2.5 text-base text-[#526273]">
-              Local Solomon Islands staff leading practical education, clean water, and paid work pathways.
+            <p className="mt-2 text-base text-[#526273]">
+              Local staff leading education, clean water, and paid work.
             </p>
           </Reveal>
 
@@ -455,10 +345,10 @@ export function HomePage() {
                         {item.outcome}
                       </p>
 
-                      <div className="relative z-10 mt-auto pt-5">
+                      <div className="relative z-10 mt-auto pt-3">
                         <Link
                           to={item.to}
-                          className={`inline-flex items-center gap-1.5 text-sm font-bold ${item.accentText} group-hover:underline`}
+                          className={`inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold ${item.accentText} group-hover:underline`}
                         >
                           <span>{item.cta}</span>
                           <ArrowRight
@@ -492,9 +382,8 @@ export function HomePage() {
                 Making a difference, together.
               </h2>
               <p className="mt-1.5 text-sm text-[#526273]">
-                {metrics.asOfDate} SR&amp;C field-verified data · {metrics.localEmployees} local Honiara
-                staff · {metrics.widowsAndMothersFed} widows &amp; mothers fed ·{" "}
-                {metrics.microloansIssuedMin}+ microloans
+                {metrics.asOfDate} verified data · {metrics.localEmployees} staff ·{" "}
+                {metrics.widowsAndMothersFed} widows fed
               </p>
             </div>
 
@@ -573,20 +462,14 @@ export function HomePage() {
                     <strong className="font-semibold text-[#162636]">
                       {NATIONAL_CONTEXT.vulnerableEmploymentPct}%
                     </strong>
-                    ) hold informal jobs and{" "}
-                    <strong className="font-semibold text-[#162636]">
-                      {NATIONAL_CONTEXT.belowPovertyLinePct}%
-                    </strong>{" "}
-                    live under $3.65/day. Roughly{" "}
-                    <strong className="font-semibold text-[#162636]">
-                      {NATIONAL_CONTEXT.annualYouthEnteringJobMarket.toLocaleString()} youth
-                    </strong>{" "}
-                    enter the workforce each year for only{" "}
+                    ) work informally, {NATIONAL_CONTEXT.belowPovertyLinePct}% live under $3.65/day,
+                    and {NATIONAL_CONTEXT.annualYouthEnteringJobMarket.toLocaleString()} youth enter
+                    the job market each year for ~
                     {NATIONAL_CONTEXT.annualFormalJobsCreated.toLocaleString()} formal jobs.
                   </p>
                   <Link
                     to="/work"
-                    className="group mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#0D4F8B] hover:underline"
+                    className="group mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold text-[#0D4F8B] hover:underline"
                   >
                     <span>Explore our work</span>
                     <ArrowRight
@@ -624,7 +507,7 @@ export function HomePage() {
                   </p>
                   <Link
                     to="/work/education"
-                    className="group mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#0D4F8B] hover:underline"
+                    className="group mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold text-[#0D4F8B] hover:underline"
                   >
                     <span>Explore education</span>
                     <ArrowRight
@@ -649,8 +532,8 @@ export function HomePage() {
                   Honiara hub &amp; outer islands.
                 </h2>
                 <p className="text-sm sm:text-base leading-relaxed text-[#526273]">
-                  From Honiara, {metrics.localEmployees} local staff partner with Church leaders and
-                  Relief Society teams across Guadalcanal, Malaita, and Makira.
+                  {metrics.localEmployees} local Honiara staff serving Guadalcanal, Malaita, and
+                  Makira with local leaders.
                 </p>
                 <Link
                   to="/impact-map"

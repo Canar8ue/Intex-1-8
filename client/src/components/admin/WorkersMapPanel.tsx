@@ -326,7 +326,7 @@ export function WorkersMapPanel({
                       <button
                         type="button"
                         onClick={() => onMessageWorker(acc.id)}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#EBF4FF] px-3 py-1.5 text-xs font-semibold text-[#0084FF] hover:bg-[#DCEBFF] cursor-pointer"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#EBF4FF] px-3 py-1.5 text-xs font-semibold text-[#0D4F8B] hover:bg-[#DCEBFF] cursor-pointer"
                       >
                         <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Message</span>

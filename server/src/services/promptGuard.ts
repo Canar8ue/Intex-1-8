@@ -153,7 +153,8 @@ export function wrapUntrustedEmail(payload: {
 }
 
 /**
- * Loop-prevention and spam guard modeled on mail.jarin.dev/lib/automations.js.
+ * Loop-prevention and spam guard blocking self-replies, same-domain auto-reply loops,
+ * spam-folder senders, and automated noreply/daemon addresses.
  */
 export function isSafeReplyTarget(
   fromAddress: string,

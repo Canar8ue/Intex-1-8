@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
@@ -22,23 +23,31 @@ const contactLimiter = rateLimit({
   legacyHeaders: false
 });
 
-const ContactSchema = z.object({
-  inquiryType: z.enum(["donor", "funder", "university", "business", "volunteer/mentor", "other"]),
-  name: z.string().min(1).max(120),
-  email: z.string().email().max(180),
-  phone: z.string().max(40).optional(),
-  organizationAndRole: z.string().max(160).optional(),
-  countryOrState: z.string().max(120).optional(),
-  pillarsOfInterest: z.array(z.enum(["education", "basic-human-needs", "job-creation"])).max(5).default([]),
-  supportTypes: z.array(z.string().max(60)).max(10).default([]),
-  givingRange: z.string().max(80).optional(),
-  universityAndProgram: z.string().max(160).optional(),
-  message: z.string().min(1).max(6000),
-  newsletterOptIn: z.boolean().optional(),
-  consentToContact: z.boolean(),
-  sourcePage: z.string().max(200).optional(),
-  website: z.string().optional() // honeypot
-});
+const ContactSchema = z
+  .object({
+    inquiryType: z.enum(["donor", "funder", "university", "business", "volunteer/mentor", "other"]),
+    name: z.string().min(1).max(120),
+    email: z.string().email().max(180).optional(),
+    phone: z.string().max(40).optional(),
+    organizationAndRole: z.string().max(160).optional(),
+    countryOrState: z.string().max(120).optional(),
+    pillarsOfInterest: z
+      .array(z.enum(["education", "basic-human-needs", "job-creation"]))
+      .max(5)
+      .default([]),
+    supportTypes: z.array(z.string().max(60)).max(10).default([]),
+    givingRange: z.string().max(80).optional(),
+    universityAndProgram: z.string().max(160).optional(),
+    message: z.string().min(1).max(6000),
+    newsletterOptIn: z.boolean().optional(),
+    consentToContact: z.boolean(),
+    sourcePage: z.string().max(200).optional(),
+    website: z.string().optional() // honeypot
+  })
+  .refine(
+    (val) => Boolean(val.email || (val.phone && val.phone.replace(/\D/g, "").length >= 7)),
+    { message: "Provide a valid email address or phone number." }
+  );
 
 const InboundSchema = z.object({
   accountAddress: z.string().email(),
@@ -99,13 +108,14 @@ export function createMailRouter(
       .filter(Boolean)
       .join("\n");
 
+    const senderEmail = data.email || "phone-callback@solomonriseandcare.com";
     const subject = `[${data.inquiryType}] Inquiry from ${data.name}`;
     const [filters, isProtected] = await Promise.all([
       store.listSpamFilters(),
-      store.isProtectedContact(data.email)
+      store.isProtectedContact(senderEmail)
     ]);
     const spam = classifyInboundSpam({
-      fromAddress: data.email,
+      fromAddress: senderEmail,
       fromName: data.name,
       subject,
       bodyText: formattedBody,
@@ -126,7 +136,7 @@ export function createMailRouter(
       accountAddress,
       direction: "in",
       box: spam.box,
-      fromAddress: data.email,
+      fromAddress: senderEmail,
       fromName: data.name,
       toAddresses: accountAddress,
       subject,
@@ -147,7 +157,7 @@ export function createMailRouter(
         const crmInq = await ps.createInquiry({
           inquiryType: data.inquiryType as InquiryType,
           name: data.name,
-          email: data.email,
+          email: senderEmail,
           phone: data.phone,
           organizationAndRole: data.organizationAndRole,
           countryOrState: data.countryOrState || "United States",
@@ -176,8 +186,8 @@ export function createMailRouter(
       }
     }
 
-    // Send polite auto-acknowledgment when not flagged as spam (gracefully local-stored when SES disabled)
-    if (spam.box !== "spam") {
+    // Send polite auto-acknowledgment when an email was provided and not flagged as spam
+    if (spam.box !== "spam" && data.email) {
       await sendMailViaSes({
         fromAddress: accountAddress,
         toAddress: data.email,
@@ -209,7 +219,11 @@ export function createMailRouter(
     if (isStaff && req.staffSession?.role === "viewer") {
       return res.status(403).json({ error: "Viewer role is read-only" });
     }
-    if (!isStaff && (!webhookSecret || providedSecret !== webhookSecret)) {
+    const secretMatches =
+      Boolean(webhookSecret) &&
+      providedSecret.length === webhookSecret.length &&
+      crypto.timingSafeEqual(Buffer.from(providedSecret, "utf-8"), Buffer.from(webhookSecret, "utf-8"));
+    if (!isStaff && !secretMatches) {
       return res.status(401).json({ error: "Authentication or valid webhook secret required." });
     }
     const parsed = InboundSchema.safeParse(req.body);

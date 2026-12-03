@@ -58,18 +58,18 @@ export const ISLAND_LABELS: { name: string; x: number; y: number }[] = [
   },
   {
     "name": "Guadalcanal",
-    "x": 368.2,
-    "y": 220.5
+    "x": 370.0,
+    "y": 238.0
   },
   {
     "name": "Malaita",
-    "x": 427.8,
-    "y": 177.4
+    "x": 438.0,
+    "y": 185.0
   },
   {
     "name": "Makira",
-    "x": 471.6,
-    "y": 271.7
+    "x": 462.0,
+    "y": 292.0
   },
   {
     "name": "Rennell",

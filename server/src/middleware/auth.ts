@@ -36,6 +36,11 @@ export const COOKIE_CONSENT_NAME = "srca_cookie_consent";
 
 let warnedMissingSecret = false;
 
+/**
+ * Resolves the HMAC-SHA256 signing key for staff and field session cookies.
+ * Uses SESSION_SECRET directly when configured (>= 16 chars); otherwise derives an
+ * isolated signing subkey via HMAC so raw infrastructure credentials are never reused directly.
+ */
 function sessionSecret(): string {
   const secret = (process.env.SESSION_SECRET || "").trim();
   if (secret.length >= 16) return secret;
@@ -43,11 +48,14 @@ function sessionSecret(): string {
     warnedMissingSecret = true;
     console.warn("[auth] SESSION_SECRET is missing or short; using derived fallback key.");
   }
-  return (
+  const fallbackMaterial =
     process.env.PGPASSWORD ||
     process.env.DEEPSEEK_API_KEY ||
-    "srca-intex-dev-session-secret-2026"
-  );
+    "srca-intex-dev-session-secret-2026";
+  return crypto
+    .createHmac("sha256", "srca-session-key-derivation-v1")
+    .update(fallbackMaterial)
+    .digest("hex");
 }
 
 export function hashPassword(password: string): string {
@@ -183,6 +191,11 @@ export function attachSession(req: Request, _res: Response, next: NextFunction):
   next();
 }
 
+/**
+ * Returns the verified actor identity for audit logging.
+ * Trusts only verified HttpOnly cookie sessions in development/production;
+ * header-based actor overrides are strictly confined to automated test runs (NODE_ENV=test).
+ */
 export function getRequestActor(req: Request): { actor: string; role: StaffRole | "field" } {
   if (req.staffSession) {
     return { actor: req.staffSession.name, role: req.staffSession.role };
@@ -190,10 +203,13 @@ export function getRequestActor(req: Request): { actor: string; role: StaffRole 
   if (req.fieldSession) {
     return { actor: req.fieldSession.displayName, role: "field" };
   }
-  return {
-    actor: String(req.header("x-srca-actor") || "Staff"),
-    role: (String(req.header("x-srca-role") || "admin").toLowerCase() as StaffRole)
-  };
+  if (process.env.NODE_ENV === "test") {
+    return {
+      actor: String(req.header("x-srca-actor") || "Staff"),
+      role: (String(req.header("x-srca-role") || "admin").toLowerCase() as StaffRole)
+    };
+  }
+  return { actor: "System", role: "viewer" };
 }
 
 export function requireStaffRead(req: Request, res: Response, next: NextFunction) {

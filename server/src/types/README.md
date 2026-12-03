@@ -1,1 +1,3 @@
-# Shared Zod schemas and TypeScript domain contracts live here.
+# Shared Server Types (`server/src/types/`)
+
+- `mail.ts` — Domain TypeScript types for role mailboxes, threaded messages, spam verdicts, prompt-injection risk levels, and AI automation settings.

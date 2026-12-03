@@ -329,7 +329,8 @@ export function PacificWeaveTexture({
 }
 
 /**
- * Asymmetric coastal wave transitioning cleanly from vibrant hero bands into Warm Sand (#F8F4E8).
+ * Asymmetric coastal wave cleanly cutting off the bottom of the hero gradient and photo
+ * into the Warm Sand (#F8F4E8) canvas below.
  */
 export function HeroWaveDivider({
   accentColor = "#136F4A"
@@ -337,26 +338,23 @@ export function HeroWaveDivider({
   accentColor?: string;
 }) {
   return (
-    <div className="pointer-events-none relative w-full overflow-hidden leading-none" aria-hidden="true">
+    <div
+      className="pointer-events-none relative z-20 -mb-px w-full overflow-hidden leading-none"
+      aria-hidden="true"
+    >
       <svg
-        viewBox="0 0 1440 88"
+        viewBox="0 0 1440 96"
         preserveAspectRatio="none"
-        className="block h-12 sm:h-16 lg:h-[76px] w-full"
+        className="block h-14 sm:h-20 lg:h-[88px] w-full"
       >
-        <defs>
-          <linearGradient id="heroWavePatternFade" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor={accentColor} stopOpacity="0" />
-            <stop offset="45%" stopColor={accentColor} stopOpacity="0.16" />
-            <stop offset="100%" stopColor={accentColor} stopOpacity="0.24" />
-          </linearGradient>
-        </defs>
         <path
-          d="M0,48 C280,84 620,12 980,44 C1190,62 1340,34 1440,18 L1440,88 L0,88 Z"
-          fill="#F8F4E8"
+          d="M0,44 C310,90 660,4 1020,40 C1210,58 1350,30 1440,14 L1440,96 L0,96 Z"
+          fill={accentColor}
+          fillOpacity="0.34"
         />
         <path
-          d="M620,42 C820,24 1020,56 1220,38 C1320,28 1390,22 1440,18 L1440,88 L620,88 Z"
-          fill="url(#heroWavePatternFade)"
+          d="M0,56 C290,94 640,18 1000,52 C1200,70 1345,44 1440,28 L1440,96 L0,96 Z"
+          fill="#F8F4E8"
         />
       </svg>
     </div>

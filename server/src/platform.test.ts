@@ -351,7 +351,14 @@ describe("SRCA Platform Auth, RBAC, CRM, CMS, University Board & AI Benchmark", 
     });
     expect(reportResp.status).toBe(200);
 
-    // 4. Admin verifies report & releases milestone funding
+    // 4. Editor cannot release milestone funding (Admin-only financial gate)
+    const editorReleaseResp = await fetch(`${baseUrl}/api/admin/university/milestones/${m1.id}/release`, {
+      method: "POST",
+      headers: { "x-srca-role": "editor" }
+    });
+    expect(editorReleaseResp.status).toBe(403);
+
+    // 5. Admin verifies report & releases milestone funding
     const releaseResp = await fetch(`${baseUrl}/api/admin/university/milestones/${m1.id}/release`, {
       method: "POST",
       headers: { "x-srca-role": "admin" }
@@ -479,5 +486,24 @@ describe("SRCA Platform Auth, RBAC, CRM, CMS, University Board & AI Benchmark", 
     };
     expect(extMsgsBody.messages.some((m) => m.accountAddress === "field@solomonriseandcare.com")).toBe(false);
     expect(extMsgsBody.messages.some((m) => m.sourceChannel === "worker_chat")).toBe(false);
+  });
+
+  it("honors Sec-GPC: 1 privacy opt-out header and sets Permissions-Policy + Referrer-Policy security headers", async () => {
+    const { baseUrl } = await makeTempPlatformEnv();
+
+    const gpcResp = await fetch(`${baseUrl}/api/preferences/cookies`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Sec-GPC": "1"
+      },
+      body: JSON.stringify({ choice: "accepted" })
+    });
+    expect(gpcResp.status).toBe(200);
+    expect(gpcResp.headers.get("permissions-policy")).toContain("interest-cohort=()");
+    expect(gpcResp.headers.get("referrer-policy")).toBe("strict-origin-when-cross-origin");
+    const gpcBody = (await gpcResp.json()) as { choice: string; gpcHonored: boolean };
+    expect(gpcBody.choice).toBe("essential");
+    expect(gpcBody.gpcHonored).toBe(true);
   });
 });

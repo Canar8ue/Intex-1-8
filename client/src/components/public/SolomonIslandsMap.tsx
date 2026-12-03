@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePrototype } from "../../context/PrototypeContext";
 import { FieldEntry, PILLAR_LABELS, PillarId } from "../../data/mockSrcaData";
 import {
   ISLAND_LABELS,
@@ -54,8 +55,8 @@ const SITE_MARKERS: SiteMarker[] = [
     statusLabel: "Pilot Scoping",
     x: PROJECTED_SITE_COORDS.Kirakira.x,
     y: PROJECTED_SITE_COORDS.Kirakira.y,
-    labelDx: -54,
-    labelDy: -10,
+    labelDx: 11,
+    labelDy: 4,
     summary: "Scoping World Vision HER reusable-pad pilot in Makira-Ulawa.",
     photoUrl: "/images/real-small-business-classes.webp",
     photoAlt: "Solomon Islands women's small business class for Makira HER scoping"
@@ -127,22 +128,39 @@ export function SolomonIslandsMap({
   pillarFilter = "all",
   variant = "interactive"
 }: SolomonIslandsMapProps) {
+  const { metrics } = usePrototype();
   const [selectedSite, setSelectedSite] = useState<string>("Honiara");
 
-  const approved = entries.filter(
+  // Single-source-of-truth parity: aggregate counts include all approved entries; consent withdrawal hides only media/stories.
+  const approvedForCounts = entries.filter(
     (e) =>
       e.reviewStatus === "approved" &&
-      !e.consentWithdrawn &&
       (pillarFilter === "all" || e.pillar === pillarFilter)
+  );
+  const approvedPublic = approvedForCounts.filter((e) => !e.consentWithdrawn);
+
+  const markers = SITE_MARKERS.map((m) =>
+    m.id === "honiara"
+      ? {
+          ...m,
+          summary: `HQ: ${metrics.localEmployees.toLocaleString()} local staff, ${metrics.childrenInSchool.toLocaleString()} students, ${metrics.washStationsBuilt.toLocaleString()} WASH stations, and 6-month pilots.`
+        }
+      : m
   );
 
   const activeMarker =
-    SITE_MARKERS.find((m) => m.siteName === selectedSite) ?? SITE_MARKERS[0];
-  const siteEntries = approved.filter((e) => e.siteName === activeMarker.siteName);
-  const sitePeople = siteEntries.reduce((sum, e) => sum + e.peopleServed, 0);
+    markers.find((m) => m.siteName === selectedSite) ?? markers[0];
+  const siteApprovedCountEntries = approvedForCounts.filter(
+    (e) => e.siteName === activeMarker.siteName
+  );
+  const siteEntries = approvedPublic.filter((e) => e.siteName === activeMarker.siteName);
+  const sitePeople = siteApprovedCountEntries.reduce((sum, e) => sum + e.peopleServed, 0);
   const siteWithPhoto = siteEntries.find((e) => e.photoUrl);
-  const activePhotoUrl = siteWithPhoto?.photoUrl ?? activeMarker.photoUrl;
-  const activePhotoAlt = siteWithPhoto?.photoAlt ?? activeMarker.photoAlt;
+  // Keep Home minimal map anchored to each island's distinct location photo (avoids repeating the Spotlight photo)
+  const activePhotoUrl =
+    variant === "minimal" ? activeMarker.photoUrl : (siteWithPhoto?.photoUrl ?? activeMarker.photoUrl);
+  const activePhotoAlt =
+    variant === "minimal" ? activeMarker.photoAlt : (siteWithPhoto?.photoAlt ?? activeMarker.photoAlt);
 
   if (variant === "minimal") {
     return (
@@ -155,15 +173,36 @@ export function SolomonIslandsMap({
         >
           <RealArchipelagoSvg minimal />
 
-          {SITE_MARKERS.map((marker) => {
-            const count = approved.filter((e) => e.siteName === marker.siteName).length;
+          {markers.map((marker) => {
+            const count = approvedForCounts.filter((e) => e.siteName === marker.siteName).length;
             const isSelected = marker.siteName === activeMarker.siteName;
             return (
               <g
                 key={marker.id}
-                className="cursor-pointer"
+                role="button"
+                tabIndex={0}
+                aria-label={`Select ${marker.siteName}, ${marker.province}`}
+                aria-pressed={isSelected}
+                className="srca-map-pin cursor-pointer focus:outline-none"
                 onClick={() => setSelectedSite(marker.siteName)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSelectedSite(marker.siteName);
+                  }
+                }}
               >
+                <circle cx={marker.x} cy={marker.y} r={22} fill="transparent" />
+                <circle
+                  cx={marker.x}
+                  cy={marker.y}
+                  r={17}
+                  fill="none"
+                  stroke="#0D4F8B"
+                  strokeWidth="2.5"
+                  strokeDasharray="3 2"
+                  className="srca-map-focus-ring opacity-0"
+                />
                 {isSelected && (
                   <>
                     <circle
@@ -227,7 +266,7 @@ export function SolomonIslandsMap({
             </span>
           </div>
           <span className="shrink-0 font-semibold text-[#0F4477] tabular-nums">
-            {sitePeople > 0 ? `${sitePeople} people served` : activeMarker.statusLabel}
+            {sitePeople > 0 ? `${sitePeople.toLocaleString()} people served` : activeMarker.statusLabel}
           </span>
         </div>
       </div>
@@ -257,15 +296,36 @@ export function SolomonIslandsMap({
             South Pacific · Field locations
           </text>
 
-          {SITE_MARKERS.map((marker) => {
-            const count = approved.filter((e) => e.siteName === marker.siteName).length;
+          {markers.map((marker) => {
+            const count = approvedForCounts.filter((e) => e.siteName === marker.siteName).length;
             const isSelected = marker.siteName === activeMarker.siteName;
             return (
               <g
                 key={marker.id}
-                className="cursor-pointer"
+                role="button"
+                tabIndex={0}
+                aria-label={`Select ${marker.siteName}, ${marker.province}`}
+                aria-pressed={isSelected}
+                className="srca-map-pin cursor-pointer focus:outline-none"
                 onClick={() => setSelectedSite(marker.siteName)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSelectedSite(marker.siteName);
+                  }
+                }}
               >
+                <circle cx={marker.x} cy={marker.y} r={22} fill="transparent" />
+                <circle
+                  cx={marker.x}
+                  cy={marker.y}
+                  r={17}
+                  fill="none"
+                  stroke="#0D4F8B"
+                  strokeWidth="2.5"
+                  strokeDasharray="3 2"
+                  className="srca-map-focus-ring opacity-0"
+                />
                 {isSelected && (
                   <>
                     <circle
@@ -311,12 +371,13 @@ export function SolomonIslandsMap({
         </svg>
 
         <div className="mt-4 flex flex-wrap gap-2">
-          {SITE_MARKERS.map((m) => (
+          {markers.map((m) => (
             <button
               key={m.id}
               type="button"
+              aria-pressed={m.siteName === activeMarker.siteName}
               onClick={() => setSelectedSite(m.siteName)}
-              className={`rounded-full border px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              className={`min-h-[44px] rounded-full border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                 m.siteName === activeMarker.siteName
                   ? "border-[#0F4477] bg-[#0F4477] text-white"
                   : "border-[#E4DDD0] bg-white text-[#111820] hover:bg-[#FAF7F0]"
@@ -352,7 +413,7 @@ export function SolomonIslandsMap({
             <div>
               <p className="text-xs text-[#4E5D6C]">Verified entries</p>
               <p className="mt-0.5 text-2xl font-bold font-serif-display tabular-nums text-[#111820]">
-                {siteEntries.length}
+                {siteApprovedCountEntries.length}
               </p>
             </div>
             <div>
@@ -360,22 +421,26 @@ export function SolomonIslandsMap({
                 {sitePeople > 0 ? "People served" : "Current status"}
               </p>
               <p className="mt-0.5 text-2xl font-bold font-serif-display tabular-nums text-[#0F4477]">
-                {sitePeople > 0 ? sitePeople : activeMarker.statusLabel}
+                {sitePeople > 0 ? sitePeople.toLocaleString() : activeMarker.statusLabel}
               </p>
             </div>
           </div>
 
           <ul className="mt-5 space-y-3">
             {siteEntries.length === 0 ? (
-              <li className="text-sm text-[#4E5D6C]">
-                No approved entries match the selected pillar filter at this site.
+              <li className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] p-3.5 text-sm text-[#4E5D6C]">
+                {pillarFilter === "all"
+                  ? `${activeMarker.statusLabel}: ${activeMarker.summary} Field entries appear here once approved.`
+                  : "No approved entries match the selected pillar filter at this site."}
               </li>
             ) : (
               siteEntries.map((entry) => (
                 <li key={entry.id} className="rounded-xl border border-[#E2E8EE] bg-[#F7F9FB] p-3.5 text-sm">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-start justify-between gap-2">
                     <span className="font-semibold text-[#111820]">{entry.projectOrBusiness}</span>
-                    <span className="text-xs text-[#4E5D6C] tabular-nums">{entry.id}</span>
+                    <span className="shrink-0 whitespace-nowrap text-xs font-medium text-[#4E5D6C] tabular-nums">
+                      {entry.id}
+                    </span>
                   </div>
                   <p className="mt-1 text-xs font-medium text-[#175C3E]">
                     {PILLAR_LABELS[entry.pillar]} · {entry.date}

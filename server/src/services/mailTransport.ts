@@ -42,10 +42,22 @@ export async function sendMailViaSes(input: SendMailInput): Promise<SendMailResu
   }
 
   try {
-    const headers: { Name: string; Value: string }[] = [];
+    const headers: { Name: string; Value: string }[] = [
+      {
+        Name: "List-Unsubscribe",
+        Value: "<mailto:contact@solomonriseandcare.com?subject=Unsubscribe>"
+      }
+    ];
     if (input.inReplyTo) headers.push({ Name: "In-Reply-To", Value: input.inReplyTo });
     if (input.referencesHeader) headers.push({ Name: "References", Value: input.referencesHeader });
     if (input.isAutoReply) headers.push({ Name: "Auto-Submitted", Value: "auto-generated" });
+
+    // Append U.S. CAN-SPAM physical contact & opt-out footer on outbound external messages
+    const canSpamFooter =
+      "\n\n---\nSolomon Rise & Care Association (CT 134 of 2026 · Ace Compound, Honiara, Solomon Islands)\nU.S. 501(c)(3) Funding Partner: Orchard Charities (EIN 87-1167341 · Utah, USA)\nTo opt out of future emails, reply \"Unsubscribe\" or email contact@solomonriseandcare.com.";
+    const bodyWithFooter = input.bodyText.includes("CT 134 of 2026")
+      ? input.bodyText
+      : `${input.bodyText.trimEnd()}${canSpamFooter}`;
 
     const command = new SendEmailCommand({
       FromEmailAddress: `Solomon Rise & Care <${input.fromAddress}>`,
@@ -54,8 +66,8 @@ export async function sendMailViaSes(input: SendMailInput): Promise<SendMailResu
       Content: {
         Simple: {
           Subject: { Data: input.subject, Charset: "UTF-8" },
-          Body: { Text: { Data: input.bodyText, Charset: "UTF-8" } },
-          ...(headers.length > 0 ? { Headers: headers } : {})
+          Body: { Text: { Data: bodyWithFooter, Charset: "UTF-8" } },
+          Headers: headers
         }
       }
     });

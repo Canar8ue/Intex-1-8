@@ -1,0 +1,6 @@
+Contact: mailto:admin@solomonriseandcare.com
+Contact: https://solomonriseandcare.com/contact
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: en
+Policy: https://solomonriseandcare.com/privacy
+Canonical: https://solomonriseandcare.com/.well-known/security.txt

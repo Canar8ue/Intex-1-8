@@ -167,10 +167,12 @@ export interface FieldStore {
   getMedia(mediaId: string): Promise<StoredMediaAsset | null>;
   reviewEntry(
     id: string,
-    status: "approved" | "rejected",
+    status: "approved" | "rejected" | "pending",
     actor: string,
     reviewNote?: string
   ): Promise<StoredFieldEntry | null>;
+  deleteEntry(id: string): Promise<boolean>;
+  deleteAccount(id: string): Promise<boolean>;
   setConsentWithdrawn(
     id: string,
     withdrawn: boolean,
@@ -1426,6 +1428,22 @@ export async function createFieldStore(options: {
 
       const updated = await driver.get("SELECT * FROM field_conflicts WHERE id = ?", [conflictId]);
       return updated ? rowToConflict(updated) : null;
+    },
+
+    async deleteEntry(id) {
+      const existing = await driver.get("SELECT id FROM field_entries WHERE id = ?", [id]);
+      if (!existing) return false;
+      await driver.run("DELETE FROM field_media WHERE entry_id = ?", [id]);
+      await driver.run("DELETE FROM field_conflicts WHERE entry_id = ?", [id]);
+      await driver.run("DELETE FROM field_entries WHERE id = ?", [id]);
+      return true;
+    },
+
+    async deleteAccount(id) {
+      const existing = await driver.get("SELECT id FROM field_accounts WHERE id = ?", [id]);
+      if (!existing) return false;
+      await driver.run("DELETE FROM field_accounts WHERE id = ?", [id]);
+      return true;
     },
 
     async close() {

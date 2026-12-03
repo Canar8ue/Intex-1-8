@@ -51,10 +51,15 @@ export function AdminLayout() {
     switchDemoRole,
     inquiries,
     fieldEntries,
-    conflicts
+    conflicts,
+    ensureRouteData
   } = usePrototype();
   const { pathname } = useLocation();
   const [unreadWorkerChats, setUnreadWorkerChats] = useState(0);
+
+  useEffect(() => {
+    ensureRouteData("/admin");
+  }, [ensureRouteData]);
 
   useEffect(() => {
     if (!staffSession || !mfaVerified) return;
@@ -88,6 +93,12 @@ export function AdminLayout() {
   if (!staffSession || !mfaVerified) {
     return (
       <div className="min-h-screen flex flex-col bg-[#F2F5F8] text-[#0E2A47]">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-[#F5C423] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-[#0E2A47]"
+        >
+          Skip to main content
+        </a>
         <header className="border-b border-white/12 bg-[#0E2A47]">
           <div className="mx-auto flex h-15 max-w-5xl items-center justify-between px-4 sm:px-6">
             <Link to="/" aria-label="SRCA Public Home">
@@ -102,7 +113,7 @@ export function AdminLayout() {
             </Link>
           </div>
         </header>
-        <main className="flex-1 px-4 py-6">
+        <main id="main-content" tabIndex={-1} className="flex-1 px-4 py-6">
           <AdminLoginPage />
         </main>
       </div>
@@ -172,7 +183,13 @@ export function AdminLayout() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F2F5F8] text-[#0E2A47]">
-      <header className="sticky top-0 z-30 border-b border-white/12 bg-[#0E2A47] text-white shadow-xs">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-[#F5C423] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-[#0E2A47]"
+      >
+        Skip to main content
+      </a>
+      <header className="srca-dark-surface sticky top-0 z-30 border-b border-white/12 bg-[#0E2A47] text-white shadow-xs">
         <div className="mx-auto flex h-14 sm:h-16 max-w-[96rem] items-center justify-between gap-3 px-3.5 sm:px-6 lg:px-8 xl:px-10">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <Link to="/admin" aria-label="SRCA Admin Overview" className="shrink-0">
@@ -222,12 +239,12 @@ export function AdminLayout() {
             </span>
 
             {staffSession.originalRole === "admin" ? (
-              <label className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-2.5 sm:px-3 py-1">
+              <label className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-2.5 sm:px-3 py-1 focus-within:ring-2 focus-within:ring-[#F5C423]">
                 <span className="hidden sm:inline text-white/75">Role</span>
                 <select
                   value={role}
                   onChange={(e) => switchDemoRole(e.target.value as StaffRole)}
-                  className="bg-transparent font-semibold text-white focus:outline-none cursor-pointer [&>option]:text-[#111820]"
+                  className="bg-transparent font-semibold text-white focus-visible:outline-none cursor-pointer [&>option]:text-[#111820]"
                   aria-label="Preview staff role"
                 >
                   <option value="admin">admin</option>
@@ -298,7 +315,7 @@ export function AdminLayout() {
           </nav>
         </aside>
 
-        <main className="min-w-0 space-y-4 sm:space-y-5">
+        <main id="main-content" tabIndex={-1} className="min-w-0 space-y-4 sm:space-y-5">
           {role === "viewer" && (
             <div
               role="status"
@@ -345,7 +362,7 @@ export function AdminLayout() {
                       className={`absolute -right-2.5 -top-1.5 inline-flex min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold leading-4 tabular-nums ${
                         tab.badgeTone === "danger"
                           ? "bg-[#B83B28] text-white"
-                          : "bg-[#D49A00] text-white"
+                          : "bg-[#F5C423] text-[#0E2A47]"
                       }`}
                     >
                       {tab.badgeCount}
