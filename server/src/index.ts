@@ -112,6 +112,7 @@ export function createApp(
           styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
           fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
           imgSrc: ["'self'", "data:", "blob:"],
+          mediaSrc: ["'self'", "data:", "blob:"],
           connectSrc: ["'self'", "https://cloudflareinsights.com"],
           frameSrc: ["'self'"],
           objectSrc: ["'none'"],

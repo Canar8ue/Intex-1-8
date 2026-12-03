@@ -141,6 +141,7 @@ function parseAudioDataUrl(dataUrl: string): { mimeType: string; bytes: Buffer; 
     "audio/mpeg",
     "audio/mp3",
     "audio/wav",
+    "audio/wave",
     "audio/x-wav",
     "audio/flac",
   ]);
@@ -160,10 +161,17 @@ function parseAudioDataUrl(dataUrl: string): { mimeType: string; bytes: Buffer; 
     "audio/mpeg": "mp3",
     "audio/mp3": "mp3",
     "audio/wav": "wav",
+    "audio/wave": "wav",
     "audio/x-wav": "wav",
     "audio/flac": "flac",
   };
-  return { mimeType, bytes, ext: extMap[mimeType] || "webm" };
+  const normalizedMime =
+    mimeType === "audio/wave" || mimeType === "audio/x-wav"
+      ? "audio/wav"
+      : mimeType === "audio/mp3"
+        ? "audio/mpeg"
+        : mimeType;
+  return { mimeType: normalizedMime, bytes, ext: extMap[mimeType] || "wav" };
 }
 
 export async function transcribeAudioWithZai(options: {
@@ -206,6 +214,12 @@ export async function transcribeAudioWithZai(options: {
 
       if (!response.ok) {
         const errBody = await response.text().catch(() => "");
+        if (errBody.includes("1214") || /not supported for transcriptions/i.test(errBody)) {
+          throw new AiError(
+            "Audio format was not WAV/MP3 for Z.ai ASR. Please record a fresh voice note.",
+            400
+          );
+        }
         const canFallback =
           (response.status === 400 || response.status === 404) &&
           model !== modelsToTry[modelsToTry.length - 1];

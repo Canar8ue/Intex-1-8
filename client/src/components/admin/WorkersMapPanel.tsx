@@ -207,7 +207,14 @@ export function WorkersMapPanel({
               letterSpacing="0.05em"
             >
               {ISLAND_LABELS.map((lbl) => (
-                <text key={lbl.name} x={lbl.x} y={lbl.y} textAnchor="middle" className="select-none">
+                <text
+                  key={lbl.name}
+                  x={lbl.x}
+                  y={lbl.y}
+                  textAnchor="middle"
+                  textDecoration="underline"
+                  className="select-none"
+                >
                   {lbl.name.toUpperCase()}
                 </text>
               ))}

@@ -365,8 +365,13 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 1. Where We Work */}
+      {/* 1. Where Your Support Goes */}
       <section className="bg-[#F8F4E8] py-16 sm:py-20">
+        <SupportStewardshipSection entries={approvedStories} />
+      </section>
+
+      {/* 2. Where We Work */}
+      <section className="border-y border-[#E3E7EC] bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8 xl:px-12">
           <Reveal>
             <div className="srca-card grid items-center gap-8 rounded-2xl p-6 sm:p-8 lg:grid-cols-[1.2fr_0.8fr]">
@@ -396,11 +401,6 @@ export function HomePage() {
             </div>
           </Reveal>
         </div>
-      </section>
-
-      {/* 2. Where Your Support Goes */}
-      <section className="border-y border-[#E3E7EC] bg-white py-16 sm:py-20">
-        <SupportStewardshipSection entries={approvedStories} />
       </section>
 
       {/* 3. Why It Matters & 4. The Digital Divide */}

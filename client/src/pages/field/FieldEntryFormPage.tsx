@@ -25,6 +25,7 @@ import {
   SRCA_FIELD_PROJECTS,
 } from "../../data/mockSrcaData";
 import { FIELD_STRINGS } from "../../lib/fieldI18n";
+import { convertAudioBlobToWavDataUrl } from "../../lib/audioWavEncoder";
 import { isDemoIframePreview } from "../../lib/demoWalkthroughBridge";
 import { compressImageFileToWebp, createSampleTestWebp } from "../../lib/imageCompress";
 
@@ -373,7 +374,7 @@ export function FieldEntryFormPage() {
           return;
         }
         if (payload.audioDataUrl) {
-          setOfflineVoiceAudio({ dataUrl: payload.audioDataUrl, mimeType: "audio/webm" });
+          setOfflineVoiceAudio({ dataUrl: payload.audioDataUrl, mimeType: "audio/wav" });
         }
         setVoiceError(data.error || "Could not read voice note right now — saved on phone for sync.");
         setShowTextVoiceHelper(true);
@@ -388,7 +389,7 @@ export function FieldEntryFormPage() {
         setVoiceDraft(local);
       } else {
         if (payload.audioDataUrl) {
-          setOfflineVoiceAudio({ dataUrl: payload.audioDataUrl, mimeType: "audio/webm" });
+          setOfflineVoiceAudio({ dataUrl: payload.audioDataUrl, mimeType: "audio/wav" });
         }
         setVoiceError("Voice service unreachable right now — audio saved on phone to transcribe later.");
         setShowTextVoiceHelper(true);
@@ -418,10 +419,19 @@ export function FieldEntryFormPage() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       mediaStreamRef.current = stream;
-      const preferredMime = MediaRecorder.isTypeSupported("audio/webm")
-        ? "audio/webm"
-        : "audio/mp4";
-      const recorder = new MediaRecorder(stream, { mimeType: preferredMime });
+      const candidateMimes = [
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/mp4",
+        "audio/ogg;codecs=opus",
+      ];
+      const preferredMime =
+        typeof MediaRecorder.isTypeSupported === "function"
+          ? candidateMimes.find((m) => MediaRecorder.isTypeSupported(m))
+          : undefined;
+      const recorder = preferredMime
+        ? new MediaRecorder(stream, { mimeType: preferredMime })
+        : new MediaRecorder(stream);
       mediaRecorderRef.current = recorder;
       audioChunksRef.current = [];
       setRecordSeconds(0);
@@ -438,19 +448,44 @@ export function FieldEntryFormPage() {
           recordTimerRef.current = null;
         }
         setIsRecording(false);
-        const blob = new Blob(audioChunksRef.current, { type: recorder.mimeType || "audio/webm" });
-        const dataUrl = await blobToDataUrl(blob);
+        const rawBlob = new Blob(audioChunksRef.current, {
+          type: recorder.mimeType || preferredMime || "audio/webm",
+        });
+        if (rawBlob.size === 0) {
+          setVoiceError(
+            fieldLang === "pis"
+              ? "No gat saon i rikodem. Tapa moa an toktok fo wan seken o moa."
+              : "No audio captured. Tap again and speak for at least 1 second."
+          );
+          return;
+        }
+        setIsProcessingVoice(true);
+        let dataUrl: string;
+        try {
+          // Z.AI glm-asr-2512 requires .wav or .mp3; convert browser WebM/MP4 to 16 kHz mono WAV
+          dataUrl = await convertAudioBlobToWavDataUrl(rawBlob);
+        } catch {
+          dataUrl = await blobToDataUrl(rawBlob);
+        }
         if (isOfflineMode) {
-          setOfflineVoiceAudio({ dataUrl, mimeType: blob.type || "audio/webm" });
+          setIsProcessingVoice(false);
+          setOfflineVoiceAudio({ dataUrl, mimeType: "audio/wav" });
         } else {
           await runVoiceExtract({ audioDataUrl: dataUrl });
         }
       };
 
-      recorder.start();
+      recorder.start(250);
       setIsRecording(true);
       recordTimerRef.current = window.setInterval(() => {
-        setRecordSeconds((s) => s + 1);
+        setRecordSeconds((s) => {
+          const next = s + 1;
+          // Auto-stop at 28s so recordings always stay within Z.AI ASR's 30-second limit
+          if (next >= 28 && mediaRecorderRef.current?.state === "recording") {
+            mediaRecorderRef.current.stop();
+          }
+          return next;
+        });
       }, 1000);
     } catch {
       setShowTextVoiceHelper(true);

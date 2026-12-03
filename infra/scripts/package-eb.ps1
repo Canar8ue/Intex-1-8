@@ -31,6 +31,11 @@ Copy-Item (Join-Path $repoRoot "server\dist") (Join-Path $stageDir "dist") -Recu
 Copy-Item (Join-Path $repoRoot "client\dist") (Join-Path $stageDir "public") -Recurse
 Copy-Item (Join-Path $repoRoot "database\migrations") (Join-Path $stageDir "migrations") -Recurse
 
+# Ensure Elastic Beanstalk Nginx proxy allows WAV voice notes & offline photo sync batches (up to 20 MB)
+$nginxConfDir = Join-Path $stageDir ".platform\nginx\conf.d"
+New-Item -ItemType Directory -Force -Path $nginxConfDir | Out-Null
+Set-Content -Path (Join-Path $nginxConfDir "proxy.conf") -Value "client_max_body_size 20M;`n" -NoNewline -Encoding ASCII
+
 if ($DemoPreviewAudioDir -and (Test-Path $DemoPreviewAudioDir)) {
   $previewTarget = Join-Path $stageDir "public\__demo-preview"
   New-Item -ItemType Directory -Force -Path $previewTarget | Out-Null
