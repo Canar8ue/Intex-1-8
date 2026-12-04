@@ -88,32 +88,32 @@ export function FieldHomePage() {
       title: t.catWashTitle,
       sub: t.catWashSub,
       icon: Droplets,
-      cardClass: "border-[#E3E7EC] border-t-4 border-t-[#0D4F8B] bg-white text-[#0E2A47]",
-      iconBg: "bg-[#E8F2FC] text-[#0D4F8B]",
+      cardClass: "border-[#9CD2EC] bg-[#EEF8FD] text-[#0A4E75]",
+      iconBg: "bg-[#0A5C8A] text-white",
     },
     {
       template: "home_repair",
       title: t.catHomeTitle,
       sub: t.catHomeSub,
       icon: Wrench,
-      cardClass: "border-[#E3E7EC] border-t-4 border-t-[#B83B28] bg-white text-[#0E2A47]",
-      iconBg: "bg-[#FCECE8] text-[#B83B28]",
+      cardClass: "border-[#F0CFA0] bg-[#FFF8EC] text-[#78460A]",
+      iconBg: "bg-[#C26D10] text-white",
     },
     {
       template: "p13_education",
       title: t.catSchoolTitle,
       sub: t.catSchoolSub,
       icon: BookOpen,
-      cardClass: "border-[#E3E7EC] border-t-4 border-t-[#136F4A] bg-white text-[#0E2A47]",
-      iconBg: "bg-[#EBF4E7] text-[#136F4A]",
+      cardClass: "border-[#9ADAC2] bg-[#EDFAF4] text-[#0B5A42]",
+      iconBg: "bg-[#0E7C5B] text-white",
     },
     {
       template: "business_log",
       title: t.catBizTitle,
       sub: t.catBizSub,
       icon: Briefcase,
-      cardClass: "border-[#E3E7EC] border-t-4 border-t-[#0E2A47] bg-white text-[#0E2A47]",
-      iconBg: "bg-[#EDF2F7] text-[#0E2A47]",
+      cardClass: "border-[#BFCFE0] bg-[#F2F6FA] text-[#173A54]",
+      iconBg: "bg-[#2C5678] text-white",
     },
   ] as const;
 
@@ -141,11 +141,11 @@ export function FieldHomePage() {
     <div className="space-y-4">
       <section>
         {firstName && (
-          <p className="text-sm font-bold text-[#136F4A]">
+          <p className="text-sm font-bold text-[#0E7C5B]">
             {greetingPrefix}, {firstName}
           </p>
         )}
-        <h1 className="text-2xl font-extrabold tracking-tight text-[#0E2A47]">
+        <h1 className="text-2xl font-extrabold tracking-tight text-[#0F2C3F]">
           {t.greetingTitle}
         </h1>
       </section>
@@ -159,7 +159,7 @@ export function FieldHomePage() {
               key={card.template}
               to={`/field/new?template=${card.template}`}
               data-demo-target={`field-cat-${card.template}`}
-              className={`flex min-h-[124px] flex-col justify-between rounded-2xl border p-3.5 shadow-xs transition active:scale-[0.97] hover:shadow-sm ${card.cardClass}`}
+              className={`flex min-h-[124px] flex-col justify-between rounded-2xl border-2 p-3.5 shadow-xs transition active:scale-[0.98] ${card.cardClass}`}
             >
               <span
                 className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${card.iconBg}`}
@@ -178,7 +178,7 @@ export function FieldHomePage() {
       {/* Slim 1-Tap Voice Shortcut */}
       <Link
         to="/field/new?voice=1"
-        className="flex min-h-[58px] items-center gap-3 rounded-2xl bg-[#136F4A] px-4 py-3 text-white shadow-xs transition active:scale-[0.98] hover:bg-[#0E5639]"
+        className="flex min-h-[58px] items-center gap-3 rounded-2xl bg-[#0E7C5B] px-4 py-3 text-white shadow-xs transition active:scale-[0.99] hover:bg-[#0B674B]"
       >
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/20">
           <Mic className="h-5 w-5 text-white" />
@@ -190,7 +190,7 @@ export function FieldHomePage() {
       </Link>
 
       {/* Compact Single Status Section */}
-      <section className="srca-card rounded-2xl p-3.5">
+      <section className="rounded-2xl border border-[#D3E0EB] bg-white p-3.5 shadow-xs">
         {!hasActionNeeded ? (
           <div className="flex items-center gap-2.5 text-[#0B6649]">
             <CheckCircle2 className="h-5 w-5 shrink-0" />
@@ -284,7 +284,7 @@ export function FieldHomePage() {
                 </div>
                 <Link
                   to={`/field/new?template=${returnedEntries[0].templateType || "general"}&fix=${encodeURIComponent(returnedEntries[0].id)}`}
-                  className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#8A4B08] px-3 text-xs font-bold text-white"
+                  className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#C26D10] px-3 text-xs font-bold text-white"
                 >
                   {t.returnedAlertBtn}
                 </Link>
@@ -312,23 +312,23 @@ export function FieldHomePage() {
         </button>
 
         {showRecent && (
-          <div className="mt-1 divide-y divide-[#EFE9DE] rounded-2xl border border-[#E4DDD0] bg-white px-3.5">
+          <div className="mt-1 divide-y divide-[#EEF3F7] rounded-2xl border border-[#D3E0EB] bg-white px-3.5">
             {recentItems.map((item) => {
               const badge =
                 item.status === "phone"
-                  ? { label: t.statusOnPhone, cls: "bg-[#FBF5E6] text-[#946208]" }
+                  ? { label: t.statusOnPhone, cls: "bg-[#FFF3DC] text-[#8A4B08]" }
                   : item.status === "approved"
-                    ? { label: t.statusApproved, cls: "bg-[#E8F4EE] text-[#175C3E]" }
+                    ? { label: t.statusApproved, cls: "bg-[#E6F7F0] text-[#0B6649]" }
                     : item.status === "rejected"
-                      ? { label: t.statusNeedsFix, cls: "bg-[#FEF3F2] text-[#B42318]" }
-                      : { label: t.statusWaiting, cls: "bg-[#E9F0F6] text-[#0F4477]" };
+                      ? { label: t.statusNeedsFix, cls: "bg-[#FDECEC] text-[#9B1C1C]" }
+                      : { label: t.statusWaiting, cls: "bg-[#EAF3FA] text-[#0A5C8A]" };
               return (
                 <div key={item.id} className="flex items-center justify-between gap-2 py-2.5">
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-bold text-[#111820]">{item.title}</div>
+                    <div className="truncate text-sm font-bold text-[#0F2C3F]">{item.title}</div>
                     <div className="truncate text-xs text-[#4E5D6C]">{item.subtitle}</div>
                     {item.approvedDateLabel && (
-                      <div className="mt-0.5 text-[11px] font-semibold text-[#175C3E]">
+                      <div className="mt-0.5 text-[11px] font-semibold text-[#0B6649]">
                         {item.approvedDateLabel}
                       </div>
                     )}

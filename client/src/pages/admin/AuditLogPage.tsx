@@ -71,7 +71,7 @@ export function AuditLogPage({ embedded = false }: { embedded?: boolean }) {
             ))}
           </div>
 
-          <label className="flex min-h-[38px] w-full sm:max-w-xs items-center gap-2 rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-1.5 focus-within:border-[#0D4F8B] focus-within:ring-2 focus-within:ring-[#0D4F8B]/40">
+          <label className="flex min-h-[38px] w-full sm:max-w-xs items-center gap-2 rounded-full border border-[#E2E8EE] bg-[#F7F9FB] px-3.5 py-1.5">
             <Search className="h-3.5 w-3.5 text-[#4E5D6C] shrink-0" aria-hidden="true" />
             <input
               type="search"
@@ -79,7 +79,7 @@ export function AuditLogPage({ embedded = false }: { embedded?: boolean }) {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search actor, action, or entity..."
               aria-label="Search audit log"
-              className="w-full bg-transparent text-xs text-[#111820] focus-visible:outline-none"
+              className="w-full bg-transparent text-xs text-[#111820] focus:outline-none"
             />
           </label>
         </div>

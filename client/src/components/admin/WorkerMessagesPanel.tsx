@@ -353,7 +353,7 @@ export function WorkerMessagesPanel({
                 </div>
 
                 {th.unreadCount > 0 && (
-                  <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-[#0D4F8B] px-1.5 text-[10px] font-bold text-white tabular-nums">
+                  <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-[#0084FF] px-1.5 text-[10px] font-bold text-white tabular-nums">
                     {th.unreadCount}
                   </span>
                 )}
@@ -381,7 +381,7 @@ export function WorkerMessagesPanel({
                   type="button"
                   onClick={() => setMobileChatOpen(false)}
                   aria-label="Back to worker list"
-                  className="lg:hidden flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#0D4F8B] hover:bg-[#F0F2F5]"
+                  className="lg:hidden flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#0084FF] hover:bg-[#F0F2F5]"
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
@@ -435,7 +435,7 @@ export function WorkerMessagesPanel({
                       <div
                         className={`max-w-[78%] rounded-2xl px-3.5 py-2.5 text-sm leading-snug whitespace-pre-line ${
                           isOffice
-                            ? "rounded-br-xs bg-[#0D4F8B] text-white"
+                            ? "rounded-br-xs bg-[#0084FF] text-white"
                             : "rounded-bl-xs bg-[#EBEEF2] text-[#050505]"
                         }`}
                       >
@@ -479,7 +479,7 @@ export function WorkerMessagesPanel({
                 type="submit"
                 disabled={isViewer || !draft.trim() || sending}
                 aria-label="Send worker message"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0D4F8B] text-white transition disabled:bg-[#BCC0C4] cursor-pointer"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0084FF] text-white transition disabled:bg-[#BCC0C4] cursor-pointer"
               >
                 <Send className="h-4 w-4" aria-hidden="true" />
               </button>

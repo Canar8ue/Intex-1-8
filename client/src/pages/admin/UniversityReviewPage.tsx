@@ -444,11 +444,10 @@ export function UniversityReviewPage({ embedded = false }: { embedded?: boolean 
                     <a
                       href={app.proposalUrl}
                       target="_blank"
-                      rel="noopener noreferrer"
+                      rel="noreferrer"
                       className="mt-2 inline-flex items-center gap-1 font-semibold text-[#0F4477] hover:underline block"
                     >
                       <span>View Proposal Repository / Doc</span>
-                      <span className="sr-only"> (opens in a new tab)</span>
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </a>
                   )}

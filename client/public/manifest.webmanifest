@@ -1,7 +1,7 @@
 {
   "name": "SRCA Field App",
   "short_name": "SRCA Field",
-  "scope": "/field",
+  "scope": "/",
   "start_url": "/field",
   "display": "standalone",
   "background_color": "#F7F9FB",
