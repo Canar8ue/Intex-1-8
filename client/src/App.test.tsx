@@ -332,13 +332,20 @@ describe("SRCA Prototype Routes", () => {
     expect(screen.getByRole("tab", { name: /Operations & Business KPIs/i })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Site CMS & Photo Consent/i })).toBeInTheDocument();
 
-    // Verify Slide 14 ("Live in production") runs purely manually, labels the CRM/Admin step "Admin", and keeps Phone preview sticky across ArrowRight navigation
+    // Verify Slide 14 ("Live in production") runs purely manually with 4 steps: Public Site -> Field App -> Admin (/admin/field-review) -> Live Home
     fireEvent.click(screen.getByRole("button", { name: /Open slide overview/i }));
     fireEvent.click(await screen.findByRole("button", { name: /Live in production/i }));
     expect(screen.getByText("14 of 19")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Public Site$/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Field App$/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Admin$/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Live Home$/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Field Review$/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /AI Mail/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Replay step animation/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^Admin$/i }));
+    expect(screen.getByText(/solomonriseandcare\.com\/admin\/field-review/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^Public Site$/i }));
     const phoneBtn = await screen.findByRole("button", { name: /Phone preview/i });
     fireEvent.click(phoneBtn);
     expect(phoneBtn).toHaveAttribute("aria-pressed", "true");
