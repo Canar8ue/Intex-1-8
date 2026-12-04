@@ -258,17 +258,6 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     thumbnail: "/images/real-construction-crew.webp"
   },
   {
-    id: "handing-over",
-    chapter: "Handoff",
-    title: "Handing the product over",
-    darkSurface: false,
-    mood: "rising",
-    audioCue: "silent",
-    transition: "handover-bridge",
-    maxStep: 2,
-    thumbnail: "/images/real-honiara-team.webp"
-  },
-  {
     id: "running-costs",
     chapter: "Handoff",
     title: "What it costs to run",
@@ -278,6 +267,17 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     transition: "split-wipe",
     maxStep: 2,
     thumbnail: "/images/hero-solomon-community.webp"
+  },
+  {
+    id: "handing-over",
+    chapter: "Handoff",
+    title: "Handing the product over",
+    darkSurface: false,
+    mood: "rising",
+    audioCue: "silent",
+    transition: "handover-bridge",
+    maxStep: 2,
+    thumbnail: "/images/real-honiara-team.webp"
   },
   {
     id: "justification",
@@ -3280,9 +3280,9 @@ export function ActiveDemoSlide({
     case 14:
       return <SlideTrustAndAi {...props} />;
     case 15:
-      return <SlideHandingOver {...props} />;
-    case 16:
       return <SlideRunningCosts {...props} />;
+    case 16:
+      return <SlideHandingOver {...props} />;
     case 17:
       return <SlideJustification {...props} />;
     case 18:

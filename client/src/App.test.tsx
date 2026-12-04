@@ -357,10 +357,16 @@ describe("SRCA Prototype Routes", () => {
       "true"
     );
 
-    // Verify Slide 16 removed repeated "No-Code Ops" tab
+    // Verify Slide 16 ("What it costs to run") and Slide 17 ("Handing the product over", without repeated "No-Code Ops" tab)
+    fireEvent.click(screen.getByRole("button", { name: /Open slide overview/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /What it costs to run/i }));
+    expect(await screen.findByRole("heading", { name: /What it costs to run/i })).toBeInTheDocument();
+    expect(screen.getByText("16 of 19")).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole("button", { name: /Open slide overview/i }));
     fireEvent.click(await screen.findByRole("button", { name: /Handing the product over/i }));
     expect(await screen.findByRole("heading", { name: /Handing the product over/i })).toBeInTheDocument();
+    expect(screen.getByText("17 of 19")).toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: /No-Code Ops/i })).not.toBeInTheDocument();
 
     // Verify Slide 18 ("Why these choices work") second-to-last justification & proof slide
