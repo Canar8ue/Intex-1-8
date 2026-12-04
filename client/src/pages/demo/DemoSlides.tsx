@@ -2665,26 +2665,26 @@ const JUSTIFICATION_TABS = [
 
 const LOCAL_INSIGHT_ROWS = [
   {
-    reality: "English & Pijin open NGO and office paths",
-    choice: "1-Tap Pijin toggle & Z.ai Pijin voice",
+    reality: "English & Pijin open local doors",
+    choice: "1-tap Pijin toggle & voice",
     icon: Mic,
     tone: "bg-[#E8F4EE] text-[#175C3E]"
   },
   {
-    reality: "Practical skills & small stalls beat degrees alone",
-    choice: "Jobs First & honest pre-launch pilots",
+    reality: "Skills & small stalls beat degrees alone",
+    choice: "Jobs First & honest pilots",
     icon: Compass,
     tone: "bg-[#FBF5E6] text-[#946208]"
   },
   {
-    reality: "Wantok relationships, elders & church leaders first",
-    choice: "Named contacts & 1-field callback",
+    reality: "People trust Wantok & named leaders",
+    choice: "Named contacts & quick callback",
     icon: Users,
     tone: "bg-[#EBF2F9] text-[#0F4477]"
   },
   {
-    reality: "Village-based life across 900+ outer islands",
-    choice: "260 KB isolated offline Field PWA",
+    reality: "Life spreads across 900+ islands",
+    choice: "260 KB offline Field PWA",
     icon: Smartphone,
     tone: "bg-[#E8F4EE] text-[#175C3E]"
   }
@@ -2696,39 +2696,31 @@ const UX_RESEARCH_CARDS = [
     accentText: "text-[#0F4477]",
     accentBg: "bg-[#EBF2F9]",
     decision: "96.2% 990-PF Proof Card",
-    detail: "Neutralizing overhead aversion lifts donation rates +80% and total dollars +75%.",
-    citation: "Gneezy et al., Science (N = 40k)"
-  },
-  {
-    stat: "~1%",
-    accentText: "text-[#175C3E]",
-    accentBg: "bg-[#E8F4EE]",
-    decision: "Single Spotlight, No Carousel",
-    detail: "Only ~1% click carousels; one identifiable subject outperforms stacked appeals.",
-    citation: "Notre Dame · Västfjäll (2014)"
+    detail: "Showing real overhead numbers lifts donor giving rates.",
+    citation: "Gneezy et al., Science"
   },
   {
     stat: "+124%",
     accentText: "text-[#946208]",
     accentBg: "bg-[#FBF5E6]",
-    decision: "Home-Only Hero & Short Copy",
-    detail: "Only 43% pass 5-second clarity; concise scannable copy lifts usability +124%.",
+    decision: "Short, Scannable Copy",
+    detail: "Clear headings and brief text beat long walls of copy.",
     citation: "Nielsen Norman Group"
   },
   {
-    stat: "60–70%",
-    accentText: "text-[#0F4477]",
-    accentBg: "bg-[#EDF4FA]",
-    decision: "Slider + 1-Field Callback",
-    detail: "Most DAF gifts are non-cash assets; cutting form fields drops abandonment up to 35%.",
-    citation: "Fidelity · Baymard Institute"
+    stat: "35% less",
+    accentText: "text-[#175C3E]",
+    accentBg: "bg-[#E8F4EE]",
+    decision: "1-Field Callback & Gift Slider",
+    detail: "Fewer form fields cut drop-off; most major gifts are non-cash.",
+    citation: "Baymard · Fidelity"
   }
 ] as const;
 
 const MEASURED_PROOF_BARS = [
   {
     label: "Field PWA First Load",
-    target: "Under 1 MB budget",
+    target: "Under 1 MB cap",
     value: "260 KB",
     pct: 26,
     barColor: "bg-[#175C3E]",
@@ -2736,31 +2728,31 @@ const MEASURED_PROOF_BARS = [
   },
   {
     label: "Staff Portal First Load",
-    target: "Under 1 MB budget",
+    target: "Under 1 MB cap",
     value: "285 KB",
     pct: 29,
     barColor: "bg-[#0F4477]",
     valueColor: "text-[#0F4477]"
   },
   {
-    label: "Core JS Entry Chunk (gzip)",
-    target: "Route-split React.lazy",
+    label: "Initial JS Bundle",
+    target: "Lazy-loaded routes",
     value: "89.6 KB",
     pct: 18,
     barColor: "bg-[#24609B]",
     valueColor: "text-[#0F4477]"
   },
   {
-    label: "AI Prompt-Injection & PII Suite",
-    target: "Default-OFF · zero beneficiary PII",
+    label: "AI Privacy & Safety",
+    target: "Zero beneficiary PII sent",
     value: "9 of 9",
     pct: 100,
     barColor: "bg-[#175C3E]",
     valueColor: "text-[#175C3E]"
   },
   {
-    label: "WCAG 2.2 AA Contrast & Labels",
-    target: "0 failing pairs vs 81% web avg",
+    label: "WCAG 2.2 AA Contrast",
+    target: "All pages verified",
     value: "100%",
     pct: 100,
     barColor: "bg-[#D49A22]",
@@ -2780,7 +2772,7 @@ function SlideJustification({ step, onSetStep }: SlideProps) {
               <span className="k-mask-text">Why these choices work</span>
             </h2>
             <p className="mt-1.5 text-xs font-medium text-[#4E5D6C] k-up k-d1">
-              Firsthand Solomon Islands insight · Published UX research · Measured engineering proof
+              Local insight · Donor &amp; UX research · Measured proof
             </p>
           </div>
 
@@ -2828,19 +2820,19 @@ function SlideJustification({ step, onSetStep }: SlideProps) {
                   </div>
 
                   <blockquote className="mt-5 font-serif-display text-xl font-semibold leading-snug text-white sm:text-2xl">
-                    &ldquo;Our culture is communal and relational — over 70 languages living
-                    village-style even in Honiara. Practical skills, English and Pijin, and trusted
-                    community connections open doors more than a degree alone.&rdquo;
+                    &ldquo;Our culture is communal and relational — over 70 languages, village-style
+                    trust even in Honiara. Practical skills, English and Pijin, and trusted
+                    relationships open doors.&rdquo;
                   </blockquote>
                 </div>
 
                 <div className="mt-6 border-t border-white/18 pt-4">
                   <p className="text-sm font-bold text-white">Elder Teibi</p>
                   <p className="text-xs text-[#CBD9E8]">
-                    Solomon Islander · Consulted directly via Austin Pence
+                    Solomon Islander · Spoken with directly via Austin Pence
                   </p>
                   <div className="mt-3.5 flex flex-wrap gap-2">
-                    {["70+ languages", "Wantok & church trust", "Informal economy"].map((tag) => (
+                    {["70+ languages", "Wantok trust", "Practical skills"].map((tag) => (
                       <span
                         key={tag}
                         className="rounded-full bg-white/12 px-3 py-1 text-[11px] font-semibold text-[#E2ECF5]"
@@ -2883,21 +2875,19 @@ function SlideJustification({ step, onSetStep }: SlideProps) {
             </div>
           )}
 
-          {/* Step 1: Empirical UX & Donor Psychology Research + Feedback Triage */}
+          {/* Step 1: Donor & UX Research + Feedback Triage */}
           {tabIdx === 1 && (
             <div key="just-ux" className="w-full flex flex-col gap-5">
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid gap-5 sm:grid-cols-3">
                 {UX_RESEARCH_CARDS.map((card, idx) => (
                   <div
                     key={card.decision}
-                    className={`flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-5 shadow-2xs demo-tilt-in ${
+                    className={`flex flex-col justify-between rounded-3xl border border-[#E2E8EE] bg-white p-6 shadow-2xs demo-tilt-in ${
                       idx === 1
                         ? "demo-stagger-1"
                         : idx === 2
                           ? "demo-stagger-2"
-                          : idx === 3
-                            ? "demo-stagger-3"
-                            : ""
+                          : ""
                     }`}
                   >
                     <div>
@@ -2909,16 +2899,16 @@ function SlideJustification({ step, onSetStep }: SlideProps) {
                       <h3 className="mt-4 font-serif-display text-lg font-bold leading-snug text-[#111820]">
                         {card.decision}
                       </h3>
-                      <p className="mt-2 text-xs leading-relaxed text-[#4E5D6C]">{card.detail}</p>
+                      <p className="mt-2 text-sm leading-relaxed text-[#4E5D6C]">{card.detail}</p>
                     </div>
-                    <p className="mt-4 border-t border-[#EDF2F7] pt-3 text-[11px] font-semibold text-[#0F4477]">
+                    <p className="mt-4 border-t border-[#EDF2F7] pt-3 text-xs font-semibold text-[#0F4477]">
                       {card.citation}
                     </p>
                   </div>
                 ))}
               </div>
 
-              {/* Disciplined Supporter Feedback Triage (3 Rounds) */}
+              {/* Supporter Feedback Triage (3 Rounds) */}
               <div className="grid gap-4 rounded-3xl border border-[#E2E8EE] bg-white p-5 shadow-2xs lg:grid-cols-2 demo-fade-up demo-stagger-2">
                 <div className="flex items-start gap-3.5">
                   <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E8F4EE] text-[#175C3E]">
@@ -2926,11 +2916,11 @@ function SlideJustification({ step, onSetStep }: SlideProps) {
                   </span>
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wide text-[#175C3E]">
-                      Implemented · 3 Feedback Rounds
+                      Shipped · 3 Feedback Rounds
                     </p>
                     <p className="mt-1 text-sm font-medium text-[#111820]">
-                      15+ WCAG 2.2 AA &amp; UX fixes — high-contrast focus rings, mobile 990-PF
-                      cards, map label de-collision, Pijin language tags, and accessible dialogs.
+                      15+ accessibility &amp; mobile fixes — clearer focus rings, mobile proof
+                      cards, cleaner map labels, and Pijin support.
                     </p>
                   </div>
                 </div>
@@ -2941,11 +2931,11 @@ function SlideJustification({ step, onSetStep }: SlideProps) {
                   </span>
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wide text-[#946208]">
-                      Deliberately Rejected · Protecting Honesty
+                      Intentionally Said No To
                     </p>
                     <p className="mt-1 text-sm font-medium text-[#111820]">
-                      Refused invented employee or revenue bars on pre-launch business pilots,
-                      refused dense donate-page bloat, and kept zero PCI card scope.
+                      Fake revenue numbers on pre-launch pilots, cluttered donate pages, and storing
+                      credit card data.
                     </p>
                   </div>
                 </div>
@@ -2972,7 +2962,7 @@ function SlideJustification({ step, onSetStep }: SlideProps) {
                       42 of 42
                     </p>
                     <p className="mt-1.5 text-xs font-medium text-[#D6EEE2]">
-                      27 server · 15 client · 0 TS errors
+                      All server &amp; client tests passing
                     </p>
                   </div>
                 </div>
@@ -2989,7 +2979,7 @@ function SlideJustification({ step, onSetStep }: SlideProps) {
                       96.7%
                     </p>
                     <p className="mt-1.5 text-xs font-medium text-[#334155]">
-                      100% type · 100% spam detection
+                      100% type &amp; spam accuracy
                     </p>
                   </div>
                 </div>
@@ -3006,7 +2996,7 @@ function SlideJustification({ step, onSetStep }: SlideProps) {
                       92–100
                     </p>
                     <p className="mt-1.5 text-xs font-medium text-[#6B4706]">
-                      100 on Contact, Accountability &amp; Admin
+                      100 on Contact, Admin &amp; Accountability
                     </p>
                   </div>
                 </div>
@@ -3023,7 +3013,7 @@ function SlideJustification({ step, onSetStep }: SlideProps) {
                       10 of 10
                     </p>
                     <p className="mt-1.5 text-xs font-medium text-[#DCE8F5]">
-                      Zero lost or duplicate UUID records
+                      Zero lost or duplicate entries
                     </p>
                   </div>
                 </div>
