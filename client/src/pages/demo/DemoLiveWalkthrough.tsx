@@ -7,7 +7,6 @@ import {
   Globe,
   Monitor,
   RotateCcw,
-  ShieldCheck,
   Smartphone,
   Sparkles
 } from "lucide-react";
@@ -17,7 +16,7 @@ import {
   subscribeDemoMessages
 } from "../../lib/demoWalkthroughBridge";
 
-type RouteKey = "home" | "field" | "review" | "crm";
+type RouteKey = "home" | "field" | "review";
 
 interface StageMeta {
   id: string;
@@ -59,7 +58,7 @@ const DEMO_STAGES: StageMeta[] = [
   },
   {
     id: "review",
-    label: "Field Review",
+    label: "Admin",
     routeKey: "review",
     path: "/admin/field-review?demoWalkthrough=1",
     cleanPath: "/admin/field-review",
@@ -67,19 +66,7 @@ const DEMO_STAGES: StageMeta[] = [
     surface: "admin",
     icon: ClipboardCheck,
     jumpStep: 2,
-    defaultStatus: "Admin Field Review · approve & publish"
-  },
-  {
-    id: "crm",
-    label: "Admin",
-    routeKey: "crm",
-    path: "/admin/crm?demoWalkthrough=1",
-    cleanPath: "/admin/crm",
-    defaultMobile: false,
-    surface: "admin",
-    icon: ShieldCheck,
-    jumpStep: 3,
-    defaultStatus: "Admin · manage CRM & donor updates"
+    defaultStatus: "Admin · approve & publish"
   },
   {
     id: "home-live",
@@ -90,7 +77,7 @@ const DEMO_STAGES: StageMeta[] = [
     defaultMobile: false,
     surface: "public",
     icon: Sparkles,
-    jumpStep: 4,
+    jumpStep: 3,
     defaultStatus: "Live Public Site · verified updates"
   }
 ];
@@ -98,8 +85,7 @@ const DEMO_STAGES: StageMeta[] = [
 const UNIQUE_IFRAME_ROUTES: { key: RouteKey; path: string; label: string }[] = [
   { key: "home", path: "/?demoWalkthrough=1", label: "Public Site" },
   { key: "field", path: "/field?demoWalkthrough=1", label: "Field App" },
-  { key: "review", path: "/admin/field-review?demoWalkthrough=1", label: "Field Review" },
-  { key: "crm", path: "/admin/crm?demoWalkthrough=1", label: "Admin" }
+  { key: "review", path: "/admin/field-review?demoWalkthrough=1", label: "Admin" }
 ];
 
 export function SlideLiveDemo({
@@ -120,12 +106,9 @@ export function SlideLiveDemo({
   const [reloadNonces, setReloadNonces] = useState<Record<RouteKey, number>>({
     home: 0,
     field: 0,
-    review: 0,
-    crm: 0
+    review: 0
   });
-  const [flowPhase, setFlowPhase] = useState<
-    "baseline" | "field-sent" | "approved" | "crm-drafted"
-  >("baseline");
+  const [flowPhase, setFlowPhase] = useState<"baseline" | "field-sent" | "approved">("baseline");
   const [liveBanner, setLiveBanner] = useState<string | null>(null);
 
   const isPhone =
@@ -136,7 +119,7 @@ export function SlideLiveDemo({
         : activeStage.defaultMobile;
 
   // Listen to real manual actions performed inside the embedded iframes so the pipeline
-  // arrows and status bar reflect what the presenter just submitted, approved, or drafted.
+  // arrows and status bar reflect what the presenter just submitted or approved.
   useEffect(() => {
     return subscribeDemoMessages((msg) => {
       if (msg.type === "RESET_DEMO") {
@@ -147,17 +130,13 @@ export function SlideLiveDemo({
       if (msg.type !== "SYNC_STATE") return;
 
       const demoEntry = msg.fieldEntries.find((e) => e.id === DEMO_AUKI_ENTRY_ID);
-      const hasApprovedDraft = msg.donorUpdates.some((d) => d.status === "approved");
 
-      if (hasApprovedDraft) {
-        setFlowPhase("crm-drafted");
-        setLiveBanner("Donor update approved");
-      } else if (demoEntry?.reviewStatus === "approved") {
+      if (demoEntry?.reviewStatus === "approved") {
         setFlowPhase("approved");
         setLiveBanner("Report approved · live on Public Site");
       } else if (demoEntry?.reviewStatus === "pending") {
         setFlowPhase("field-sent");
-        setLiveBanner("New field report sent to Field Review");
+        setLiveBanner("New field report sent to Admin");
       }
     });
   }, []);
@@ -169,18 +148,16 @@ export function SlideLiveDemo({
     setReloadNonces((prev) => ({
       home: prev.home + 1,
       field: prev.field + 1,
-      review: prev.review + 1,
-      crm: prev.crm + 1
+      review: prev.review + 1
     }));
     onSetStep(0);
   }, [onSetStep]);
 
   const connectorActive = (arrowIdx: number): boolean => {
-    // 0: Home -> Field, 1: Field -> Review, 2: Review -> CRM, 3: CRM -> Live Home
+    // 0: Public Site -> Field App, 1: Field App -> Admin, 2: Admin -> Live Home
     if (arrowIdx === 0) return stageIdx >= 1;
     if (arrowIdx === 1) return flowPhase !== "baseline" || stageIdx >= 2;
-    if (arrowIdx === 2) return flowPhase === "approved" || flowPhase === "crm-drafted" || stageIdx >= 3;
-    if (arrowIdx === 3) return flowPhase === "crm-drafted" || stageIdx >= 4;
+    if (arrowIdx === 2) return flowPhase === "approved" || stageIdx >= 3;
     return false;
   };
 
@@ -367,7 +344,7 @@ export function SlideLiveDemo({
                 </div>
               )}
 
-              {/* Single Preloaded 4-Route Live Iframe Stack */}
+              {/* Single Preloaded 3-Route Live Iframe Stack */}
               <div className="relative flex-1 min-h-0 w-full overflow-hidden bg-white">
                 {UNIQUE_IFRAME_ROUTES.map((route) => {
                   const isShown = activeStage.routeKey === route.key;

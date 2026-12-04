@@ -34,7 +34,6 @@ import {
 import { SrcaLogo } from "../../components/brand/SrcaLogo";
 import { usePrototype } from "../../context/PrototypeContext";
 import { DIGITAL_GAP_SERIES, NATIONAL_CONTEXT, ORCHARD_CHARITIES_990PF } from "../../data/solomonStatsData";
-import { SRCA_BUSINESSES } from "../../data/mockSrcaData";
 import { SlideLiveDemo } from "./DemoLiveWalkthrough";
 import { SlideLogoCraft } from "./DemoLogoShowcase";
 import {
@@ -170,17 +169,6 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     thumbnail: "/images/real-home-repair-after.webp"
   },
   {
-    id: "jobs-first",
-    chapter: "Rising Together",
-    title: "Jobs first, then business",
-    darkSurface: false,
-    mood: "rising",
-    audioCue: "silent",
-    transition: "handover-bridge",
-    maxStep: 2,
-    thumbnail: "/images/real-womens-cafe-team.webp"
-  },
-  {
     id: "three-surfaces",
     chapter: "The Platform",
     title: "One shared system",
@@ -243,7 +231,7 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     mood: "demo",
     audioCue: "silent",
     transition: "waves",
-    maxStep: 4,
+    maxStep: 3,
     thumbnail: "/images/pillar-education.webp"
   },
   {
@@ -258,17 +246,6 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     thumbnail: "/images/real-construction-crew.webp"
   },
   {
-    id: "handing-over",
-    chapter: "Handoff",
-    title: "Handing the product over",
-    darkSurface: false,
-    mood: "rising",
-    audioCue: "silent",
-    transition: "handover-bridge",
-    maxStep: 2,
-    thumbnail: "/images/real-honiara-team.webp"
-  },
-  {
     id: "running-costs",
     chapter: "Handoff",
     title: "What it costs to run",
@@ -278,6 +255,17 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     transition: "split-wipe",
     maxStep: 2,
     thumbnail: "/images/hero-solomon-community.webp"
+  },
+  {
+    id: "handing-over",
+    chapter: "Handoff",
+    title: "Handing the product over",
+    darkSurface: false,
+    mood: "rising",
+    audioCue: "silent",
+    transition: "handover-bridge",
+    maxStep: 2,
+    thumbnail: "/images/real-honiara-team.webp"
   },
   {
     id: "justification",
@@ -901,101 +889,7 @@ function SlideBeforeAfter({ isActive, step, onSetStep }: SlideProps) {
 }
 
 /* ============================================================================
- * Slide 7 — Jobs First, Then Business (Real SRCA Pivot & 3 Pilots)
- * Step 0: 600+ Microloans -> Click 1: 110 Local Jobs -> Click 2: 3 Active Pilots
- * ============================================================================ */
-function SlideJobsFirst({ step, onSetStep }: SlideProps) {
-  return (
-    <div className="flex h-full w-full items-center bg-white px-6 pt-16 pb-24 sm:px-12 lg:px-16">
-      <div className="mx-auto w-full max-w-7xl">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-[3.25rem] leading-[1.06] k-mask">
-            <span className="k-mask-text">Jobs first, then business.</span>
-          </h2>
-
-          <div className="flex flex-wrap items-center gap-3 text-sm font-semibold k-right k-d1">
-            <button
-              type="button"
-              onClick={() => onSetStep(0)}
-              className={`rounded-full border px-4 py-2 transition-all cursor-pointer ${
-                step === 0
-                  ? "border-[#946208] bg-[#FBF5E6] text-[#946208] shadow-xs"
-                  : "border-[#E2E8EE] bg-[#F7F9FB] text-[#4E5D6C]"
-              }`}
-            >
-              600+ Microloans
-            </button>
-            <ArrowRight className="h-4 w-4 text-[#94A3B8]" aria-hidden="true" />
-            <button
-              type="button"
-              onClick={() => onSetStep(1)}
-              className={`rounded-full px-4 py-2 transition-all cursor-pointer ${
-                step === 1
-                  ? "bg-[#0F4477] text-white shadow-sm scale-[1.03]"
-                  : step > 1
-                    ? "bg-[#EBF2F9] text-[#0F4477]"
-                    : "border border-[#E2E8EE] bg-white text-[#4E5D6C]"
-              }`}
-            >
-              110 Local Jobs
-            </button>
-            <ArrowRight className="h-4 w-4 text-[#94A3B8]" aria-hidden="true" />
-            <button
-              type="button"
-              onClick={() => onSetStep(2)}
-              className={`rounded-full px-4 py-2 transition-all cursor-pointer ${
-                step >= 2
-                  ? "bg-[#175C3E] text-white shadow-sm scale-[1.03]"
-                  : "border border-[#E2E8EE] bg-white text-[#4E5D6C]"
-              }`}
-            >
-              3 Active Pilots
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {SRCA_BUSINESSES.map((biz, idx) => (
-            <div
-              key={biz.id}
-              className={`k-tilt ${idx === 0 ? "k-d1" : idx === 1 ? "k-d2" : "k-d3"}`}
-            >
-              <div
-                className={`group h-full overflow-hidden rounded-3xl border transition-all duration-500 ${
-                  step >= 2
-                    ? "border-[#175C3E]/45 bg-[#F7F9FB] shadow-md -translate-y-1 opacity-100"
-                    : step === 1
-                      ? "border-[#E2E8EE] bg-[#F7F9FB] shadow-xs opacity-90"
-                      : "border-[#E2E8EE] bg-[#F7F9FB] opacity-60"
-                }`}
-              >
-                <div className="aspect-[4/3] overflow-hidden bg-[#0A2540]">
-                  <img
-                    src={biz.photoUrl}
-                    alt={biz.photoAlt ?? biz.name}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                </div>
-                <div className="p-5 bg-white">
-                  <p className="text-xs font-semibold text-[#175C3E]">{biz.province}</p>
-                  <h3 className="mt-1 font-serif-display text-xl font-bold text-[#111820]">
-                    {biz.name}
-                  </h3>
-                  <p className="mt-1.5 text-xs font-medium text-[#4E5D6C]">
-                    {biz.pilotStage}
-                  </p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ============================================================================
- * Slide 9 — One Shared System (Clicker-Stepped 3-Surface Triptych)
+ * Slide 8 — One Shared System (Clicker-Stepped 3-Surface Triptych)
  * Step 0: Field App -> Click 1: Public Site -> Click 2: Staff Portal
  * ============================================================================ */
 type SurfaceId = "field" | "public" | "admin";
@@ -3242,7 +3136,7 @@ function SlideWantokFinale() {
 }
 
 /**
- * Renders the active slide by index (0..18) with clicker-driven sub-step state.
+ * Renders the active slide by index (0..17) with clicker-driven sub-step state.
  */
 export function ActiveDemoSlide({
   index,
@@ -3264,28 +3158,26 @@ export function ActiveDemoSlide({
     case 6:
       return <SlideBeforeAfter {...props} />;
     case 7:
-      return <SlideJobsFirst {...props} />;
-    case 8:
       return <SlideThreeSurfaces {...props} />;
-    case 9:
+    case 8:
       return <SlideLogoCraft step={props.step} onSelectStep={props.onSetStep} />;
-    case 10:
+    case 9:
       return <SlideFieldPwa {...props} />;
-    case 11:
+    case 10:
       return <SlidePublicWebsite {...props} />;
-    case 12:
+    case 11:
       return <SlideAdminPortal {...props} />;
-    case 13:
+    case 12:
       return <SlideLiveDemo isActive={props.isActive} step={props.step} onSetStep={props.onSetStep} />;
-    case 14:
+    case 13:
       return <SlideTrustAndAi {...props} />;
+    case 14:
+      return <SlideRunningCosts {...props} />;
     case 15:
       return <SlideHandingOver {...props} />;
     case 16:
-      return <SlideRunningCosts {...props} />;
-    case 17:
       return <SlideJustification {...props} />;
-    case 18:
+    case 17:
     default:
       return <SlideWantokFinale />;
   }
