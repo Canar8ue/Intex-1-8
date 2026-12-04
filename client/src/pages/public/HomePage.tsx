@@ -5,7 +5,7 @@ import { usePrototype } from "../../context/PrototypeContext";
 import { DIGITAL_GAP_SERIES, NATIONAL_CONTEXT } from "../../data/solomonStatsData";
 import { SolomonIslandsMap } from "../../components/public/SolomonIslandsMap";
 import { SupportStewardshipSection } from "../../components/public/SupportStewardshipSection";
-import { ShareMessageBand } from "../../components/public/ShareMessageBand";
+import { SpreadMessageButton } from "../../components/public/ShareMessageBand";
 
 /**
  * Clean upward roll-up counter for live KPI changes without extra highlight chrome.
@@ -435,18 +435,15 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Free Advocacy: Share SRCA's Work */}
-      <ShareMessageBand variant="section" />
-
-      {/* Signature Tinted Bottom CTA Band */}
-      <section className="border-b border-[#D2E0EE] bg-[#E8F0F8] py-16">
+      {/* Combined How You Can Help & Spread the Message Band */}
+      <section className="border-y border-[#D2E0EE] bg-[#E8F0F8] py-16">
         <div className="mx-auto flex max-w-7xl 2xl:max-w-[90rem] flex-col justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8 xl:px-12">
           <div>
             <h2 className="text-3xl font-bold tracking-tight text-[#111820] xl:text-4xl">
-              Build alongside us.
+              How You Can Help
             </h2>
             <p className="mt-2 text-base text-[#4E5D6C]">
-              Give, mentor a pilot, or join a university project.
+              Give, mentor a pilot, join a university project, or spread the message for free.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -468,6 +465,7 @@ export function HomePage() {
             >
               University Board
             </Link>
+            <SpreadMessageButton />
           </div>
         </div>
       </section>

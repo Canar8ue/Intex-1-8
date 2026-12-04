@@ -41,6 +41,16 @@ describe("SRCA Prototype Routes", () => {
     expect(screen.getByText("Where Your Support Goes")).toBeInTheDocument();
     expect(screen.getAllByText(/96\.2%/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/SR&C Women's Enterprise Team/i).length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { name: /How You Can Help/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Spread the Message/i }));
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Copy link/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /LinkedIn/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Facebook/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Email/i })).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("renders static Verified Field Reports grid on Impact Map", async () => {
