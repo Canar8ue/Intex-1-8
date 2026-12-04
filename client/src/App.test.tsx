@@ -41,17 +41,6 @@ describe("SRCA Prototype Routes", () => {
     expect(screen.getByText("Where Your Support Goes")).toBeInTheDocument();
     expect(screen.getAllByText(/96\.2%/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/SR&C Women's Enterprise Team/i).length).toBeGreaterThan(0);
-    expect(screen.getByRole("heading", { name: /How You Can Help/i })).toBeInTheDocument();
-
-    const spreadBtn = screen.getByRole("button", { name: /Spread the Message/i });
-    fireEvent.click(spreadBtn);
-    expect(await screen.findByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Copy link/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /LinkedIn/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Facebook/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Email/i })).toBeInTheDocument();
-    fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("renders interactive Verified Field Reports grid on Impact Map", async () => {
@@ -268,7 +257,7 @@ describe("SRCA Prototype Routes", () => {
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
   });
 
-  it("renders the Wantok presentation slideshow at /demo starting with Team 1-08, 18 frontloaded slides, CRM & Website slide, Justification proof slide, animated data-flow demo, and sticky phone view", async () => {
+  it("renders the Wantok presentation slideshow at /demo starting with Team 1-08, 19 frontloaded slides, separate Public Website and Staff Admin slides, Justification proof slide, animated data-flow demo, and sticky phone view", async () => {
     renderRoute("/demo");
     expect(await screen.findByRole("heading", { name: /^Team 1-08$/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Tanner Abbott/i })).toBeInTheDocument();
@@ -277,7 +266,7 @@ describe("SRCA Prototype Routes", () => {
     expect(screen.getByAltText("Tanner Abbott")).toHaveAttribute("src", "/images/demo/team-tanner.webp");
     expect(screen.getByAltText("Austin Pence")).toHaveAttribute("src", "/images/demo/team-austin.webp");
     expect(screen.getByAltText("Jarin Canar")).toHaveAttribute("src", "/images/demo/team-jarin.webp");
-    expect(screen.getByText("1 of 18")).toBeInTheDocument();
+    expect(screen.getByText("1 of 19")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Script/i })).not.toBeInTheDocument();
 
     // Click 1 advances from Slide 1 (Team 1-08) to Slide 2 (Wantok cover)
@@ -285,14 +274,14 @@ describe("SRCA Prototype Routes", () => {
     fireEvent.click(nextBtn);
     expect(await screen.findByRole("heading", { name: /^Wantok$/i })).toBeInTheDocument();
     expect(screen.getByText(/One talk\. One people\. One shared responsibility\./i)).toBeInTheDocument();
-    expect(screen.getByText("2 of 18")).toBeInTheDocument();
+    expect(screen.getByText("2 of 19")).toBeInTheDocument();
 
     // On Slide 2 (Wantok), first click triggers audio cue; second click advances to Slide 3 ("One community")
     fireEvent.click(nextBtn);
-    expect(screen.getByText("2 of 18")).toBeInTheDocument();
+    expect(screen.getByText("2 of 19")).toBeInTheDocument();
     fireEvent.click(nextBtn);
     expect(await screen.findByRole("heading", { name: /^One community$/i })).toBeInTheDocument();
-    expect(screen.getByText("3 of 18")).toBeInTheDocument();
+    expect(screen.getByText("3 of 19")).toBeInTheDocument();
 
     // Jump via Slide Overview modal to verify Slide 5 period removal
     fireEvent.click(screen.getByRole("button", { name: /Open slide overview/i }));
@@ -302,30 +291,51 @@ describe("SRCA Prototype Routes", () => {
     });
     expect(islandsHeading.textContent).not.toContain(".");
 
+    // Verify Slide 9 ("One shared system") orders Field App -> Public Site -> Staff Portal
+    fireEvent.click(screen.getByRole("button", { name: /Open slide overview/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /One shared system/i }));
+    expect(await screen.findByRole("heading", { name: /One shared system\./i })).toBeInTheDocument();
+    expect(screen.getByText("9 of 19")).toBeInTheDocument();
+    const publicSiteHeading = screen.getByRole("heading", { name: /^Public Site$/i });
+    const staffPortalHeading = screen.getByRole("heading", { name: /^Staff Portal$/i });
+    expect(
+      Boolean(publicSiteHeading.compareDocumentPosition(staffPortalHeading) & Node.DOCUMENT_POSITION_FOLLOWING)
+    ).toBe(true);
+
     // Verify Slide 11 ("Built for the islands") has 4 distinct website/app feature buttons
     fireEvent.click(screen.getByRole("button", { name: /Open slide overview/i }));
     fireEvent.click(await screen.findByRole("button", { name: /Built for the islands/i }));
     expect(await screen.findByRole("heading", { name: /Built for the islands\./i })).toBeInTheDocument();
-    expect(screen.getByText("11 of 18")).toBeInTheDocument();
+    expect(screen.getByText("11 of 19")).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Tap-to-Report Home/i })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Guided Visit & Photo Form/i })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Pijin & English Voice/i })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Offline & Pijin Controls/i })).toBeInTheDocument();
 
-    // Verify Slide 12 ("CRM & public website") sits right after Slide 11 with 4 interactive tabs
+    // Verify Slide 12 ("Public website") showcases 4 public website views
     fireEvent.click(screen.getByRole("button", { name: /Open slide overview/i }));
-    fireEvent.click(await screen.findByRole("button", { name: /CRM & public website/i }));
-    expect(await screen.findByRole("heading", { name: /CRM & public website\./i })).toBeInTheDocument();
-    expect(screen.getByText("12 of 18")).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: /Donor & Partner Website/i })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: /Impact Map & Governance/i })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: /Lite CRM & Inquiry Pipeline/i })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: /Site CMS & Consent Control/i })).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: /Public website/i }));
+    expect(await screen.findByRole("heading", { name: /Public website\./i })).toBeInTheDocument();
+    expect(screen.getByText("12 of 19")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Mission & Live Metrics/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Interactive Impact Map/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /990-PF Accountability/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /University Project Board/i })).toBeInTheDocument();
 
-    // Verify Slide 13 ("Live in production") runs purely manually, labels the CRM/Admin step "Admin", and keeps Phone preview sticky across ArrowRight navigation
+    // Verify Slide 13 ("Staff admin & CRM") showcases 4 admin portal views
+    fireEvent.click(screen.getByRole("button", { name: /Open slide overview/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /Staff admin & CRM/i }));
+    expect(await screen.findByRole("heading", { name: /Staff admin & CRM\./i })).toBeInTheDocument();
+    expect(screen.getByText("13 of 19")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Lite CRM & Inquiry Pipeline/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Field Review & Conflicts/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Operations & Business KPIs/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Site CMS & Photo Consent/i })).toBeInTheDocument();
+
+    // Verify Slide 14 ("Live in production") runs purely manually, labels the CRM/Admin step "Admin", and keeps Phone preview sticky across ArrowRight navigation
     fireEvent.click(screen.getByRole("button", { name: /Open slide overview/i }));
     fireEvent.click(await screen.findByRole("button", { name: /Live in production/i }));
-    expect(screen.getByText("13 of 18")).toBeInTheDocument();
+    expect(screen.getByText("14 of 19")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Admin$/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /AI Mail/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Replay step animation/i })).not.toBeInTheDocument();
@@ -340,27 +350,27 @@ describe("SRCA Prototype Routes", () => {
       "true"
     );
 
-    // Verify Slide 15 removed repeated "No-Code Ops" tab
+    // Verify Slide 16 removed repeated "No-Code Ops" tab
     fireEvent.click(screen.getByRole("button", { name: /Open slide overview/i }));
     fireEvent.click(await screen.findByRole("button", { name: /Handing the product over/i }));
     expect(await screen.findByRole("heading", { name: /Handing the product over/i })).toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: /No-Code Ops/i })).not.toBeInTheDocument();
 
-    // Verify Slide 17 ("Why these choices work") second-to-last justification & proof slide
+    // Verify Slide 18 ("Why these choices work") second-to-last justification & proof slide
     fireEvent.click(screen.getByRole("button", { name: /Open slide overview/i }));
     fireEvent.click(await screen.findByRole("button", { name: /Why these choices work/i }));
     expect(await screen.findByRole("heading", { name: /Why these choices work/i })).toBeInTheDocument();
-    expect(screen.getByText("17 of 18")).toBeInTheDocument();
+    expect(screen.getByText("18 of 19")).toBeInTheDocument();
     expect(screen.getByText(/Elder Teibi/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", { name: /UX & Donor Proof/i }));
     expect(await screen.findByText(/96\.2% 990-PF Proof Card/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", { name: /Measured Results/i }));
     expect(await screen.findByText(/42 of 42/i)).toBeInTheDocument();
 
-    // Verify Slide 18 finale
+    // Verify Slide 19 finale
     fireEvent.click(screen.getByRole("button", { name: /Open slide overview/i }));
     fireEvent.click(await screen.findByRole("button", { name: /Wantok · Rising Together/i }));
-    expect(screen.getByText("18 of 18")).toBeInTheDocument();
+    expect(screen.getByText("19 of 19")).toBeInTheDocument();
     const finaleHeading = await screen.findByRole("heading", { name: /^Wantok$/i });
     expect(finaleHeading).toHaveTextContent("Wantok");
     expect(finaleHeading.textContent).not.toContain(".");

@@ -214,15 +214,26 @@ export const DEMO_SLIDES: DemoSlideMeta[] = [
     thumbnail: "/images/real-small-business-classes.webp"
   },
   {
-    id: "crm-website",
+    id: "public-site",
     chapter: "The Platform",
-    title: "CRM & public website",
+    title: "Public website",
     darkSurface: false,
     mood: "rising",
     audioCue: "silent",
     transition: "split-wipe",
     maxStep: 3,
     thumbnail: "/images/hero-solomon-community.webp"
+  },
+  {
+    id: "admin-portal",
+    chapter: "The Platform",
+    title: "Staff admin & CRM",
+    darkSurface: false,
+    mood: "rising",
+    audioCue: "silent",
+    transition: "portal-unfold",
+    maxStep: 3,
+    thumbnail: "/images/real-honiara-team.webp"
   },
   {
     id: "live-demo",
@@ -985,9 +996,9 @@ function SlideJobsFirst({ step, onSetStep }: SlideProps) {
 
 /* ============================================================================
  * Slide 9 — One Shared System (Clicker-Stepped 3-Surface Triptych)
- * Step 0: Field App -> Click 1: Staff Portal -> Click 2: Public Site
+ * Step 0: Field App -> Click 1: Public Site -> Click 2: Staff Portal
  * ============================================================================ */
-type SurfaceId = "field" | "admin" | "public";
+type SurfaceId = "field" | "public" | "admin";
 
 const SURFACES: {
   id: SurfaceId;
@@ -1008,15 +1019,6 @@ const SURFACES: {
     highlights: ["Offline IndexedDB", "Under 1 MB first load", "English & Pijin voice", "Consent capture"]
   },
   {
-    id: "admin",
-    name: "Staff Portal",
-    audience: "Honiara & US board",
-    accentBg: "bg-[#EBF2F9]",
-    accentText: "text-[#0F4477]",
-    accentBorder: "border-[#0F4477]",
-    highlights: ["MFA & 3-role RBAC", "Conflict resolution", "Consent registry", "Lite CRM & AI gate"]
-  },
-  {
     id: "public",
     name: "Public Site",
     audience: "Donors, funders & universities",
@@ -1024,6 +1026,15 @@ const SURFACES: {
     accentText: "text-[#946208]",
     accentBorder: "border-[#C88A19]",
     highlights: ["Live verified KPIs", "Interactive impact map", "990-PF transparency", "University board"]
+  },
+  {
+    id: "admin",
+    name: "Staff Portal",
+    audience: "Honiara & US board",
+    accentBg: "bg-[#EBF2F9]",
+    accentText: "text-[#0F4477]",
+    accentBorder: "border-[#0F4477]",
+    highlights: ["MFA & 3-role RBAC", "Conflict resolution", "Consent registry", "Lite CRM & AI gate"]
   }
 ];
 
@@ -1092,13 +1103,13 @@ function SlideThreeSurfaces({ step, onSetStep }: SlideProps) {
           <span className={focused === "field" ? "text-[#175C3E]" : "text-[#4E5D6C]"}>
             Capture Offline
           </span>
-          <ArrowRight className="h-4 w-4 text-[#94A3B8]" aria-hidden="true" />
-          <span className={focused === "admin" ? "text-[#0F4477]" : "text-[#4E5D6C]"}>
-            Verify &amp; Consent
-          </span>
-          <ArrowRight className="h-4 w-4 text-[#94A3B8]" aria-hidden="true" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#CBD5E1]" aria-hidden="true" />
           <span className={focused === "public" ? "text-[#946208]" : "text-[#4E5D6C]"}>
             Publish Verified Results
+          </span>
+          <span className="h-1.5 w-1.5 rounded-full bg-[#CBD5E1]" aria-hidden="true" />
+          <span className={focused === "admin" ? "text-[#0F4477]" : "text-[#4E5D6C]"}>
+            Verify, Consent &amp; Manage
           </span>
         </div>
       </div>
@@ -1445,55 +1456,124 @@ function SlideFieldPwa({ isActive, step, onSetStep }: SlideProps) {
 }
 
 /* ============================================================================
- * Slide 12 — CRM & Public Website (Clicker-Driven Live Desktop Browser Frame)
- * Mirrors Slide 11's 4-step interactive rail, showcasing live desktop views:
- * 0: Donor & Partner Website (/) -> 1: Impact Map & Governance (/impact-map) ->
- * 2: Lite CRM & Inquiry Pipeline (/admin/crm) -> 3: Site CMS & Consent Control (/admin/cms)
+ * Slides 12 & 13 — Public Website + Staff Admin & CRM (Live Desktop Showcases)
+ * Shared 4-step interactive desktop browser frame matching Slide 11's layout.
  * ============================================================================ */
-const CRM_WEBSITE_STEPS = [
+interface DesktopShowcaseStep {
+  path: string;
+  cleanPath: string;
+  screenTag: string;
+  title: string;
+  summary: string;
+  chips: readonly string[];
+  accent: "ocean" | "emerald" | "gold";
+  icon: typeof Globe;
+}
+
+const PUBLIC_SITE_STEPS: readonly DesktopShowcaseStep[] = [
   {
     path: "/?demoPreview=1",
     cleanPath: "/",
-    screenTag: "Public Home",
-    title: "Donor & Partner Website",
+    screenTag: "Home",
+    title: "Mission & Live Metrics",
     summary: "Real Solomon Islands storytelling backed by live PostgreSQL totals — every headline figure updates automatically after staff approval.",
-    chips: ["Live approved metrics", "WCAG 2.2 AA", "3 pillar pages"],
-    accent: "ocean" as const,
+    chips: ["Live approved KPIs", "WCAG 2.2 AA", "3 pillar pages"],
+    accent: "ocean",
     icon: Globe
   },
   {
     path: "/impact-map?demoPreview=1",
     cleanPath: "/impact-map",
     screenTag: "Impact Map",
-    title: "Impact Map & Governance",
-    summary: "Explore verified field visits across Guadalcanal, Malaita, and Makira alongside IRS 990-PF filings and business progress.",
-    chips: ["Province map filter", "Consented field photos", "990-PF governance"],
-    accent: "emerald" as const,
+    title: "Interactive Impact Map",
+    summary: "Explore verified field visits and SRCA businesses across Guadalcanal, Malaita, and Makira with consented photos and dates.",
+    chips: ["Province filter map", "Consented photos", "Field timestamps"],
+    accent: "emerald",
     icon: Compass
   },
   {
+    path: "/accountability?demoPreview=1",
+    cleanPath: "/accountability",
+    screenTag: "Governance",
+    title: "990-PF Accountability",
+    summary: "Show funders exactly where money goes with Orchard Charities 990-PF filings, governance records, and published privacy policies.",
+    chips: ["96.2% direct grants", "Public 990-PF PDFs", "Privacy & ADA"],
+    accent: "gold",
+    icon: ShieldCheck
+  },
+  {
+    path: "/university-board?demoPreview=1",
+    cleanPath: "/university-board",
+    screenTag: "Partners",
+    title: "University Project Board",
+    summary: "Invite university student teams to apply for scoped Solomon Islands engineering and business challenges with milestone funding.",
+    chips: ["Scoped challenges", "Student team apply", "Milestone funding"],
+    accent: "ocean",
+    icon: BookOpen
+  }
+];
+
+const ADMIN_PORTAL_STEPS: readonly DesktopShowcaseStep[] = [
+  {
     path: "/admin/crm?demoPreview=1",
     cleanPath: "/admin/crm",
-    screenTag: "Admin CRM",
+    screenTag: "Lite CRM",
     title: "Lite CRM & Inquiry Pipeline",
-    summary: "Track donor, university, and business inquiries from New to Partner with owner assignment, 5-day SLA alerts, and CSV export.",
+    summary: "Track donor, university, and business inquiries from New to Partner with owner assignment, 5-day SLA alerts, AI draft replies, and CSV export.",
     chips: ["5-day SLA alerts", "Repeat-contact match", "Admin CSV export"],
-    accent: "gold" as const,
+    accent: "gold",
     icon: Users
+  },
+  {
+    path: "/admin/field-review?demoPreview=1",
+    cleanPath: "/admin/field-review",
+    screenTag: "Field Review",
+    title: "Field Review & Conflicts",
+    summary: "Approve or reject incoming island reports before public metrics update, and resolve offline edit conflicts side by side with zero silent overwrites.",
+    chips: ["Approve to publish", "Side-by-side conflicts", "Worker hours log"],
+    accent: "emerald",
+    icon: ClipboardCheck
+  },
+  {
+    path: "/admin?demoPreview=1",
+    cleanPath: "/admin",
+    screenTag: "Operations",
+    title: "Operations & Business KPIs",
+    summary: "Monitor active business revenue, staff hours, expenses, and people helped across all SRCA pilots from one real-time dashboard.",
+    chips: ["Live ledger rollup", "Pilot revenue & hours", "Role-gated views"],
+    accent: "ocean",
+    icon: Gauge
   },
   {
     path: "/admin/cms?demoPreview=1",
     cleanPath: "/admin/cms",
-    screenTag: "Admin CMS",
-    title: "Site CMS & Consent Control",
-    summary: "Edit public pages with version history, revoke photo permissions in one click, and review university student applications.",
-    chips: ["Draft & publish CMS", "Instant consent revoke", "University rubric"],
-    accent: "ocean" as const,
-    icon: ClipboardCheck
+    screenTag: "Site & Consent",
+    title: "Site CMS & Photo Consent",
+    summary: "Publish public website updates with version history, revoke photo permissions in one click, and inspect the complete staff audit trail.",
+    chips: ["Draft & publish CMS", "Instant consent revoke", "Full audit log"],
+    accent: "ocean",
+    icon: Lock
   }
-] as const;
+];
 
-function SlideCrmWebsite({ isActive, step, onSetStep }: SlideProps) {
+function DesktopShowcaseSlide({
+  isActive,
+  step,
+  onSetStep,
+  heading,
+  subtitle,
+  tablistLabel,
+  iframePrefix,
+  backgroundClass,
+  steps
+}: SlideProps & {
+  heading: string;
+  subtitle: string;
+  tablistLabel: string;
+  iframePrefix: string;
+  backgroundClass: string;
+  steps: readonly DesktopShowcaseStep[];
+}) {
   const [reloadNonces, setReloadNonces] = useState<Record<string, number>>({});
   const screenSlotRef = useRef<HTMLDivElement>(null);
   const [slotSize, setSlotSize] = useState<{ width: number; height: number }>({
@@ -1501,8 +1581,8 @@ function SlideCrmWebsite({ isActive, step, onSetStep }: SlideProps) {
     height: 410
   });
 
-  const activeStep = Math.max(0, Math.min(CRM_WEBSITE_STEPS.length - 1, step));
-  const activeCard = CRM_WEBSITE_STEPS[activeStep];
+  const activeStep = Math.max(0, Math.min(steps.length - 1, step));
+  const activeCard = steps[activeStep];
 
   useEffect(() => {
     const el = screenSlotRef.current;
@@ -1542,7 +1622,7 @@ function SlideCrmWebsite({ isActive, step, onSetStep }: SlideProps) {
   };
 
   return (
-    <div className="flex h-full w-full items-center bg-[#FAFBFD] px-6 pt-[68px] pb-[88px] sm:px-12 lg:px-16">
+    <div className={`flex h-full w-full items-center ${backgroundClass} px-6 pt-[68px] pb-[88px] sm:px-12 lg:px-16`}>
       <div className="mx-auto grid w-full max-w-7xl items-center gap-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-11">
         {/* Live Desktop Browser Frame — scaled 1280px live view synced 1-to-1 with the 4-step rail */}
         <div className="flex flex-col items-center justify-center k-left k-d1">
@@ -1580,7 +1660,7 @@ function SlideCrmWebsite({ isActive, step, onSetStep }: SlideProps) {
                 ref={screenSlotRef}
                 className="relative flex-1 min-h-0 w-full overflow-hidden bg-white"
               >
-                {CRM_WEBSITE_STEPS.map((card, rIdx) => {
+                {steps.map((card, rIdx) => {
                   const isShown = rIdx === activeStep;
                   const nonce = reloadNonces[card.path] ?? 0;
                   return (
@@ -1595,7 +1675,7 @@ function SlideCrmWebsite({ isActive, step, onSetStep }: SlideProps) {
                       <iframe
                         key={`${card.path}-${nonce}`}
                         src={card.path}
-                        title={`Live SRCA Desktop — ${card.title}`}
+                        title={`${iframePrefix} — ${card.title}`}
                         tabIndex={isActive && isShown ? 0 : -1}
                         style={{
                           width: `${logicalDesktopWidth}px`,
@@ -1645,14 +1725,14 @@ function SlideCrmWebsite({ isActive, step, onSetStep }: SlideProps) {
         {/* 4-Step Vertical Flow Rail synced 1-to-1 with the live Desktop Preview */}
         <div className="flex flex-col justify-center">
           <h2 className="font-serif-display text-4xl font-bold tracking-tight text-[#111820] sm:text-5xl lg:text-[3.35rem] leading-[1.04] k-mask">
-            <span className="k-mask-text">CRM &amp; public website.</span>
+            <span className="k-mask-text">{heading}</span>
           </h2>
           <p className="mt-2.5 text-sm font-semibold text-[#4E5D6C] sm:text-base k-up k-d1">
-            Donor storytelling, governance &amp; Lite CRM · Live database metrics · MFA-protected admin
+            {subtitle}
           </p>
 
-          <div className="mt-6 space-y-3" role="tablist" aria-label="CRM and website walkthrough screens">
-            {CRM_WEBSITE_STEPS.map((card, idx) => {
+          <div className="mt-6 space-y-3" role="tablist" aria-label={tablistLabel}>
+            {steps.map((card, idx) => {
               const Icon = card.icon;
               const isSelected = activeStep === idx;
               const isPassed = idx < activeStep;
@@ -1759,6 +1839,34 @@ function SlideCrmWebsite({ isActive, step, onSetStep }: SlideProps) {
         </div>
       </div>
     </div>
+  );
+}
+
+function SlidePublicWebsite(props: SlideProps) {
+  return (
+    <DesktopShowcaseSlide
+      {...props}
+      heading="Public website."
+      subtitle="Donor storytelling, verified impact & transparent governance · Live database totals · WCAG 2.2 AA"
+      tablistLabel="Public website walkthrough screens"
+      iframePrefix="Live SRCA Public Website"
+      backgroundClass="bg-[#FAFBFD]"
+      steps={PUBLIC_SITE_STEPS}
+    />
+  );
+}
+
+function SlideAdminPortal(props: SlideProps) {
+  return (
+    <DesktopShowcaseSlide
+      {...props}
+      heading="Staff admin & CRM."
+      subtitle="MFA & 3-role RBAC · Under 1 MB first load · Built for Honiara & US board operations"
+      tablistLabel="Staff admin and CRM walkthrough screens"
+      iframePrefix="Live SRCA Staff Admin"
+      backgroundClass="bg-white"
+      steps={ADMIN_PORTAL_STEPS}
+    />
   );
 }
 
@@ -3134,7 +3242,7 @@ function SlideWantokFinale() {
 }
 
 /**
- * Renders the active slide by index (0..17) with clicker-driven sub-step state.
+ * Renders the active slide by index (0..18) with clicker-driven sub-step state.
  */
 export function ActiveDemoSlide({
   index,
@@ -3164,18 +3272,20 @@ export function ActiveDemoSlide({
     case 10:
       return <SlideFieldPwa {...props} />;
     case 11:
-      return <SlideCrmWebsite {...props} />;
+      return <SlidePublicWebsite {...props} />;
     case 12:
-      return <SlideLiveDemo isActive={props.isActive} step={props.step} onSetStep={props.onSetStep} />;
+      return <SlideAdminPortal {...props} />;
     case 13:
-      return <SlideTrustAndAi {...props} />;
+      return <SlideLiveDemo isActive={props.isActive} step={props.step} onSetStep={props.onSetStep} />;
     case 14:
-      return <SlideHandingOver {...props} />;
+      return <SlideTrustAndAi {...props} />;
     case 15:
-      return <SlideRunningCosts {...props} />;
+      return <SlideHandingOver {...props} />;
     case 16:
-      return <SlideJustification {...props} />;
+      return <SlideRunningCosts {...props} />;
     case 17:
+      return <SlideJustification {...props} />;
+    case 18:
     default:
       return <SlideWantokFinale />;
   }
